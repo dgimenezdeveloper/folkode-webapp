@@ -1,0 +1,529 @@
+# ============================================================
+# auto-move-issues.yml — Tablero "Folkode WebApp · Roadmap" (dgimenezdeveloper, proyecto #9)
+#
+# Adaptado de ignisec-logistica (que a su vez viene de MargenX). Un solo job decide el estado
+# destino según el evento y lo aplica con una sola función. Reemplaza a los 6 workflows
+# anteriores (issue-to-backlog, issue-to-ready, branch-to-inprogress, pr-to-inreview,
+# pr-changes-to-inprogress y pr-merged-to-done).
+#
+# FLUJO
+#   (nueva) ──► Backlog ──asignar──► Ready ──crear rama──► In progress ──abrir PR──► In review
+#                  ▲                   │                        ▲                       │
+#                  └──desasignar───────┘                        └──cambios pedidos──────┤
+#                                                                  o PR cerrado sin merge│
+#                                                                                        ▼
+#                                                                     Done ◄──merge a main
+#   Diferencias con ignisec: no hay QA STAGING ni etiquetas de QA. Una aprobación no mueve la
+#   tarjeta (sigue en In review hasta el merge). Los cambios pedidos por alguien con permiso de
+#   escritura (OWNER, MEMBER o COLLABORATOR) la devuelven a In progress.
+#   Una issue asignada con bloqueos abiertos se queda en Backlog; cuando se cierra la última
+#   que la bloquea, pasa sola a Ready (evento issues:closed).
+#
+# CONFIGURACIÓN (Settings → Secrets and variables → Actions)
+#   Secret  GH_PROJECT_TOKEN    PAT classic con scopes project y public_repo
+#   Var     PROJECT_OWNER       dgimenezdeveloper   (usuario u organización dueña del tablero)
+#   Var     PROJECT_NUMBER      9
+#   Var     MAINTAINERS         dgimenezdeveloper   (separados por coma; exentos del guardia de
+#                                                     ramas y pueden crear ramas para issues ajenas)
+#   Var     BRANCH_GUARD        avisar | borrar     (vacío = avisar). Con "borrar", una rama que no
+#                                                     sigue N-titulo o no la crea el asignado se borra.
+#
+# IMPORTANTE: los eventos issues, create, schedule y pull_request_target ejecutan la versión de
+# este archivo que está en la rama por defecto (main). Los cambios rigen recién después del merge.
+#
+# BARRIDO DE CONCILIACIÓN: GitHub no ejecuta pull_request_review si el PR tiene conflictos con
+# main, y a veces no dispara eventos. El barrido corre solo (schedule, días hábiles a las 9, 12,
+# 15 y 18 de Argentina) y a mano con workflow_dispatch dejando vacío el número de issue:
+#   - PR abiertos (no borrador): la tarjeta queda en In progress si la última decisión posterior
+#     al último pedido de revisión fue "cambios pedidos", y en In review en otro caso.
+#   - Issues cerradas por un PR mergeado en los últimos 14 días que no quedaron en Done.
+#
+# ERRORES: cada paso corre con "set +e"; los errores se juntan y la corrida termina en rojo al
+# final si hubo alguno.
+#
+# CONCURRENCIA: los eventos corren sin grupo (cada movimiento se puede repetir sin efecto doble)
+# y solo el barrido va en un grupo propio.
+# ============================================================
+
+name: Auto Move Issues - Project Board
+
+on:
+  issues:
+    types: [opened, assigned, unassigned, closed]
+  create:
+  # pull_request_target: usa el workflow de main, no el de la rama del PR.
+  # No se hace checkout del código del PR, así que es seguro.
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, review_requested, closed]
+    branches: [main]
+  pull_request_review:
+    types: [submitted]
+  # Hora en UTC: 12, 15, 18 y 21 son las 9, 12, 15 y 18 de Argentina.
+  schedule:
+    - cron: "0 12,15,18,21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Número de la issue a mover (vacío = barrido de conciliación)"
+        required: false
+        type: string
+      target_status:
+        description: "Estado destino (se ignora en el barrido)"
+        required: true
+        type: choice
+        options: ["Backlog", "Ready", "In progress", "In review", "Done"]
+      dry_run:
+        description: "true = solo muestra qué haría"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  issues: write
+  pull-requests: write
+  # contents: write para que el guardia de ramas pueda borrar una rama inválida (BRANCH_GUARD=borrar).
+  contents: write
+
+concurrency:
+  group: >-
+    ${{ (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.issue_number == ''))
+      && 'auto-move-barrido' || format('auto-move-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+jobs:
+  route:
+    name: Mover tarjeta según el evento
+    runs-on: ubuntu-latest
+    # Solo corre en los eventos que pueden mover una tarjeta (un job salteado no consume minutos).
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
+      (github.event_name == 'issues' && (github.event.action == 'opened' ||
+        github.event.action == 'assigned' || github.event.action == 'closed' ||
+        (github.event.action == 'unassigned' && toJSON(github.event.issue.assignees) == '[]'))) ||
+      (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref != 'main') ||
+      (github.event_name == 'pull_request_target' && (github.event.action == 'closed' ||
+        github.event.action == 'review_requested' || !github.event.pull_request.draft)) ||
+      (github.event_name == 'pull_request_review' && github.event.review.state == 'changes_requested' &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association))
+    steps:
+      # Acepta ramas N-titulo en minúsculas (se admiten tildes y ñ), creadas por el asignado o un
+      # mantenedor. Si no cumple: con BRANCH_GUARD=borrar la borra; si no, solo avisa en la issue.
+      - name: Validar la rama nueva
+        id: rama
+        if: github.event_name == 'create'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAINTAINERS: ${{ vars.MAINTAINERS }}
+          BRANCH_GUARD: ${{ vars.BRANCH_GUARD }}
+          BRANCH: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set +e
+          set -uo pipefail
+          export LC_ALL=C.UTF-8
+          REPO="$GITHUB_REPOSITORY"
+
+          in_list() {
+            local u
+            for u in $(echo "$2" | tr ',;' ' '); do
+              [ "${u,,}" = "${1,,}" ] && return 0
+            done
+            return 1
+          }
+
+          if in_list "$ACTOR" "${MAINTAINERS:-}"; then echo "@$ACTOR es mantenedor: exento."; exit 0; fi
+          case "$ACTOR" in *"[bot]") echo "Bot: exento."; exit 0 ;; esac
+
+          reasons=()
+          num=""
+          if [[ "$BRANCH" =~ ^([0-9]+)-[[:lower:][:digit:]][[:lower:][:digit:]-]*$ ]]; then
+            num="${BASH_REMATCH[1]}"
+            issue=$(gh api "repos/$REPO/issues/$num" 2>/dev/null || echo "")
+            if [ -z "$issue" ]; then
+              reasons+=("La issue #$num no existe."); num=""
+            else
+              [ "$(echo "$issue" | jq -r 'has("pull_request")')" = "true" ] && reasons+=("#$num es un PR, no una issue.")
+              [ "$(echo "$issue" | jq -r '.state')" != "open" ] && reasons+=("La issue #$num no está abierta.")
+              assignees=$(echo "$issue" | jq -r '[.assignees[].login] | join(",")')
+              in_list "$ACTOR" "$assignees" || reasons+=("@$ACTOR no está asignado a la issue #$num.")
+            fi
+          else
+            reasons+=("El nombre '$BRANCH' no sigue el formato N-titulo. Creala con el botón \"Create a branch\" de la issue.")
+          fi
+
+          if [ ${#reasons[@]} -eq 0 ]; then
+            echo "✅ Rama '$BRANCH' válida (issue #$num)."
+            behind=$(gh api "repos/$REPO/compare/main...$BRANCH" --jq '.behind_by' 2>/dev/null || echo "?")
+            if [ "$behind" != "0" ]; then
+              gh issue comment "$num" --repo "$REPO" --body "ℹ️ La rama \`$BRANCH\` no sale del último commit de \`main\` (le faltan $behind commits). Antes de abrir el PR traé lo nuevo con \`git fetch origin && git merge origin/main\`." >/dev/null 2>&1 || true
+              echo "::notice::Rama '$BRANCH' desactualizada respecto de main (behind_by=$behind). Solo aviso."
+            fi
+            exit 0
+          fi
+
+          tgt="${num:-$(echo "$BRANCH" | grep -oE '^[0-9]+' | head -1)}"
+          if [ "${BRANCH_GUARD:-avisar}" = "borrar" ]; then
+            msg="La rama \`$BRANCH\` creada por @$ACTOR fue **eliminada** por el guardia de ramas:"
+            for r in "${reasons[@]}"; do msg="$msg"$'\n'"- $r"; done
+            msg="$msg"$'\n\n'"Creala de nuevo desde la issue con **Create a branch** (base \`main\`)."
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" >/dev/null \
+              && echo "Rama '$BRANCH' eliminada." && echo "borrada=true" >> "$GITHUB_OUTPUT"
+          else
+            msg="⚠️ La rama \`$BRANCH\` creada por @$ACTOR no cumple las reglas del equipo:"
+            for r in "${reasons[@]}"; do msg="$msg"$'\n'"- $r"; done
+            msg="$msg"$'\n\n'"La tarjeta no se mueve. Lo recomendado es crear la rama desde la issue con **Create a branch**."
+          fi
+          [ -n "$tgt" ] && gh issue comment "$tgt" --body "$msg" --repo "$REPO" >/dev/null 2>&1 || true
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Rama '$BRANCH': ${reasons[*]}"
+
+      - name: Decidir y aplicar el movimiento
+        if: steps.rama.outputs.borrada != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PROJECT_TOKEN }}
+          BOT_TOKEN: ${{ github.token }}
+          PROJECT_OWNER: ${{ vars.PROJECT_OWNER }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+          MAINTAINERS: ${{ vars.MAINTAINERS }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ASSIGNEES_JSON: ${{ toJSON(github.event.issue.assignees) }}
+          REF_TYPE: ${{ github.event.ref_type }}
+          BRANCH: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          REVIEWER: ${{ github.event.review.user.login }}
+          REVIEW_STATE: ${{ github.event.review.state }}
+          INPUT_ISSUE: ${{ github.event.inputs.issue_number }}
+          INPUT_STATUS: ${{ github.event.inputs.target_status }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          set +e
+          set -uo pipefail
+          ERRORS=0
+          REPO="$GITHUB_REPOSITORY"
+          OWNER="${REPO%/*}"
+          NAME="${REPO#*/}"
+          PROJ="$RUNNER_TEMP/project.json"
+
+          # ---------- utilidades ----------
+          err() {
+            echo "::error::$1"
+            ERRORS=$((ERRORS + 1))
+          }
+
+          in_list() {
+            local u
+            for u in $(echo "$2" | tr ',;' ' '); do
+              [ "${u,,}" = "${1,,}" ] && return 0
+            done
+            return 1
+          }
+
+          # Sirve para tableros de usuario o de organización (ambos implementan ProjectV2Owner).
+          load_project() {
+            gh api graphql -f query='
+              query($owner: String!, $n: Int!) {
+                repositoryOwner(login: $owner) {
+                  ... on ProjectV2Owner {
+                    projectV2(number: $n) {
+                      id
+                      fields(first: 30) {
+                        nodes { ... on ProjectV2SingleSelectField { id name options { id name } } }
+                      }
+                    }
+                  }
+                }
+              }' -f owner="$PROJECT_OWNER" -F n="$PROJECT_NUMBER" > "$PROJ" \
+              || { echo "::error::No se pudo leer el tablero. Revisá GH_PROJECT_TOKEN, PROJECT_OWNER y PROJECT_NUMBER."; exit 1; }
+            PROJECT_ID=$(jq -r '.data.repositoryOwner.projectV2.id // empty' "$PROJ")
+            [ -z "$PROJECT_ID" ] && { echo "::error::Tablero no encontrado ($PROJECT_OWNER, número $PROJECT_NUMBER)."; exit 1; }
+            STATUS_FIELD_ID=$(jq -r '.data.repositoryOwner.projectV2.fields.nodes[] | select(.name != null and (.name|ascii_downcase) == "status") | .id' "$PROJ")
+            [ -z "$STATUS_FIELD_ID" ] && { echo "::error::El tablero no tiene un campo Status."; exit 1; }
+          }
+
+          option_id() {  # option_id "In progress"
+            jq -r --arg n "$1" '.data.repositoryOwner.projectV2.fields.nodes[]
+              | select(.name != null and (.name|ascii_downcase) == "status")
+              | .options[] | select((.name|ascii_downcase) == ($n|ascii_downcase)) | .id' "$PROJ"
+          }
+
+          say() {  # say <issue|pr> <numero> "texto"   (comenta con el bot; no en dry-run)
+            [ "$DRY_RUN" = "true" ] && { echo "[DRY RUN] comentaría en #$2: $3"; return 0; }
+            GH_TOKEN="$BOT_TOKEN" gh "$1" comment "$2" --body "$3" --repo "$REPO" >/dev/null 2>&1 || true
+          }
+
+          # move_issue <numero> <estado destino> [origen]
+          #   origen vacío: desde cualquier columna
+          #   "Ready|In progress": solo desde esas columnas ("\(sin estado\)" = sin columna)
+          #   "!Done|Backlog": desde cualquier columna menos esas
+          move_issue() {
+            local num="$1" target="$2" from="${3:-}" node item cur opt
+            node=$(gh api "repos/$REPO/issues/$num" --jq '.node_id' 2>/dev/null) \
+              || { echo "Issue #$num no existe en $REPO. Omito."; return 0; }
+            if [ "$(gh api "repos/$REPO/issues/$num" --jq 'has("pull_request")' 2>/dev/null)" = "true" ]; then
+              err "#$num es un PR, no una issue. Usá el número de la issue (el de la rama: N-titulo), o dejalo vacío para correr el barrido."
+              return 1
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              # En dry-run no se agrega al tablero: se lee el item si ya existe.
+              item=$(gh api graphql -f query='
+                query($o: String!, $r: String!, $n: Int!) {
+                  repository(owner: $o, name: $r) { issue(number: $n) {
+                    projectItems(first: 20) { nodes { id project { id } } } } }
+                }' -f o="$OWNER" -f r="$NAME" -F n="$num" \
+                --jq ".data.repository.issue.projectItems.nodes[] | select(.project.id == \"$PROJECT_ID\") | .id")
+              [ -z "$item" ] && { echo "[DRY RUN] #$num no está en el tablero: lo agregaría y lo pondría en $target."; return 0; }
+            else
+              item=$(gh api graphql -f query='
+                mutation($p: ID!, $c: ID!) {
+                  addProjectV2ItemById(input: {projectId: $p, contentId: $c}) { item { id } }
+                }' -f p="$PROJECT_ID" -f c="$node" --jq '.data.addProjectV2ItemById.item.id')
+              [ -z "$item" ] && { err "No pude agregar #$num al tablero."; return 1; }
+            fi
+            cur=$(gh api graphql -f query='
+              query($i: ID!) {
+                node(id: $i) { ... on ProjectV2Item {
+                  fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+                } }
+              }' -f i="$item" --jq '.data.node.fieldValueByName.name // "(sin estado)"')
+            [ -z "$cur" ] && { err "No pude leer la columna de #$num."; return 1; }
+            if [ "${cur,,}" = "${target,,}" ]; then
+              echo "#$num ya está en $target."; return 0
+            fi
+            if [ "${from:0:1}" = "!" ]; then
+              if echo "$cur" | grep -qiE "^(${from:1})$"; then
+                echo "#$num está en '$cur' (no se mueve desde: ${from:1}). No hago nada."; return 0
+              fi
+            elif [ -n "$from" ] && ! echo "$cur" | grep -qiE "^($from)$"; then
+              echo "#$num está en '$cur' (solo se mueve desde: $from). No hago nada."; return 0
+            fi
+            opt=$(option_id "$target")
+            [ -z "$opt" ] && { err "No existe la columna '$target' en el tablero."; return 1; }
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "[DRY RUN] #$num: $cur -> $target"; return 0
+            fi
+            if gh api graphql -f query='
+              mutation($p: ID!, $i: ID!, $f: ID!, $o: String!) {
+                updateProjectV2ItemFieldValue(input: {projectId: $p, itemId: $i, fieldId: $f,
+                  value: {singleSelectOptionId: $o}}) { projectV2Item { id } }
+              }' -f p="$PROJECT_ID" -f i="$item" -f f="$STATUS_FIELD_ID" -f o="$opt" --silent; then
+              echo "#$num: $cur -> $target"
+            else
+              err "No pude mover #$num de '$cur' a '$target'."; return 1
+            fi
+          }
+
+          # pr_issues <pr> <rama>: issues vinculadas al PR (Closes #N) o, si no hay, el número al inicio de la rama
+          pr_issues() {
+            local n
+            n=$(gh api graphql -f query='
+              query($o: String!, $r: String!, $n: Int!) {
+                repository(owner: $o, name: $r) { pullRequest(number: $n) {
+                  closingIssuesReferences(first: 25) { nodes { number } } } }
+              }' -f o="$OWNER" -f r="$NAME" -F n="$1" \
+              --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[].number' 2>/dev/null)
+            [ -z "$n" ] && n=$(echo "$2" | grep -oE '^[0-9]+' | head -1)
+            echo "$n"
+          }
+
+          # last_decision <pr>: "usuario estado" de la última aprobación o pedido de cambios de alguien
+          # con permiso de escritura, enviado después del último pedido de revisión; vacío si no hay.
+          last_decision() {
+            local since
+            since=$(gh api --paginate "repos/$REPO/issues/$1/timeline?per_page=100" \
+              --jq '.[] | select(.event == "review_requested") | .created_at' 2>/dev/null | sort | tail -1)
+            gh api --paginate "repos/$REPO/pulls/$1/reviews?per_page=100" \
+              --jq '.[] | select(.submitted_at != null)
+                    | select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR")
+                    | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")
+                    | "\(.submitted_at) \(.user.login) \(.state | ascii_downcase)"' 2>/dev/null \
+              | sort | while read -r at login state; do
+                  [ -n "$since" ] && [[ ! "$at" > "$since" ]] && continue
+                  echo "$login $state"
+                done | tail -1
+          }
+
+          # sweep: concilia los PR abiertos (no borradores) y las issues de los PR mergeados hace poco
+          sweep() {
+            local prs pr decision branch n mergeados desde num rama
+            prs=$(gh pr list --repo "$REPO" --state open --limit 100 --json number,isDraft,baseRefName \
+              --jq '.[] | select((.isDraft | not) and .baseRefName == "main") | .number')
+            if [ $? -ne 0 ]; then
+              err "No pude listar los PR abiertos."
+            elif [ -z "$prs" ]; then
+              echo "No hay PR abiertos para conciliar."
+            fi
+            for pr in $prs; do
+              branch=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.ref' 2>/dev/null)
+              decision=$(last_decision "$pr")
+              if [ "${decision#* }" = "changes_requested" ]; then
+                echo "PR #$pr: cambios pedidos por @${decision% *} sin nuevo pedido de revisión."
+                for n in $(pr_issues "$pr" "$branch"); do
+                  move_issue "$n" "In progress" "In review"
+                done
+              else
+                echo "PR #$pr: espera revisión o está aprobado (${decision:-sin decisión})."
+                for n in $(pr_issues "$pr" "$branch"); do
+                  move_issue "$n" "In review" "Backlog|Ready|In progress|\(sin estado\)"
+                done
+              fi
+            done
+
+            desde=$(date -u -d '14 days ago' +%Y-%m-%d)
+            mergeados=$(gh pr list --repo "$REPO" --state merged --search "merged:>=$desde" --limit 100 \
+              --json number,headRefName,baseRefName \
+              --jq '.[] | select(.baseRefName == "main") | "\(.number) \(.headRefName)"')
+            [ $? -ne 0 ] && { err "No pude listar los PR mergeados."; return 1; }
+            while read -r num rama; do
+              [ -z "$num" ] && continue
+              for n in $(pr_issues "$num" "$rama"); do
+                if [ "$(gh api "repos/$REPO/issues/$n" --jq '.state' 2>/dev/null)" = "closed" ]; then
+                  move_issue "$n" "Done"
+                fi
+              done
+            done <<< "$mergeados"
+            return 0
+          }
+
+          # ---------- lógica por evento ----------
+          load_project
+          echo "Evento: $EVENT_NAME / ${ACTION:-n/a} (dry_run=$DRY_RUN)"
+
+          case "$EVENT_NAME:${ACTION:-}" in
+
+            # Issue nueva: al tablero en Backlog (no pisa un estado que ya tenga)
+            issues:opened)
+              move_issue "$ISSUE_NUMBER" "Backlog" "\(sin estado\)"
+              ;;
+
+            # Backlog -> Ready al asignar (salvo que tenga bloqueos abiertos)
+            issues:assigned)
+              blocked=$(gh api "repos/$REPO/issues/$ISSUE_NUMBER/dependencies/blocked_by" \
+                --jq '[.[] | select(.state == "open")] | length' 2>/dev/null || echo 0)
+              if [ "${blocked:-0}" -gt 0 ]; then
+                echo "#$ISSUE_NUMBER tiene $blocked bloqueo(s) abierto(s): se queda en Backlog."
+                move_issue "$ISSUE_NUMBER" "Backlog" "\(sin estado\)"
+                say issue "$ISSUE_NUMBER" "Esta issue está bloqueada por $blocked issue(s) abiertas y se queda en **Backlog**. Pasa sola a **Ready** cuando se cierre la última que la bloquea."
+              else
+                move_issue "$ISSUE_NUMBER" "Ready" "Backlog|\(sin estado\)"
+              fi
+              ;;
+
+            # Al cerrarse una issue, las que bloqueaba pasan de Backlog a Ready si tienen responsable
+            # y ya no les queda ningún bloqueo abierto.
+            issues:closed)
+              deps=$(gh api "repos/$REPO/issues/$ISSUE_NUMBER/dependencies/blocking" \
+                --jq '.[] | select(.state == "open") | .number' 2>/dev/null || true)
+              [ -z "$deps" ] && { echo "#$ISSUE_NUMBER no bloqueaba issues abiertas."; exit 0; }
+              for dep in $deps; do
+                asignados=$(gh api "repos/$REPO/issues/$dep" --jq '.assignees | length' 2>/dev/null || echo 0)
+                if [ "${asignados:-0}" -eq 0 ]; then
+                  echo "#$dep no tiene responsable: se queda en Backlog."; continue
+                fi
+                abiertos=$(gh api "repos/$REPO/issues/$dep/dependencies/blocked_by" \
+                  --jq '[.[] | select(.state == "open")] | length' 2>/dev/null || echo 1)
+                if [ "${abiertos:-1}" -gt 0 ]; then
+                  echo "#$dep sigue con $abiertos bloqueo(s) abierto(s)."; continue
+                fi
+                salida=$(move_issue "$dep" "Ready" "Backlog|\(sin estado\)")
+                echo "$salida"
+                # move_issue corrió en un subshell: su contador de errores no llega acá.
+                echo "$salida" | grep -q "::error::" && ERRORS=$((ERRORS + 1))
+                if echo "$salida" | grep -q -- "-> Ready"; then
+                  say issue "$dep" "Se cerró #$ISSUE_NUMBER y esta issue ya no tiene bloqueos abiertos: pasa a **Ready**."
+                fi
+              done
+              ;;
+
+            # Ready -> Backlog si se queda sin asignados
+            issues:unassigned)
+              count=$(echo "$ASSIGNEES_JSON" | jq 'length')
+              [ "$count" -eq 0 ] && move_issue "$ISSUE_NUMBER" "Backlog" "Ready"
+              ;;
+
+            # Ready -> In progress al crear la rama desde la issue (nombre N-titulo)
+            create:*)
+              [ "$REF_TYPE" != "branch" ] && { echo "No es una rama. Omito."; exit 0; }
+              num=$(echo "$BRANCH" | grep -oE '^[0-9]+' | head -1 || true)
+              if [ -z "$num" ]; then
+                echo "La rama '$BRANCH' no empieza con un número de issue. Omito."
+                exit 0
+              fi
+              # Solo cuenta si la rama la crea el asignado de la issue o un mantenedor
+              if ! in_list "$ACTOR" "${MAINTAINERS:-}"; then
+                assignees=$(gh api "repos/$REPO/issues/$num" --jq '[.assignees[].login] | join(",")' 2>/dev/null)
+                if ! in_list "$ACTOR" "$assignees"; then
+                  echo "@$ACTOR no está asignado a la issue #$num. No muevo la tarjeta."
+                  exit 0
+                fi
+              fi
+              move_issue "$num" "In progress" "Backlog|Ready|\(sin estado\)"
+              ;;
+
+            # PR abierto o listo para revisar -> In review
+            pull_request_target:opened|pull_request_target:reopened|pull_request_target:ready_for_review)
+              if [ "$PR_DRAFT" = "true" ]; then echo "PR en borrador: no se mueve."; exit 0; fi
+              for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                move_issue "$n" "In review" "Backlog|Ready|In progress|\(sin estado\)"
+              done
+              ;;
+
+            # Nuevo pedido de revisión tras las correcciones: In progress -> In review
+            pull_request_target:review_requested)
+              if [ "$PR_DRAFT" = "true" ]; then echo "PR en borrador: no se mueve."; exit 0; fi
+              for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                move_issue "$n" "In review" "In progress|Ready|Backlog|\(sin estado\)"
+              done
+              ;;
+
+            # Cambios pedidos por alguien con permiso de escritura: In review -> In progress
+            pull_request_review:submitted)
+              if [ "${REVIEW_STATE,,}" != "changes_requested" ]; then echo "Revisión '$REVIEW_STATE' sin acción."; exit 0; fi
+              for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                move_issue "$n" "In progress" "In review"
+              done
+              say pr "$PR_NUMBER" "@$REVIEWER pidió cambios. La tarjeta vuelve a **In progress**. Aplicá las correcciones en esta rama y volvé a pedir revisión (Re-request review)."
+              ;;
+
+            # PR cerrado: mergeado -> Done (desde cualquier columna); sin merge -> In progress
+            pull_request_target:closed)
+              if [ "$PR_MERGED" = "true" ]; then
+                for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                  move_issue "$n" "Done"
+                done
+              else
+                for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                  move_issue "$n" "In progress" "In review"
+                done
+                say pr "$PR_NUMBER" "PR cerrado sin merge: la tarjeta vuelve a **In progress**."
+              fi
+              ;;
+
+            schedule:*)
+              sweep
+              ;;
+
+            # Movimiento manual (pruebas o correcciones); sin número de issue, barrido
+            workflow_dispatch:*)
+              if [ -z "$INPUT_ISSUE" ]; then
+                sweep
+              else
+                move_issue "$INPUT_ISSUE" "$INPUT_STATUS"
+              fi
+              ;;
+
+            *) echo "Evento sin acción: $EVENT_NAME / ${ACTION:-n/a}" ;;
+          esac
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "::error::La corrida terminó con $ERRORS error(es): revisá los mensajes anteriores."
+            exit 1
+          fi
+          exit 0
