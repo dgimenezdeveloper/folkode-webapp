@@ -87,3 +87,7 @@ lerna-debug.log*
 
 # ==================== TYPESCRIPT ====================
 next-env.d.ts
+
+# ==================== CLAUDE CODE ====================
+# Skills y configuración local de Claude Code (CLAUDE.md sí se versiona)
+.claude/
