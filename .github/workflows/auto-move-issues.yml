@@ -28,8 +28,14 @@
 #   Var     BRANCH_GUARD        avisar | borrar     (vacío = avisar). Con "borrar", una rama que no
 #                                                     sigue N-titulo o no la crea el asignado se borra.
 #
-# IMPORTANTE: los eventos issues, create, schedule y pull_request_target ejecutan la versión de
-# este archivo que está en la rama por defecto (main). Los cambios rigen recién después del merge.
+# IMPORTANTE: los eventos issues, schedule y workflow_dispatch ejecutan la versión de este archivo
+# que está en main; create usa la de la rama creada y pull_request / pull_request_review, la del
+# PR (su merge con main). Un cambio a este archivo rige en los eventos de issues después del merge.
+#
+# POR QUÉ pull_request Y NO pull_request_target: GitHub restringe por defecto pull_request_target
+# en repositorios públicos (startup_failure al mergear #250 y #211, 14/12/2026). Con pull_request
+# los PR de ramas de este repo tienen acceso a los secrets. Los PR desde forks no tienen secrets y
+# se saltean con un if, así nunca corren con GH_PROJECT_TOKEN.
 #
 # BARRIDO DE CONCILIACIÓN: GitHub no ejecuta pull_request_review si el PR tiene conflictos con
 # main, y a veces no dispara eventos. El barrido corre solo (schedule, días hábiles a las 9, 12,
@@ -51,9 +57,8 @@ on:
   issues:
     types: [opened, assigned, unassigned, closed]
   create:
-  # pull_request_target: usa el workflow de main, no el de la rama del PR.
-  # No se hace checkout del código del PR, así que es seguro.
-  pull_request_target:
+  # pull_request (no pull_request_target, ver POR QUÉ arriba). No se hace checkout del código.
+  pull_request:
     types: [opened, reopened, ready_for_review, review_requested, closed]
     branches: [main]
   pull_request_review:
@@ -103,9 +108,13 @@ jobs:
         github.event.action == 'assigned' || github.event.action == 'closed' ||
         (github.event.action == 'unassigned' && toJSON(github.event.issue.assignees) == '[]'))) ||
       (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref != 'main') ||
-      (github.event_name == 'pull_request_target' && (github.event.action == 'closed' ||
-        github.event.action == 'review_requested' || !github.event.pull_request.draft)) ||
-      (github.event_name == 'pull_request_review' && github.event.review.state == 'changes_requested' &&
+      (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        (github.event.action == 'closed' || github.event.action == 'review_requested' ||
+          !github.event.pull_request.draft)) ||
+      (github.event_name == 'pull_request_review' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.review.state == 'changes_requested' &&
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association))
     steps:
       # Acepta ramas N-titulo en minúsculas (se admiten tildes y ñ), creadas por el asignado o un
@@ -468,7 +477,7 @@ jobs:
               ;;
 
             # PR abierto o listo para revisar -> In review
-            pull_request_target:opened|pull_request_target:reopened|pull_request_target:ready_for_review)
+            pull_request:opened|pull_request:reopened|pull_request:ready_for_review)
               if [ "$PR_DRAFT" = "true" ]; then echo "PR en borrador: no se mueve."; exit 0; fi
               for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
                 move_issue "$n" "In review" "Backlog|Ready|In progress|\(sin estado\)"
@@ -476,7 +485,7 @@ jobs:
               ;;
 
             # Nuevo pedido de revisión tras las correcciones: In progress -> In review
-            pull_request_target:review_requested)
+            pull_request:review_requested)
               if [ "$PR_DRAFT" = "true" ]; then echo "PR en borrador: no se mueve."; exit 0; fi
               for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
                 move_issue "$n" "In review" "In progress|Ready|Backlog|\(sin estado\)"
@@ -493,7 +502,7 @@ jobs:
               ;;
 
             # PR cerrado: mergeado -> Done (desde cualquier columna); sin merge -> In progress
-            pull_request_target:closed)
+            pull_request:closed)
               if [ "$PR_MERGED" = "true" ]; then
                 for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
                   move_issue "$n" "Done"
