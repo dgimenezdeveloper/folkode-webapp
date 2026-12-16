@@ -13,6 +13,7 @@ import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
+import { API_URL } from '@/services/api'
 
 interface SearchParams {
   search?: string
@@ -26,10 +27,10 @@ interface SearchParams {
 async function getFilterData(token?: string) {
   try {
     const [projectsRes, clientsRes] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects?select=id,title&orderBy=title`, {
+      fetch(`${API_URL}/api/projects?select=id,title&orderBy=title`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       }),
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/clients?select=id,name&orderBy=name`, {
+      fetch(`${API_URL}/api/clients?select=id,name&orderBy=name`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       })
     ])
@@ -50,7 +51,7 @@ async function getFilterData(token?: string) {
 
 async function getSummary(token?: string) {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/stats`, {
+    const res = await fetch(`${API_URL}/api/stats`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     })
     if (!res.ok) return { income: 0, expenses: 0, balance: 0 }

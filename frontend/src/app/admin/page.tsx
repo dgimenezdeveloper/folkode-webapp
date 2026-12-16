@@ -11,7 +11,7 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+import { API_URL } from '@/services/api'
 
 async function getStats() {
   try {

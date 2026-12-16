@@ -3,7 +3,7 @@ import Credentials from 'next-auth/providers/credentials'
 import authConfig from './auth.config'
 import { Role } from '@/lib/db/types'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+import { API_URL } from '@/services/api'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
