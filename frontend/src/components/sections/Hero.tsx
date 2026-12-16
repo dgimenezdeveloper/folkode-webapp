@@ -1,116 +1,71 @@
-'use client'
-
-import Image from 'next/image'
-import { motion } from 'motion/react'
-import { ChevronRight, Sparkles, User, Building2, Factory } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
 
 export default function Hero() {
   return (
     <section
       id="inicio"
-      className="relative overflow-hidden min-h-screen flex flex-col items-center justify-start pt-36 md:pt-44 pb-20 px-4 sm:px-6"
+      className="relative pt-32 pb-16 md:pt-40 md:pb-20 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)]"
     >
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[10%] left-[-5%] w-[400px] h-[400px] bg-brand-moss/10 rounded-full blur-[120px] -z-10 animate-pulse pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[-5%] w-[500px] h-[500px] bg-brand-petrol/20 rounded-full blur-[150px] -z-10 pointer-events-none" />
+      <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+        <div className="flex flex-col items-center text-center">
 
-      <div className="max-w-7xl mx-auto relative w-full">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.4, 0, 0.2, 1] }}
-          className="flex flex-col items-center text-center"
-        >
-          {/* Badge institucional */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-brand-moss/20 text-xs font-bold tracking-widest text-brand-moss mb-8 uppercase shadow-subtle">
-            <Sparkles className="w-3.5 h-3.5" />
-            Software Factory • Hecho en Argentina
+          {/* Eyebrow sobrio y tipográfico */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-brand-moss)] text-xs font-semibold uppercase tracking-wider mb-6">
+            Software Factory Colaborativa · Argentina
           </div>
 
-          {/* Título Principal */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-6 tracking-tight text-white max-w-5xl leading-[1.15]">
-            Si lo podes pensar,<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-moss via-white to-brand-petrol text-glow-green">
-              lo podemos programar
-            </span>
+          {/* H1 sin gradientes ni efectos artificiales */}
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--color-text-primary)] max-w-4xl leading-[1.15] mb-6 font-display">
+            Desarrollamos soluciones de software a la medida de tu proyecto
           </h1>
 
-          {/* Subtítulo */}
-          <p className="max-w-2xl text-base sm:text-lg md:text-xl text-text-secondary mb-10 font-medium leading-relaxed">
-            Transformamos ideas<br className="hidden sm:inline" /> en soluciones reales e innovadoras
+          {/* Subtítulo con propuesta de valor concreta */}
+          <p className="text-base sm:text-xl text-[var(--color-text-secondary)] max-w-2xl leading-relaxed mb-10">
+            Acompañamos a empresas y emprendedores en la creación de aplicaciones web, plataformas de gestión y automatizaciones con código limpio, arquitectura escalable y comunicación directa.
           </p>
 
-          {/* Botones de acción / CTAs */}
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 mb-16 w-full max-w-md sm:max-w-none">
-            <a
-              href="https://wa.me/5491167906178"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-brand px-8 py-4 rounded-md font-bold text-base flex items-center justify-center gap-3 w-full sm:w-auto group shadow-card"
+          {/* CTAs principales: 1 Principal ("Contanos tu proyecto") y 1 Secundario ("Ver casos") */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-14">
+            <Link
+              href="#contacto"
+              className="btn btn-primary w-full sm:w-auto text-base px-8 py-3.5 shadow-subtle"
             >
-              <User className="w-5 h-5" />
-              <span>Emprendedor</span>
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </a>
+              Contanos tu proyecto
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Link>
 
-            <a
-              href="https://wa.me/5491169695436"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn px-8 py-4 bg-white text-canvas hover:bg-brand-moss hover:text-canvas rounded-md font-bold text-base transition-all flex items-center justify-center gap-3 w-full sm:w-auto group shadow-card"
+            <Link
+              href="#proyectos"
+              className="btn btn-outline w-full sm:w-auto text-base px-8 py-3.5"
             >
-              <Building2 className="w-5 h-5" />
-              <span>Empresa</span>
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </a>
-
-            <a
-              href="https://wa.me/5491165020777"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn px-8 py-4 glass text-white hover:border-brand-moss/50 rounded-md font-bold text-base transition-all flex items-center justify-center gap-3 w-full sm:w-auto group shadow-card"
-            >
-              <Factory className="w-5 h-5" />
-              <span>Pyme</span>
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </a>
+              Ver casos de éxito
+            </Link>
           </div>
 
-          {/* Featured Workspace Card */}
-          <div className="w-full max-w-5xl mx-auto mt-4 relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-brand-moss/20 to-brand-petrol/20 blur-xl opacity-40 rounded-lg pointer-events-none" />
-            <div className="relative glass rounded-lg border border-border-subtle p-3 sm:p-6 shadow-card overflow-hidden group">
-              <div className="w-full flex justify-center items-center rounded-md bg-canvas relative min-h-[320px] sm:min-h-[420px] overflow-hidden">
-                {/* Imagen mobile */}
-                <div className="block sm:hidden w-full h-full absolute inset-0">
-                  <Image
-                    src="/images/hero-featured-mobile.png"
-                    alt="Folkode Studio Mobile"
-                    fill
-                    className="object-cover opacity-90 transition-transform duration-700"
-                  />
-                </div>
-                {/* Imagen desktop/tablet */}
-                <div className="hidden sm:block w-full h-full absolute inset-0">
-                  <Image
-                    src="/images/hero-featured.jpg"
-                    alt="Folkode Studio"
-                    fill
-                    className="object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-transparent flex flex-col justify-end p-6 sm:p-10 text-left">
-                  <span className="text-brand-moss font-bold tracking-widest text-xs uppercase mb-2">
-                    Nuestro Espacio de Trabajo
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-bold text-white max-w-xl m-0">
-                    Donde las ideas se convierten en soluciones reales.
-                  </h3>
-                </div>
-              </div>
+          {/* Tira de confianza / pilares de trabajo */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-[var(--color-border-subtle)] w-full max-w-3xl text-left sm:text-center">
+            <div className="flex items-center sm:justify-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-[var(--color-brand-moss)] shrink-0" />
+              <span className="text-sm font-medium text-[var(--color-text-secondary)]">
+                100% Código a medida
+              </span>
+            </div>
+            <div className="flex items-center sm:justify-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-[var(--color-brand-moss)] shrink-0" />
+              <span className="text-sm font-medium text-[var(--color-text-secondary)]">
+                Metodología ágil sin burocracia
+              </span>
+            </div>
+            <div className="flex items-center sm:justify-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-[var(--color-brand-moss)] shrink-0" />
+              <span className="text-sm font-medium text-[var(--color-text-secondary)]">
+                Soporte y evolución continua
+              </span>
             </div>
           </div>
-        </motion.div>
+
+        </div>
       </div>
     </section>
   )
