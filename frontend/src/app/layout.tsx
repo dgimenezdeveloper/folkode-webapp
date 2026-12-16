@@ -1,25 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["600", "700", "800"],
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
   subsets: ["latin"],
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -93,7 +87,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d1117",
+  themeColor: "#060912",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -107,7 +101,7 @@ export default function RootLayout({
   return (
     <html lang="es" className="dark">
       <body
-        className={`${inter.variable} ${montserrat.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen mesh-gradient selection:bg-[#a3b18a] selection:text-black`}
+        className={`${montserrat.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen mesh-gradient selection:bg-[#a3b18a] selection:text-[#060912]`}
       >
         {children}
       </body>
