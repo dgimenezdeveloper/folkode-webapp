@@ -8,6 +8,8 @@ import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import { useSession } from 'next-auth/react'
 import { clientService } from '@/services/client.service'
 import { projectService } from '@/services/project.service'
+import { ApiErrorDetail } from '@/services/api'
+import { extractFormErrors } from '@/lib/form-errors'
 
 interface Client {
   id: string
@@ -38,7 +40,10 @@ const commonTechnologies = [
   'Docker', 'AWS', 'Vercel', 'Netlify', 'Firebase'
 ]
 
+
+
 export default function NewProjectPage() {
+  const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([])
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [clients, setClients] = useState<Client[]>([])
@@ -169,6 +174,7 @@ export default function NewProjectPage() {
     }
 
     setSubmitError(null)
+    setSubmitDetails([])
     setIsLoading(true)
 
     const data = {
@@ -202,16 +208,21 @@ export default function NewProjectPage() {
     }
 
     try {
-      const project = await projectService.createProject(data as unknown as Parameters<typeof projectService.createProject>[0], token)
+      const project = await projectService.createProject(
+        data as unknown as Parameters<typeof projectService.createProject>[0],
+        token
+      )
 
       router.push(`/admin/proyectos/${project.id}`)
     } catch (error) {
-
       console.error('Error creating project:', error)
+      const parsed = extractFormErrors(error, 'Error al crear el proyecto')
+      setSubmitError(parsed.message)
+      setSubmitDetails(parsed.details)
 
-      const message = error instanceof Error ? error.message : 'Error al crear el proyecto'
-
-      setSubmitError(message)
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...parsed.fieldErrors }))
+      }
 
       setTimeout(() => {
         submitErrorRef.current?.focus()
@@ -232,6 +243,7 @@ export default function NewProjectPage() {
 
   const validateField = (name: string, value: string) => {
     const newErrors = { ...errors }
+    
 
     switch (name) {
       case 'title':
@@ -274,6 +286,10 @@ export default function NewProjectPage() {
           delete newErrors[name]
         }
 
+        break
+
+      default:
+        delete newErrors[name]
         break
     }
 
@@ -813,18 +829,26 @@ export default function NewProjectPage() {
           </button>
         </div>
       </form>
-      {
-        submitError && (
-          <div
-            role="alert"
-            ref={submitErrorRef}
-            tabIndex={-1}
-            aria-live="assertive"
-            className="p-4 bg-red-500/10 border border-red-500 text-red-400 rounded-lg">
-            {submitError}
-          </div>
-        )
-      }
-    </section >
+      {submitError && (
+        <div
+          role="alert"
+          ref={submitErrorRef}
+          tabIndex={-1}
+          aria-live="assertive"
+          className="mt-4 p-4 bg-red-500/10 border border-red-500 text-red-300 rounded-lg"
+        >
+          <p className="font-medium !text-red-300 !mb-0">{submitError}</p>
+          {submitDetails.length > 0 && (
+            <ul className="mt-2 list-disc list-inside text-sm space-y-1">
+              {submitDetails.map((d, idx) => (
+                <li key={`${d.field}-${idx}`}>
+                  {d.field ? <strong>{d.field}: </strong> : null}
+                  {d.message}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}    </section >
   )
 }
