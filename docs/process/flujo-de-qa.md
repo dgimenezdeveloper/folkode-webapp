@@ -12,12 +12,18 @@ Al abrirlo (no en borrador) queda con `needs-qa` y la tarjeta pasa a **CODE REVI
 4. Que no se haya roto lo vecino.
 
 ## Dónde
-| Cambio | Dónde probar |
-|---|---|
-| Landing y páginas públicas | Preview de Vercel del PR, o en local |
-| Panel de administración, API o base de datos | En local, con backend y una base propia (el backend no está publicado) |
+El backend no está desplegado: un preview de Vercel solo permite probar el frontend.
 
-Los previews piden iniciar sesión en Vercel. Quien no tenga acceso prueba en local:
+| Qué se prueba | Dónde |
+|---|---|
+| Frontend que no necesita el backend (landing, estilos, responsividad, accesibilidad) | Preview de Vercel del PR |
+| Login, panel de administración, API o base de datos | En local, con backend y una base propia, siguiendo «Cómo se probó» del PR |
+
+Quien implementa escribe en el PR los pasos para probar en local: datos que hay que cargar, variables nuevas y recorrido.
+
+Los previews están protegidos. La primera vez, QA entra con su cuenta de Vercel al enlace del preview, pide acceso (*Request access*) y el dueño del proyecto lo aprueba. El plan Hobby admite un solo usuario externo. No se desactiva la protección.
+
+En local:
 
 ```bash
 git fetch origin && git checkout <rama-del-PR>
