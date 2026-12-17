@@ -1,246 +1,365 @@
-'use client'
+"use client";
 
-import { useState, useEffect, use } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { FiArrowLeft, FiSave, FiLoader, FiPlus, FiX, FiImage, FiAlignLeft } from 'react-icons/fi'
-import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
-import { useSession } from 'next-auth/react'
-import { clientService } from '@/services/client.service'
-import { projectService } from '@/services/project.service'
+import { useState, useEffect, use, useRef } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  FiArrowLeft,
+  FiSave,
+  FiLoader,
+  FiPlus,
+  FiX,
+  FiImage,
+  FiAlignLeft,
+} from "react-icons/fi";
+import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
+import { useSession } from "next-auth/react";
+import { clientService } from "@/services/client.service";
+import { projectService } from "@/services/project.service";
+import { ApiErrorDetail } from "@/services/api";
+import { extractFormErrors } from "@/lib/form-errors";
 
 interface Client {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 
 interface ProjectImage {
-  id?: string
-  url: string
-  alt?: string
-  order: number
+  id?: string;
+  url: string;
+  alt?: string;
+  order: number;
 }
 
 interface Project {
-  id: string
-  title: string
-  slug: string
-  description: string
-  shortDesc?: string | null
-  category: ProjectCategory
-  status: ProjectStatus
-  featured: boolean
-  demoUrl: string | null
-  liveUrl: string | null
-  githubUrl: string | null
-  clientId: string | null
-  technologies: string[]
-  images: ProjectImage[]
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  shortDesc?: string | null;
+  category: ProjectCategory;
+  status: ProjectStatus;
+  featured: boolean;
+  demoUrl: string | null;
+  liveUrl: string | null;
+  githubUrl: string | null;
+  clientId: string | null;
+  technologies: string[];
+  images: ProjectImage[];
   sections?: {
     id?: string;
     title: string;
     description: string;
     key?: string;
     images?: string;
-    order?: number
-  }[]
+    order?: number;
+  }[];
 }
 
 const categoryOptions: { value: ProjectCategory; label: string }[] = [
-  { value: ProjectCategory.ECOMMERCE, label: 'E-commerce' },
-  { value: ProjectCategory.LANDING_PAGE, label: 'Landing Page' },
-  { value: ProjectCategory.CORPORATIVO, label: 'Corporativo' },
-  { value: ProjectCategory.MULTIMEDIA, label: 'Multimedia' },
-  { value: ProjectCategory.WEB, label: 'Web' },
-  { value: ProjectCategory.SOFTWARE, label: 'Software' },
-]
+  { value: ProjectCategory.ECOMMERCE, label: "E-commerce" },
+  { value: ProjectCategory.LANDING_PAGE, label: "Landing Page" },
+  { value: ProjectCategory.CORPORATIVO, label: "Corporativo" },
+  { value: ProjectCategory.MULTIMEDIA, label: "Multimedia" },
+  { value: ProjectCategory.WEB, label: "Web" },
+  { value: ProjectCategory.SOFTWARE, label: "Software" },
+];
 
 const statusOptions: { value: ProjectStatus; label: string }[] = [
-  { value: ProjectStatus.IN_DEVELOPMENT, label: 'En desarrollo' },
-  { value: ProjectStatus.COMPLETED, label: 'Completado' },
-  { value: ProjectStatus.MAINTENANCE, label: 'Mantenimiento' },
-  { value: ProjectStatus.PAUSED, label: 'Pausado' },
-]
+  { value: ProjectStatus.IN_DEVELOPMENT, label: "En desarrollo" },
+  { value: ProjectStatus.COMPLETED, label: "Completado" },
+  { value: ProjectStatus.MAINTENANCE, label: "Mantenimiento" },
+  { value: ProjectStatus.PAUSED, label: "Pausado" },
+];
 
 const commonTechnologies = [
-  'React', 'Next.js', 'Vue.js', 'Angular', 'TypeScript', 'JavaScript',
-  'Node.js', 'Express', 'NestJS', 'Python', 'Django', 'FastAPI',
-  'PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Prisma',
-  'Tailwind CSS', 'Sass', 'Bootstrap', 'Material UI',
-  'Docker', 'AWS', 'Vercel', 'Netlify', 'Firebase'
-]
+  "React",
+  "Next.js",
+  "Vue.js",
+  "Angular",
+  "TypeScript",
+  "JavaScript",
+  "Node.js",
+  "Express",
+  "NestJS",
+  "Python",
+  "Django",
+  "FastAPI",
+  "PostgreSQL",
+  "MySQL",
+  "MongoDB",
+  "Redis",
+  "Prisma",
+  "Tailwind CSS",
+  "Sass",
+  "Bootstrap",
+  "Material UI",
+  "Docker",
+  "AWS",
+  "Vercel",
+  "Netlify",
+  "Firebase",
+];
 
-export default function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [isFetching, setIsFetching] = useState(true)
-  const [clients, setClients] = useState<Client[]>([])
-  const [project, setProject] = useState<Project | null>(null)
-  const [technologies, setTechnologies] = useState<string[]>([])
-  const [newTech, setNewTech] = useState('')
-  const [imageUrls, setImageUrls] = useState<string[]>([''])
-  const [sections, setSections] = useState<{ title: string, description: string, images: string[] }[]>([])
+export default function EditProjectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [project, setProject] = useState<Project | null>(null);
+  const [technologies, setTechnologies] = useState<string[]>([]);
+  const [newTech, setNewTech] = useState("");
+  const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [sections, setSections] = useState<
+    { title: string; description: string; images: string[] }[]
+  >([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([]);
+  const submitErrorRef = useRef<HTMLDivElement | null>(null);
 
-  const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const { data: session } = useSession();
+  const token = (session as { accessToken?: string })?.accessToken;
+
+  const clearFieldError = (field: string) => {
+    setErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   useEffect(() => {
-    if (!token) return
+    if (!token) return;
     Promise.all([
       clientService.getClients(token),
-      projectService.getProject(id, token)
-    ]).then(([clientsData, projectData]) => {
-      if (Array.isArray(clientsData)) setClients(clientsData)
-      setProject(projectData as unknown as Project)
+      projectService.getProject(id, token),
+    ])
+      .then(([clientsData, projectData]) => {
+        if (Array.isArray(clientsData)) setClients(clientsData);
+        setProject(projectData as unknown as Project);
 
-      const techParsed = typeof projectData.technologies === 'string'
-        ? JSON.parse(projectData.technologies)
-        : (projectData.technologies || [])
-      setTechnologies(techParsed)
+        const techParsed =
+          typeof projectData.technologies === "string"
+            ? JSON.parse(projectData.technologies)
+            : projectData.technologies || [];
+        setTechnologies(techParsed);
 
-      setImageUrls(projectData.images?.map((img: { url: string }) => img.url) || [''])
+        setImageUrls(
+          projectData.images?.map((img: { url: string }) => img.url) || [""],
+        );
 
-      if (projectData.sections && projectData.sections.length > 0) {
-        setSections(projectData.sections.map((sec: { title: string, description: string, images?: string | null }) => ({
-          title: sec.title,
-          description: sec.description,
-          images: sec.images ? JSON.parse(sec.images) : []
-        })))
-      } else {
-        // Estado vacío por defecto si no hay
-        setSections([{ title: '', description: '', images: [''] }])
-      }
-      setIsFetching(false)
-    }).catch(error => {
-      console.error('Error fetching data:', error)
-      setIsFetching(false)
-    })
-  }, [id, token])
+        if (projectData.sections && projectData.sections.length > 0) {
+          setSections(
+            projectData.sections.map(
+              (sec: {
+                title: string;
+                description: string;
+                images?: string | null;
+              }) => ({
+                title: sec.title,
+                description: sec.description,
+                images: sec.images ? JSON.parse(sec.images) : [],
+              }),
+            ),
+          );
+        } else {
+          // Estado vacío por defecto si no hay
+          setSections([{ title: "", description: "", images: [""] }]);
+        }
+        setIsFetching(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching data:", error);
+        setIsFetching(false);
+      });
+  }, [id, token]);
 
   // --- Manejo de Secciones ---
   const addSection = () => {
-    setSections([...sections, { title: '', description: '', images: [''] }])
-  }
+    setSections([...sections, { title: "", description: "", images: [""] }]);
+  };
 
   const removeSection = (index: number) => {
-    setSections(sections.filter((_, i) => i !== index))
-  }
+    setSections(sections.filter((_, i) => i !== index));
+    setErrors((prev) => {
+      const next = { ...prev };
+      Object.keys(next).forEach((k) => {
+        if (k.startsWith("sections.")) delete next[k];
+      });
+      return next;
+    });
+  };
 
-  const updateSection = (index: number, field: 'title' | 'description', value: string) => {
-    const newSections = [...sections]
-    newSections[index][field] = value
-    setSections(newSections)
-  }
+  const updateSection = (
+    index: number,
+    field: "title" | "description",
+    value: string,
+  ) => {
+    const newSections = [...sections];
+    newSections[index][field] = value;
+    setSections(newSections);
+    clearFieldError(`sections.${index}.${field}`);
+  };
 
   const addSectionImage = (sectionIndex: number) => {
-    const newSections = [...sections]
-    newSections[sectionIndex].images.push('')
-    setSections(newSections)
-  }
+    const newSections = [...sections];
+    newSections[sectionIndex].images.push("");
+    setSections(newSections);
+  };
 
   const removeSectionImage = (sectionIndex: number, imageIndex: number) => {
-    const newSections = [...sections]
-    newSections[sectionIndex].images.splice(imageIndex, 1)
-    setSections(newSections)
-  }
+    const newSections = [...sections];
+    newSections[sectionIndex].images.splice(imageIndex, 1);
+    setSections(newSections);
+  };
 
-  const updateSectionImage = (sectionIndex: number, imageIndex: number, value: string) => {
-    const newSections = [...sections]
-    newSections[sectionIndex].images[imageIndex] = value
-    setSections(newSections)
-  }
+  const updateSectionImage = (
+    sectionIndex: number,
+    imageIndex: number,
+    value: string,
+  ) => {
+    const newSections = [...sections];
+    newSections[sectionIndex].images[imageIndex] = value;
+    setSections(newSections);
+  };
 
   const addTechnology = (tech: string) => {
     if (tech && !technologies.includes(tech)) {
-      setTechnologies([...technologies, tech])
+      setTechnologies([...technologies, tech]);
+      clearFieldError("technologies");
     }
-    setNewTech('')
-  }
+    setNewTech("");
+  };
 
   const removeTechnology = (tech: string) => {
-    setTechnologies(technologies.filter(t => t !== tech))
-  }
+    setTechnologies(technologies.filter((t) => t !== tech));
+    clearFieldError("technologies");
+  };
 
   const addImageUrl = () => {
-    setImageUrls([...imageUrls, ''])
-  }
+    setImageUrls([...imageUrls, ""]);
+  };
 
   const updateImageUrl = (index: number, value: string) => {
-    const newUrls = [...imageUrls]
-    newUrls[index] = value
-    setImageUrls(newUrls)
-  }
+    const newUrls = [...imageUrls];
+    newUrls[index] = value;
+    setImageUrls(newUrls);
+    clearFieldError(`images.${index}.url`);
+  };
 
   const removeImageUrl = (index: number) => {
-    setImageUrls(imageUrls.filter((_, i) => i !== index))
-  }
+    setImageUrls(imageUrls.filter((_, i) => i !== index));
+    setErrors((prev) => {
+      const next = { ...prev };
+      Object.keys(next).forEach((k) => {
+        if (k.startsWith("images.")) delete next[k];
+      });
+      return next;
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    setIsLoading(true);
 
-    const formData = new FormData(e.currentTarget)
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      setSubmitError(null);
+      setSubmitDetails([]);
+      setErrors({});
+      setIsLoading(true);
+    };
+    const formData = new FormData(e.currentTarget);
 
     const data = {
-      title: formData.get('title') as string,
-      slug: formData.get('slug') as string,
-      description: formData.get('description') as string,
-      shortDesc: formData.get('shortDesc') as string || null,
-      category: formData.get('category') as ProjectCategory,
-      status: formData.get('status') as ProjectStatus,
-      featured: formData.get('featured') === 'on',
-      demoUrl: formData.get('demoUrl') as string || null,
-      liveUrl: formData.get('liveUrl') as string || null,
-      githubUrl: formData.get('githubUrl') as string || null,
-      clientId: formData.get('clientId') as string || null,
+      title: formData.get("title") as string,
+      slug: formData.get("slug") as string,
+      description: formData.get("description") as string,
+      shortDesc: (formData.get("shortDesc") as string) || null,
+      category: formData.get("category") as ProjectCategory,
+      status: formData.get("status") as ProjectStatus,
+      featured: formData.get("featured") === "on",
+      demoUrl: (formData.get("demoUrl") as string) || null,
+      liveUrl: (formData.get("liveUrl") as string) || null,
+      githubUrl: (formData.get("githubUrl") as string) || null,
+      clientId: (formData.get("clientId") as string) || null,
       technologies,
-      images: imageUrls.filter(url => url.trim() !== '').map((url, index) => ({
-        url,
-        alt: formData.get('title') as string,
-        order: index
-      })),
-      sections: sections.filter(sec => sec.title.trim() !== '').map((sec, index) => ({
-        title: sec.title,
-        description: sec.description,
-        order: index,
-        images: sec.images.filter(img => img.trim() !== '').join(',')
-      })).map(sec => ({
-        ...sec,
-        images: JSON.stringify(sec.images ? sec.images.split(',') : [])
-      }))
-    }
+      images: imageUrls
+        .filter((url) => url.trim() !== "")
+        .map((url, index) => ({
+          url,
+          alt: formData.get("title") as string,
+          order: index,
+        })),
+      sections: sections
+        .filter((sec) => sec.title.trim() !== "")
+        .map((sec, index) => ({
+          title: sec.title,
+          description: sec.description,
+          order: index,
+          images: sec.images.filter((img) => img.trim() !== "").join(","),
+        }))
+        .map((sec) => ({
+          ...sec,
+          images: JSON.stringify(sec.images ? sec.images.split(",") : []),
+        })),
+    };
 
     try {
-      await projectService.updateProject(id, data as unknown as Parameters<typeof projectService.updateProject>[1], token)
+      await projectService.updateProject(
+        id,
+        data as unknown as Parameters<typeof projectService.updateProject>[1],
+        token,
+      );
 
-      router.push(`/admin/proyectos/${id}`)
-      router.refresh()
+      router.push(`/admin/proyectos/${id}`);
+      router.refresh();
     } catch (error) {
-      console.error('Error updating project:', error)
-      alert(error instanceof Error ? error.message : 'Error al actualizar el proyecto')
+      console.error("Error updating project:", error);
+      const parsed = extractFormErrors(
+        error,
+        "Error al actualizar el proyecto",
+      );
+      setSubmitError(parsed.message);
+      setSubmitDetails(parsed.details);
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        setErrors(parsed.fieldErrors);
+      }
+      setTimeout(() => {
+        submitErrorRef.current?.focus();
+      }, 0);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <FiLoader className="w-8 h-8 animate-spin text-primary" />
       </div>
-    )
+    );
   }
 
   if (!project) {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Proyecto no encontrado</p>
-        <Link href="/admin/proyectos" className="text-primary hover:underline mt-2 inline-block">
+        <Link
+          href="/admin/proyectos"
+          className="text-primary hover:underline mt-2 inline-block"
+        >
           Volver a proyectos
         </Link>
       </div>
-    )
+    );
   }
 
   return (
@@ -261,10 +380,15 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Información básica</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Información básica
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="title"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Título del proyecto *
               </label>
               <input
@@ -277,7 +401,10 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
               />
             </div>
             <div>
-              <label htmlFor="slug" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="slug"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Slug (URL) *
               </label>
               <input
@@ -290,7 +417,10 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
               />
             </div>
             <div className="md:col-span-2">
-              <label htmlFor="shortDesc" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="shortDesc"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Descripción corta
               </label>
               <input
@@ -298,12 +428,15 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                 id="shortDesc"
                 name="shortDesc"
                 maxLength={160}
-                defaultValue={project.shortDesc || ''}
+                defaultValue={project.shortDesc || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
             </div>
             <div className="md:col-span-2">
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Descripción completa *
               </label>
               <textarea
@@ -320,10 +453,15 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
 
         {/* Category & Status */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Clasificación</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Clasificación
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="category"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Categoría *
               </label>
               <select
@@ -333,13 +471,18 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                 defaultValue={project.category}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
-                {categoryOptions.map(option => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                {categoryOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="status"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Estado *
               </label>
               <select
@@ -349,24 +492,31 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                 defaultValue={project.status}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
-                {statusOptions.map(option => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                {statusOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="clientId" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="clientId"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Cliente
               </label>
               <select
                 id="clientId"
                 name="clientId"
-                defaultValue={project.clientId || ''}
+                defaultValue={project.clientId || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
                 <option value="">Sin cliente asignado</option>
-                {clients.map(client => (
-                  <option key={client.id} value={client.id}>{client.name}</option>
+                {clients.map((client) => (
+                  <option key={client.id} value={client.id}>
+                    {client.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -378,7 +528,10 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                 defaultChecked={project.featured}
                 className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
               />
-              <label htmlFor="featured" className="ml-2 text-sm font-medium text-gray-700">
+              <label
+                htmlFor="featured"
+                className="ml-2 text-sm font-medium text-gray-700"
+              >
                 Proyecto destacado
               </label>
             </div>
@@ -390,38 +543,47 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Enlaces</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label htmlFor="liveUrl" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="liveUrl"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 URL del sitio
               </label>
               <input
                 type="url"
                 id="liveUrl"
                 name="liveUrl"
-                defaultValue={project.liveUrl || ''}
+                defaultValue={project.liveUrl || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
             </div>
             <div>
-              <label htmlFor="demoUrl" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="demoUrl"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 URL de demo
               </label>
               <input
                 type="url"
                 id="demoUrl"
                 name="demoUrl"
-                defaultValue={project.demoUrl || ''}
+                defaultValue={project.demoUrl || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
             </div>
             <div>
-              <label htmlFor="githubUrl" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="githubUrl"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 URL de GitHub
               </label>
               <input
                 type="url"
                 id="githubUrl"
                 name="githubUrl"
-                defaultValue={project.githubUrl || ''}
+                defaultValue={project.githubUrl || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
             </div>
@@ -430,11 +592,13 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
 
         {/* Technologies */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Tecnologías</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Tecnologías
+          </h2>
 
           {technologies.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-4">
-              {technologies.map(tech => (
+              {technologies.map((tech) => (
                 <span
                   key={tech}
                   className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm"
@@ -458,9 +622,9 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
               value={newTech}
               onChange={(e) => setNewTech(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  addTechnology(newTech)
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addTechnology(newTech);
                 }
               }}
               className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
@@ -476,16 +640,18 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {commonTechnologies.filter(t => !technologies.includes(t)).map(tech => (
-              <button
-                key={tech}
-                type="button"
-                onClick={() => addTechnology(tech)}
-                className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-gray-200 transition-colors"
-              >
-                + {tech}
-              </button>
-            ))}
+            {commonTechnologies
+              .filter((t) => !technologies.includes(t))
+              .map((tech) => (
+                <button
+                  key={tech}
+                  type="button"
+                  onClick={() => addTechnology(tech)}
+                  className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-gray-200 transition-colors"
+                >
+                  + {tech}
+                </button>
+              ))}
           </div>
         </div>
 
@@ -529,12 +695,20 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
 
         {/* Sections */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Secciones Detalladas</h2>
-          <p className="text-sm text-gray-500 mb-6">Agrega y edita casos de estudio, explicaciones técnicas o características específicas de tu proyecto.</p>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Secciones Detalladas
+          </h2>
+          <p className="text-sm text-gray-500 mb-6">
+            Agrega y edita casos de estudio, explicaciones técnicas o
+            características específicas de tu proyecto.
+          </p>
 
           <div className="space-y-8">
             {sections.map((section, sIndex) => (
-              <div key={sIndex} className="p-5 border border-gray-200 rounded-lg bg-gray-50 relative">
+              <div
+                key={sIndex}
+                className="p-5 border border-gray-200 rounded-lg bg-gray-50 relative"
+              >
                 {sections.length > 1 && (
                   <button
                     type="button"
@@ -558,7 +732,9 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                     <input
                       type="text"
                       value={section.title}
-                      onChange={(e) => updateSection(sIndex, 'title', e.target.value)}
+                      onChange={(e) =>
+                        updateSection(sIndex, "title", e.target.value)
+                      }
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors bg-white"
                       placeholder="Ej. El Desafío Principal"
                     />
@@ -570,7 +746,9 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                     <textarea
                       rows={3}
                       value={section.description}
-                      onChange={(e) => updateSection(sIndex, 'description', e.target.value)}
+                      onChange={(e) =>
+                        updateSection(sIndex, "description", e.target.value)
+                      }
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none bg-white"
                       placeholder="Explica este apartado del proyecto..."
                     />
@@ -587,7 +765,13 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                           <input
                             type="url"
                             value={url}
-                            onChange={(e) => updateSectionImage(sIndex, imgIndex, e.target.value)}
+                            onChange={(e) =>
+                              updateSectionImage(
+                                sIndex,
+                                imgIndex,
+                                e.target.value,
+                              )
+                            }
                             className="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary bg-white"
                             placeholder="Link de imagen"
                           />
@@ -605,7 +789,8 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
                         onClick={() => addSectionImage(sIndex)}
                         className="text-sm font-medium text-primary hover:text-primary-600 transition-colors flex items-center gap-1"
                       >
-                        <FiPlus className="w-4 h-4" /> Agregar imagen a la sección
+                        <FiPlus className="w-4 h-4" /> Agregar imagen a la
+                        sección
                       </button>
                     </div>
                   </div>
@@ -652,5 +837,5 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
         </div>
       </form>
     </div>
-  )
+  );
 }
