@@ -8,6 +8,7 @@
 
 ### Fixed
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
+- Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 
 ### Added
 - Rama `develop`, reglas de rama, CODEOWNERS y CI con el check `Lint, Types & Build Check`.
