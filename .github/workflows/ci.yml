@@ -113,3 +113,7 @@ jobs:
         if: steps.cambios.outputs.codigo == 'true'
         working-directory: backend
         run: npm test
+
+      - name: Pruebas de los scripts del repo
+        if: steps.cambios.outputs.codigo == 'true'
+        run: for p in scripts/test/*.test.sh; do bash "$p" || exit 1; done
