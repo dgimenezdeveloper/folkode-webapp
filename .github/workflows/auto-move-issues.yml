@@ -7,30 +7,30 @@
 # pr-changes-to-inprogress y pr-merged-to-done).
 #
 # FLUJO
-#   (nueva) ──► Backlog ──asignar──► Ready ──crear rama──► In progress ──abrir PR──► In review
-#                  ▲                   │                        ▲                       │
-#                  └──desasignar───────┘                        └──cambios pedidos──────┤
-#                                                                  o PR cerrado sin merge│
-#                                                                                        ▼
-#                                                                     Done ◄──merge a main
-#   Diferencias con ignisec: no hay QA STAGING ni etiquetas de QA. Una aprobación no mueve la
-#   tarjeta (sigue en In review hasta el merge). Los cambios pedidos por alguien con permiso de
-#   escritura (OWNER, MEMBER o COLLABORATOR) la devuelven a In progress.
-#   Una issue asignada con bloqueos abiertos se queda en Backlog; cuando se cierra la última
-#   que la bloquea, pasa sola a Ready (evento issues:closed).
+#   BACKLOG ──asignar──► TO-DO ──crear rama──► IN PROGRESS ──abrir PR──► CODE REVIEW
+#      ▲                                            ▲                        │
+#      │ desasignar (sin asignados)                 │  cambios pedidos o     │ QA aprueba
+#      └────────────────────────────────────────────┤  PR cerrado sin merge  │
+#                                                   └────────────────────────┤
+#                                                                            ▼
+#                                        DONE ◄──merge a develop──── QA STAGING
+#   Etiquetas del PR: needs-qa al abrirlo, qa-approved si aprueba QA, qa-rejected si piden cambios.
+#   Una issue asignada con bloqueos abiertos se queda en BACKLOG; cuando se cierra la última
+#   que la bloquea, pasa sola a TO-DO (evento issues:closed).
 #
 # CONFIGURACIÓN (Settings → Secrets and variables → Actions)
-#   Secret  GH_PROJECT_TOKEN    PAT classic con scopes project y public_repo
+#   Secret  GH_PROJECT_TOKEN    PAT classic con el scope project solamente (el repo es público)
 #   Var     PROJECT_OWNER       dgimenezdeveloper   (usuario u organización dueña del tablero)
 #   Var     PROJECT_NUMBER      9
-#   Var     MAINTAINERS         dgimenezdeveloper   (separados por coma; exentos del guardia de
+#   Var     QA_GITHUB_USERS     agustin-ovejero,dgimenezdeveloper  (separados por coma)
+#   Var     MAINTAINERS         dgimenezdeveloper,FolkodeGroup  (separados por coma; exentos del guardia de
 #                                                     ramas y pueden crear ramas para issues ajenas)
 #   Var     BRANCH_GUARD        avisar | borrar     (vacío = avisar). Con "borrar", una rama que no
 #                                                     sigue N-titulo o no la crea el asignado se borra.
 #
 # IMPORTANTE: los eventos issues, schedule y workflow_dispatch ejecutan la versión de este archivo
-# que está en main; create usa la de la rama creada y pull_request / pull_request_review, la del
-# PR (su merge con main). Un cambio a este archivo rige en los eventos de issues después del merge.
+# que está en la rama por defecto (develop); create usa la de la rama creada y pull_request / pull_request_review, la del
+# PR (su merge con develop). Un cambio a este archivo rige en los eventos de issues después del merge.
 #
 # POR QUÉ pull_request Y NO pull_request_target: GitHub restringe por defecto pull_request_target
 # en repositorios públicos (startup_failure al mergear #250 y #211, 14/12/2026). Con pull_request
@@ -38,11 +38,11 @@
 # se saltean con un if, así nunca corren con GH_PROJECT_TOKEN.
 #
 # BARRIDO DE CONCILIACIÓN: GitHub no ejecuta pull_request_review si el PR tiene conflictos con
-# main, y a veces no dispara eventos. El barrido corre solo (schedule, días hábiles a las 9, 12,
+# develop, y a veces no dispara eventos. El barrido corre solo (schedule, días hábiles a las 9, 12,
 # 15 y 18 de Argentina) y a mano con workflow_dispatch dejando vacío el número de issue:
-#   - PR abiertos (no borrador): la tarjeta queda en In progress si la última decisión posterior
-#     al último pedido de revisión fue "cambios pedidos", y en In review en otro caso.
-#   - Issues cerradas por un PR mergeado en los últimos 14 días que no quedaron en Done.
+#   - PR abiertos (no borrador): la tarjeta queda en IN PROGRESS si la última decisión posterior
+#     al último pedido de revisión fue "cambios pedidos", en QA STAGING si aprobó QA y en CODE REVIEW en otro caso.
+#   - Issues cerradas por un PR mergeado en los últimos 14 días que no quedaron en DONE.
 #
 # ERRORES: cada paso corre con "set +e"; los errores se juntan y la corrida termina en rojo al
 # final si hubo alguno.
@@ -60,7 +60,7 @@ on:
   # pull_request (no pull_request_target, ver POR QUÉ arriba). No se hace checkout del código.
   pull_request:
     types: [opened, reopened, ready_for_review, review_requested, closed]
-    branches: [main]
+    branches: [develop]
   pull_request_review:
     types: [submitted]
   # Hora en UTC: 12, 15, 18 y 21 son las 9, 12, 15 y 18 de Argentina.
@@ -76,7 +76,7 @@ on:
         description: "Estado destino (se ignora en el barrido)"
         required: true
         type: choice
-        options: ["Backlog", "Ready", "In progress", "In review", "Done"]
+        options: ["BACKLOG", "TO-DO", "IN PROGRESS", "CODE REVIEW", "QA STAGING", "DONE"]
       dry_run:
         description: "true = solo muestra qué haría"
         required: false
@@ -107,15 +107,19 @@ jobs:
       (github.event_name == 'issues' && (github.event.action == 'opened' ||
         github.event.action == 'assigned' || github.event.action == 'closed' ||
         (github.event.action == 'unassigned' && toJSON(github.event.issue.assignees) == '[]'))) ||
-      (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref != 'main') ||
+      (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref != 'main' &&
+        github.event.ref != 'develop') ||
       (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         (github.event.action == 'closed' || github.event.action == 'review_requested' ||
           !github.event.pull_request.draft)) ||
       (github.event_name == 'pull_request_review' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.review.state == 'changes_requested' &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association))
+        github.event.pull_request.base.ref == 'develop' &&
+        ((github.event.review.state == 'changes_requested' &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
+         (github.event.review.state == 'approved' &&
+          contains(format(',{0},', vars.QA_GITHUB_USERS), format(',{0},', github.event.review.user.login)))))
     steps:
       # Acepta ramas N-titulo en minúsculas (se admiten tildes y ñ), creadas por el asignado o un
       # mantenedor. Si no cumple: con BRANCH_GUARD=borrar la borra; si no, solo avisa en la issue.
@@ -164,10 +168,10 @@ jobs:
 
           if [ ${#reasons[@]} -eq 0 ]; then
             echo "✅ Rama '$BRANCH' válida (issue #$num)."
-            behind=$(gh api "repos/$REPO/compare/main...$BRANCH" --jq '.behind_by' 2>/dev/null || echo "?")
+            behind=$(gh api "repos/$REPO/compare/develop...$BRANCH" --jq '.behind_by' 2>/dev/null || echo "?")
             if [ "$behind" != "0" ]; then
-              gh issue comment "$num" --repo "$REPO" --body "ℹ️ La rama \`$BRANCH\` no sale del último commit de \`main\` (le faltan $behind commits). Antes de abrir el PR traé lo nuevo con \`git fetch origin && git merge origin/main\`." >/dev/null 2>&1 || true
-              echo "::notice::Rama '$BRANCH' desactualizada respecto de main (behind_by=$behind). Solo aviso."
+              gh issue comment "$num" --repo "$REPO" --body "ℹ️ La rama \`$BRANCH\` no sale del último commit de \`develop\` (le faltan $behind commits). Antes de abrir el PR traé lo nuevo con \`git fetch origin && git merge origin/develop\`." >/dev/null 2>&1 || true
+              echo "::notice::Rama '$BRANCH' desactualizada respecto de develop (behind_by=$behind). Solo aviso."
             fi
             exit 0
           fi
@@ -176,7 +180,7 @@ jobs:
           if [ "${BRANCH_GUARD:-avisar}" = "borrar" ]; then
             msg="La rama \`$BRANCH\` creada por @$ACTOR fue **eliminada** por el guardia de ramas:"
             for r in "${reasons[@]}"; do msg="$msg"$'\n'"- $r"; done
-            msg="$msg"$'\n\n'"Creala de nuevo desde la issue con **Create a branch** (base \`main\`)."
+            msg="$msg"$'\n\n'"Creala de nuevo desde la issue con **Create a branch** (base \`develop\`)."
             gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" >/dev/null \
               && echo "Rama '$BRANCH' eliminada." && echo "borrada=true" >> "$GITHUB_OUTPUT"
           else
@@ -196,6 +200,8 @@ jobs:
           PROJECT_OWNER: ${{ vars.PROJECT_OWNER }}
           PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
           MAINTAINERS: ${{ vars.MAINTAINERS }}
+          QA_USERS: ${{ vars.QA_GITHUB_USERS }}
+          PR_REJECTED: ${{ contains(github.event.pull_request.labels.*.name, 'qa-rejected') }}
           EVENT_NAME: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -329,6 +335,19 @@ jobs:
             fi
           }
 
+          pr_labels() {  # pr_labels <pr> <agregar> <quitar>
+            [ "$DRY_RUN" = "true" ] && { echo "[DRY RUN] PR #$1: +$2 -$3"; return 0; }
+            for l in needs-qa qa-approved qa-rejected; do
+              GH_TOKEN="$BOT_TOKEN" gh label create "$l" --color "fbca04" --repo "$REPO" >/dev/null 2>&1 || true
+            done
+            local salida
+            if salida=$(GH_TOKEN="$BOT_TOKEN" gh pr edit "$1" --add-label "$2" --remove-label "$3" --repo "$REPO" 2>&1); then
+              echo "PR #$1: +$2 -$3"
+            else
+              err "No pude cambiar las etiquetas del PR #$1 (+$2 -$3): $salida"
+            fi
+          }
+
           # pr_issues <pr> <rama>: issues vinculadas al PR (Closes #N) o, si no hay, el número al inicio de la rama
           pr_issues() {
             local n
@@ -355,6 +374,7 @@ jobs:
                     | "\(.submitted_at) \(.user.login) \(.state | ascii_downcase)"' 2>/dev/null \
               | sort | while read -r at login state; do
                   [ -n "$since" ] && [[ ! "$at" > "$since" ]] && continue
+                  [ "$state" = "approved" ] && ! in_list "$login" "${QA_USERS:-}" && continue
                   echo "$login $state"
                 done | tail -1
           }
@@ -363,7 +383,7 @@ jobs:
           sweep() {
             local prs pr decision branch n mergeados desde num rama
             prs=$(gh pr list --repo "$REPO" --state open --limit 100 --json number,isDraft,baseRefName \
-              --jq '.[] | select((.isDraft | not) and .baseRefName == "main") | .number')
+              --jq '.[] | select((.isDraft | not) and .baseRefName == "develop") | .number')
             if [ $? -ne 0 ]; then
               err "No pude listar los PR abiertos."
             elif [ -z "$prs" ]; then
@@ -372,29 +392,38 @@ jobs:
             for pr in $prs; do
               branch=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.ref' 2>/dev/null)
               decision=$(last_decision "$pr")
-              if [ "${decision#* }" = "changes_requested" ]; then
-                echo "PR #$pr: cambios pedidos por @${decision% *} sin nuevo pedido de revisión."
-                for n in $(pr_issues "$pr" "$branch"); do
-                  move_issue "$n" "In progress" "In review"
-                done
-              else
-                echo "PR #$pr: espera revisión o está aprobado (${decision:-sin decisión})."
-                for n in $(pr_issues "$pr" "$branch"); do
-                  move_issue "$n" "In review" "Backlog|Ready|In progress|\(sin estado\)"
-                done
-              fi
+              case "${decision#* }" in
+                changes_requested)
+                  echo "PR #$pr: cambios pedidos por @${decision% *} sin nuevo pedido de revisión."
+                  pr_labels "$pr" "qa-rejected" "needs-qa,qa-approved"
+                  for n in $(pr_issues "$pr" "$branch"); do
+                    move_issue "$n" "IN PROGRESS" "CODE REVIEW|QA STAGING"
+                  done ;;
+                approved)
+                  echo "PR #$pr: aprobado por QA (@${decision% *})."
+                  pr_labels "$pr" "qa-approved" "needs-qa,qa-rejected"
+                  for n in $(pr_issues "$pr" "$branch"); do
+                    move_issue "$n" "QA STAGING" "!DONE"
+                  done ;;
+                *)
+                  echo "PR #$pr: espera revisión."
+                  pr_labels "$pr" "needs-qa" "qa-rejected,qa-approved"
+                  for n in $(pr_issues "$pr" "$branch"); do
+                    move_issue "$n" "CODE REVIEW" "BACKLOG|TO-DO|IN PROGRESS|\(sin estado\)"
+                  done ;;
+              esac
             done
 
             desde=$(date -u -d '14 days ago' +%Y-%m-%d)
             mergeados=$(gh pr list --repo "$REPO" --state merged --search "merged:>=$desde" --limit 100 \
               --json number,headRefName,baseRefName \
-              --jq '.[] | select(.baseRefName == "main") | "\(.number) \(.headRefName)"')
+              --jq '.[] | select(.baseRefName == "develop") | "\(.number) \(.headRefName)"')
             [ $? -ne 0 ] && { err "No pude listar los PR mergeados."; return 1; }
             while read -r num rama; do
               [ -z "$num" ] && continue
               for n in $(pr_issues "$num" "$rama"); do
                 if [ "$(gh api "repos/$REPO/issues/$n" --jq '.state' 2>/dev/null)" = "closed" ]; then
-                  move_issue "$n" "Done"
+                  move_issue "$n" "DONE"
                 fi
               done
             done <<< "$mergeados"
@@ -407,25 +436,25 @@ jobs:
 
           case "$EVENT_NAME:${ACTION:-}" in
 
-            # Issue nueva: al tablero en Backlog (no pisa un estado que ya tenga)
+            # Issue nueva: al tablero en BACKLOG (no pisa un estado que ya tenga)
             issues:opened)
-              move_issue "$ISSUE_NUMBER" "Backlog" "\(sin estado\)"
+              move_issue "$ISSUE_NUMBER" "BACKLOG" "\(sin estado\)"
               ;;
 
-            # Backlog -> Ready al asignar (salvo que tenga bloqueos abiertos)
+            # BACKLOG -> TO-DO al asignar (salvo que tenga bloqueos abiertos)
             issues:assigned)
               blocked=$(gh api "repos/$REPO/issues/$ISSUE_NUMBER/dependencies/blocked_by" \
                 --jq '[.[] | select(.state == "open")] | length' 2>/dev/null || echo 0)
               if [ "${blocked:-0}" -gt 0 ]; then
-                echo "#$ISSUE_NUMBER tiene $blocked bloqueo(s) abierto(s): se queda en Backlog."
-                move_issue "$ISSUE_NUMBER" "Backlog" "\(sin estado\)"
-                say issue "$ISSUE_NUMBER" "Esta issue está bloqueada por $blocked issue(s) abiertas y se queda en **Backlog**. Pasa sola a **Ready** cuando se cierre la última que la bloquea."
+                echo "#$ISSUE_NUMBER tiene $blocked bloqueo(s) abierto(s): se queda en BACKLOG."
+                move_issue "$ISSUE_NUMBER" "BACKLOG" "\(sin estado\)"
+                say issue "$ISSUE_NUMBER" "Esta issue está bloqueada por $blocked issue(s) abiertas y se queda en **BACKLOG**. Pasa sola a **TO-DO** cuando se cierre la última que la bloquea."
               else
-                move_issue "$ISSUE_NUMBER" "Ready" "Backlog|\(sin estado\)"
+                move_issue "$ISSUE_NUMBER" "TO-DO" "BACKLOG|\(sin estado\)"
               fi
               ;;
 
-            # Al cerrarse una issue, las que bloqueaba pasan de Backlog a Ready si tienen responsable
+            # Al cerrarse una issue, las que bloqueaba pasan de BACKLOG a TO-DO si tienen responsable
             # y ya no les queda ningún bloqueo abierto.
             issues:closed)
               deps=$(gh api "repos/$REPO/issues/$ISSUE_NUMBER/dependencies/blocking" \
@@ -434,30 +463,30 @@ jobs:
               for dep in $deps; do
                 asignados=$(gh api "repos/$REPO/issues/$dep" --jq '.assignees | length' 2>/dev/null || echo 0)
                 if [ "${asignados:-0}" -eq 0 ]; then
-                  echo "#$dep no tiene responsable: se queda en Backlog."; continue
+                  echo "#$dep no tiene responsable: se queda en BACKLOG."; continue
                 fi
                 abiertos=$(gh api "repos/$REPO/issues/$dep/dependencies/blocked_by" \
                   --jq '[.[] | select(.state == "open")] | length' 2>/dev/null || echo 1)
                 if [ "${abiertos:-1}" -gt 0 ]; then
                   echo "#$dep sigue con $abiertos bloqueo(s) abierto(s)."; continue
                 fi
-                salida=$(move_issue "$dep" "Ready" "Backlog|\(sin estado\)")
+                salida=$(move_issue "$dep" "TO-DO" "BACKLOG|\(sin estado\)")
                 echo "$salida"
                 # move_issue corrió en un subshell: su contador de errores no llega acá.
                 echo "$salida" | grep -q "::error::" && ERRORS=$((ERRORS + 1))
-                if echo "$salida" | grep -q -- "-> Ready"; then
-                  say issue "$dep" "Se cerró #$ISSUE_NUMBER y esta issue ya no tiene bloqueos abiertos: pasa a **Ready**."
+                if echo "$salida" | grep -q -- "-> TO-DO"; then
+                  say issue "$dep" "Se cerró #$ISSUE_NUMBER y esta issue ya no tiene bloqueos abiertos: pasa a **TO-DO**."
                 fi
               done
               ;;
 
-            # Ready -> Backlog si se queda sin asignados
+            # TO-DO -> BACKLOG si se queda sin asignados
             issues:unassigned)
               count=$(echo "$ASSIGNEES_JSON" | jq 'length')
-              [ "$count" -eq 0 ] && move_issue "$ISSUE_NUMBER" "Backlog" "Ready"
+              [ "$count" -eq 0 ] && move_issue "$ISSUE_NUMBER" "BACKLOG" "TO-DO"
               ;;
 
-            # Ready -> In progress al crear la rama desde la issue (nombre N-titulo)
+            # TO-DO -> IN PROGRESS al crear la rama desde la issue (nombre N-titulo)
             create:*)
               [ "$REF_TYPE" != "branch" ] && { echo "No es una rama. Omito."; exit 0; }
               num=$(echo "$BRANCH" | grep -oE '^[0-9]+' | head -1 || true)
@@ -473,45 +502,58 @@ jobs:
                   exit 0
                 fi
               fi
-              move_issue "$num" "In progress" "Backlog|Ready|\(sin estado\)"
+              move_issue "$num" "IN PROGRESS" "BACKLOG|TO-DO|\(sin estado\)"
               ;;
 
-            # PR abierto o listo para revisar -> In review
+            # PR abierto o listo para revisar -> CODE REVIEW, con needs-qa
             pull_request:opened|pull_request:reopened|pull_request:ready_for_review)
               if [ "$PR_DRAFT" = "true" ]; then echo "PR en borrador: no se mueve."; exit 0; fi
+              pr_labels "$PR_NUMBER" "needs-qa" "qa-rejected,qa-approved"
               for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
-                move_issue "$n" "In review" "Backlog|Ready|In progress|\(sin estado\)"
+                move_issue "$n" "CODE REVIEW" "BACKLOG|TO-DO|IN PROGRESS|\(sin estado\)"
               done
               ;;
 
-            # Nuevo pedido de revisión tras las correcciones: In progress -> In review
+            # Nuevo pedido de revisión tras las correcciones: IN PROGRESS -> CODE REVIEW
             pull_request:review_requested)
               if [ "$PR_DRAFT" = "true" ]; then echo "PR en borrador: no se mueve."; exit 0; fi
+              [ "$PR_REJECTED" = "true" ] && pr_labels "$PR_NUMBER" "needs-qa" "qa-rejected"
               for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
-                move_issue "$n" "In review" "In progress|Ready|Backlog|\(sin estado\)"
+                move_issue "$n" "CODE REVIEW" "IN PROGRESS|TO-DO|BACKLOG|\(sin estado\)"
               done
               ;;
 
-            # Cambios pedidos por alguien con permiso de escritura: In review -> In progress
+            # Aprobación de QA -> QA STAGING. Cambios pedidos -> IN PROGRESS
             pull_request_review:submitted)
-              if [ "${REVIEW_STATE,,}" != "changes_requested" ]; then echo "Revisión '$REVIEW_STATE' sin acción."; exit 0; fi
-              for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
-                move_issue "$n" "In progress" "In review"
-              done
-              say pr "$PR_NUMBER" "@$REVIEWER pidió cambios. La tarjeta vuelve a **In progress**. Aplicá las correcciones en esta rama y volvé a pedir revisión (Re-request review)."
+              case "${REVIEW_STATE,,}" in
+                approved)
+                  in_list "$REVIEWER" "${QA_USERS:-}" || { echo "Aprobación de alguien que no es QA: no mueve la tarjeta."; exit 0; }
+                  pr_labels "$PR_NUMBER" "qa-approved" "needs-qa,qa-rejected"
+                  for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                    move_issue "$n" "QA STAGING" "!DONE"
+                  done
+                  say pr "$PR_NUMBER" "QA aprobó este PR (@$REVIEWER). Queda en **QA STAGING** hasta el merge a \`develop\`." ;;
+                changes_requested)
+                  pr_labels "$PR_NUMBER" "qa-rejected" "needs-qa,qa-approved"
+                  for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
+                    move_issue "$n" "IN PROGRESS" "CODE REVIEW|QA STAGING"
+                  done
+                  say pr "$PR_NUMBER" "@$REVIEWER pidió cambios. La tarjeta vuelve a **IN PROGRESS**. Aplicá las correcciones en esta rama y volvé a pedir revisión (Re-request review)." ;;
+                *) echo "Revisión '$REVIEW_STATE' sin acción." ;;
+              esac
               ;;
 
-            # PR cerrado: mergeado -> Done (desde cualquier columna); sin merge -> In progress
+            # PR cerrado: mergeado -> DONE (desde cualquier columna); sin merge -> IN PROGRESS
             pull_request:closed)
               if [ "$PR_MERGED" = "true" ]; then
                 for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
-                  move_issue "$n" "Done"
+                  move_issue "$n" "DONE"
                 done
               else
                 for n in $(pr_issues "$PR_NUMBER" "$PR_BRANCH"); do
-                  move_issue "$n" "In progress" "In review"
+                  move_issue "$n" "IN PROGRESS" "CODE REVIEW|QA STAGING"
                 done
-                say pr "$PR_NUMBER" "PR cerrado sin merge: la tarjeta vuelve a **In progress**."
+                say pr "$PR_NUMBER" "PR cerrado sin merge: la tarjeta vuelve a **IN PROGRESS**."
               fi
               ;;
 

@@ -29,7 +29,7 @@ npm run build
 npm test                           # jest + Testing Library (jsdom)
 ```
 
-CI (`.github/workflows/ci.yml`) corre en PRs a `main`: lint, build y test del frontend y test del backend.
+CI (`.github/workflows/ci.yml`) corre en PRs a `develop` y `main` (job `Lint, Types & Build Check`): lint, typecheck, build y test del frontend, migraciones y test del backend. Si solo cambió documentación, saltea los pasos.
 
 ## Convenciones de arquitectura
 
@@ -55,9 +55,10 @@ CI (`.github/workflows/ci.yml`) corre en PRs a `main`: lint, build y test del fr
 
 ## Flujo de trabajo
 
-- Tablero: **Folkode WebApp · Roadmap** (Projects v2 #9 de `dgimenezdeveloper`), con Status (Backlog → Ready → In progress → In review → Done), Priority (P0–P3), Size (XS–XL), Estimate (días) y Sprint (2 semanas).
-- Ramas con formato `<nro-issue>-<titulo>` en minúsculas desde `main`, creadas con **Create a branch** desde la issue por la persona asignada. Los PR usan `Closes #<nro>` para vincular la issue.
-- `.github/workflows/auto-move-issues.yml` (adaptado de ignisec-logistica) mueve el Status solo: issue abierta → Backlog, asignada → Ready (si no tiene bloqueos abiertos), desasignada → Backlog, rama creada → In progress, PR abierto o re-review → In review, cambios pedidos → In progress, PR mergeado → Done. Un barrido en días hábiles concilia lo que GitHub no disparó. Para correcciones manuales usar **Run workflow** (con `dry_run`), no mover tarjetas a mano.
-- Configuración: secret `GH_PROJECT_TOKEN` (PAT classic con scopes `project` y `public_repo`) y variables `PROJECT_OWNER`, `PROJECT_NUMBER`, `MAINTAINERS` y `BRANCH_GUARD` (`avisar` o `borrar`).
+- Tablero: **Folkode WebApp · Roadmap** (Projects v2 #9 de `dgimenezdeveloper`), con Status (BACKLOG → TO-DO → IN PROGRESS → CODE REVIEW → QA STAGING → DONE), Priority (P0–P3), Size (XS–XL), Estimate (días) y Sprint (2 semanas).
+- La rama base es `develop`; `main` se actualiza desde `develop` por PR.
+- Ramas con formato `<nro-issue>-<titulo>` en minúsculas desde `develop`, creadas con **Create a branch** desde la issue por la persona asignada. Los PR van a `develop` y usan `Closes #<nro>` para vincular la issue.
+- `.github/workflows/auto-move-issues.yml` (adaptado de ignisec-logistica) mueve el Status solo: issue abierta → BACKLOG, asignada → TO-DO (si no tiene bloqueos abiertos), desasignada → BACKLOG, rama creada → IN PROGRESS, PR abierto o re-review → CODE REVIEW (`needs-qa`), aprobación de QA → QA STAGING (`qa-approved`), cambios pedidos → IN PROGRESS (`qa-rejected`), PR mergeado a `develop` → DONE. Un barrido en días hábiles concilia lo que GitHub no disparó. Para correcciones manuales usar **Run workflow** (con `dry_run`), no mover tarjetas a mano.
+- Configuración: secret `GH_PROJECT_TOKEN` (PAT classic con scope `project`) y variables `PROJECT_OWNER`, `PROJECT_NUMBER`, `QA_GITHUB_USERS`, `MAINTAINERS` y `BRANCH_GUARD` (`avisar` o `borrar`).
 - Etiquetas: área (`Backend`, `Frontend`) + tipo (`seguridad`, `bug`, `funcionalidad`, `deuda técnica`, `diseño`, `accesibilidad`, `performance`, `testing`, `contenido`, `documentación`, `infra`). Milestones por fase (F1–F6, Mejoras P3).
 - No commitear `.env` ni editar lockfiles a mano.
