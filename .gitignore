@@ -88,6 +88,9 @@ lerna-debug.log*
 # ==================== TYPESCRIPT ====================
 next-env.d.ts
 
+# ==================== HERRAMIENTAS ====================
+repomix-output.xml
+
 # ==================== CLAUDE CODE ====================
 # Skills y configuración local de Claude Code (CLAUDE.md sí se versiona)
 .claude/*
