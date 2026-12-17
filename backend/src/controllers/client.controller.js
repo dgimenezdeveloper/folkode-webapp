@@ -29,7 +29,7 @@ export async function create(req, res) {
     const { name, email, phone, company, website, avatar, notes } = req.body;
 
     if (!name) {
-      return res.status(400).json({ error: 'El nombre es obligatorio' });
+      return res.status(400).json({ error: 'El nombre es requerido' });
     }
 
     const client = await clientService.create({
@@ -54,7 +54,7 @@ export async function update(req, res) {
     const { name, email, phone, company, website, avatar, notes } = req.body;
 
     if (!name) {
-      return res.status(400).json({ error: 'El nombre es obligatorio' });
+      return res.status(400).json({ error: 'El nombre es requerido' });
     }
 
     const updated = await clientService.update(req.params.id, {
