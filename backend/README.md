@@ -34,7 +34,7 @@
 ---
 
 ## Estructura
-- `prisma/` — Esquema y migraciones de base de datos
+- `prisma/` — Esquema y migraciones de base de datos (ver [docs/modelo-de-datos.md](../docs/modelo-de-datos.md))
 - `prisma.config.ts` — Configuración de Prisma
 - `seed.ts` — Script de seed de base de datos
 - `server.js` — Servidor Express (API REST)
