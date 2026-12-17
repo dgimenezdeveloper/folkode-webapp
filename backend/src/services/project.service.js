@@ -145,7 +145,7 @@ export async function create(data) {
               create: sections.map((sec, idx) => ({
                 key: sec.key || `sec_${idx}`,
                 title: sec.title,
-                description: sec.description,
+                description: sec.description ?? '',
                 order: sec.order || idx,
                 images: Array.isArray(sec.images)
                   ? JSON.stringify(sec.images)
@@ -228,7 +228,7 @@ export async function update(id, data) {
             create: sections.map((sec, idx) => ({
               key: sec.key || `sec_${idx}`,
               title: sec.title,
-              description: sec.description,
+              description: sec.description ?? '',
               order: sec.order || idx,
               images: Array.isArray(sec.images)
                 ? JSON.stringify(sec.images)
