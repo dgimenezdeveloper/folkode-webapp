@@ -13,7 +13,7 @@ export function list(search) {
 
   return prisma.client.findMany({
     where,
-    orderBy: { createdAt: 'desc' },
+    orderBy: { name: 'asc' },
     include: { projects: true, transactions: true },
   });
 }
