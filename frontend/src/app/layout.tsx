@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const montserrat = Montserrat({
+// Fuentes variables (subconjunto latin) servidas desde el repo: el build no depende de Google Fonts.
+// Origen: Fontsource 5.3.1, licencia SIL OFL 1.1 (ver fonts/OFL-*.txt).
+const montserrat = localFont({
+  src: [{ path: "./fonts/montserrat-latin-variable.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-montserrat",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["600", "700", "800"],
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const plusJakartaSans = localFont({
+  src: [{ path: "./fonts/plus-jakarta-sans-latin-variable.woff2", weight: "200 800", style: "normal" }],
   variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -43,9 +43,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark">
+    <html lang="es" className={`dark ${montserrat.variable} ${plusJakartaSans.variable}`}>
       <body
-        className={`${montserrat.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] selection:bg-[var(--color-brand-moss)] selection:text-[var(--color-text-inverse)]`}
+        className={`font-sans antialiased min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] selection:bg-[var(--color-brand-moss)] selection:text-[var(--color-text-inverse)]`}
       >
         {children}
       </body>
