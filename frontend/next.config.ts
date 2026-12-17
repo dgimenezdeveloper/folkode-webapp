@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+  // Genera .next/standalone para la imagen Docker (frontend/Dockerfile).
+  output: "standalone",
   images: {
     remotePatterns: [
       {
