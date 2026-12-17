@@ -3,13 +3,13 @@ import { AppError } from '../utils/AppError.js';
 
 export async function list(req, res, next) {
   try {
-    const page = Number.parseInt(req.query.page, 10) || 1;
-    const limit = Number.parseInt(req.query.limit, 10) || 10;
-    const status = req.query.status ? String(req.query.status) : undefined;
-    const search = req.query.search ? String(req.query.search) : undefined;
-    const category = req.query.category
-      ? String(req.query.category)
-      : undefined;
+    const {
+      page = 1,
+      limit = 10,
+      status,
+      search,
+      category,
+    } = req.validated;
 
     const result = await projectService.list({
       page,
@@ -45,7 +45,7 @@ export async function getById(req, res, next) {
 
 export async function create(req, res, next) {
   try {
-    const created = await projectService.create(req.body);
+    const created = await projectService.create(req.validated);
     return res.status(201).json(created);
   } catch (error) {
     if (error instanceof AppError) return next(error);
@@ -57,7 +57,7 @@ export async function create(req, res, next) {
 
 export async function update(req, res, next) {
   try {
-    const updated = await projectService.update(req.params.id, req.body);
+    const updated = await projectService.update(req.params.id, req.validated);
     return res.json(updated);
   } catch (error) {
     if (error instanceof AppError) return next(error);
