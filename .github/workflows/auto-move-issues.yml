@@ -28,9 +28,11 @@
 #   Var     BRANCH_GUARD        avisar | borrar     (vacío = avisar). Con "borrar", una rama que no
 #                                                     sigue N-titulo o no la crea el asignado se borra.
 #
-# IMPORTANTE: los eventos issues, schedule y workflow_dispatch ejecutan la versión de este archivo
-# que está en la rama por defecto (develop); create usa la de la rama creada y pull_request / pull_request_review, la del
-# PR (su merge con develop). Un cambio a este archivo rige en los eventos de issues después del merge.
+# IMPORTANTE: los eventos issues y schedule ejecutan la versión de este archivo que está en la rama por
+# defecto (develop); workflow_dispatch, la de la rama elegida en Run workflow; create, la de la rama creada,
+# y pull_request / pull_request_review, la del PR (su merge con develop). Un cambio a este archivo rige en
+# los eventos de issues y en el barrido programado después del merge; antes se puede probar con Run workflow
+# sobre la rama del PR y dry_run=true.
 #
 # POR QUÉ pull_request Y NO pull_request_target: GitHub restringe por defecto pull_request_target
 # en repositorios públicos (startup_failure al mergear #250 y #211, 14/12/2026). Con pull_request
