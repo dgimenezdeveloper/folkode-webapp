@@ -1,0 +1,21 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/typescript-node:22-bookworm
+    volumes:
+      - ..:/workspace:cached
+    command: sleep infinity
+    network_mode: service:db
+    environment:
+      DATABASE_URL: postgresql://postgres@localhost:5432/folkode_local
+      TEST_DATABASE_URL: postgresql://postgres@localhost:5432/folkode_test
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - ./crear-base-de-pruebas.sql:/docker-entrypoint-initdb.d/crear-base-de-pruebas.sql:ro
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: folkode_local
+      # Sin contraseña: la base es local, descartable y no se publica en la máquina anfitriona.
+      POSTGRES_HOST_AUTH_METHOD: trust
