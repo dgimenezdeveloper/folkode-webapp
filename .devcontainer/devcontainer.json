@@ -21,6 +21,6 @@
       ]
     }
   },
-  "postCreateCommand": "cd frontend && npm ci && cd ../backend && npm ci",
+  "postCreateCommand": "cd frontend && npm ci && cd ../backend && npm ci && npx -y playwright@1.66.0 install chromium",
   "remoteUser": "node"
 }

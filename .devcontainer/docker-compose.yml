@@ -1,8 +1,12 @@
 services:
   app:
-    image: mcr.microsoft.com/devcontainers/typescript-node:22-bookworm
+    build:
+      context: .
+      dockerfile: Dockerfile
     volumes:
       - ..:/workspace:cached
+      # Navegadores de Playwright: sobreviven a los rebuilds.
+      - playwright-browsers:/home/node/.cache/ms-playwright
     command: sleep infinity
     network_mode: service:db
     environment:
@@ -19,3 +23,6 @@ services:
       POSTGRES_DB: folkode_local
       # Sin contraseña: la base es local, descartable y no se publica en la máquina anfitriona.
       POSTGRES_HOST_AUTH_METHOD: trust
+
+volumes:
+  playwright-browsers:
