@@ -11,6 +11,7 @@ Formato, severidades y puntos a revisar: `docs/process/revision-de-prs.md` (leel
 `$ARGUMENTS` = número de PR y, opcional, `--solo-revisar`.
 
 ## Reglas
+- Playwright o navegador: solo dentro del devcontainer como `node`; si no está levantado, avisá. Los previews de Vercel se le piden al Tech Lead.
 - No publicás nada sin **una única confirmación** del Tech Lead. Nunca mergeás, cerrás, movés tarjetas, cambiás etiquetas ni usás «Request changes».
 - No empujás a `develop` ni `main`, ni usás `--force` o `--no-verify`. No tocás la copia de trabajo principal: usás el worktree permanente `.claude/worktrees/review`.
 - **PR de un fork:** solo lectura; no instales ni ejecutes nada.

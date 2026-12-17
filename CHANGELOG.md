@@ -9,3 +9,4 @@
 - Rama `develop`, reglas de rama, CODEOWNERS y CI con el check `Lint, Types & Build Check`.
 - Plantillas de PR e issues y guía de trabajo.
 - Verificación local (`scripts/verificar-cambios.sh`) y hook `pre-push` (#260).
+- Constitución del proyecto, documentos protegidos (#268) y devcontainer (#270).

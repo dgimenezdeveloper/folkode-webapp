@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Primero, los principios de [`docs/constitution.md`](docs/constitution.md). Los documentos protegidos están en [`docs/process/revision-de-prs.md`](docs/process/revision-de-prs.md).
+
 Reglas para personas y agentes de IA. La estructura y la arquitectura están en [`CLAUDE.md`](CLAUDE.md); el flujo de trabajo, en `CONTRIBUTING.md`.
 
 ## Comandos oficiales

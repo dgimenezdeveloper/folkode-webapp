@@ -59,10 +59,11 @@ CI="$(jq -r --arg n "$CHECK_CI" '[.statusCheckRollup[]? | select(.name == $n)] |
 
 # Un PR desde un fork trae código de alguien sin acceso: no se instala ni se ejecuta.
 FORK="$(timeout 30 gh pr view "$PR" --json isCrossRepository --jq 'if .isCrossRepository then "si" else "no" end' 2>/dev/null || echo "no verificado")"
+PROTEGIDOS="$(grep -E '^(AGENTS\.md|CLAUDE\.md|CONTRIBUTING\.md|docs/constitution\.md|docs/estado-del-proyecto\.md|docs/process/|\.github/|\.githooks/|scripts/|\.claude/commands/)' "$SALIDA/archivos.txt" | paste -sd ' ' -)"
 RE_REVISION=no
 [ "$(jq '.reviews | length' "$SALIDA/pr.json")" -gt 0 ] && RE_REVISION=si
 
-jq -r --arg ci "$CI" --arg issue "${ISSUE:-ninguna}" --arg fork "$FORK" --arg rr "$RE_REVISION" '
+jq -r --arg ci "$CI" --arg issue "${ISSUE:-ninguna}" --arg fork "$FORK" --arg dp "${PROTEGIDOS:-ninguno}" --arg rr "$RE_REVISION" '
   "PR #\(.number) · \(.title)",
   "autor: @\(.author.login) · \(.headRefName) → \(.baseRefName) · borrador: \(.isDraft) · abierto: \(.createdAt)",
   "head: \(.headRefOid)",
@@ -71,5 +72,6 @@ jq -r --arg ci "$CI" --arg issue "${ISSUE:-ninguna}" --arg fork "$FORK" --arg rr
   "decisión de revisión: \(.reviewDecision | if . == null or . == "" then "ninguna" else . end) · re-revisión: \($rr) · mergeable: \(.mergeable)",
   "archivos: \(.files | length) (+\([.files[].additions] | add // 0) −\([.files[].deletions] | add // 0)) · commits: \(.commits | length)",
   "CI sobre el head: \($ci)",
-  "viene de un fork: \($fork)"' "$SALIDA/pr.json"
+  "viene de un fork: \($fork)",
+  "documentos protegidos tocados: \($dp)"' "$SALIDA/pr.json"
 echo "archivos de trabajo: $SALIDA/{pr.json,diff.patch,archivos.txt,comentarios.md,issue.md}"
