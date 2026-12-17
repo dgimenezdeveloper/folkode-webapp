@@ -34,12 +34,12 @@ export async function create(req, res) {
 
     const client = await clientService.create({
       name,
-      email: email || null,
-      phone: phone || null,
-      company: company || null,
-      website: website || null,
-      avatar: avatar || null,
-      notes: notes || null,
+      email,
+      phone,
+      company,
+      website,
+      avatar,
+      notes,
     });
 
     return res.status(201).json(client);
@@ -59,12 +59,12 @@ export async function update(req, res) {
 
     const updated = await clientService.update(req.params.id, {
       name,
-      email: email || null,
-      phone: phone || null,
-      company: company || null,
-      website: website || null,
-      avatar: avatar || null,
-      notes: notes || null,
+      email,
+      phone,
+      company,
+      website,
+      avatar,
+      notes,
     });
 
     if (!updated) {
