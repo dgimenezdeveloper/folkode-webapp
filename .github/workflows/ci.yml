@@ -2,52 +2,114 @@ name: CI
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [develop, main]
+    # ready_for_review: un PR en borrador no corre; corre al marcarlo listo para revisar.
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-test-frontend:
+  validate:
+    # Este nombre es el check obligatorio de las reglas de rama: si cambia, hay que cambiar la regla.
+    name: Lint, Types & Build Check
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
+    timeout-minutes: 15
+
+    # Base descartable para comprobar que las migraciones aplican. No son credenciales reales.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: folkode_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d folkode_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/folkode_test
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Descargar el código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: 20
-      - name: Install dependencies
-        run: npm ci
-      - name: Crear archivo .env en backend
-        run: echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" > backend/.env
-        working-directory: ${{ github.workspace }}
-      - name: Install backend dependencies
-        run: npm ci
-        working-directory: backend
-      - name: Generate Prisma Client
+          fetch-depth: 0
+          persist-credentials: false
+
+      # No se usa paths-ignore: con un check obligatorio, un PR de solo documentación quedaría
+      # bloqueado esperando un check que nunca corre. El job corre igual y saltea los pasos.
+      - name: Ver si cambió algo además de documentación
+        id: cambios
+        env:
+          BASE: ${{ github.base_ref }}
         run: |
-          cd ../backend && npx prisma generate && cd ../frontend
-      - name: Lint
+          codigo=true
+          if [ -n "$BASE" ] && archivos=$(git diff --name-only "origin/$BASE...HEAD"); then
+            if ! echo "$archivos" | grep -qvE '^(docs/|\.claude/)|\.md$'; then
+              codigo=false
+              echo "Solo cambió documentación: se saltean las verificaciones."
+            fi
+          fi
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+
+      - name: Configurar Node
+        if: steps.cambios.outputs.codigo == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Instalar dependencias del frontend
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint del frontend
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: frontend
         run: npm run lint
-      - name: Build
+
+      - name: Typecheck del frontend
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Build del frontend
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: frontend
         run: npm run build
-      - name: Test
+
+      - name: Pruebas del frontend
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: frontend
         run: npm test
 
-  build-and-test-backend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
+      - name: Instalar dependencias del backend
+        if: steps.cambios.outputs.codigo == 'true'
         working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install dependencies
         run: npm ci
-      - name: Build (placeholder)
-        run: echo "No build step configured"
-      - name: Test
+
+      - name: Aplicar migraciones
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: backend
+        run: npx prisma migrate deploy
+
+      - name: Pruebas del backend
+        if: steps.cambios.outputs.codigo == 'true'
+        working-directory: backend
         run: npm test

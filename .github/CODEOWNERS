@@ -1,0 +1,8 @@
+# Dueños del repositorio. En cada archivo vale la ÚLTIMA regla que coincide.
+*                   @dgimenezdeveloper @FolkodeGroup
+
+# QA: pruebas y documentos de proceso (alcanza con la aprobación de uno de los tres).
+/tests/             @agustin-ovejero @dgimenezdeveloper @FolkodeGroup
+**/__tests__/       @agustin-ovejero @dgimenezdeveloper @FolkodeGroup
+*.test.*            @agustin-ovejero @dgimenezdeveloper @FolkodeGroup
+/docs/process/      @agustin-ovejero @dgimenezdeveloper @FolkodeGroup
