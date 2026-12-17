@@ -118,6 +118,7 @@ export default function NewProjectPage() {
   const addTechnology = (tech: string) => {
     if (tech && !technologies.includes(tech)) {
       setTechnologies([...technologies, tech]);
+      clearFieldError("technologies");
     }
     setNewTech("");
     setActiveTechIndex(-1);
@@ -125,8 +126,8 @@ export default function NewProjectPage() {
 
   const removeTechnology = (tech: string) => {
     setTechnologies(technologies.filter((t) => t !== tech));
+    clearFieldError("technologies");
   };
-
   const addImageUrl = () => {
     setImageUrls([...imageUrls, ""]);
   };
@@ -304,60 +305,62 @@ export default function NewProjectPage() {
       .replace(/(^-|-$)/g, "");
   };
 
+  // En validateField: usar updater funcional
   const validateField = (name: string, value: string) => {
-    const newErrors = { ...errors };
+    setErrors((prev) => {
+      const newErrors = { ...prev };
 
-    switch (name) {
-      case "title":
-        if (!value.trim()) newErrors.title = "El título es obligatorio";
-        else delete newErrors.title;
-        break;
+      switch (name) {
+        case "title":
+          if (!value.trim()) newErrors.title = "El título es obligatorio";
+          else delete newErrors.title;
+          break;
 
-      case "slug":
-        if (!value.trim()) {
-          newErrors.slug = "El slug es obligatorio";
-        } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
-          newErrors.slug =
-            "El slug solo puede contener letras minúsculas, números y guiones";
-        } else {
-          delete newErrors.slug;
-        }
-        break;
+        case "slug":
+          if (!value.trim()) {
+            newErrors.slug = "El slug es obligatorio";
+          } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
+            newErrors.slug =
+              "El slug solo puede contener letras minúsculas, números y guiones";
+          } else {
+            delete newErrors.slug;
+          }
+          break;
 
-      case "description":
-        if (!value.trim())
-          newErrors.description = "La descripción es obligatoria";
-        else delete newErrors.description;
-        break;
+        case "description":
+          if (!value.trim())
+            newErrors.description = "La descripción es obligatoria";
+          else delete newErrors.description;
+          break;
 
-      case "category":
-        if (!value) newErrors.category = "Debes seleccionar una categoría";
-        else delete newErrors.category;
-        break;
+        case "category":
+          if (!value) newErrors.category = "Debes seleccionar una categoría";
+          else delete newErrors.category;
+          break;
 
-      case "status":
-        if (!value) newErrors.status = "Debes seleccionar un estado";
-        else delete newErrors.status;
-        break;
+        case "status":
+          if (!value) newErrors.status = "Debes seleccionar un estado";
+          else delete newErrors.status;
+          break;
 
-      case "liveUrl":
-      case "demoUrl":
-      case "githubUrl":
-        if (value && !/^https?:\/\/.+\..+/.test(value)) {
-          newErrors[name] = "Debe ser una URL válida";
-        } else {
+        case "liveUrl":
+        case "demoUrl":
+        case "githubUrl":
+          if (value && !/^https?:\/\/.+\..+/.test(value)) {
+            newErrors[name] = "Debe ser una URL válida";
+          } else {
+            delete newErrors[name];
+          }
+          break;
+
+        default:
           delete newErrors[name];
-        }
-        break;
+          break;
+      }
 
-      default:
-        delete newErrors[name];
-        break;
-    }
-
-    setErrors(newErrors);
+      return newErrors;
+    });
   };
-
   // Cerrar dropdown de tecnologías al hacer click fuera
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -461,7 +464,9 @@ export default function NewProjectPage() {
                       "slug",
                     ) as HTMLInputElement;
                     if (slugInput && !slugInput.dataset.modified) {
-                      slugInput.value = generateSlug(e.target.value);
+                      const generated = generateSlug(e.target.value);
+                      slugInput.value = generated;
+                      if (generated) clearFieldError("slug");
                     }
                   }}
                 />
@@ -684,6 +689,7 @@ export default function NewProjectPage() {
                   type="checkbox"
                   id="featured"
                   name="featured"
+                  onChange={() => clearFieldError("featured")}
                   className="w-5 h-5 text-primary border-gray-300 rounded focus:ring-primary"
                 />
                 <label
