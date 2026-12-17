@@ -12,8 +12,14 @@ const prisma = new PrismaClient({ adapter })
 async function main() {
   console.log('🌱 Starting database seed...')
 
+  // La contraseña del admin nunca va en el código: se lee del entorno
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD
+  if (!adminPassword) {
+    throw new Error('Falta SEED_ADMIN_PASSWORD: definila en backend/.env antes de correr el seed.')
+  }
+
   // Create admin user
-  const hashedPassword = await bcrypt.hash('admin123', 10)
+  const hashedPassword = await bcrypt.hash(adminPassword, 10)
   
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@folkode.com.ar' },
@@ -256,7 +262,7 @@ async function main() {
   console.log('')
   console.log('📧 Admin login credentials:')
   console.log('   Email: admin@folkode.com.ar')
-  console.log('   Password: admin123')
+  console.log('   Password: la que definiste en SEED_ADMIN_PASSWORD')
   console.log('')
 }
 
