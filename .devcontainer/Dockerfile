@@ -7,5 +7,6 @@ ARG PLAYWRIGHT_VERSION=1.66.0
 RUN npx -y "playwright@${PLAYWRIGHT_VERSION}" install-deps chromium \
   && rm -rf /var/lib/apt/lists/* /root/.npm
 
-# El volumen de navegadores hereda este dueño al montarse por primera vez.
-RUN mkdir -p /home/node/.cache/ms-playwright && chown -R node:node /home/node/.cache
+# Los volúmenes (navegadores y sesión de gh) heredan este dueño al montarse por primera vez.
+RUN mkdir -p /home/node/.cache/ms-playwright /home/node/.config/gh \
+  && chown -R node:node /home/node/.cache /home/node/.config

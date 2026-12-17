@@ -7,6 +7,8 @@ services:
       - ..:/workspace:cached
       # Navegadores de Playwright: sobreviven a los rebuilds.
       - playwright-browsers:/home/node/.cache/ms-playwright
+      # Sesión de GitHub CLI: `gh auth login` una sola vez; el token queda en tu máquina.
+      - gh-config:/home/node/.config/gh
     command: sleep infinity
     network_mode: service:db
     environment:
@@ -26,3 +28,4 @@ services:
 
 volumes:
   playwright-browsers:
+  gh-config:
