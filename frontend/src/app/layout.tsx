@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
-import "@/app/globals.css";
+import "./globals.css";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
   display: "swap",
-  weight: ["500", "600", "700", "800"],
+  weight: ["600", "700", "800"],
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090d14",
+  themeColor: "#060912",
   width: "device-width",
   initialScale: 1,
 };
@@ -45,7 +45,7 @@ export default function RootLayout({
   return (
     <html lang="es" className="dark">
       <body
-        className={`${montserrat.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] selection:bg-[var(--color-brand-green)] selection:text-[var(--color-bg-base)]`}
+        className={`${montserrat.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] selection:bg-[var(--color-brand-moss)] selection:text-[var(--color-text-inverse)]`}
       >
         {children}
       </body>

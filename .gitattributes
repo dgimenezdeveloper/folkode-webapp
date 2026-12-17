@@ -1,0 +1,2 @@
+# Conserva las entradas de los dos lados cuando dos PR tocan el changelog
+CHANGELOG.md merge=union
