@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Frena antes de GitHub: push directo a develop o main, código sin entrada en CHANGELOG.md y
+# verificación en rojo. Se activa solo con `npm install` en frontend/ o backend/ (script "prepare").
+# Saltearlo entero (solo en casos justificados): git push --no-verify
+set -uo pipefail
+
+RAIZ="$(git rev-parse --show-toplevel)"
+cd "$RAIZ" || exit 1
+# Desde un worktree git exporta GIT_DIR al hook y las pruebas que arman repos temporales caerían en
+# este repo. Sin esas variables, git lo encuentra desde la raíz.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
+verificar=false
+while read -r _ sha_local ref_remota _; do
+  [[ "$sha_local" =~ ^0+$ ]] && continue # borrar una rama remota
+  case "$ref_remota" in
+    refs/heads/develop | refs/heads/main)
+      echo "⛔ No se empuja directo a ${ref_remota#refs/heads/}: abrí un PR desde la rama de tu issue."
+      exit 1
+      ;;
+    refs/heads/*) verificar=true ;;
+  esac
+done
+[ "$verificar" = true ] || exit 0
+
+git fetch --quiet origin develop 2>/dev/null || echo "Aviso: no pude actualizar origin/develop."
+BASE=origin/develop
+if MB="$(git merge-base "$BASE" HEAD 2>/dev/null)"; then
+  CAMBIOS="$(git diff --name-only "$MB" HEAD)"
+  codigo="$(grep -E '^(frontend/src|backend)/' <<<"$CAMBIOS" | grep -vE '(__tests__|\.test\.|\.md$|package-lock\.json$)' || true)"
+  if [ -n "$codigo" ] && git cat-file -e "$BASE:CHANGELOG.md" 2>/dev/null && ! grep -qx CHANGELOG.md <<<"$CAMBIOS"; then
+    echo "⛔ Falta tu entrada en CHANGELOG.md ([Unreleased], con el número de la issue)."
+    [ "${FOLKODE_SIN_CHANGELOG:-}" = 1 ] || { echo "   Si de verdad no la necesita: FOLKODE_SIN_CHANGELOG=1 git push"; exit 1; }
+  fi
+fi
+
+if ! bash scripts/verificar-cambios.sh "$BASE"; then
+  echo "⛔ Corregilo antes de empujar."
+  exit 1
+fi
