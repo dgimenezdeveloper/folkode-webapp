@@ -11,7 +11,7 @@
 
 ## Severidades e IDs
 ID: `[RV<PR>-<S><n>]`, por ejemplo `[RV255-B1]`. Un ID publicado no se renumera.
-- **B, bloqueante:** criterio de la issue incumplido, secreto en el código, CI en rojo, falla de seguridad, cambio sin justificar en un archivo compartido (CI, `package.json`, esquema Prisma), falta la entrada en `CHANGELOG.md`, información falsa en la descripción.
+- **B, bloqueante:** criterio de la issue incumplido, secreto en el código, CI en rojo, falla de seguridad, cambio sin justificar en un archivo compartido (CI, `package.json`, esquema Prisma), un cambio en `frontend/` o `backend/` sin entrada en `CHANGELOG.md`, un documento protegido modificado por alguien que no es el Tech Lead (salvo que la issue lo pida), información falsa en la descripción.
 - **I, importante:** se puede mergear y queda registrado.
 - **M, menor:** mejora opcional; queda solo en el comentario.
 
@@ -48,6 +48,11 @@ En una re-revisión se agrega una tabla `ID · estado · evidencia` con todos lo
 8. **Descripción y commits:** veraces, en español, con `(#N)` y sin atribución a IA.
 
 Una afirmación vale solo si se contrastó con el código o con un comando. Lo demás es "no verificado".
+
+## Documentos protegidos
+Los cambia solo el Tech Lead (`dgimenezdeveloper`): `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/constitution.md`, `docs/process/`, `docs/estado-del-proyecto.md`, `.github/`, `.githooks/`, `scripts/` y `.claude/commands/`.
+
+Los README, `docs/diseno/` y `CHANGELOG.md` son libres. Si un cambio necesita tocar un protegido y la issue no lo pide, el texto propuesto va en la descripción del PR.
 
 ## Antes de pedir revisión
 Quien implementa recorre la lista anterior y corre `bash scripts/verificar-cambios.sh`.
