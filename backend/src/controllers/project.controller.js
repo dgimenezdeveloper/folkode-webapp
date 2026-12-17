@@ -1,0 +1,91 @@
+import * as projectService from '../services/project.service.js';
+import { AppError } from '../utils/AppError.js';
+
+export async function list(req, res, next) {
+  try {
+    const page = Number.parseInt(req.query.page, 10) || 1;
+    const limit = Number.parseInt(req.query.limit, 10) || 10;
+    const status = req.query.status ? String(req.query.status) : undefined;
+    const search = req.query.search ? String(req.query.search) : undefined;
+    const category = req.query.category
+      ? String(req.query.category)
+      : undefined;
+
+    const result = await projectService.list({
+      page,
+      limit,
+      status,
+      search,
+      category,
+    });
+    return res.json(result);
+  } catch (error) {
+    if (error instanceof AppError) return next(error);
+    return next(
+      new AppError(
+        'Error interno al obtener proyectos',
+        500,
+        'PROJECT_FETCH_ERROR',
+      ),
+    );
+  }
+}
+
+export async function getById(req, res, next) {
+  try {
+    const project = await projectService.getById(req.params.id);
+    return res.json(project);
+  } catch (error) {
+    if (error instanceof AppError) return next(error);
+    return next(
+      new AppError('Error al obtener el proyecto', 500, 'PROJECT_GET_ERROR'),
+    );
+  }
+}
+
+export async function create(req, res, next) {
+  try {
+    const created = await projectService.create(req.body);
+    return res.status(201).json(created);
+  } catch (error) {
+    if (error instanceof AppError) return next(error);
+    return next(
+      new AppError('Error al crear el proyecto', 500, 'PROJECT_CREATE_ERROR'),
+    );
+  }
+}
+
+export async function update(req, res, next) {
+  try {
+    const updated = await projectService.update(req.params.id, req.body);
+    return res.json(updated);
+  } catch (error) {
+    if (error instanceof AppError) return next(error);
+    return next(
+      new AppError(
+        'Error al actualizar el proyecto',
+        500,
+        'PROJECT_UPDATE_ERROR',
+      ),
+    );
+  }
+}
+
+export async function remove(req, res, next) {
+  try {
+    const id = await projectService.remove(req.params.id);
+    return res.json({
+      message: 'Proyecto eliminado correctamente',
+      id,
+    });
+  } catch (error) {
+    if (error instanceof AppError) return next(error);
+    return next(
+      new AppError(
+        'Error al eliminar el proyecto',
+        500,
+        'PROJECT_DELETE_ERROR',
+      ),
+    );
+  }
+}
