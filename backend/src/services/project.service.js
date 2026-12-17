@@ -146,7 +146,7 @@ export async function create(data) {
                 key: sec.key || `sec_${idx}`,
                 title: sec.title,
                 description: sec.description ?? '',
-                order: sec.order || idx,
+                order: sec.order ?? idx,
                 images: Array.isArray(sec.images)
                   ? JSON.stringify(sec.images)
                   : sec.images || '[]',
@@ -229,7 +229,7 @@ export async function update(id, data) {
               key: sec.key || `sec_${idx}`,
               title: sec.title,
               description: sec.description ?? '',
-              order: sec.order || idx,
+              order: sec.order ?? idx,
               images: Array.isArray(sec.images)
                 ? JSON.stringify(sec.images)
                 : sec.images || '[]',

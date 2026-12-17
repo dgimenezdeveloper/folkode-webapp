@@ -10,7 +10,7 @@ const validarId = validate(projectIdParamSchema, (req) => req.params);
 const router = Router();
 
 router.get('/', admin, controller.list);
-router.get('/:id', admin, controller.getById);
+router.get('/:id', admin, validarId, controller.getById);
 router.post('/', admin, controller.create);
 router.put('/:id', admin, validarId, controller.update);
 router.delete('/:id', admin, validarId, controller.remove);
