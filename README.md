@@ -20,6 +20,8 @@
 
 ---
 
+> ¿Recién llegás? Empezá por la [guía de incorporación](docs/onboarding.md).
+
 ## 🌐 English Documentation
 
 ### 1. Executive Summary & Product Scope
