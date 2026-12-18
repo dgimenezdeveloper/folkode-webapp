@@ -2,12 +2,8 @@ import * as transactionService from '../services/transaction.service.js';
 
 export async function list(req, res) {
   try {
-    const clientId = req.query.clientId
-      ? String(req.query.clientId)
-      : undefined;
-    const projectId = req.query.projectId
-      ? String(req.query.projectId)
-      : undefined;
+    const clientId = req.validated?.clientId;
+    const projectId = req.validated?.projectId;
 
     const transactions = await transactionService.list({ clientId, projectId });
     return res.json(transactions);
@@ -19,7 +15,8 @@ export async function list(req, res) {
 
 export async function getById(req, res) {
   try {
-    const transaction = await transactionService.getById(req.params.id);
+    const id = req.validated.id;
+    const transaction = await transactionService.getById(id);
     if (!transaction) {
       return res.status(404).json({ error: 'Transacción no encontrada' });
     }
@@ -32,7 +29,8 @@ export async function getById(req, res) {
 
 export async function create(req, res) {
   try {
-    const created = await transactionService.create(req.validated);
+    const { id: _unusedId, ...data } = req.validated;
+    const created = await transactionService.create(data);
     return res.status(201).json(created);
   } catch (error) {
     console.error('Error al crear transacción:', error);
@@ -42,10 +40,8 @@ export async function create(req, res) {
 
 export async function update(req, res) {
   try {
-    const updated = await transactionService.update(
-      req.params.id,
-      req.validated,
-    );
+    const { id, ...data } = req.validated;
+    const updated = await transactionService.update(id, data);
     if (!updated) {
       return res.status(404).json({ error: 'Transacción no encontrada' });
     }
@@ -60,7 +56,8 @@ export async function update(req, res) {
 
 export async function remove(req, res) {
   try {
-    const deleted = await transactionService.remove(req.params.id);
+    const id = req.validated.id;
+    const deleted = await transactionService.remove(id);
     if (!deleted) {
       return res.status(404).json({ error: 'Transacción no encontrada' });
     }

@@ -7,13 +7,19 @@ import {
   transactionIdParamSchema,
   transactionCreateSchema,
   transactionUpdateSchema,
+  transactionsQuerySchema,
 } from '../validations/transaction.validation.js';
 
 const router = Router();
 const admin = [authMiddleware, requireRole('ADMIN')];
 const validarId = validate(transactionIdParamSchema, (req) => req.params);
 
-router.get('/', admin, controller.list);
+router.get(
+  '/',
+  admin,
+  validate(transactionsQuerySchema, (req) => req.query),
+  controller.list,
+);
 router.get('/:id', admin, validarId, controller.getById);
 router.post(
   '/',

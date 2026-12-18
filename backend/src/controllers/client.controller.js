@@ -2,7 +2,7 @@ import * as clientService from '../services/client.service.js';
 
 export async function list(req, res) {
   try {
-    const search = req.query.search ? String(req.query.search) : undefined;
+    const search = req.validated?.search;
     const clients = await clientService.list(search);
     return res.json(clients);
   } catch (error) {
@@ -13,7 +13,8 @@ export async function list(req, res) {
 
 export async function getById(req, res) {
   try {
-    const client = await clientService.getById(req.params.id);
+    const id = req.validated.id;
+    const client = await clientService.getById(id);
     if (!client) {
       return res.status(404).json({ error: 'Cliente no encontrado' });
     }
@@ -26,7 +27,8 @@ export async function getById(req, res) {
 
 export async function create(req, res) {
   try {
-    const client = await clientService.create(req.validated);
+    const { id: _unusedId, ...data } = req.validated;
+    const client = await clientService.create(data);
     return res.status(201).json(client);
   } catch (error) {
     console.error('Error al crear cliente:', error);
@@ -36,8 +38,8 @@ export async function create(req, res) {
 
 export async function update(req, res) {
   try {
-    const { id: _id, ...data } = req.validated;
-    const updated = await clientService.update(req.params.id, data);
+    const { id, ...data } = req.validated;
+    const updated = await clientService.update(id, data);
     if (!updated) {
       return res.status(404).json({ error: 'Cliente no encontrado' });
     }
@@ -50,7 +52,8 @@ export async function update(req, res) {
 
 export async function remove(req, res) {
   try {
-    const deleted = await clientService.remove(req.params.id);
+    const id = req.validated.id;
+    const deleted = await clientService.remove(id);
     if (!deleted) {
       return res.status(404).json({ error: 'Cliente no encontrado' });
     }

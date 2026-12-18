@@ -116,6 +116,26 @@ describe('clientes (#214)', () => {
       ]),
     });
   });
+
+  it('sanea el id con espacios al consultar por id [RV284-I1]', async () => {
+    await req('/clients/%20%20c1%20%20');
+    expect(client.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'c1' } }),
+    );
+  });
+
+  it('actualiza un cliente usando req.validated.id sin pasar id en el cuerpo [RV284-I1]', async () => {
+    await req('/clients/%20%20c1%20%20', {
+      method: 'PUT',
+      body: { name: 'Cliente Actualizado' },
+    });
+    expect(client.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'c1' },
+        data: { name: 'Cliente Actualizado' },
+      }),
+    );
+  });
 });
 
 describe('transacciones (#214)', () => {
@@ -183,6 +203,35 @@ describe('transacciones (#214)', () => {
           amount: 250.75,
           description: 'Honorarios',
         }),
+      }),
+    );
+  });
+
+  it('sanea el id con espacios y actualiza transacción con req.validated.id [RV284-I1]', async () => {
+    const res = await req('/transactions/%20%20t1%20%20', {
+      method: 'PUT',
+      body: { type: 'EXPENSE', amount: 300, description: 'Servidor VPS' },
+    });
+    expect(res.status).toBe(200);
+    expect(transaction.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 't1' },
+        data: expect.not.objectContaining({ id: expect.anything() }),
+      }),
+    );
+  });
+
+  it('elimina transacción saneando id desde req.validated.id [RV284-I1]', async () => {
+    const res = await req('/transactions/%20%20t1%20%20', { method: 'DELETE' });
+    expect(res.status).toBe(204);
+    expect(transaction.delete).toHaveBeenCalledWith({ where: { id: 't1' } });
+  });
+
+  it('filtra transacciones validando query params [RV284-M2]', async () => {
+    await req('/transactions?clientId=%20c1%20&projectId=%20p1%20');
+    expect(transaction.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { clientId: 'c1', projectId: 'p1' },
       }),
     );
   });

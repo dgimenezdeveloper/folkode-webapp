@@ -7,13 +7,19 @@ import {
   clientIdParamSchema,
   clientCreateSchema,
   clientUpdateSchema,
+  clientsQuerySchema,
 } from '../validations/client.validation.js';
 
 const admin = [authMiddleware, requireRole('ADMIN')];
 const validarId = validate(clientIdParamSchema, (req) => req.params);
 const router = Router();
 
-router.get('/', admin, controller.list);
+router.get(
+  '/',
+  admin,
+  validate(clientsQuerySchema, (req) => req.query),
+  controller.list,
+);
 router.get('/:id', admin, validarId, controller.getById);
 router.post(
   '/',
