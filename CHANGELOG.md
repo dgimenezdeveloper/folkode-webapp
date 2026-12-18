@@ -21,4 +21,4 @@
 - Plantillas de PR e issues y guía de trabajo.
 - Verificación local (`scripts/verificar-cambios.sh`) y hook `pre-push` (#260).
 - Constitución del proyecto, documentos protegidos (#268) y devcontainer (#270).
-- Documentación del modelo de datos (`docs/modelo-de-datos.md`) y prueba que detecta si el schema de Prisma se desalinea de los tipos del front y de las validaciones (#184).
+- Documentación del modelo de datos (`docs/modelo-de-datos.md`) y prueba que detecta si el schema de Prisma se desalinea de los tipos del front y de las validaciones; la lista de clientes tipa sus proyectos con `title` (#184).
