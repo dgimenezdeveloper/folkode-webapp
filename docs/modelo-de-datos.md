@@ -22,7 +22,7 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 | `Transaction` | Ingresos (`INCOME`) y egresos (`EXPENSE`) en ARS | `/admin/finanzas` y el resumen del panel |
 | `Testimonial` | Testimonios de clientes | Sin API todavía: la sección pública usa datos fijos |
 | `ContactMessage` | Mensajes del formulario de contacto | Sin API todavía |
-| `TeamMember` | Integrantes del equipo | Sin API todavía: `/nosotros` usa datos fijos |
+| `TeamMember` | Integrantes del equipo | Sin API todavía: la portada (`Team.tsx`) usa datos fijos |
 
 ## Relaciones
 
