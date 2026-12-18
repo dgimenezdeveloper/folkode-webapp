@@ -5,7 +5,7 @@ import { FiPlus, FiSearch, FiEdit2, FiMail, FiPhone, FiUsers, FiExternalLink } f
 import DeleteClientButton from './DeleteClientButton'
 import { clientService } from '@/services/client.service'
 import { auth } from '@/lib/auth/auth'
-import { Client } from '@/lib/db/types'
+import { Client, Project } from '@/lib/db/types'
 
 interface SearchParams {
   search?: string
@@ -58,7 +58,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {clients.map((client: Client & { projects?: { id: string; name: string }[]; transactions?: { id: string; amount: number }[] }) => (
+            {clients.map((client: Client & { projects?: Pick<Project, 'id' | 'title'>[]; transactions?: { id: string; amount: number }[] }) => (
               <tr key={client.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
