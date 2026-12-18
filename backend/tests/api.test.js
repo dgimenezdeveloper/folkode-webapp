@@ -1,4 +1,12 @@
-import { jest, describe, it, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
+import {
+  jest,
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+} from '@jest/globals';
 import jwt from 'jsonwebtoken';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
@@ -22,6 +30,7 @@ const req = (url, { method = 'GET', body, auth = true } = {}) =>
   });
 
 let client;
+let transaction;
 
 beforeAll(() => {
   server = app.listen(0);
@@ -39,9 +48,48 @@ beforeEach(() => {
     update: jest.fn(async ({ data }) => data),
   };
   stub('client', client);
+
+  transaction = {
+    findMany: jest.fn(async () => []),
+    findUnique: jest.fn(async () => ({ id: 't1' })),
+    create: jest.fn(async ({ data }) => data),
+    update: jest.fn(async ({ data }) => data),
+    delete: jest.fn(async () => ({ id: 't1' })),
+  };
+  stub('transaction', transaction);
 });
 
-describe('clientes', () => {
+describe('POST /auth/login (#214)', () => {
+  it('responde 400 VALIDATION_ERROR si email no es string (evita HTTP 500)', async () => {
+    const res = await req('/auth/login', {
+      method: 'POST',
+      body: { email: { injection: true }, password: '123' },
+      auth: false,
+    });
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: expect.arrayContaining([
+        expect.objectContaining({ field: 'email' }),
+      ]),
+    });
+  });
+
+  it('responde 400 VALIDATION_ERROR si falta contraseña o email', async () => {
+    const res = await req('/auth/login', {
+      method: 'POST',
+      body: {},
+      auth: false,
+    });
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json.code).toBe('VALIDATION_ERROR');
+    expect(json.details.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('clientes (#214)', () => {
   it('lista ordenada por nombre [RV278-B1]', async () => {
     await req('/clients');
     expect(client.findMany.mock.calls[0][0].orderBy).toEqual({ name: 'asc' });
@@ -53,10 +101,258 @@ describe('clientes', () => {
     expect(JSON.parse(JSON.stringify(data))).toEqual({ name: 'Nuevo' });
   });
 
-  it('conserva el mensaje de nombre requerido [RV278-M5]', async () => {
+  it('responde 400 VALIDATION_ERROR con details cuando falta el nombre requerido [RV278-M5]', async () => {
     const res = await req('/clients', { method: 'POST', body: {} });
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: 'El nombre es requerido' });
+    const json = await res.json();
+    expect(json).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      status: 400,
+      details: expect.arrayContaining([
+        expect.objectContaining({
+          field: 'name',
+          message: 'El nombre es requerido',
+        }),
+      ]),
+    });
+  });
+
+  it('sanea el id con espacios al consultar por id [RV284-I1]', async () => {
+    await req('/clients/%20%20c1%20%20');
+    expect(client.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'c1' } }),
+    );
+  });
+
+  it('actualiza un cliente usando req.validated.id sin pasar id en el cuerpo [RV284-I1]', async () => {
+    await req('/clients/%20%20c1%20%20', {
+      method: 'PUT',
+      body: { name: 'Cliente Actualizado' },
+    });
+    expect(client.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'c1' },
+        data: { name: 'Cliente Actualizado' },
+      }),
+    );
+  });
+});
+
+describe('transacciones (#214)', () => {
+  it('falla con 400 VALIDATION_ERROR si type no es INCOME ni EXPENSE', async () => {
+    const res = await req('/transactions', {
+      method: 'POST',
+      body: { type: 'INVALID_TYPE', amount: 100, description: 'Servicios' },
+    });
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: expect.arrayContaining([
+        expect.objectContaining({ field: 'type' }),
+      ]),
+    });
+  });
+
+  it('falla con 400 VALIDATION_ERROR si amount es string no numérico o <= 0', async () => {
+    const resNaN = await req('/transactions', {
+      method: 'POST',
+      body: { type: 'INCOME', amount: 'abc', description: 'Servicios' },
+    });
+    expect(resNaN.status).toBe(400);
+    expect((await resNaN.json()).code).toBe('VALIDATION_ERROR');
+
+    const resZero = await req('/transactions', {
+      method: 'POST',
+      body: { type: 'INCOME', amount: 0, description: 'Servicios' },
+    });
+    expect(resZero.status).toBe(400);
+    expect((await resZero.json()).code).toBe('VALIDATION_ERROR');
+  });
+
+  it('falla con 400 VALIDATION_ERROR si date es una fecha inválida', async () => {
+    const res = await req('/transactions', {
+      method: 'POST',
+      body: {
+        type: 'INCOME',
+        amount: 50,
+        description: 'Venta',
+        date: 'fecha-falsa',
+      },
+    });
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: expect.arrayContaining([
+        expect.objectContaining({ field: 'date' }),
+      ]),
+    });
+  });
+
+  it('crea la transacción usando req.validated con valores correctos', async () => {
+    const res = await req('/transactions', {
+      method: 'POST',
+      body: { type: 'INCOME', amount: '250.75', description: 'Honorarios' },
+    });
+    expect(res.status).toBe(201);
+    expect(transaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          type: 'INCOME',
+          amount: 250.75,
+          description: 'Honorarios',
+        }),
+      }),
+    );
+  });
+
+  it('sanea el id con espacios y actualiza transacción con req.validated.id [RV284-I1]', async () => {
+    const res = await req('/transactions/%20%20t1%20%20', {
+      method: 'PUT',
+      body: { type: 'EXPENSE', amount: 300, description: 'Servidor VPS' },
+    });
+    expect(res.status).toBe(200);
+    expect(transaction.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 't1' },
+        data: expect.not.objectContaining({ id: expect.anything() }),
+      }),
+    );
+  });
+
+  it('elimina transacción saneando id desde req.validated.id [RV284-I1]', async () => {
+    const res = await req('/transactions/%20%20t1%20%20', { method: 'DELETE' });
+    expect(res.status).toBe(204);
+    expect(transaction.delete).toHaveBeenCalledWith({ where: { id: 't1' } });
+  });
+
+  it('filtra transacciones validando query params [RV284-M2]', async () => {
+    await req('/transactions?clientId=%20c1%20&projectId=%20p1%20');
+    expect(transaction.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { clientId: 'c1', projectId: 'p1' },
+      }),
+    );
+  });
+});
+
+describe('errores uniformes y casos de borde de clientes y transacciones [RV284-M2][RV284-M3]', () => {
+  it('login válido pasa el email recortado a Prisma [RV284-M3]', async () => {
+    const findUnique = jest.fn(async () => null);
+    stub('user', { findUnique });
+    const res = await req('/auth/login', {
+      method: 'POST',
+      auth: false,
+      body: { email: '  ana@folkode.com  ', password: 'x' },
+    });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+      status: 401,
+    });
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { email: 'ana@folkode.com' },
+    });
+  });
+
+  it('cliente inexistente responde 404 con el formato uniforme [RV284-M2]', async () => {
+    client.findUnique.mockResolvedValue(null);
+    const res = await req('/clients/nope');
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Cliente no encontrado',
+      code: 'CLIENT_NOT_FOUND',
+      status: 404,
+    });
+  });
+
+  it('transacción inexistente responde 404 con el formato uniforme [RV284-M2]', async () => {
+    transaction.findUnique.mockResolvedValue(null);
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      const res = await req('/transactions/nope', {
+        method,
+        body:
+          method === 'PUT'
+            ? { type: 'INCOME', amount: 1, description: 'd' }
+            : undefined,
+      });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toMatchObject({
+        code: 'TRANSACTION_NOT_FOUND',
+        status: 404,
+      });
+    }
+  });
+
+  it('un clientId o projectId inexistente responde 400 y no 500 [RV284-M2]', async () => {
+    transaction.create.mockRejectedValue(
+      Object.assign(new Error('fk'), { code: 'P2003' }),
+    );
+    const res = await req('/transactions', {
+      method: 'POST',
+      body: { type: 'INCOME', amount: 1, description: 'd', clientId: 'x' },
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      code: 'INVALID_REFERENCE',
+      status: 400,
+    });
+  });
+
+  it('un error inesperado responde 500 con código y sin detalles internos [RV284-M2]', async () => {
+    client.findMany.mockRejectedValue(new Error('boom con datos internos'));
+    const res = await req('/clients');
+    expect(res.status).toBe(500);
+    const json = await res.json();
+    expect(json).toMatchObject({ code: 'CLIENT_LIST_ERROR', status: 500 });
+    expect(JSON.stringify(json)).not.toContain('boom');
+  });
+
+  it('PUT de transacción con body inválido responde 400 y no escribe [RV284-M3]', async () => {
+    const res = await req('/transactions/t1', {
+      method: 'PUT',
+      body: { type: 'OTRO', amount: -1 },
+    });
+    expect(res.status).toBe(400);
+    expect(transaction.update).not.toHaveBeenCalled();
+  });
+
+  it('GET y DELETE con :id de solo espacios responden 400 [RV284-M3]', async () => {
+    for (const [url, method] of [
+      ['/clients/%20%20', 'GET'],
+      ['/clients/%20%20', 'DELETE'],
+      ['/transactions/%20%20', 'GET'],
+      ['/transactions/%20%20', 'DELETE'],
+    ]) {
+      const res = await req(url, { method });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+    }
+  });
+
+  it('POST de cliente con email, website o avatar inválidos responde 400 con un detalle por campo [RV284-M3]', async () => {
+    const res = await req('/clients', {
+      method: 'POST',
+      body: { name: 'A', email: 'x', website: 'y', avatar: 'z' },
+    });
+    expect(res.status).toBe(400);
+    const { details } = await res.json();
+    expect(details.map((d) => d.field).sort()).toEqual([
+      'avatar',
+      'email',
+      'website',
+    ]);
+    expect(client.create).not.toHaveBeenCalled();
+  });
+
+  it('los campos opcionales con solo espacios se guardan como null [RV284-M3]', async () => {
+    await req('/clients', {
+      method: 'POST',
+      body: { name: 'A', phone: '   ', company: '  ', notes: ' ' },
+    });
+    const { data } = client.create.mock.calls[0][0];
+    expect(data).toMatchObject({ phone: null, company: null, notes: null });
   });
 });
 
@@ -94,7 +390,10 @@ describe('proyectos', () => {
   it('respeta el orden 0 de una sección [RV278-M3]', async () => {
     await crear({
       ...proyecto,
-      sections: [{ title: 'Uno', order: 2 }, { title: 'Dos', order: 0 }],
+      sections: [
+        { title: 'Uno', order: 2 },
+        { title: 'Dos', order: 0 },
+      ],
     });
     const { data } = project.create.mock.calls[0][0];
     expect(data.sections.create.map((s) => s.order)).toEqual([2, 0]);
@@ -105,7 +404,10 @@ describe('proyectos', () => {
     project.create.mockRejectedValue(falla);
     const res = await crear(proyecto);
     expect(res.status).toBe(500);
-    expect(console.error).toHaveBeenCalledWith('Error al crear el proyecto:', falla);
+    expect(console.error).toHaveBeenCalledWith(
+      'Error al crear el proyecto:',
+      falla,
+    );
   });
 });
 
@@ -113,7 +415,10 @@ describe('GET /stats [RV278-I2]', () => {
   it('responde 401 sin token', async () => {
     const res = await req('/stats', { auth: false });
     expect(res.status).toBe(401);
-    expect(await res.json()).toMatchObject({ code: 'UNAUTHORIZED', status: 401 });
+    expect(await res.json()).toMatchObject({
+      code: 'UNAUTHORIZED',
+      status: 401,
+    });
   });
 
   it('responde 200 a un ADMIN', async () => {
@@ -135,7 +440,10 @@ describe('pedidos sin cuerpo [RV278-M2]', () => {
     ['PUT', '/clients/c1'],
     ['POST', '/transactions'],
     ['PUT', '/transactions/t1'],
-  ])('%s %s responde 400', async (method, url) => {
-    expect((await req(url, { method })).status).toBe(400);
+  ])('%s %s responde 400 VALIDATION_ERROR', async (method, url) => {
+    const res = await req(url, { method });
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json.code).toBe('VALIDATION_ERROR');
   });
 });
