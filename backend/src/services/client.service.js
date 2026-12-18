@@ -35,9 +35,11 @@ export async function update(id, data) {
   const existing = await prisma.client.findUnique({ where: { id } });
   if (!existing) return null;
 
+  const { id: _id, ...clientData } = data;
+
   return prisma.client.update({
     where: { id },
-    data,
+    data: clientData,
   });
 }
 

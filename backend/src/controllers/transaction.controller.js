@@ -32,14 +32,7 @@ export async function getById(req, res) {
 
 export async function create(req, res) {
   try {
-    const { type, amount, description } = req.body;
-    if (!type || amount === undefined || !description) {
-      return res
-        .status(400)
-        .json({ error: 'Campos requeridos: type, amount, description' });
-    }
-
-    const created = await transactionService.create(req.body);
+    const created = await transactionService.create(req.validated);
     return res.status(201).json(created);
   } catch (error) {
     console.error('Error al crear transacción:', error);
@@ -49,14 +42,10 @@ export async function create(req, res) {
 
 export async function update(req, res) {
   try {
-    const { type, amount, description } = req.body;
-    if (!type || amount === undefined || !description) {
-      return res
-        .status(400)
-        .json({ error: 'Campos requeridos: type, amount, description' });
-    }
-
-    const updated = await transactionService.update(req.params.id, req.body);
+    const updated = await transactionService.update(
+      req.params.id,
+      req.validated,
+    );
     if (!updated) {
       return res.status(404).json({ error: 'Transacción no encontrada' });
     }

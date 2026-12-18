@@ -26,22 +26,7 @@ export async function getById(req, res) {
 
 export async function create(req, res) {
   try {
-    const { name, email, phone, company, website, avatar, notes } = req.body;
-
-    if (!name) {
-      return res.status(400).json({ error: 'El nombre es requerido' });
-    }
-
-    const client = await clientService.create({
-      name,
-      email,
-      phone,
-      company,
-      website,
-      avatar,
-      notes,
-    });
-
+    const client = await clientService.create(req.validated);
     return res.status(201).json(client);
   } catch (error) {
     console.error('Error al crear cliente:', error);
@@ -51,26 +36,11 @@ export async function create(req, res) {
 
 export async function update(req, res) {
   try {
-    const { name, email, phone, company, website, avatar, notes } = req.body;
-
-    if (!name) {
-      return res.status(400).json({ error: 'El nombre es requerido' });
-    }
-
-    const updated = await clientService.update(req.params.id, {
-      name,
-      email,
-      phone,
-      company,
-      website,
-      avatar,
-      notes,
-    });
-
+    const { id: _id, ...data } = req.validated;
+    const updated = await clientService.update(req.params.id, data);
     if (!updated) {
       return res.status(404).json({ error: 'Cliente no encontrado' });
     }
-
     return res.json(updated);
   } catch (error) {
     console.error('Error al actualizar cliente:', error);
