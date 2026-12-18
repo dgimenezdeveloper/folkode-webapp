@@ -24,8 +24,19 @@ Formato, severidades y puntos a revisar: `docs/process/revision-de-prs.md` (leel
 3. `bash scripts/revision/verificar-pr.sh <PR>`: confía en el CI si está en verde sobre el mismo commit.
 4. Entregá el comentario con la plantilla del documento, en un bloque de código, y un resumen de 3 líneas. Con `--solo-revisar` terminás acá.
 
-## Fase 2: corregir (si quedan hallazgos)
-En el worktree, uno por hallazgo, orden B, I, M: prueba que lo reproduce, corrección mínima, commit `fix: … (#N)` con `Resuelve [RV<PR>-B1].` Lo que exija una decisión se propone, no se corrige. Al final, una sola corrida: `VERIFICAR_BUILD=1 bash scripts/verificar-cambios.sh origin/develop`.
+## Fase 2: corregir
+Es obligatoria salvo con `--solo-revisar`, y no se pide permiso para corregir: el commit es local y la confirmación es solo para publicar.
+
+**Se corrigen todos los hallazgos abiertos:** B, I y M, los tuyos y los de revisiones anteriores (de QA o de otra persona). Que sea menor, que ya ocurriera antes del PR, que no lo haya introducido este PR o que exista una issue que lo mencione **no** son motivos para dejarlo.
+
+Solo puede quedar sin corregir, diciendo cuál de estos casos es:
+- No se reproduce: se cierra con la evidencia.
+- Alguien ya tiene una rama o un PR abierto para eso: se enlaza.
+- Exige una decisión de producto, datos o credenciales que no tenés: se pregunta junto con la confirmación de la Fase 3.
+
+En el worktree, uno por hallazgo, orden B, I, M: prueba que lo reproduce, corrección mínima, commit `fix: … (#N)` con `Resuelve [RV<PR>-B1].` Si hay dos soluciones posibles, elegí la que menos cambie y declarala. Si falta infraestructura de pruebas, reproducilo con un script temporal y corregilo igual. Al final, una sola corrida: `VERIFICAR_BUILD=1 bash scripts/verificar-cambios.sh origin/develop`.
+
+Antes de pasar a la Fase 3, mostrá una tabla con **cada** ID y su commit, o el caso de la lista que impide corregirlo. Un ID sin ninguna de las dos cosas significa que la fase no terminó.
 
 ## Fase 3: publicar
-Listá lo que vas a hacer (commits a empujar, comentarios, aprobación) y preguntá. Con el sí: comprobá que la rama remota no cambió, `git push origin HEAD:refs/heads/<rama>`, `gh pr comment --body-file`, y `gh pr review --approve` solo si no queda nada abierto. Los I van a la issue `[RV-S<n>]` del sprint. Al terminar, `git reset --hard && git clean -fd` en el worktree (no si quedaron commits sin empujar).
+Listá lo que vas a hacer (commits a empujar, comentarios, aprobación) y preguntá. Con el sí: comprobá que la rama remota no cambió, `git push origin HEAD:refs/heads/<rama>`, `gh pr comment --body-file`, y `gh pr review --approve` solo si no queda nada abierto. Los I que hayan quedado sin corregir van a la issue `[RV-S<n>]` del sprint. Al terminar, `git reset --hard && git clean -fd` en el worktree (no si quedaron commits sin empujar).

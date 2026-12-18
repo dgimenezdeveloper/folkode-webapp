@@ -1,4 +1,5 @@
+// Los .js de src/ son ESM y se ejecutan sin transformar (ver el script "test").
 module.exports = {
-  preset: "ts-jest",
   testEnvironment: "node",
+  transform: { "^.+\\.ts$": "ts-jest" },
 };

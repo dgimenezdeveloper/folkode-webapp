@@ -12,8 +12,10 @@
 ## Severidades e IDs
 ID: `[RV<PR>-<S><n>]`, por ejemplo `[RV255-B1]`. Un ID publicado no se renumera.
 - **B, bloqueante:** criterio de la issue incumplido, secreto en el código, CI en rojo, falla de seguridad, cambio sin justificar en un archivo compartido (CI, `package.json`, esquema Prisma), un cambio en `frontend/` o `backend/` sin entrada en `CHANGELOG.md`, un documento protegido modificado por alguien que no es el Tech Lead (salvo que la issue lo pida), información falsa en la descripción.
-- **I, importante:** se puede mergear y queda registrado.
-- **M, menor:** mejora opcional; queda solo en el comentario.
+- **I, importante:** no impide mergear; si queda sin corregir, se registra.
+- **M, menor:** mejora que no impide mergear.
+
+`/revisar-pr` corrige todos los hallazgos abiertos, cualquiera sea su severidad; las excepciones están en el comando.
 
 ## Plantilla
 ```markdown
