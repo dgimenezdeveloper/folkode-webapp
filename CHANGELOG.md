@@ -14,7 +14,6 @@
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
 
 ### Added
-### Added
 - Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).
 - Pruebas del backend sobre las rutas modularizadas, con Jest en modo ESM (#218).
