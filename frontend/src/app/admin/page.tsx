@@ -10,13 +10,15 @@ import {
   FiClock,
   FiCheckCircle
 } from 'react-icons/fi'
+import { auth } from '@/lib/auth/auth'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 
-async function getStats() {
+async function getStats(token?: string) {
   try {
     const response = await fetch(`${API_URL}/api/stats`, {
       cache: 'no-store',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
 
     if (!response.ok) {
@@ -103,7 +105,8 @@ function formatDate(date: Date) {
 }
 
 async function DashboardContent() {
-  const stats = await getStats()
+  const session = await auth()
+  const stats = await getStats((session as { accessToken?: string })?.accessToken)
   const balance = stats.totalIncome - stats.totalExpenses
 
   return (
