@@ -57,7 +57,7 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 
 Necesitan migración, así que quedan para la #186 o para issues propias:
 
-- **Borrar un cliente con testimonios** devuelve 500: la relación es `RESTRICT` y `DELETE /api/clients/:id` no lo contempla (#185).
+- **Borrar un cliente con testimonios** devuelve 409 (el `errorHandler` mapea `P2003`, #215), pero con el mensaje genérico de registros asociados: `DELETE /api/clients/:id` no lo contempla y falta uno específico (#185).
 - **`Transaction.amount` es `Float`.** Para montos en pesos conviene `Decimal(12,2)`; el cambio afecta la API (Prisma devuelve `Decimal` como texto) y el formato del front.
 - **Tablas de NextAuth sin uso** (`Account`, `Session`, `VerificationToken`, `User.emailVerified` y `User.image`): se pueden borrar si no se planea usar el adaptador de Prisma.
 - **Arreglos JSON guardados como texto:** en PostgreSQL podrían ser `String[]` o `Json`, con migración de datos.

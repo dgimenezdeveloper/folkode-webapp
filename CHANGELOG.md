@@ -8,6 +8,8 @@
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
 
 ### Fixed
+- Errores uniformes `{ error, code, status, details? }`, mapeo de códigos Prisma P2025 (404), P2002 (409) y P2003 (409), bloqueo al eliminar clientes con proyectos asociados y sanitización de errores 500 en producción (#215).
+- Rutas inexistentes y JSON malformado responden con el formato uniforme (404 `NOT_FOUND`, 400 `INVALID_JSON`); `P2002`, `P2003` y `P2025` también se mapean en proyectos y estadísticas; en producción un error no controlado devuelve `INTERNAL_ERROR`; el mensaje de `P2003` distingue borrados de referencias inexistentes; el frontend muestra el mensaje del backend al fallar una operación (#215).
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 - Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
