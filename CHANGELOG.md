@@ -8,6 +8,7 @@
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
 
 ### Fixed
+- Backend: resolución de hallazgos [RV284-I1], [RV284-I2], [RV284-M1], [RV284-M2] y [RV284-M3]: lectura estricta de `req.validated.id`, migración de mensajes de error a Zod v4 en español, validación estricta de `amount`, y validación Zod de query params en clientes y finanzas (#214).
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 - Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
