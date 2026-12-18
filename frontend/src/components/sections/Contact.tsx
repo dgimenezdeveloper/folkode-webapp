@@ -10,7 +10,7 @@ import { ApiError } from '@/services/api'
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100, 'El nombre es demasiado largo'),
-  email: z.string().trim().email('Ingresá un correo electrónico válido'),
+  email: z.string().trim().email('Ingresá un correo electrónico válido').max(254, 'El correo es demasiado largo'),
   phone: z.string().trim().max(30, 'El teléfono es demasiado largo').optional(),
   company: z.string().trim().max(100, 'La empresa es demasiado larga').optional(),
   message: z.string().trim().min(10, 'El mensaje debe tener al menos 10 caracteres').max(5000, 'El mensaje es demasiado largo'),
@@ -26,7 +26,7 @@ const ERROR_GENERICO =
   'Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a contactofolkode@gmail.com'
 
 const claseDeCampo = (conError: boolean, extra = '') =>
-  `w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none transition-colors ${extra} ${
+  `w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-surface)] transition-colors ${extra} ${
     conError ? 'border-red-500' : 'border-[var(--color-border-subtle)] focus:border-[var(--color-brand-green)]'
   }`
 
@@ -81,7 +81,7 @@ export default function Contact() {
   const errorDe = (campo: Campo) =>
     errors[campo] && (
       <p id={`${campo}-error`} className="text-xs text-red-400 mt-1 flex items-center gap-1">
-        <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         {errors[campo]?.message}
       </p>
     )
@@ -111,7 +111,7 @@ export default function Contact() {
                   href="mailto:contactofolkode@gmail.com"
                   className="card-clean p-4 flex items-center gap-4 hover:border-[var(--color-brand-green)] transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
+                  <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
@@ -127,7 +127,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="card-clean p-4 flex items-center gap-4 hover:border-[var(--color-brand-green)] transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
+                  <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
