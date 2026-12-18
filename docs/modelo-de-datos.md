@@ -21,7 +21,7 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 | `Client` | Clientes | `/admin/clientes` |
 | `Transaction` | Ingresos (`INCOME`) y egresos (`EXPENSE`) en ARS | `/admin/finanzas` y el resumen del panel |
 | `Testimonial` | Testimonios de clientes | Sin API todavía: la sección pública usa datos fijos |
-| `ContactMessage` | Mensajes del formulario de contacto | Sin API todavía |
+| `ContactMessage` | Mensajes del formulario de contacto | Alta pública con `POST /api/contact` (estado `PENDING`); el listado y la gestión en el admin van en #227 |
 | `TeamMember` | Integrantes del equipo | Sin API todavía: la portada (`Team.tsx`) usa datos fijos |
 
 ## Relaciones
