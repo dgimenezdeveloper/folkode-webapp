@@ -1,6 +1,7 @@
 import { jest, describe, it, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
+import { LIMITE_DE_CONTACTO, almacenDeContacto } from '../src/middlewares/rateLimit.js';
 
 // Formulario de contacto público (#213). El límite por IP se prueba en contact-limite.test.js,
 // que tiene su propia instancia del limitador.
@@ -28,6 +29,7 @@ beforeAll(() => {
 afterAll(() => server.close());
 
 beforeEach(() => {
+  almacenDeContacto.resetAll();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   contactMessage = { create: jest.fn(async ({ data }) => ({ id: 'm1', status: 'PENDING', ...data })) };
   Object.defineProperty(prisma, 'contactMessage', { value: contactMessage, configurable: true });
@@ -63,5 +65,11 @@ describe('POST /api/contact (#213)', () => {
     const res = await enviar(valido);
     expect(res.status).toBe(500);
     expect(await res.json()).toMatchObject({ error: 'No se pudo enviar el mensaje', code: 'CONTACT_ERROR' });
+  });
+
+  it('cada prueba arranca con el límite en cero, así que se pueden sumar casos sin arrastrar el 429 [RV286-M2]', async () => {
+    for (let i = 0; i < LIMITE_DE_CONTACTO; i++) {
+      expect((await enviar(valido)).status).toBe(201);
+    }
   });
 });

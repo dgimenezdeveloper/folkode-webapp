@@ -7,14 +7,15 @@ import clientRoutes from './routes/client.route.js';
 import projectRoutes from './routes/project.route.js';
 import transactionRoutes from './routes/transaction.route.js';
 import contactRoutes from './routes/contact.route.js';
+import { leerTrustProxy } from './utils/trustProxy.js';
 
 export const app = express();
 
 // Detrás de un proxy (nginx, Docker), cantidad de saltos en los que se confía para leer la IP
 // real del cliente. Sin esto, el límite de contacto contaría a todas las visitas como una sola.
-if (process.env.TRUST_PROXY) {
-  const saltos = Number(process.env.TRUST_PROXY);
-  app.set('trust proxy', Number.isInteger(saltos) ? saltos : process.env.TRUST_PROXY);
+const saltosDeProxy = leerTrustProxy(process.env.TRUST_PROXY);
+if (saltosDeProxy !== undefined) {
+  app.set('trust proxy', saltosDeProxy);
 }
 
 app.use(cors());
