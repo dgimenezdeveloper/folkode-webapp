@@ -119,7 +119,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <FiEdit2 className="w-4 h-4" />
             Editar
           </Link>
-          <DeleteProjectButton projectId={project.id} projectTitle={project.title} styles='!px-4 border border-gray-700' />
+          <DeleteProjectButton projectId={project.id} projectTitle={project.title} redirectTo='/admin/proyectos' styles='!px-4 border border-gray-700' />
         </div>
       </div>
 

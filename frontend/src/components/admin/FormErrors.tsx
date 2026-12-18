@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useCallback, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiErrorDetail } from '@/services/api'
 import { extractFormErrors } from '@/lib/form-errors'
 
@@ -13,6 +13,12 @@ export function useFormErrors() {
   const [details, setDetails] = useState<ApiErrorDetail[]>([])
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const alertRef = useRef<HTMLDivElement | null>(null)
+  const focoPendiente = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Si el formulario se desmonta antes de que se enfoque el aviso, se cancela el foco pendiente.
+  useEffect(() => () => {
+    if (focoPendiente.current) clearTimeout(focoPendiente.current)
+  }, [])
 
   const reset = useCallback(() => {
     setMessage(null)
@@ -25,16 +31,28 @@ export function useFormErrors() {
     setMessage(parsed.message)
     setDetails(parsed.details)
     setFieldErrors(parsed.fieldErrors)
-    setTimeout(() => alertRef.current?.focus(), 0)
+    if (focoPendiente.current) clearTimeout(focoPendiente.current)
+    focoPendiente.current = setTimeout(() => alertRef.current?.focus(), 0)
+  }, [])
+
+  // El error de un campo deja de mostrarse en cuanto se vuelve a editar.
+  const clearFieldError = useCallback((name: string) => {
+    setFieldErrors((prev) => {
+      if (!(name in prev)) return prev
+      const next = { ...prev }
+      delete next[name]
+      return next
+    })
   }, [])
 
   // Atributos de accesibilidad para el input del campo `name`.
   const fieldProps = (name: string) => ({
     'aria-invalid': fieldErrors[name] ? true : undefined,
     'aria-describedby': fieldErrors[name] ? `${name}-error` : undefined,
+    onInput: () => clearFieldError(name),
   })
 
-  return { message, details, fieldErrors, alertRef, reset, showError, fieldProps }
+  return { message, details, fieldErrors, alertRef, reset, showError, fieldProps, clearFieldError }
 }
 
 interface FormErrorAlertProps {

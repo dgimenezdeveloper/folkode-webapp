@@ -18,9 +18,11 @@ export default function DeleteTransactionButton({ transactionId, transactionDesc
 
   const [isOpen, setIsOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const handleDelete = async () => {
     setIsDeleting(true)
+    setErrorMessage(null)
     try {
       if (!token) throw new Error('No autorizado')
 
@@ -30,7 +32,7 @@ export default function DeleteTransactionButton({ transactionId, transactionDesc
       setIsOpen(false)
     } catch (error) {
       console.error('Error deleting transaction:', error)
-      alert('Error al eliminar la transacción')
+      setErrorMessage(error instanceof Error ? error.message : 'Error al eliminar la transacción')
     } finally {
       setIsDeleting(false)
     }
@@ -39,9 +41,13 @@ export default function DeleteTransactionButton({ transactionId, transactionDesc
   return (
     <>
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setErrorMessage(null)
+          setIsOpen(true)
+        }}
         className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
         title="Eliminar"
+        aria-label={`Eliminar transacción ${transactionDescription}`}
       >
         <FiTrash2 className="w-4 h-4" />
       </button>
@@ -70,6 +76,12 @@ export default function DeleteTransactionButton({ transactionId, transactionDesc
             <p className="text-gray-700 mb-6">
               ¿Estás seguro de que deseas eliminar la transacción <strong>&quot;{transactionDescription}&quot;</strong>?
             </p>
+
+            {errorMessage && (
+              <p role="alert" className="mb-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg p-3">
+                {errorMessage}
+              </p>
+            )}
 
             <div className="flex gap-3 justify-end">
               <button

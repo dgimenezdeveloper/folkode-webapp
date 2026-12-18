@@ -1,83 +1,101 @@
 import * as transactionService from '../services/transaction.service.js';
+import { AppError } from '../utils/AppError.js';
 
-export async function list(req, res) {
+const NO_ENCONTRADA = [
+  'Transacción no encontrada',
+  404,
+  'TRANSACTION_NOT_FOUND',
+];
+
+// Deja pasar los AppError y convierte cualquier otro error en uno genérico, sin exponer detalles internos.
+// P2003 (clave foránea de Prisma): el clientId o el projectId no existe, es un error del pedido y no del servidor.
+function fallar(next, error, mensaje, code) {
+  if (error instanceof AppError) return next(error);
+  if (error?.code === 'P2003') {
+    return next(
+      new AppError(
+        'clientId o projectId inexistente',
+        400,
+        'INVALID_REFERENCE',
+      ),
+    );
+  }
+  console.error(`${mensaje}:`, error);
+  return next(new AppError(mensaje, 500, code));
+}
+
+export async function list(req, res, next) {
   try {
-    const clientId = req.query.clientId
-      ? String(req.query.clientId)
-      : undefined;
-    const projectId = req.query.projectId
-      ? String(req.query.projectId)
-      : undefined;
-
+    const { clientId, projectId } = req.validated ?? {};
     const transactions = await transactionService.list({ clientId, projectId });
     return res.json(transactions);
   } catch (error) {
-    console.error('Error al obtener transacciones:', error);
-    return res.status(500).json({ error: 'Error al obtener transacciones' });
+    return fallar(
+      next,
+      error,
+      'Error al obtener transacciones',
+      'TRANSACTION_LIST_ERROR',
+    );
   }
 }
 
-export async function getById(req, res) {
+export async function getById(req, res, next) {
   try {
-    const transaction = await transactionService.getById(req.params.id);
-    if (!transaction) {
-      return res.status(404).json({ error: 'Transacción no encontrada' });
-    }
+    const transaction = await transactionService.getById(req.validated.id);
+    if (!transaction) throw new AppError(...NO_ENCONTRADA);
     return res.json(transaction);
   } catch (error) {
-    console.error('Error al obtener transacción:', error);
-    return res.status(500).json({ error: 'Error al obtener la transacción' });
+    return fallar(
+      next,
+      error,
+      'Error al obtener la transacción',
+      'TRANSACTION_GET_ERROR',
+    );
   }
 }
 
-export async function create(req, res) {
+export async function create(req, res, next) {
   try {
-    const { type, amount, description } = req.body;
-    if (!type || amount === undefined || !description) {
-      return res
-        .status(400)
-        .json({ error: 'Campos requeridos: type, amount, description' });
-    }
-
-    const created = await transactionService.create(req.body);
+    const { id: _unusedId, ...data } = req.validated;
+    const created = await transactionService.create(data);
     return res.status(201).json(created);
   } catch (error) {
-    console.error('Error al crear transacción:', error);
-    return res.status(500).json({ error: 'Error al crear la transacción' });
+    return fallar(
+      next,
+      error,
+      'Error al crear la transacción',
+      'TRANSACTION_CREATE_ERROR',
+    );
   }
 }
 
-export async function update(req, res) {
+export async function update(req, res, next) {
   try {
-    const { type, amount, description } = req.body;
-    if (!type || amount === undefined || !description) {
-      return res
-        .status(400)
-        .json({ error: 'Campos requeridos: type, amount, description' });
-    }
-
-    const updated = await transactionService.update(req.params.id, req.body);
-    if (!updated) {
-      return res.status(404).json({ error: 'Transacción no encontrada' });
-    }
+    const { id, ...data } = req.validated;
+    const updated = await transactionService.update(id, data);
+    if (!updated) throw new AppError(...NO_ENCONTRADA);
     return res.json(updated);
   } catch (error) {
-    console.error('Error al actualizar transacción:', error);
-    return res
-      .status(500)
-      .json({ error: 'Error al actualizar la transacción' });
+    return fallar(
+      next,
+      error,
+      'Error al actualizar la transacción',
+      'TRANSACTION_UPDATE_ERROR',
+    );
   }
 }
 
-export async function remove(req, res) {
+export async function remove(req, res, next) {
   try {
-    const deleted = await transactionService.remove(req.params.id);
-    if (!deleted) {
-      return res.status(404).json({ error: 'Transacción no encontrada' });
-    }
+    const deleted = await transactionService.remove(req.validated.id);
+    if (!deleted) throw new AppError(...NO_ENCONTRADA);
     return res.status(204).send();
   } catch (error) {
-    console.error('Error al eliminar transacción:', error);
-    return res.status(500).json({ error: 'Error al eliminar la transacción' });
+    return fallar(
+      next,
+      error,
+      'Error al eliminar la transacción',
+      'TRANSACTION_DELETE_ERROR',
+    );
   }
 }

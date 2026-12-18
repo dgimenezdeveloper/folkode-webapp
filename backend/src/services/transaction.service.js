@@ -3,10 +3,10 @@ import { prisma } from '../lib/prisma.js';
 function formatTransactionData(data) {
   return {
     type: data.type,
-    amount: parseFloat(data.amount),
+    amount: data.amount,
     description: data.description,
-    date: data.date ? new Date(data.date) : undefined,
-    category: data.category,
+    date: data.date ?? undefined,
+    category: data.category ?? null,
     projectId: data.projectId || null,
     clientId: data.clientId || null,
   };
