@@ -69,6 +69,47 @@ const commonTechnologies = [
   "Firebase",
 ];
 
+// Acepta cualquier URL http(s) que el backend también acepte, incluido localhost.
+function esUrlHttp(valor: string): boolean {
+  try {
+    const url = new URL(valor);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function quitarErroresDe(errores: Record<string, string>, prefijo: string) {
+  return Object.fromEntries(
+    Object.entries(errores).filter(([clave]) => !clave.startsWith(prefijo)),
+  );
+}
+
+// Posición en el formulario de cada entrada que se envía (las vacías se descartan).
+function posicionesCompletas<T>(entradas: T[], texto: (entrada: T) => string) {
+  return entradas.flatMap((entrada, i) => (texto(entrada).trim() !== "" ? [i] : []));
+}
+
+// Traduce `images.N.*` y `sections.N.*` del backend a la posición real en el formulario.
+function reubicarErrores(
+  errores: Record<string, string>,
+  posicionesDeImagenes: number[],
+  posicionesDeSecciones: number[],
+) {
+  const resultado: Record<string, string> = {};
+  for (const [campo, mensaje] of Object.entries(errores)) {
+    const coincidencia = /^(images|sections)\.(\d+)(\..+)?$/.exec(campo);
+    if (!coincidencia) {
+      resultado[campo] = mensaje;
+      continue;
+    }
+    const [, grupo, indice, resto = ""] = coincidencia;
+    const posiciones = grupo === "images" ? posicionesDeImagenes : posicionesDeSecciones;
+    resultado[`${grupo}.${posiciones[Number(indice)] ?? indice}${resto}`] = mensaje;
+  }
+  return resultado;
+}
+
 export default function NewProjectPage() {
   const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([]);
   const router = useRouter();
@@ -86,8 +127,11 @@ export default function NewProjectPage() {
   const [sections, setSections] = useState([
     { title: "", description: "", images: [""] },
   ]);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const hasErrors = Object.keys(errors).length > 0;
+  const [clientErrors, setErrors] = useState<Record<string, string>>({});
+  // Errores que devolvió el backend: se muestran junto a su campo, pero no bloquean el reenvío.
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const errors = { ...serverErrors, ...clientErrors };
+  const hasErrors = Object.keys(clientErrors).length > 0;
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submitErrorRef = useRef<HTMLDivElement | null>(null);
   const [activeTechIndex, setActiveTechIndex] = useState(-1);
@@ -106,7 +150,17 @@ export default function NewProjectPage() {
     }
   }, [token]);
 
+  const clearServerError = (field: string) => {
+    setServerErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const clearFieldError = (field: string) => {
+    clearServerError(field);
     setErrors((prev) => {
       if (!(field in prev)) return prev;
       const next = { ...prev };
@@ -141,13 +195,8 @@ export default function NewProjectPage() {
 
   const removeImageUrl = (index: number) => {
     setImageUrls(imageUrls.filter((_, i) => i !== index));
-    setErrors((prev) => {
-      const next = { ...prev };
-      Object.keys(next).forEach((k) => {
-        if (k.startsWith("images.")) delete next[k];
-      });
-      return next;
-    });
+    setErrors((prev) => quitarErroresDe(prev, "images."));
+    setServerErrors((prev) => quitarErroresDe(prev, "images."));
   };
 
   // --- Manejo de Secciones ---
@@ -157,13 +206,8 @@ export default function NewProjectPage() {
 
   const removeSection = (index: number) => {
     setSections(sections.filter((_, i) => i !== index));
-    setErrors((prev) => {
-      const next = { ...prev };
-      Object.keys(next).forEach((k) => {
-        if (k.startsWith("sections.")) delete next[k];
-      });
-      return next;
-    });
+    setErrors((prev) => quitarErroresDe(prev, "sections."));
+    setServerErrors((prev) => quitarErroresDe(prev, "sections."));
   };
 
   const updateSection = (
@@ -197,6 +241,7 @@ export default function NewProjectPage() {
     const newSections = [...sections];
     newSections[sectionIndex].images[imageIndex] = value;
     setSections(newSections);
+    clearFieldError(`sections.${sectionIndex}.images`);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -235,7 +280,13 @@ export default function NewProjectPage() {
 
     setSubmitError(null);
     setSubmitDetails([]);
+    setServerErrors({});
     setIsLoading(true);
+
+    // El backend numera lo que recibe, ya sin las entradas vacías: guardamos a qué
+    // posición del formulario corresponde cada una para mostrar el error en su campo.
+    const posicionesDeImagenes = posicionesCompletas(imageUrls, (url) => url);
+    const posicionesDeSecciones = posicionesCompletas(sections, (sec) => sec.title);
 
     const data = {
       title: formData.get("title") as string,
@@ -284,9 +335,9 @@ export default function NewProjectPage() {
       setSubmitError(parsed.message);
       setSubmitDetails(parsed.details);
 
-      if (Object.keys(parsed.fieldErrors).length > 0) {
-        setErrors((prev) => ({ ...prev, ...parsed.fieldErrors }));
-      }
+      setServerErrors(
+        reubicarErrores(parsed.fieldErrors, posicionesDeImagenes, posicionesDeSecciones),
+      );
 
       setTimeout(() => {
         submitErrorRef.current?.focus();
@@ -307,6 +358,7 @@ export default function NewProjectPage() {
 
   // En validateField: usar updater funcional
   const validateField = (name: string, value: string) => {
+    clearServerError(name);
     setErrors((prev) => {
       const newErrors = { ...prev };
 
@@ -346,7 +398,7 @@ export default function NewProjectPage() {
         case "liveUrl":
         case "demoUrl":
         case "githubUrl":
-          if (value && !/^https?:\/\/.+\..+/.test(value)) {
+          if (value && !esUrlHttp(value)) {
             newErrors[name] = "Debe ser una URL válida";
           } else {
             delete newErrors[name];
@@ -413,12 +465,12 @@ export default function NewProjectPage() {
       <div className="flex items-center gap-4 !mb-6">
         <Link
           href="/admin/proyectos"
-          className="!p-2 text-gray-300 hover:text-gray-900 hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border !mb-2 gap-2 font-medium"
+          className="!p-2 text-gray-300 hover:text-white hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border !mb-2 gap-2 font-medium"
         >
           <FiArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="!text-5xl font-bold text-gray-900">Nuevo Proyecto</h1>
+          <h1 className="!text-5xl font-bold text-gray-100">Nuevo Proyecto</h1>
           <p className="text-gray-300 !mt-1">
             Completa la información del proyecto
           </p>
@@ -436,7 +488,7 @@ export default function NewProjectPage() {
         >
           {/* Basic Info */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
               Información básica
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -577,7 +629,7 @@ export default function NewProjectPage() {
 
           {/* Category & Status */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
               Clasificación
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -704,7 +756,7 @@ export default function NewProjectPage() {
 
           {/* URLs */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
               Enlaces
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -800,7 +852,7 @@ export default function NewProjectPage() {
 
           {/* Technologies */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
               Tecnologías
             </h2>
 
@@ -823,6 +875,16 @@ export default function NewProjectPage() {
                   </span>
                 ))}
               </div>
+            )}
+
+            {errors.technologies && (
+              <p
+                id="technologies-error"
+                role="alert"
+                className="text-sm text-red-400 !mb-4"
+              >
+                {errors.technologies}
+              </p>
             )}
 
             {/* Add technology */}
@@ -894,7 +956,7 @@ export default function NewProjectPage() {
 
           {/* Images */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
               Imágenes
             </h2>
             <div className="space-y-3">
@@ -942,7 +1004,7 @@ export default function NewProjectPage() {
 
           {/* Sections */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
               Secciones Detalladas
             </h2>
             <p className="text-sm text-gray-500 !mb-6">
@@ -1012,6 +1074,11 @@ export default function NewProjectPage() {
                       <label className="block text-sm font-medium text-gray-600 !mb-2 text-primary">
                         Imágenes de esta sección
                       </label>
+                      {errors[`sections.${sIndex}.images`] && (
+                        <p role="alert" className="text-sm text-red-400 !mb-2">
+                          {errors[`sections.${sIndex}.images`]}
+                        </p>
+                      )}
                       <div className="space-y-2">
                         {section.images.map((url, imgIndex) => (
                           <div key={imgIndex} className="flex gap-2">
