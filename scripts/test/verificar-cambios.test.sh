@@ -42,6 +42,11 @@ echo 'export {}' >frontend/src/a.ts && git add frontend/src/a.ts && git commit -
 espera "un cambio del frontend lo verifica" 0 "test-frontend" "${V[@]}"
 espera "el mismo código no se verifica dos veces" 0 "ya se verificó" "${V[@]}"
 
+echo 'export {}' >frontend/src/b.ts && git add frontend/src/b.ts && git commit -qm otro
+espera "un cambio común del frontend no prueba el backend" 0 "test-frontend" "${V[@]}"
+mkdir -p frontend/src/types && echo 'export {}' >frontend/src/types/index.ts && git add frontend/src/types && git commit -qm tipos
+espera "los tipos que refleja el schema prueban el backend" 0 "test-backend" "${V[@]}"
+
 push() { echo "refs/heads/x $(git rev-parse HEAD) refs/heads/$1 0" | bash .githooks/pre-push; }
 espera "el hook frena el push a develop" 1 "No se empuja directo" push develop
 espera "el hook exige CHANGELOG" 1 "Falta tu entrada" push 1-rama

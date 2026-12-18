@@ -5,7 +5,7 @@
 #      bash scripts/verificar-cambios.sh --todo        (frontend, backend y scripts)
 #
 # frontend/ -> lint y typecheck a la vez, después pruebas (VERIFICAR_BUILD=1 suma el build)
-# backend/  -> pruebas
+# backend/  -> pruebas (también si cambian los tipos del front que compara schema.test.ts)
 # scripts/ y .githooks/ -> scripts/test/*.test.sh
 # Si solo cambió documentación, no corre nada.
 #
@@ -71,6 +71,8 @@ else
   CAMBIOS="$({ git diff --name-only "$MB" HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u | grep -v '\.md$' || true)"
   grep -q '^frontend/' <<<"$CAMBIOS" && FRONT=true
   grep -q '^backend/' <<<"$CAMBIOS" && BACK=true
+  # backend/schema.test.ts también lee estos tipos del frontend.
+  grep -qE '^frontend/src/(lib/db/types|types/index)\.ts$' <<<"$CAMBIOS" && BACK=true
   grep -qE '^(scripts|\.githooks)/' <<<"$CAMBIOS" && SCRIPTS=true
 fi
 
