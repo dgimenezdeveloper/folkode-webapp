@@ -21,4 +21,5 @@
 - Plantillas de PR e issues y guía de trabajo.
 - Verificación local (`scripts/verificar-cambios.sh`) y hook `pre-push` (#260).
 - Constitución del proyecto, documentos protegidos (#268) y devcontainer (#270).
+- Imágenes Docker del backend y del frontend (Node 22, sin root, sin `.env`) y workflow de despliegue en la VPS vía GHCR, apagado hasta definir `DEPLOY_ENABLED` (#279).
 - Documentación del modelo de datos (`docs/modelo-de-datos.md`) y prueba que detecta si el schema de Prisma se desalinea de los tipos del front y de las validaciones; la lista de clientes tipa sus proyectos con `title` (#184).
