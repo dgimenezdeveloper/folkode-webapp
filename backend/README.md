@@ -37,7 +37,9 @@
 - `prisma/` — Esquema y migraciones de base de datos
 - `prisma.config.ts` — Configuración de Prisma
 - `seed.ts` — Script de seed de base de datos
-- `server.js` — Servidor Express (API REST)
+- `server.js` — Carga el `.env` y levanta el servidor
+- `src/` — API REST: `app.js`, `routes/`, `controllers/`, `services/`, `middlewares/`, `validations/`
+- `tests/` — Pruebas (`npm test`)
 - `package.json` — Dependencias y scripts
 
 ## Scripts útiles
@@ -66,13 +68,13 @@
 
 La API requiere autenticación para todas las operaciones sobre `/api/projects`.
 
-### 📁 Proyectos (`server.js`)
+### 📁 Proyectos (`src/routes/project.route.js`)
 - **`GET /api/projects`**: Lista todos los proyectos. Soporta paginación (`?page=1&limit=10`) y filtros (`?status=COMPLETED&search=texto`). Requiere Bearer Token (Admin).
 - **`GET /api/projects/:id`**: Obtiene el detalle de un proyecto, incluyendo sus secciones, subsecciones e imágenes ordenadas. Requiere Bearer Token (Admin).
 - **`POST /api/projects`**: Crea un proyecto nuevo. Valida campos obligatorios y la unicidad del `slug`. Los campos `category` y `status` deben coincidir estrictamente con los Enums definidos en la base de datos. Requiere Bearer Token (Admin).
 - **`PUT /api/projects/:id`**: Edita un proyecto existente. Reemplaza por completo el array de imágenes si se detectan cambios en la galería. Requiere Bearer Token (Admin).
 
-### 👥 Clientes (`server.js`)
+### 👥 Clientes (`src/routes/client.route.js`)
 - **`GET /api/clients`**: Devuelve una lista con todos los clientes activos. Ahora soporta búsqueda opcional por nombre, email o empresa (`?search=texto`). Requiere Bearer Token (Admin).
 - **`GET /api/clients/:id`**: Obtiene el detalle de un cliente específico por su ID, relacionando también sus transacciones y proyectos asociados. Requiere Bearer Token (Admin).
 - **`POST /api/clients`**: Crea un nuevo cliente. Valida que el nombre sea obligatorio. Requiere Bearer Token (Admin).
@@ -91,7 +93,7 @@ En el proyecto **Frontend**, hemos preparado dos archivos vitales para poder con
 
 2. **`src/services/project.service.ts`**: El controlador de los proyectos en frontend.
    - ¿Para qué sirve?: Expone funciones limpias y tipadas (como `getProjects()`, `createProject(data)`, etc.)
-   - ¿Cómo funciona?: Recibe los parámetros requeridos desde una vista de React, formatea la URL (por ejemplo los SearchParams de paginación) y utiliza a `fetchApi()` para comunicarse con tu servidor en `server.js`.
+   - ¿Cómo funciona?: Recibe los parámetros requeridos desde una vista de React, formatea la URL (por ejemplo los SearchParams de paginación) y utiliza a `fetchApi()` para comunicarse con la API del backend.
 
 3. **`src/services/client.service.ts`**: El controlador de los clientes en frontend.
    - Provee funciones CRUD para clientes: `getClients()`, `getClientById()`, `createClient()`, `updateClient()`, `deleteClient()`.
