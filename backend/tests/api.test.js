@@ -237,6 +237,125 @@ describe('transacciones (#214)', () => {
   });
 });
 
+describe('errores uniformes y casos de borde de clientes y transacciones [RV284-M2][RV284-M3]', () => {
+  it('login válido pasa el email recortado a Prisma [RV284-M3]', async () => {
+    const findUnique = jest.fn(async () => null);
+    stub('user', { findUnique });
+    const res = await req('/auth/login', {
+      method: 'POST',
+      auth: false,
+      body: { email: '  ana@folkode.com  ', password: 'x' },
+    });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+      status: 401,
+    });
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { email: 'ana@folkode.com' },
+    });
+  });
+
+  it('cliente inexistente responde 404 con el formato uniforme [RV284-M2]', async () => {
+    client.findUnique.mockResolvedValue(null);
+    const res = await req('/clients/nope');
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Cliente no encontrado',
+      code: 'CLIENT_NOT_FOUND',
+      status: 404,
+    });
+  });
+
+  it('transacción inexistente responde 404 con el formato uniforme [RV284-M2]', async () => {
+    transaction.findUnique.mockResolvedValue(null);
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      const res = await req('/transactions/nope', {
+        method,
+        body:
+          method === 'PUT'
+            ? { type: 'INCOME', amount: 1, description: 'd' }
+            : undefined,
+      });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toMatchObject({
+        code: 'TRANSACTION_NOT_FOUND',
+        status: 404,
+      });
+    }
+  });
+
+  it('un clientId o projectId inexistente responde 400 y no 500 [RV284-M2]', async () => {
+    transaction.create.mockRejectedValue(
+      Object.assign(new Error('fk'), { code: 'P2003' }),
+    );
+    const res = await req('/transactions', {
+      method: 'POST',
+      body: { type: 'INCOME', amount: 1, description: 'd', clientId: 'x' },
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      code: 'INVALID_REFERENCE',
+      status: 400,
+    });
+  });
+
+  it('un error inesperado responde 500 con código y sin detalles internos [RV284-M2]', async () => {
+    client.findMany.mockRejectedValue(new Error('boom con datos internos'));
+    const res = await req('/clients');
+    expect(res.status).toBe(500);
+    const json = await res.json();
+    expect(json).toMatchObject({ code: 'CLIENT_LIST_ERROR', status: 500 });
+    expect(JSON.stringify(json)).not.toContain('boom');
+  });
+
+  it('PUT de transacción con body inválido responde 400 y no escribe [RV284-M3]', async () => {
+    const res = await req('/transactions/t1', {
+      method: 'PUT',
+      body: { type: 'OTRO', amount: -1 },
+    });
+    expect(res.status).toBe(400);
+    expect(transaction.update).not.toHaveBeenCalled();
+  });
+
+  it('GET y DELETE con :id de solo espacios responden 400 [RV284-M3]', async () => {
+    for (const [url, method] of [
+      ['/clients/%20%20', 'GET'],
+      ['/clients/%20%20', 'DELETE'],
+      ['/transactions/%20%20', 'GET'],
+      ['/transactions/%20%20', 'DELETE'],
+    ]) {
+      const res = await req(url, { method });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+    }
+  });
+
+  it('POST de cliente con email, website o avatar inválidos responde 400 con un detalle por campo [RV284-M3]', async () => {
+    const res = await req('/clients', {
+      method: 'POST',
+      body: { name: 'A', email: 'x', website: 'y', avatar: 'z' },
+    });
+    expect(res.status).toBe(400);
+    const { details } = await res.json();
+    expect(details.map((d) => d.field).sort()).toEqual([
+      'avatar',
+      'email',
+      'website',
+    ]);
+    expect(client.create).not.toHaveBeenCalled();
+  });
+
+  it('los campos opcionales con solo espacios se guardan como null [RV284-M3]', async () => {
+    await req('/clients', {
+      method: 'POST',
+      body: { name: 'A', phone: '   ', company: '  ', notes: ' ' },
+    });
+    const { data } = client.create.mock.calls[0][0];
+    expect(data).toMatchObject({ phone: null, company: null, notes: null });
+  });
+});
+
 const proyecto = {
   title: 'Sitio',
   slug: 'sitio',
