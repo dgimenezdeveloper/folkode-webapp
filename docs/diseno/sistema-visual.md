@@ -107,7 +107,7 @@ El proyecto estandariza **exactamente dos familias tipográficas** servidas desd
    - Pesos disponibles: 100 a 900. Pesos del sistema: 600, 700 y 800.
    - Uso: Títulos principales (`h1`, `h2`), números destacados de métricas y monogramas.
 2. **Texto / UI:** **Plus Jakarta Sans** (`--font-sans` / clase `font-sans`).
-   - Pesos disponibles: 200 a 800. Pesos del sistema: 400, 500, 600 y 700.
+   - Pesos disponibles: 200 a 800. Pesos del sistema: 400, 500, 600 y 700. Incluye la variante itálica.
    - Uso: Párrafos de lectura, subtítulos, botones, inputs, tablas y navegación.
 
 Se retira definitivamente la fuente `Inter`, eliminando peso de descarga innecesario.

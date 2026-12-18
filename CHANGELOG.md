@@ -10,7 +10,7 @@
 ### Fixed
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
-- Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Raíz de Turbopack alineada con la de Vercel (#281).
+- Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
 
 ### Added
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).

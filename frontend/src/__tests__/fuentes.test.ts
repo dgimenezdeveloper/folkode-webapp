@@ -24,6 +24,10 @@ describe('fuentes del sitio', () => {
     }
   });
 
+  it('incluye la itálica real de la fuente de texto, para no sintetizarla', () => {
+    expect(layout).toMatch(/plus-jakarta-sans-latin-italic-variable\.woff2["'],\s*weight:\s*["']200 800["'],\s*style:\s*["']italic["']/);
+  });
+
   it('mantiene las variables CSS que usa globals.css', () => {
     expect(layout).toContain('--font-montserrat');
     expect(layout).toContain('--font-plus-jakarta-sans');
