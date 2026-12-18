@@ -1,38 +1,43 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
-import { FiTrash2, FiAlertTriangle, FiX, FiLoader } from 'react-icons/fi'
-import { clientService } from '@/services/client.service'
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { FiTrash2, FiAlertTriangle, FiX, FiLoader } from 'react-icons/fi';
+import { clientService } from '@/services/client.service';
 
 interface DeleteClientButtonProps {
-  clientId: string
-  clientName: string
+  clientId: string;
+  clientName: string;
 }
 
-export default function DeleteClientButton({ clientId, clientName }: DeleteClientButtonProps) {
-  const router = useRouter()
-  const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+export default function DeleteClientButton({
+  clientId,
+  clientName,
+}: DeleteClientButtonProps) {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const token = (session as { accessToken?: string })?.accessToken;
 
-  const [isOpen, setIsOpen] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
-    setIsDeleting(true)
+    setIsDeleting(true);
     try {
-      await clientService.deleteClient(clientId, token)
+      await clientService.deleteClient(clientId, token);
 
-      router.refresh()
-      setIsOpen(false)
+      router.refresh();
+      setIsOpen(false);
     } catch (error) {
-      console.error('Error deleting client:', error)
-      alert('Error al eliminar el cliente')
+      console.error('Error deleting client:', error);
+      alert(
+        error instanceof Error ? error.message : 'Error al eliminar el cliente',
+      );
     } finally {
-      setIsDeleting(false)
+      setIsDeleting(false);
     }
-  }
+  };
 
   return (
     <>
@@ -46,7 +51,10 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setIsOpen(false)} />
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setIsOpen(false)}
+          />
           <div className="relative bg-white rounded-xl shadow-xl max-w-md w-full p-6">
             <button
               onClick={() => setIsOpen(false)}
@@ -60,14 +68,20 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
                 <FiAlertTriangle className="w-6 h-6 text-red-600" />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">Eliminar cliente</h3>
-                <p className="text-gray-500 text-sm">Esta acción no se puede deshacer</p>
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Eliminar cliente
+                </h3>
+                <p className="text-gray-500 text-sm">
+                  Esta acción no se puede deshacer
+                </p>
               </div>
             </div>
 
             <p className="text-gray-700 mb-6">
-              ¿Estás seguro de que deseas eliminar al cliente <strong>&quot;{clientName}&quot;</strong>?
-              Esto no eliminará los proyectos asociados, pero se desvinculará la relación.
+              ¿Estás seguro de que deseas eliminar al cliente{' '}
+              <strong>&quot;{clientName}&quot;</strong>? Si tiene proyectos
+              asociados, no se podrá eliminar hasta que los desvincules o los
+              elimines.
             </p>
 
             <div className="flex gap-3 justify-end">
@@ -99,5 +113,5 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
         </div>
       )}
     </>
-  )
+  );
 }
