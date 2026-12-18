@@ -11,7 +11,7 @@ const leer = (ruta: string) => readFileSync(path.join(raiz, ruta), "utf8");
 const schema = leer("backend/prisma/schema.prisma");
 const tiposDb = leer("frontend/src/lib/db/types.ts");
 const tiposFront = leer("frontend/src/types/index.ts");
-const validacion = leer("backend/validations/project.validation.js");
+const validacion = leer("backend/src/validations/project.validation.js");
 
 const ordenar = (valores: string[]) => [...valores].sort();
 

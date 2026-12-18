@@ -44,7 +44,7 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 - Los enums del schema se repiten a mano en tres lugares; `backend/schema.test.ts` los mantiene alineados:
   - `frontend/src/lib/db/types.ts` (todos los modelos y enums);
   - `frontend/src/types/index.ts` (`ProjectCategory`, `ProjectStatus` y sus etiquetas en español);
-  - `backend/validations/project.validation.js` (categorías y estados permitidos).
+  - `backend/src/validations/project.validation.js` (categorías y estados permitidos).
 
 ## Cómo cambiar el schema
 
