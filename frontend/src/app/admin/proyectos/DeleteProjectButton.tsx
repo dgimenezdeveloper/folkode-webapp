@@ -92,7 +92,7 @@ export default function DeleteProjectButton({
             </p>
 
             {errorMessage && (
-              <p role="alert" className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+              <p role="alert" className="mb-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg p-3">
                 {errorMessage}
               </p>
             )}
