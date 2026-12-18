@@ -1,20 +1,12 @@
 import { z } from 'zod';
-
-// Preprocesa strings: recorta espacios en los extremos y convierte cadenas vacías en null [RV284-M3]
-const preprocessEmpty = (val) => {
-  if (typeof val === 'string') {
-    const trimmed = val.trim();
-    return trimmed === '' ? null : trimmed;
-  }
-  return val;
-};
+import { preprocessEmpty, texto } from './comun.js';
 
 export const clientIdParamSchema = z.object({
   id: z.string().trim().min(1, 'El id es requerido'),
 });
 
 export const clientsQuerySchema = z.object({
-  search: z.string().trim().optional(),
+  search: texto('search').trim().optional(),
 });
 
 export const clientCreateSchema = z.object({
@@ -24,19 +16,22 @@ export const clientCreateSchema = z.object({
     .min(1, 'El nombre es requerido'),
   email: z.preprocess(
     preprocessEmpty,
-    z.string().email('Email inválido').nullable().optional(),
+    texto('email').email('Email inválido').nullable().optional(),
   ),
-  phone: z.preprocess(preprocessEmpty, z.string().nullable().optional()),
-  company: z.preprocess(preprocessEmpty, z.string().nullable().optional()),
+  phone: z.preprocess(preprocessEmpty, texto('phone').nullable().optional()),
+  company: z.preprocess(
+    preprocessEmpty,
+    texto('company').nullable().optional(),
+  ),
   website: z.preprocess(
     preprocessEmpty,
-    z.string().url('Website debe ser URL válida').nullable().optional(),
+    texto('website').url('Website debe ser URL válida').nullable().optional(),
   ),
   avatar: z.preprocess(
     preprocessEmpty,
-    z.string().url('Avatar debe ser URL válida').nullable().optional(),
+    texto('avatar').url('Avatar debe ser URL válida').nullable().optional(),
   ),
-  notes: z.preprocess(preprocessEmpty, z.string().nullable().optional()),
+  notes: z.preprocess(preprocessEmpty, texto('notes').nullable().optional()),
 });
 
 export const clientUpdateSchema = clientCreateSchema;

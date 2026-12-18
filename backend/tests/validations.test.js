@@ -232,3 +232,67 @@ describe('Validaciones de Transacciones (transaction.validation.js)', () => {
     expect(res.data.projectId).toBe('pr_2');
   });
 });
+
+describe('Mensajes en español de campos faltantes y de tipo [RV284-M4][RV284-M5]', () => {
+  const base = { type: 'INCOME', description: 'd' };
+  const mensaje = (r) => r.error.issues.map((i) => i.message);
+
+  it('amount ausente responde "amount es requerido" [RV284-M4]', () => {
+    const r = transactionCreateSchema.safeParse(base);
+    expect(r.success).toBe(false);
+    expect(mensaje(r)).toEqual(['amount es requerido']);
+  });
+
+  it('amount vacío o con espacios no se convierte en 0 [RV284-M4]', () => {
+    for (const amount of ['', '   ']) {
+      const r = transactionCreateSchema.safeParse({ ...base, amount });
+      expect(r.success).toBe(false);
+      expect(mensaje(r)).toEqual(['amount debe ser un número válido']);
+    }
+  });
+
+  it('los textos opcionales de clientes rechazan tipos no string en español [RV284-M5]', () => {
+    const r = clientCreateSchema.safeParse({
+      name: 'A',
+      email: 5,
+      phone: {},
+      company: 7,
+      website: 3,
+      avatar: [],
+      notes: true,
+    });
+    expect(r.success).toBe(false);
+    const msgs = mensaje(r);
+    expect(msgs).toHaveLength(6);
+    for (const m of msgs) expect(m).toMatch(/debe ser texto$/);
+  });
+
+  it('category, projectId y clientId de transacciones rechazan tipos no string en español [RV284-M5]', () => {
+    const r = transactionCreateSchema.safeParse({
+      ...base,
+      amount: 1,
+      category: 1,
+      projectId: {},
+      clientId: [],
+    });
+    expect(r.success).toBe(false);
+    const msgs = mensaje(r);
+    expect(msgs).toHaveLength(3);
+    for (const m of msgs) expect(m).toMatch(/debe ser texto$/);
+  });
+
+  it('las consultas con parámetros repetidos (arreglo) responden en español [RV284-M5]', () => {
+    const c = clientsQuerySchema.safeParse({ search: ['a', 'b'] });
+    expect(c.success).toBe(false);
+    expect(mensaje(c)).toEqual(['search debe ser texto']);
+    const t = transactionsQuerySchema.safeParse({
+      clientId: ['a', 'b'],
+      projectId: ['c', 'd'],
+    });
+    expect(t.success).toBe(false);
+    expect(mensaje(t)).toEqual([
+      'clientId debe ser texto',
+      'projectId debe ser texto',
+    ]);
+  });
+});

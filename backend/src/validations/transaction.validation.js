@@ -1,28 +1,22 @@
 import { z } from 'zod';
+import { preprocessEmpty, texto } from './comun.js';
 
 export const allowedTransactionTypes = ['INCOME', 'EXPENSE'];
-
-// Preprocesa strings: recorta espacios y convierte cadenas vacías en null [RV284-M3]
-const preprocessEmpty = (val) => {
-  if (typeof val === 'string') {
-    const trimmed = val.trim();
-    return trimmed === '' ? null : trimmed;
-  }
-  return val;
-};
 
 export const transactionIdParamSchema = z.object({
   id: z.string().trim().min(1, 'El id es requerido'),
 });
 
 export const transactionsQuerySchema = z.object({
-  clientId: z.string().trim().optional(),
-  projectId: z.string().trim().optional(),
+  clientId: texto('clientId').trim().optional(),
+  projectId: texto('projectId').trim().optional(),
 });
 
 // Rechaza booleanos, arreglos y null antes de convertir numéricamente [RV284-M1]
 const strictPositiveNumber = z.preprocess(
   (val) => {
+    if (val === undefined) return undefined;
+    if (typeof val === 'string' && val.trim() === '') return NaN;
     if (typeof val === 'boolean' || Array.isArray(val) || val === null) {
       return NaN;
     }
@@ -49,9 +43,18 @@ export const transactionCreateSchema = z.object({
     .trim()
     .min(1, 'description es requerida'),
   date: z.coerce.date({ error: 'date inválida' }).optional().nullable(),
-  category: z.preprocess(preprocessEmpty, z.string().nullable().optional()),
-  projectId: z.preprocess(preprocessEmpty, z.string().nullable().optional()),
-  clientId: z.preprocess(preprocessEmpty, z.string().nullable().optional()),
+  category: z.preprocess(
+    preprocessEmpty,
+    texto('category').nullable().optional(),
+  ),
+  projectId: z.preprocess(
+    preprocessEmpty,
+    texto('projectId').nullable().optional(),
+  ),
+  clientId: z.preprocess(
+    preprocessEmpty,
+    texto('clientId').nullable().optional(),
+  ),
 });
 
 export const transactionUpdateSchema = transactionCreateSchema;
