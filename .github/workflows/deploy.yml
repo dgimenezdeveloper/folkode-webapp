@@ -3,6 +3,8 @@ name: Deploy
 # Corre con cada push a develop o main. Esas ramas solo reciben merges de PR con el check
 # "Lint, Types & Build Check" en verde (reglas de rama), así que no se despliega código con el CI en rojo.
 # Apagado hasta que la VPS esté lista: se activa con la variable de repositorio DEPLOY_ENABLED=true.
+# Variables de repositorio (Settings > Secrets and variables > Actions > Variables): DEPLOY_ENABLED, API_URL_DEV y API_URL_PRODUCTION.
+# Las lee build-and-push, que no usa entorno. Los secretos VPS_HOST, VPS_USER y VPS_SSH_KEY van en cada entorno (development y production).
 on:
   push:
     branches: [develop, main]
