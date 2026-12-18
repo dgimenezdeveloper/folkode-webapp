@@ -6,8 +6,16 @@ import statsRoutes from './routes/stats.route.js';
 import clientRoutes from './routes/client.route.js';
 import projectRoutes from './routes/project.route.js';
 import transactionRoutes from './routes/transaction.route.js';
+import contactRoutes from './routes/contact.route.js';
 
 export const app = express();
+
+// Detrás de un proxy (nginx, Docker), cantidad de saltos en los que se confía para leer la IP
+// real del cliente. Sin esto, el límite de contacto contaría a todas las visitas como una sola.
+if (process.env.TRUST_PROXY) {
+  const saltos = Number(process.env.TRUST_PROXY);
+  app.set('trust proxy', Number.isInteger(saltos) ? saltos : process.env.TRUST_PROXY);
+}
 
 app.use(cors());
 app.use(express.json());
@@ -17,6 +25,7 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/transactions', transactionRoutes);
+app.use('/api/contact', contactRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
