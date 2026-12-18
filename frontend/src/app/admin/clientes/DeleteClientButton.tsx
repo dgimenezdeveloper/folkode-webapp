@@ -18,9 +18,11 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
 
   const [isOpen, setIsOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const handleDelete = async () => {
     setIsDeleting(true)
+    setErrorMessage(null)
     try {
       await clientService.deleteClient(clientId, token)
 
@@ -28,7 +30,7 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
       setIsOpen(false)
     } catch (error) {
       console.error('Error deleting client:', error)
-      alert('Error al eliminar el cliente')
+      setErrorMessage(error instanceof Error ? error.message : 'Error al eliminar el cliente')
     } finally {
       setIsDeleting(false)
     }
@@ -37,9 +39,13 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
   return (
     <>
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setErrorMessage(null)
+          setIsOpen(true)
+        }}
         className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
         title="Eliminar"
+        aria-label={`Eliminar cliente ${clientName}`}
       >
         <FiTrash2 className="w-4 h-4" />
       </button>
@@ -69,6 +75,12 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
               ¿Estás seguro de que deseas eliminar al cliente <strong>&quot;{clientName}&quot;</strong>?
               Esto no eliminará los proyectos asociados, pero se desvinculará la relación.
             </p>
+
+            {errorMessage && (
+              <p role="alert" className="mb-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg p-3">
+                {errorMessage}
+              </p>
+            )}
 
             <div className="flex gap-3 justify-end">
               <button
