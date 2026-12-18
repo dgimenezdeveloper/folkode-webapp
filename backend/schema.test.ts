@@ -53,6 +53,35 @@ function camposDeInterfaz(fuente: string, nombre: string): string[] {
   return ordenar([...cuerpo.matchAll(/^\s*(\w+)\??:/gm)].map((m) => m[1]));
 }
 
+const TIPOS_TS: Record<string, string> = {
+  String: "string",
+  Int: "number",
+  Float: "number",
+  Boolean: "boolean",
+  DateTime: "Date",
+};
+
+// "campo: tipo" de cada escalar, con la nulabilidad del schema (`?` es `| null`).
+function tiposEsperados(cuerpo: string): string[] {
+  const escalares = new Set(camposEscalares(cuerpo));
+  return ordenar(
+    cuerpo
+      .split("\n")
+      .map((l) => l.trim().split(/\s+/))
+      .filter(([campo]) => escalares.has(campo))
+      .map(([campo, tipo]) => {
+        const base = tipo.replace("?", "");
+        const ts = nombresDeEnums.has(base) ? base : (TIPOS_TS[base] ?? `sin equivalente (${base})`);
+        return `${campo}: ${ts}${tipo.endsWith("?") ? " | null" : ""}`;
+      }),
+  );
+}
+
+function tiposDeInterfaz(fuente: string, nombre: string): string[] {
+  const cuerpo = fuente.match(new RegExp(`export interface ${nombre} \\{([^}]*)\\}`))?.[1] ?? "";
+  return ordenar([...cuerpo.matchAll(/^\s*(\w+):[ \t]*(.+?);?[ \t]*$/gm)].map((m) => `${m[1]}: ${m[2]}`));
+}
+
 const valoresDeUnion = (fuente: string, tipo: string) =>
   ordenar(
     [...(fuente.match(new RegExp(`export type ${tipo} =([^\\n]*\\n(?:\\s*\\|[^\\n]*\\n)*)`))?.[1] ?? "")
@@ -86,6 +115,10 @@ describe("schema de Prisma frente a los tipos que lo reflejan (#184)", () => {
 
   it.each([...modelosPrisma.keys()])("el modelo %s tiene los mismos campos en frontend/src/lib/db/types.ts", (nombre) => {
     expect(camposDeInterfaz(tiposDb, nombre)).toEqual(camposEscalares(modelosPrisma.get(nombre) ?? ""));
+  });
+
+  it.each([...modelosPrisma.keys()])("el modelo %s tiene los mismos tipos y nulabilidad", (nombre) => {
+    expect(tiposDeInterfaz(tiposDb, nombre)).toEqual(tiposEsperados(modelosPrisma.get(nombre) ?? ""));
   });
 
   it.each(["ProjectCategory", "ProjectStatus"])("%s coincide en frontend/src/types/index.ts", (nombre) => {

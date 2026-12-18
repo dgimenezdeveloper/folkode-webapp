@@ -5,7 +5,7 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 ## Estado de la revisión (#184)
 
 - La migración inicial (`20260127235713_init`) coincide con el schema: `prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma` no encuentra diferencias.
-- Los modelos copiados en `frontend/src/lib/db/types.ts` tienen los mismos campos y enums que el schema.
+- Los modelos copiados en `frontend/src/lib/db/types.ts` tienen los mismos campos, tipos, nulabilidad y enums que el schema.
 - Todos los campos que leen o envían los formularios del admin (proyectos, clientes y finanzas) existen en el schema.
 - `backend/schema.test.ts` falla si el schema deja de coincidir con esos tipos, con los enums de `frontend/src/types/index.ts` o con las validaciones zod de proyectos.
 
