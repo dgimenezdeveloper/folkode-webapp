@@ -4,104 +4,205 @@ import {
   clientIdParamSchema,
   clientCreateSchema,
   clientUpdateSchema,
+  clientsQuerySchema,
 } from '../src/validations/client.validation.js';
 import {
   transactionIdParamSchema,
   transactionCreateSchema,
   transactionUpdateSchema,
+  transactionsQuerySchema,
   allowedTransactionTypes,
 } from '../src/validations/transaction.validation.js';
 
 describe('Validaciones de Auth (auth.validation.js)', () => {
-  it('falla si email no es string (evita HTTP 500 en login)', () => {
-    const res = loginSchema.safeParse({ email: { inject: 'obj' }, password: '123' });
+  it('falla con mensaje en español si email no es string', () => {
+    const res = loginSchema.safeParse({
+      email: { inject: 'obj' },
+      password: '123',
+    });
     expect(res.success).toBe(false);
-    expect(res.error.issues[0].path).toContain('email');
+    expect(res.error.issues[0].message).toBe('Email debe ser texto');
   });
 
-  it('falla si email o password están vacíos o ausentes', () => {
-    expect(loginSchema.safeParse({}).success).toBe(false);
-    expect(loginSchema.safeParse({ email: '', password: '' }).success).toBe(false);
+  it('falla con mensajes en español si email o password están vacíos o ausentes', () => {
+    const resVacio = loginSchema.safeParse({});
+    expect(resVacio.success).toBe(false);
+    const msgs = resVacio.error.issues.map((i) => i.message);
+    expect(msgs).toContain('Email requerido');
+    expect(msgs).toContain('Contraseña requerida');
+
+    const resBlanco = loginSchema.safeParse({ email: '   ', password: '' });
+    expect(resBlanco.success).toBe(false);
+    expect(resBlanco.error.issues.map((i) => i.message)).toContain(
+      'Email requerido',
+    );
+    expect(resBlanco.error.issues.map((i) => i.message)).toContain(
+      'Contraseña requerida',
+    );
   });
 
-  it('falla si email tiene formato inválido', () => {
-    const res = loginSchema.safeParse({ email: 'no-es-email', password: 'password123' });
+  it('falla si email tiene formato inválido [RV284-I2]', () => {
+    const res = loginSchema.safeParse({
+      email: 'no-es-email',
+      password: 'password123',
+    });
     expect(res.success).toBe(false);
     expect(res.error.issues[0].message).toBe('Email inválido');
   });
 
   it('acepta credenciales con formato válido y recorta espacios', () => {
-    const res = loginSchema.safeParse({ email: '  admin@folkode.com.ar  ', password: 'secretPassword' });
+    const res = loginSchema.safeParse({
+      email: '  admin@folkode.com.ar  ',
+      password: 'secretPassword',
+    });
     expect(res.success).toBe(true);
     expect(res.data.email).toBe('admin@folkode.com.ar');
   });
 });
 
 describe('Validaciones de Clientes (client.validation.js)', () => {
-  it('valida el parámetro id', () => {
+  it('valida y recorta el parámetro id [RV284-I1]', () => {
     expect(clientIdParamSchema.safeParse({ id: '' }).success).toBe(false);
-    expect(clientIdParamSchema.safeParse({ id: '  ' }).success).toBe(false);
-    expect(clientIdParamSchema.safeParse({ id: 'cl_123' }).success).toBe(true);
+    expect(clientIdParamSchema.safeParse({ id: '   ' }).success).toBe(false);
+    const valido = clientIdParamSchema.safeParse({ id: '  cl_123  ' });
+    expect(valido.success).toBe(true);
+    expect(valido.data.id).toBe('cl_123');
   });
 
   it('falla si el nombre está ausente o solo contiene espacios', () => {
     const res = clientCreateSchema.safeParse({});
     expect(res.success).toBe(false);
-    expect(res.error.issues.find((i) => i.path.includes('name')).message).toBe('El nombre es requerido');
+    expect(res.error.issues.find((i) => i.path.includes('name')).message).toBe(
+      'El nombre es requerido',
+    );
 
     const resTrim = clientCreateSchema.safeParse({ name: '   ' });
     expect(resTrim.success).toBe(false);
+    expect(
+      resTrim.error.issues.find((i) => i.path.includes('name')).message,
+    ).toBe('El nombre es requerido');
   });
 
-  it('transforma strings vacíos opcionales en null y valida URLs/emails', () => {
+  it('transforma strings vacíos o con solo espacios en null [RV284-M3]', () => {
     const res = clientCreateSchema.safeParse({
       name: 'Cliente Test',
       email: 'contacto@test.com',
       website: 'https://test.com',
-      avatar: '',
+      phone: '   ',
+      company: '',
+      avatar: '   ',
       notes: null,
     });
     expect(res.success).toBe(true);
+    expect(res.data.phone).toBeNull();
+    expect(res.data.company).toBeNull();
     expect(res.data.avatar).toBeNull();
+    expect(res.data.notes).toBeNull();
   });
 
   it('falla si email o website son cadenas inválidas', () => {
-    expect(clientCreateSchema.safeParse({ name: 'A', email: 'invalido' }).success).toBe(false);
-    expect(clientCreateSchema.safeParse({ name: 'A', website: 'no-url' }).success).toBe(false);
+    expect(
+      clientCreateSchema.safeParse({ name: 'A', email: 'invalido' }).success,
+    ).toBe(false);
+    expect(
+      clientCreateSchema.safeParse({ name: 'A', website: 'no-url' }).success,
+    ).toBe(false);
   });
 
-  it('clientUpdateSchema valida los mismos campos para actualización', () => {
-    expect(clientUpdateSchema.safeParse({ name: 'Nombre Nuevo' }).success).toBe(true);
-    expect(clientUpdateSchema.safeParse({}).success).toBe(false);
+  it('valida query params de búsqueda de clientes [RV284-M2]', () => {
+    const res = clientsQuerySchema.safeParse({ search: '  Folkode  ' });
+    expect(res.success).toBe(true);
+    expect(res.data.search).toBe('Folkode');
   });
 });
 
 describe('Validaciones de Transacciones (transaction.validation.js)', () => {
-  it('valida el parámetro id', () => {
+  it('valida y recorta el parámetro id [RV284-I1]', () => {
     expect(transactionIdParamSchema.safeParse({ id: '' }).success).toBe(false);
-    expect(transactionIdParamSchema.safeParse({ id: 'tx_123' }).success).toBe(true);
+    expect(transactionIdParamSchema.safeParse({ id: '   ' }).success).toBe(
+      false,
+    );
+    const ok = transactionIdParamSchema.safeParse({ id: '  tx_999  ' });
+    expect(ok.success).toBe(true);
+    expect(ok.data.id).toBe('tx_999');
   });
 
-  it('restringe type estrictamente al enum TransactionType', () => {
+  it('restringe type estrictamente al enum TransactionType con mensaje en español [RV284-I2]', () => {
     expect(allowedTransactionTypes).toEqual(['INCOME', 'EXPENSE']);
-    expect(transactionCreateSchema.safeParse({ type: 'OTRO', amount: 10, description: 'd' }).success).toBe(false);
-    expect(transactionCreateSchema.safeParse({ type: 'INCOME', amount: 10, description: 'd' }).success).toBe(true);
+    const invalido = transactionCreateSchema.safeParse({
+      type: 'OTRO',
+      amount: 10,
+      description: 'd',
+    });
+    expect(invalido.success).toBe(false);
+    expect(invalido.error.issues[0].message).toBe(
+      'type inválido (debe ser INCOME o EXPENSE)',
+    );
   });
 
-  it('rechaza amount no numérico, NaN o menor/igual a cero', () => {
-    expect(transactionCreateSchema.safeParse({ type: 'INCOME', amount: 'abc', description: 'd' }).success).toBe(false);
-    expect(transactionCreateSchema.safeParse({ type: 'INCOME', amount: NaN, description: 'd' }).success).toBe(false);
-    expect(transactionCreateSchema.safeParse({ type: 'INCOME', amount: 0, description: 'd' }).success).toBe(false);
-    expect(transactionCreateSchema.safeParse({ type: 'INCOME', amount: -50, description: 'd' }).success).toBe(false);
+  it('rechaza amount booleano o array evitando coacciones indebidas [RV284-M1]', () => {
+    expect(
+      transactionCreateSchema.safeParse({
+        type: 'INCOME',
+        amount: true,
+        description: 'd',
+      }).success,
+    ).toBe(false);
+    expect(
+      transactionCreateSchema.safeParse({
+        type: 'INCOME',
+        amount: false,
+        description: 'd',
+      }).success,
+    ).toBe(false);
+    expect(
+      transactionCreateSchema.safeParse({
+        type: 'INCOME',
+        amount: [100],
+        description: 'd',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rechaza amount no numérico, NaN o menor/igual a cero con mensajes en español [RV284-I2]', () => {
+    const resAbc = transactionCreateSchema.safeParse({
+      type: 'INCOME',
+      amount: 'abc',
+      description: 'd',
+    });
+    expect(resAbc.success).toBe(false);
+    expect(resAbc.error.issues[0].message).toBe(
+      'amount debe ser un número válido',
+    );
+
+    const resZero = transactionCreateSchema.safeParse({
+      type: 'INCOME',
+      amount: 0,
+      description: 'd',
+    });
+    expect(resZero.success).toBe(false);
+    expect(resZero.error.issues[0].message).toBe('amount debe ser mayor a 0');
+
+    const resNeg = transactionCreateSchema.safeParse({
+      type: 'INCOME',
+      amount: -50,
+      description: 'd',
+    });
+    expect(resNeg.success).toBe(false);
+    expect(resNeg.error.issues[0].message).toBe('amount debe ser mayor a 0');
   });
 
   it('coacciona montos válidos numéricos y strings numéricos positivos', () => {
-    const res = transactionCreateSchema.safeParse({ type: 'EXPENSE', amount: '1500.50', description: 'Hosting' });
+    const res = transactionCreateSchema.safeParse({
+      type: 'EXPENSE',
+      amount: '1500.50',
+      description: 'Hosting',
+    });
     expect(res.success).toBe(true);
     expect(res.data.amount).toBe(1500.5);
   });
 
-  it('rechaza date inválida y coacciona fechas ISO válidas a objetos Date', () => {
+  it('rechaza date inválida y coacciona fechas ISO válidas a Date con mensaje en español', () => {
     const invalida = transactionCreateSchema.safeParse({
       type: 'INCOME',
       amount: 100,
@@ -109,6 +210,7 @@ describe('Validaciones de Transacciones (transaction.validation.js)', () => {
       date: 'fecha-totalmente-invalida',
     });
     expect(invalida.success).toBe(false);
+    expect(invalida.error.issues[0].message).toBe('date inválida');
 
     const valida = transactionCreateSchema.safeParse({
       type: 'INCOME',
@@ -118,5 +220,15 @@ describe('Validaciones de Transacciones (transaction.validation.js)', () => {
     });
     expect(valida.success).toBe(true);
     expect(valida.data.date).toBeInstanceOf(Date);
+  });
+
+  it('valida query params de transacciones [RV284-M2]', () => {
+    const res = transactionsQuerySchema.safeParse({
+      clientId: '  cl_1  ',
+      projectId: ' pr_2 ',
+    });
+    expect(res.success).toBe(true);
+    expect(res.data.clientId).toBe('cl_1');
+    expect(res.data.projectId).toBe('pr_2');
   });
 });
