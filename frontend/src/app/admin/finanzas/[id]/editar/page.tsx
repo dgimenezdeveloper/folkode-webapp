@@ -9,6 +9,7 @@ import { TransactionType, Transaction } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
 import { projectService } from '@/services/project.service'
 import { clientService } from '@/services/client.service'
+import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
 
 interface Project {
   id: string
@@ -43,6 +44,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
   const token = (session as { accessToken?: string })?.accessToken
 
   const [isLoading, setIsLoading] = useState(false)
+  const errores = useFormErrors()
   const [isFetching, setIsFetching] = useState(true)
   const [projects, setProjects] = useState<Project[]>([])
   const [clients, setClients] = useState<Client[]>([])
@@ -71,6 +73,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    errores.reset()
     setIsLoading(true)
 
     const formData = new FormData(e.currentTarget)
@@ -92,7 +95,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
       router.refresh()
     } catch (error) {
       console.error('Error updating transaction:', error)
-      alert(error instanceof Error ? error.message : 'Error al actualizar la transacción')
+      errores.showError(error, 'Error al actualizar la transacción')
     } finally {
       setIsLoading(false)
     }
@@ -138,6 +141,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
         {/* Type Selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Tipo de transacción</h2>
@@ -198,10 +202,12 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 type="text"
                 id="description"
                 name="description"
+                {...errores.fieldProps('description')}
                 required
                 defaultValue={transaction.description}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="description" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-2">
@@ -213,6 +219,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   type="number"
                   id="amount"
                   name="amount"
+                  {...errores.fieldProps('amount')}
                   required
                   min="0"
                   step="0.01"
@@ -220,6 +227,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="amount" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-2">
@@ -231,11 +239,13 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   type="date"
                   id="date"
                   name="date"
+                  {...errores.fieldProps('date')}
                   required
                   defaultValue={formatDateForInput(transaction.date)}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="date" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
@@ -244,6 +254,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
               <select
                 id="category"
                 name="category"
+                {...errores.fieldProps('category')}
                 defaultValue={transaction.category || ''}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
@@ -252,6 +263,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>
+              <FieldError name="category" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>
@@ -267,6 +279,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
               <select
                 id="projectId"
                 name="projectId"
+                {...errores.fieldProps('projectId')}
                 defaultValue={transaction.projectId || ''}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
@@ -275,6 +288,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   <option key={project.id} value={project.id}>{project.title}</option>
                 ))}
               </select>
+              <FieldError name="projectId" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="clientId" className="block text-sm font-medium text-gray-700 mb-2">
@@ -283,6 +297,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
               <select
                 id="clientId"
                 name="clientId"
+                {...errores.fieldProps('clientId')}
                 defaultValue={transaction.clientId || ''}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
@@ -291,6 +306,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   <option key={client.id} value={client.id}>{client.name}</option>
                 ))}
               </select>
+              <FieldError name="clientId" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>

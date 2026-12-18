@@ -18,6 +18,7 @@ import { clientService } from "@/services/client.service";
 import { projectService } from "@/services/project.service";
 import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
+import { FieldError, FormErrorAlert } from "@/components/admin/FormErrors";
 
 interface Client {
   id: string;
@@ -134,6 +135,12 @@ export default function EditProjectPage({
       return next;
     });
   };
+
+  // Atributos de accesibilidad para el input del campo `name`.
+  const fieldProps = (name: string) => ({
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+  });
 
   useEffect(() => {
     if (!token) return;
@@ -267,15 +274,11 @@ export default function EditProjectPage({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError(null);
+    setSubmitDetails([]);
+    setErrors({});
     setIsLoading(true);
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      setSubmitError(null);
-      setSubmitDetails([]);
-      setErrors({});
-      setIsLoading(true);
-    };
     const formData = new FormData(e.currentTarget);
 
     const data = {
@@ -378,6 +381,11 @@ export default function EditProjectPage({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <FormErrorAlert
+          ref={submitErrorRef}
+          message={submitError}
+          details={submitDetails}
+        />
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
@@ -395,10 +403,12 @@ export default function EditProjectPage({
                 type="text"
                 id="title"
                 name="title"
+                {...fieldProps("title")}
                 required
                 defaultValue={project.title}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="title" errors={errors} />
             </div>
             <div>
               <label
@@ -411,10 +421,12 @@ export default function EditProjectPage({
                 type="text"
                 id="slug"
                 name="slug"
+                {...fieldProps("slug")}
                 required
                 defaultValue={project.slug}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="slug" errors={errors} />
             </div>
             <div className="md:col-span-2">
               <label
@@ -427,10 +439,12 @@ export default function EditProjectPage({
                 type="text"
                 id="shortDesc"
                 name="shortDesc"
+                {...fieldProps("shortDesc")}
                 maxLength={160}
                 defaultValue={project.shortDesc || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="shortDesc" errors={errors} />
             </div>
             <div className="md:col-span-2">
               <label
@@ -442,11 +456,13 @@ export default function EditProjectPage({
               <textarea
                 id="description"
                 name="description"
+                {...fieldProps("description")}
                 required
                 rows={4}
                 defaultValue={project.description}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
               />
+              <FieldError name="description" errors={errors} />
             </div>
           </div>
         </div>
@@ -467,6 +483,7 @@ export default function EditProjectPage({
               <select
                 id="category"
                 name="category"
+                {...fieldProps("category")}
                 required
                 defaultValue={project.category}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
@@ -477,6 +494,7 @@ export default function EditProjectPage({
                   </option>
                 ))}
               </select>
+              <FieldError name="category" errors={errors} />
             </div>
             <div>
               <label
@@ -488,6 +506,7 @@ export default function EditProjectPage({
               <select
                 id="status"
                 name="status"
+                {...fieldProps("status")}
                 required
                 defaultValue={project.status}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
@@ -498,6 +517,7 @@ export default function EditProjectPage({
                   </option>
                 ))}
               </select>
+              <FieldError name="status" errors={errors} />
             </div>
             <div>
               <label
@@ -509,6 +529,7 @@ export default function EditProjectPage({
               <select
                 id="clientId"
                 name="clientId"
+                {...fieldProps("clientId")}
                 defaultValue={project.clientId || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
@@ -519,6 +540,7 @@ export default function EditProjectPage({
                   </option>
                 ))}
               </select>
+              <FieldError name="clientId" errors={errors} />
             </div>
             <div className="flex items-center">
               <input
@@ -553,9 +575,11 @@ export default function EditProjectPage({
                 type="url"
                 id="liveUrl"
                 name="liveUrl"
+                {...fieldProps("liveUrl")}
                 defaultValue={project.liveUrl || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="liveUrl" errors={errors} />
             </div>
             <div>
               <label
@@ -568,9 +592,11 @@ export default function EditProjectPage({
                 type="url"
                 id="demoUrl"
                 name="demoUrl"
+                {...fieldProps("demoUrl")}
                 defaultValue={project.demoUrl || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="demoUrl" errors={errors} />
             </div>
             <div>
               <label
@@ -583,9 +609,11 @@ export default function EditProjectPage({
                 type="url"
                 id="githubUrl"
                 name="githubUrl"
+                {...fieldProps("githubUrl")}
                 defaultValue={project.githubUrl || ""}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               />
+              <FieldError name="githubUrl" errors={errors} />
             </div>
           </div>
         </div>
@@ -638,6 +666,8 @@ export default function EditProjectPage({
               <FiPlus className="w-5 h-5" />
             </button>
           </div>
+
+          <FieldError name="technologies" errors={errors} />
 
           <div className="flex flex-wrap gap-2">
             {commonTechnologies

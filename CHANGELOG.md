@@ -2,10 +2,7 @@
 
 ## [Unreleased]
 
-- (#217)
-
 ### Security
-
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
@@ -15,9 +12,9 @@
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 - Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
+- Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
-
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).
 - Pruebas del backend sobre las rutas modularizadas, con Jest en modo ESM (#218).
 - `/revisar-pr` corrige todos los hallazgos abiertos, también los de revisiones anteriores (#218).

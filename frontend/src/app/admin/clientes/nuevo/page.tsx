@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { FiArrowLeft, FiSave, FiLoader, FiUser, FiMail, FiPhone, FiGlobe, FiBriefcase } from 'react-icons/fi'
 import { clientService } from '@/services/client.service'
+import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
 
 export default function NewClientPage() {
   const router = useRouter()
@@ -13,9 +14,11 @@ export default function NewClientPage() {
   const token = (session as { accessToken?: string })?.accessToken
 
   const [isLoading, setIsLoading] = useState(false)
+  const errores = useFormErrors()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    errores.reset()
     setIsLoading(true)
 
     const formData = new FormData(e.currentTarget)
@@ -35,7 +38,7 @@ export default function NewClientPage() {
       router.push(`/admin/clientes/${client.id}/editar`)
     } catch (error) {
       console.error('Error creating client:', error)
-      alert(error instanceof Error ? error.message : 'Error al crear el cliente')
+      errores.showError(error, 'Error al crear el cliente')
     } finally {
       setIsLoading(false)
     }
@@ -57,6 +60,7 @@ export default function NewClientPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Información básica</h2>
@@ -71,11 +75,13 @@ export default function NewClientPage() {
                   type="text"
                   id="name"
                   name="name"
+                  {...errores.fieldProps('name')}
                   required
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors truncate"
                   placeholder="Juan Pérez"
                 />
               </div>
+              <FieldError name="name" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-2">
@@ -87,10 +93,12 @@ export default function NewClientPage() {
                   type="text"
                   id="company"
                   name="company"
+                  {...errores.fieldProps('company')}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="Empresa S.A."
                 />
               </div>
+              <FieldError name="company" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>
@@ -109,10 +117,12 @@ export default function NewClientPage() {
                   type="email"
                   id="email"
                   name="email"
+                  {...errores.fieldProps('email')}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="cliente@ejemplo.com"
                 />
               </div>
+              <FieldError name="email" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
@@ -124,10 +134,12 @@ export default function NewClientPage() {
                   type="tel"
                   id="phone"
                   name="phone"
+                  {...errores.fieldProps('phone')}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="+54 9 11 1234-5678"
                 />
               </div>
+              <FieldError name="phone" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">
@@ -139,10 +151,12 @@ export default function NewClientPage() {
                   type="url"
                   id="website"
                   name="website"
+                  {...errores.fieldProps('website')}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="https://ejemplo.com"
                 />
               </div>
+              <FieldError name="website" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="avatar" className="block text-sm font-medium text-gray-700 mb-2">
@@ -154,10 +168,12 @@ export default function NewClientPage() {
                   type="url"
                   id="avatar"
                   name="avatar"
+                  {...errores.fieldProps('avatar')}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="https://ejemplo.com/avatar.jpg"
                 />
               </div>
+              <FieldError name="avatar" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>
@@ -168,10 +184,12 @@ export default function NewClientPage() {
           <textarea
             id="notes"
             name="notes"
+            {...errores.fieldProps('notes')}
             rows={4}
             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
             placeholder="Cualquier información adicional sobre el cliente..."
           />
+          <FieldError name="notes" errors={errores.fieldErrors} />
         </div>
 
         {/* Submit */}
