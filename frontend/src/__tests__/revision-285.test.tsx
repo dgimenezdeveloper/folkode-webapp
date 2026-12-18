@@ -131,7 +131,7 @@ describe('borrado de proyecto [RV285-I2]', () => {
 
   it('la vista de detalle pasa redirectTo para no refrescar un proyecto ya borrado [RV285-M1]', () => {
     expect(fuente('app/admin/proyectos/[id]/page.tsx')).toMatch(
-      /<DeleteProjectButton[^>]*redirectTo=["'{]+\/admin\/proyectos/s,
+      /<DeleteProjectButton[^>]*redirectTo=["'{]+\/admin\/proyectos/,
     )
   })
 
