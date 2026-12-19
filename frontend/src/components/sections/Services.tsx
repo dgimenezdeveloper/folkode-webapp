@@ -1,162 +1,72 @@
-'use client'
-import { useState } from 'react'
-import { motion } from 'motion/react'
-import {
-  Monitor,
-  Settings,
-  Smartphone,
-  ShieldCheck,
-  Heart,
-  Share2
-} from 'lucide-react'
+import { Globe, Database, ShoppingBag, Cpu } from 'lucide-react'
 
 const services = [
   {
-    id: 'web-dev',
-    title: 'Desarrollo Web Profesional',
-    features: [
-      'Aplicaciones web a medida con tecnologías modernas (React, Vue.js, Django)',
-      'Landing pages optimizadas para SEO y conversión.',
-      'E-commerce integrado con pasarelas de pago y gestión de inventario.'
-    ],
-    icon: Monitor
+    icon: Globe,
+    title: 'Desarrollo Web & Plataformas',
+    description:
+      'Aplicaciones web modernas, intuitivas y optimizadas para conversión desarrolladas con React, Next.js y TypeScript.',
   },
   {
-    id: 'automation',
-    title: 'Automatización y Productividad',
-    features: [
-      'Sistemas CRM/ERP adaptados a tus procesos.',
-      'Integración de APIs y flujos de trabajo automatizados.',
-      'Herramientas internas para optimizar operaciones.'
-    ],
-    icon: Settings
+    icon: Database,
+    title: 'Sistemas de Gestión (ERP / CRM)',
+    description:
+      'Automatización de flujos de trabajo, control de stock, facturación y paneles operativos diseñados para tu dinámica diaria.',
   },
   {
-    id: 'mobile-dev',
-    title: 'Mobile Apps Híbridas',
-    features: [
-      'Aplicaciones multiplataforma (iOS/Android) con Flutter o React Native.',
-      'Prototipado rápido y diseño centrado en usuario.'
-    ],
-    icon: Smartphone
+    icon: ShoppingBag,
+    title: 'E-commerce & Transacciones',
+    description:
+      'Tiendas online de alto rendimiento con pasarelas de pago integradas, gestión de pedidos y sincronización de inventario.',
   },
   {
-    id: 'it-consulting',
-    title: 'Consultoría IT',
-    features: [
-      'Auditoría técnica y modernización de sistemas legacy.',
-      'Migración a la nube (AWS, Google Cloud, Azure).'
-    ],
-    icon: ShieldCheck
+    icon: Cpu,
+    title: 'Integraciones & Automatización',
+    description:
+      'Conexión segura entre sistemas mediante APIs REST, sincronización de bases de datos y modernización de herramientas legadas.',
   },
-  {
-    id: 'social-impact',
-    title: 'Software para Impacto Social',
-    features: [
-      'Soluciones con propósito para ONGs y emprendimientos sostenibles.',
-      'Plataformas educativas y de gestión comunitaria.'
-    ],
-    icon: Heart
-  },
-  {
-    id: 'integrations',
-    title: 'Integraciones y APIs',
-    features: [
-      'Conexión entre sistemas y plataformas.',
-      'Automatización de flujos de datos.'
-    ],
-    icon: Share2
-  }
 ]
 
 export default function Services() {
-  const [expanded, setExpanded] = useState<string | null>(null)
-
   return (
-    <section id="servicios" className="section py-40 relative overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.2, ease: [0.4, 0, 0.2, 1] }}
-        className="flex flex-col items-center text-center"
-      >
-        {/* Section header */}
-        <div className="section-title mb-24 flex flex-col md:flex-row items-baseline justify-between gap-6">
-          <div className="max-w-2xl">
-            <h2 className="text-[#a3b18a] font-black tracking-[0.5em] text-[10px] uppercase mb-6">
-              Nuestros Servicios
-            </h2>
-            <h3 className="text-5xl md:text-7xl font-black tracking-tighter text-white">
-              Soluciones integrales <br />
-              <span className="text-white/30">para cada necesidad</span>
-            </h3>
-          </div>
-          <p className="text-white/40 text-lg font-medium max-w-sm border-l border-[#a3b18a]/30 pl-8">
-            Expertos en transformar ideas complejas en productos digitales de alto rendimiento.
+    <section id="servicios" className="py-20 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-base)]">
+      <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+        <div className="text-center mb-12">
+          <span className="text-xs font-semibold text-[var(--color-brand-green)] tracking-wider uppercase mb-2 block">
+            Servicios
+          </span>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--color-text-primary)] mb-4">
+            Qué hacemos
+          </h2>
+          <p className="text-[var(--color-text-secondary)] text-base max-w-2xl mx-auto">
+            Combinamos visión técnica y pragmatismo de negocio para construir herramientas digitales que resuelven problemas concretos.
           </p>
         </div>
 
-        {/* Services grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 sm:gap-8 justify-center justify-items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {services.map((service) => {
             const Icon = service.icon
-            const isExpanded = expanded === service.id
             return (
-              <motion.div
-                key={service.id}
-                className={`card group relative min-w-[100%] sm:min-w-auto sm:w-[500px] md:w-[350px] lg:w-[85%] !p-[1.5rem] sm:!p-[2.5rem_2rem_1.5rem_2rem] glass rounded-[3rem] transition-all duration-700 flex flex-col justify-between !my-[1rem] sm:!my-[2rem] md:!my-[1rem] mx-auto cursor-pointer ${isExpanded ? 'shadow-2xl z-10' : 'hover:-translate-y-4 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)]'} `}
-                style={{ minHeight: isExpanded ? 450 : 'fit-content', maxHeight: isExpanded ? 450 : 320 }}
-                onMouseEnter={() => setExpanded(service.id)}
-                onMouseLeave={() => setExpanded(null)}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  height: isExpanded ? 600 : 320,
-                }}
-                transition={{ duration: 0.5, type: 'spring' }}
+              <div
+                key={service.title}
+                className="card-clean flex flex-col justify-between"
               >
-                <div className='h-55 flex flex-col items-center'>
-                  <div className="min-w-14 min-h-14 rounded-2xl bg-[#a3b18a]/10 flex items-center justify-center  group-hover:bg-[#a3b18a] transition-all duration-500">
-                    <Icon className="w-6 h-6 text-[#a3b18a] group-hover:text-black transition-colors" />
+                <div>
+                  <div className="w-12 h-12 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)] mb-4">
+                    <Icon className="w-6 h-6" />
                   </div>
-                  <h5 className="text-2xl font-black !mb-6 text-white tracking-tight testimonial-nav-spacing">{service.title}</h5>
-                  <ul
-                    className={`space-y-4 flex-grow text-start md:text-center transition-all duration-500 ${isExpanded
-                      ? 'opacity-100 max-h-none overflow-visible'
-                      : 'opacity-60 line-clamp-2 max-h-[40%] overflow-hidden'
-                      }`}
-                  >
-                    {service.features.map((feature, idx) => (
-                      <li key={idx} className="flex gap-3 text-white/50 text-sm leading-relaxed font-medium group/item">
-                        <p className="text-[#a3b18a] font-bold">›</p>
-                        <p className="group-hover/item:text-white/80 transition-colors">{feature}</p>
-                      </li>
-                    ))}
-                  </ul>
+                  <h3 className="text-xl font-bold text-[var(--color-text-primary)] mb-2">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                    {service.description}
+                  </p>
                 </div>
-                <div className="flex items-center justify-between gap-2 !mt-8 relative">
-                  <a href="#contacto" className="flex-1  border-t border-white/5 flex items-center !pt-2 text-[#a3b18a] font-black text-[10px] tracking-[0.2em] uppercase group-hover:translate-x-2 transition-transform cursor-pointer">
-                    Consultar
-                  </a>
-                  <span className="absolute top-[50%] left-[50%] translate-y-[-50%] text-lg !w-fit !h-fit !pt-2 text-[#a3b18a] font-black uppercase group-hover:translate-x-2 transition-transform cursor-pointer">→</span>
-                  {/* Ver más/menos */}
-                  <button
-                    className="flex-1 text-xs text-[#a3b18a] text-right !pt-2 font-bold underline focus:outline-none"
-                    onClick={e => {
-                      e.stopPropagation();
-                      setExpanded(isExpanded ? null : service.id)
-                    }}
-                    tabIndex={0}
-                  >
-                    {isExpanded ? 'Ver menos' : 'Ver más'}
-                  </button>
-                </div>
-              </motion.div>
+              </div>
             )
           })}
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }

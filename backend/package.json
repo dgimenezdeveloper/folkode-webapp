@@ -4,6 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "prepare": "node -e \"try{require('child_process').execFileSync('git',['config','core.hooksPath','.githooks'],{stdio:'ignore'})}catch(e){}\"",
     "postinstall": "node scripts/generate.js",
     "dev": "node server.js",
     "start": "node server.js",
@@ -12,15 +13,14 @@
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
     "prisma:studio": "prisma studio --schema=prisma/schema.prisma",
     "seed": "dotenv -e .env -- tsx seed.ts",
-    "test": "jest"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.4.0",
-    "@prisma/client": "^6.19.2",
+    "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "express": "^4.18.2",
+    "express": "^4.22.3",
     "jsonwebtoken": "^9.0.3",
     "zod": "^4.3.6"
   },
@@ -29,7 +29,7 @@
     "@types/node": "^25.2.3",
     "dotenv-cli": "^11.0.0",
     "jest": "^30.2.0",
-    "prisma": "^6.19.2",
+    "prisma": "^6.19.3",
     "ts-jest": "^29.4.6",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",

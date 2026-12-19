@@ -126,7 +126,7 @@ Crear la base de datos y usuario:
 sudo -u postgres psql
 
 -- Crear usuario y base de datos
-CREATE USER folkode_admin WITH PASSWORD 'FolKode2025!Secure';
+CREATE USER folkode_admin WITH PASSWORD '<tu-contraseña>';
 CREATE DATABASE folkode_db OWNER folkode_admin;
 GRANT ALL PRIVILEGES ON DATABASE folkode_db TO folkode_admin;
 
@@ -145,8 +145,8 @@ cp .env.example .env
 Editar `.env` con las credenciales correctas:
 
 ```env
-DATABASE_URL="postgresql://folkode_admin:FolKode2025!Secure@localhost:5432/folkode_db?schema=public"
-AUTH_SECRET="tu-clave-secreta-aqui"
+DATABASE_URL="postgresql://folkode_admin:<tu-contraseña>@localhost:5432/folkode_db?schema=public"
+AUTH_SECRET="<generalo con: openssl rand -base64 32>"
 ```
 
 ### 5. Generar cliente Prisma y migrar base de datos
@@ -172,25 +172,10 @@ Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
 
 ---
 
-## 🔐 Credenciales de Acceso
+## 🔐 Acceso al panel
 
-### Panel de Administración
-
-| Campo | Valor |
-|-------|-------|
-| **URL** | http://localhost:3000/admin/login |
-| **Email** | admin@folkode.com.ar |
-| **Password** | admin123 |
-
-### Base de Datos PostgreSQL
-
-| Campo | Valor |
-|-------|-------|
-| **Host** | localhost |
-| **Port** | 5432 |
-| **Database** | folkode_db |
-| **User** | folkode_admin |
-| **Password** | FolKode2025!Secure |
+El usuario es `admin@folkode.com.ar` y la contraseña es la definida en `SEED_ADMIN_PASSWORD` (`backend/.env`).
+Las credenciales de la base de datos son las que elijas al crearla. No las commitees.
 
 ---
 
