@@ -69,7 +69,7 @@ export interface ProjectSubsection {
   key: string
   title: string
   description: string
-  images: string // Guardado como JSON en DB
+  images: string[]
   order: number
 }
 
@@ -79,7 +79,7 @@ export interface ProjectSection {
   title: string
   description: string
   order: number
-  images: string // Guardado como JSON en DB
+  images: string[]
   subsections?: ProjectSubsection[]
 }
 
@@ -96,7 +96,7 @@ export interface Project {
   demoUrl?: string | null
   liveUrl?: string | null
   githubUrl?: string | null
-  technologies: string // Guardado como JSON en DB "['react', 'node']"
+  technologies: string[]
   clientId?: string | null
   client?: {
     id: string
@@ -123,14 +123,14 @@ export interface CreateProjectDTO {
   demoUrl?: string
   liveUrl?: string
   githubUrl?: string
-  technologies?: string // JSON string array
+  technologies?: string[]
   clientId?: string
   images?: { url: string; alt?: string; order?: number }[]
   sections?: {
     title: string;
     description: string;
     key?: string; // Para mantener la referencia en React
-    images?: string; // JSON de URLs
+    images?: string[]; // URLs
     order?: number
   }[]
 }

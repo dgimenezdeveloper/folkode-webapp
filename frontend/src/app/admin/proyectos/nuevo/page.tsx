@@ -314,11 +314,7 @@ export default function NewProjectPage() {
           title: sec.title,
           description: sec.description,
           order: index,
-          images: sec.images.filter((img) => img.trim() !== "").join(","),
-        }))
-        .map((sec) => ({
-          ...sec,
-          images: JSON.stringify(sec.images ? sec.images.split(",") : []),
+          images: sec.images.filter((img) => img.trim() !== ""),
         })),
     };
 
