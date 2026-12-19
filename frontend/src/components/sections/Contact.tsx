@@ -6,23 +6,40 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Mail, Phone, CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-react'
 import { contactService } from '@/services/contact.service'
+import { ApiError } from '@/services/api'
 
 const contactSchema = z.object({
-  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  email: z.string().email('Ingresá un correo electrónico válido'),
-  message: z.string().min(10, 'El mensaje debe tener al menos 10 caracteres'),
+  name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100, 'El nombre es demasiado largo'),
+  email: z.string().trim().email('Ingresá un correo electrónico válido').max(254, 'El correo es demasiado largo'),
+  phone: z.string().trim().max(30, 'El teléfono es demasiado largo').optional(),
+  company: z.string().trim().max(100, 'La empresa es demasiado larga').optional(),
+  message: z.string().trim().min(10, 'El mensaje debe tener al menos 10 caracteres').max(5000, 'El mensaje es demasiado largo'),
+  // Campo trampa contra bots: está oculto y una persona nunca lo completa.
+  website: z.string().optional(),
 })
 
 type ContactFormData = z.infer<typeof contactSchema>
+type Campo = 'name' | 'email' | 'phone' | 'company' | 'message'
+
+const CAMPOS: Campo[] = ['name', 'email', 'phone', 'company', 'message']
+const ERROR_GENERICO =
+  'Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a contactofolkode@gmail.com'
+
+const claseDeCampo = (conError: boolean, extra = '') =>
+  `w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-surface)] transition-colors ${extra} ${
+    conError ? 'border-red-500' : 'border-[var(--color-border-subtle)] focus:border-[var(--color-brand-green)]'
+  }`
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [submitError, setSubmitError] = useState(ERROR_GENERICO)
 
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -33,15 +50,43 @@ export default function Contact() {
     setSubmitStatus('idle')
 
     try {
-      await contactService.sendMessage(data)
+      await contactService.sendMessage({
+        ...data,
+        phone: data.phone || undefined,
+        company: data.company || undefined,
+      })
       setSubmitStatus('success')
       reset()
-    } catch {
+    } catch (error) {
+      // Si el backend respondió, se muestra su mensaje; si falló la red, el aviso con el correo.
+      setSubmitError(error instanceof ApiError ? error.message : ERROR_GENERICO)
+      if (error instanceof ApiError) {
+        for (const detalle of error.details ?? []) {
+          if (CAMPOS.includes(detalle.field as Campo)) {
+            setError(detalle.field as Campo, { message: detalle.message })
+          }
+        }
+      }
       setSubmitStatus('error')
     } finally {
       setIsSubmitting(false)
     }
   }
+
+  const describir = (campo: Campo) => ({
+    'aria-invalid': errors[campo] ? true : undefined,
+    'aria-describedby': errors[campo] ? `${campo}-error` : undefined,
+  })
+
+  const errorDe = (campo: Campo) =>
+    errors[campo] && (
+      <p id={`${campo}-error`} className="text-xs text-red-400 mt-1 flex items-center gap-1">
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        {errors[campo]?.message}
+      </p>
+    )
+
+  const etiqueta = 'block text-xs font-semibold text-[var(--color-text-primary)] uppercase tracking-wider mb-2'
 
   return (
     <section id="contacto" className="py-20 bg-[var(--color-bg-base)]">
@@ -66,7 +111,7 @@ export default function Contact() {
                   href="mailto:contactofolkode@gmail.com"
                   className="card-clean p-4 flex items-center gap-4 hover:border-[var(--color-brand-green)] transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
+                  <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
@@ -82,7 +127,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="card-clean p-4 flex items-center gap-4 hover:border-[var(--color-brand-green)] transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
+                  <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
@@ -106,66 +151,89 @@ export default function Contact() {
               noValidate
             >
               <div>
-                <label htmlFor="name" className="block text-xs font-semibold text-[var(--color-text-primary)] uppercase tracking-wider mb-2">
+                <label htmlFor="name" className={etiqueta}>
                   Nombre completo *
                 </label>
                 <input
                   {...register('name')}
+                  {...describir('name')}
                   id="name"
                   type="text"
-                  placeholder="Tu nombre o empresa"
-                  className={`w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none transition-colors ${
-                    errors.name ? 'border-red-500' : 'border-[var(--color-border-subtle)] focus:border-[var(--color-brand-green)]'
-                  }`}
+                  autoComplete="name"
+                  placeholder="Tu nombre"
+                  className={claseDeCampo(!!errors.name)}
                 />
-                {errors.name && (
-                  <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {errors.name.message}
-                  </p>
-                )}
+                {errorDe('name')}
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-xs font-semibold text-[var(--color-text-primary)] uppercase tracking-wider mb-2">
+                <label htmlFor="email" className={etiqueta}>
                   Correo electrónico *
                 </label>
                 <input
                   {...register('email')}
+                  {...describir('email')}
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="nombre@empresa.com"
-                  className={`w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none transition-colors ${
-                    errors.email ? 'border-red-500' : 'border-[var(--color-border-subtle)] focus:border-[var(--color-brand-green)]'
-                  }`}
+                  className={claseDeCampo(!!errors.email)}
                 />
-                {errors.email && (
-                  <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {errors.email.message}
-                  </p>
-                )}
+                {errorDe('email')}
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label htmlFor="phone" className={etiqueta}>
+                    Teléfono
+                  </label>
+                  <input
+                    {...register('phone')}
+                    {...describir('phone')}
+                    id="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="+54 11 1234-5678"
+                    className={claseDeCampo(!!errors.phone)}
+                  />
+                  {errorDe('phone')}
+                </div>
+                <div>
+                  <label htmlFor="company" className={etiqueta}>
+                    Empresa
+                  </label>
+                  <input
+                    {...register('company')}
+                    {...describir('company')}
+                    id="company"
+                    type="text"
+                    autoComplete="organization"
+                    placeholder="Nombre de tu empresa"
+                    className={claseDeCampo(!!errors.company)}
+                  />
+                  {errorDe('company')}
+                </div>
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-xs font-semibold text-[var(--color-text-primary)] uppercase tracking-wider mb-2">
+                <label htmlFor="message" className={etiqueta}>
                   Mensaje o detalles del proyecto *
                 </label>
                 <textarea
                   {...register('message')}
+                  {...describir('message')}
                   id="message"
                   rows={4}
-                  placeholder="Contanos qué necesitas construir o resolver..."
-                  className={`w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none resize-none transition-colors ${
-                    errors.message ? 'border-red-500' : 'border-[var(--color-border-subtle)] focus:border-[var(--color-brand-green)]'
-                  }`}
+                  placeholder="Contanos qué necesitás construir o resolver..."
+                  className={claseDeCampo(!!errors.message, 'resize-none')}
                 />
-                {errors.message && (
-                  <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {errors.message.message}
-                  </p>
-                )}
+                {errorDe('message')}
+              </div>
+
+              {/* Campo trampa: oculto para las personas y para los lectores de pantalla. */}
+              <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                <label htmlFor="website">Sitio web</label>
+                <input {...register('website')} id="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
 
               <button
@@ -175,28 +243,28 @@ export default function Contact() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                     Enviando consulta...
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4 mr-1" />
+                    <Send className="w-4 h-4 mr-1" aria-hidden="true" />
                     Enviar consulta
                   </>
                 )}
               </button>
 
               {submitStatus === 'success' && (
-                <div className="p-3 rounded-md bg-green-500/10 border border-green-500/30 text-green-400 text-xs flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <div role="status" className="p-3 rounded-md bg-green-500/10 border border-green-500/30 text-green-400 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Mensaje enviado correctamente. Te responderemos a la brevedad.</span>
                 </div>
               )}
 
               {submitStatus === 'error' && (
-                <div className="p-3 rounded-md bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a contactofolkode@gmail.com</span>
+                <div role="alert" className="p-3 rounded-md bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{submitError}</span>
                 </div>
               )}
             </form>
