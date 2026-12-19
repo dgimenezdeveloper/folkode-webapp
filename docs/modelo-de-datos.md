@@ -21,7 +21,7 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 | `Client` | Clientes | `/admin/clientes` |
 | `Transaction` | Ingresos (`INCOME`) y egresos (`EXPENSE`) en ARS | `/admin/finanzas` y el resumen del panel |
 | `Testimonial` | Testimonios de clientes | Sin API todavía: la sección pública usa datos fijos |
-| `ContactMessage` | Mensajes del formulario de contacto | Sin API todavía |
+| `ContactMessage` | Mensajes del formulario de contacto | Alta pública con `POST /api/contact` (estado `PENDING`); el listado y la gestión en el admin van en #227 |
 | `TeamMember` | Integrantes del equipo | Sin API todavía: la portada (`Team.tsx`) usa datos fijos |
 
 ## Relaciones
@@ -40,7 +40,9 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 
 - Los ids son `cuid()` en texto. `Project.slug` y `User.email` son únicos.
 - Todos los modelos editables tienen `createdAt` y `updatedAt`.
-- `Project.technologies`, `ProjectSection.images` y `ProjectSubsection.images` guardan un **arreglo JSON como texto** (`"[]"` por defecto). El backend hace `JSON.stringify` al guardar y el front, `JSON.parse` al leer.
+- `Project.technologies`, `ProjectSection.images` y `ProjectSubsection.images` son `String[]` (vacío por defecto). La API los recibe y devuelve como arreglos; nadie hace `JSON.parse` ni `JSON.stringify` (#225).
+- `Transaction.amount` es `Decimal(12,2)` (hasta 9.999.999.999,99). La API lo devuelve como número (`Prisma.Decimal.toJSON` en `backend/src/lib/prisma.js`) y los totales se suman exactos en la base (#225).
+- Hay índices en las claves foráneas, `Transaction.date` y `Project.status` (#225).
 - Los enums del schema se repiten a mano en tres lugares; `backend/schema.test.ts` los mantiene alineados:
   - `frontend/src/lib/db/types.ts` (todos los modelos y enums);
   - `frontend/src/types/index.ts` (`ProjectCategory`, `ProjectStatus` y sus etiquetas en español);
@@ -58,8 +60,6 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 Necesitan migración, así que quedan para la #186 o para issues propias:
 
 - **Borrar un cliente con testimonios** devuelve 409 (el `errorHandler` mapea `P2003`, #215), pero con el mensaje genérico de registros asociados: `DELETE /api/clients/:id` no lo contempla y falta uno específico (#185).
-- **`Transaction.amount` es `Float`.** Para montos en pesos conviene `Decimal(12,2)`; el cambio afecta la API (Prisma devuelve `Decimal` como texto) y el formato del front.
 - **Tablas de NextAuth sin uso** (`Account`, `Session`, `VerificationToken`, `User.emailVerified` y `User.image`): se pueden borrar si no se planea usar el adaptador de Prisma.
-- **Arreglos JSON guardados como texto:** en PostgreSQL podrían ser `String[]` o `Json`, con migración de datos.
-- **Sin índices en las claves foráneas** (`Project.clientId`, `Transaction.clientId`, `Transaction.projectId`, etc.) ni en los filtros del admin (`Project.category`, `Project.status`, `Transaction.date`).
+- **Falta un índice en `Project.category`** (se filtra por categoría en el admin).
 - **`Testimonial` no se relaciona con `Project`**, aunque la sección pública muestra el nombre del proyecto.

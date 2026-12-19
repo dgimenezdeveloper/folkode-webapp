@@ -57,6 +57,7 @@ const TIPOS_TS: Record<string, string> = {
   String: "string",
   Int: "number",
   Float: "number",
+  Decimal: "number",
   Boolean: "boolean",
   DateTime: "Date",
 };
@@ -70,9 +71,10 @@ function tiposEsperados(cuerpo: string): string[] {
       .map((l) => l.trim().split(/\s+/))
       .filter(([campo]) => escalares.has(campo))
       .map(([campo, tipo]) => {
-        const base = tipo.replace("?", "");
+        const base = tipo.replace(/[?[\]]/g, "");
         const ts = nombresDeEnums.has(base) ? base : (TIPOS_TS[base] ?? `sin equivalente (${base})`);
-        return `${campo}: ${ts}${tipo.endsWith("?") ? " | null" : ""}`;
+        const lista = tipo.replace("?", "").endsWith("[]") ? "[]" : "";
+        return `${campo}: ${ts}${lista}${tipo.endsWith("?") ? " | null" : ""}`;
       }),
   );
 }
@@ -133,5 +135,27 @@ describe("schema de Prisma frente a los tipos que lo reflejan (#184)", () => {
   it("la validación de proyectos acepta exactamente las categorías y estados del schema", () => {
     expect(valoresDeArreglo(validacion, "allowedCategories")).toEqual(enumsPrisma.get("ProjectCategory"));
     expect(valoresDeArreglo(validacion, "allowedStatuses")).toEqual(enumsPrisma.get("ProjectStatus"));
+  });
+
+  it("la migración de #225 deja el dinero exacto y los arreglos nativos (#225)", () => {
+    const cuerpo = (nombre: string) => modelosPrisma.get(nombre) ?? "";
+    expect(cuerpo("Transaction")).toMatch(/amount\s+Decimal\s+@db\.Decimal\(12, 2\)/);
+    expect(cuerpo("Project")).toMatch(/technologies\s+String\[\]/);
+    expect(cuerpo("ProjectSection")).toMatch(/images\s+String\[\]/);
+    expect(cuerpo("ProjectSubsection")).toMatch(/images\s+String\[\]/);
+  });
+
+  it.each([
+    ["Project", "clientId"],
+    ["Project", "status"],
+    ["ProjectImage", "projectId"],
+    ["ProjectSection", "projectId"],
+    ["ProjectSubsection", "sectionId"],
+    ["Testimonial", "clientId"],
+    ["Transaction", "date"],
+    ["Transaction", "projectId"],
+    ["Transaction", "clientId"],
+  ])("%s tiene un índice en %s (#225)", (modelo, campo) => {
+    expect(modelosPrisma.get(modelo) ?? "").toContain(`@@index([${campo}])`);
   });
 });

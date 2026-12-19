@@ -3,25 +3,19 @@ import { AppError } from '../utils/AppError.js';
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body || {};
-
-    if (!email || !password) {
-      return next(
-        new AppError('Email y contraseña requeridos', 400, 'VALIDATION_ERROR'),
-      );
-    }
+    const { email, password } = req.validated;
 
     const result = await authService.login(email, password);
 
     if (result.error === 'INVALID_CREDENTIALS') {
-      return next(
-        new AppError('Credenciales inválidas', 401, 'INVALID_CREDENTIALS'),
-      );
+      throw new AppError('Credenciales inválidas', 401, 'INVALID_CREDENTIALS');
     }
 
     if (result.error === 'NO_SECRET') {
-      return next(
-        new AppError('AUTH_SECRET no configurado', 500, 'AUTH_SECRET_MISSING'),
+      throw new AppError(
+        'AUTH_SECRET no configurado',
+        500,
+        'AUTH_SECRET_MISSING',
       );
     }
 

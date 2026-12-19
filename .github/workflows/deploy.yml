@@ -1,0 +1,87 @@
+name: Deploy
+
+# Corre con cada push a develop o main. Esas ramas solo reciben merges de PR con el check
+# "Lint, Types & Build Check" en verde (reglas de rama), así que no se despliega código con el CI en rojo.
+# Apagado hasta que la VPS esté lista: se activa con la variable de repositorio DEPLOY_ENABLED=true.
+# Variables de repositorio (Settings > Secrets and variables > Actions > Variables): DEPLOY_ENABLED, API_URL_DEV y API_URL_PRODUCTION.
+# Las lee build-and-push, que no usa entorno. Los secretos VPS_HOST, VPS_USER y VPS_SSH_KEY van en cada entorno (development y production).
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  # GHCR exige el owner en minúsculas.
+  IMAGE_PREFIX: ghcr.io/dgimenezdeveloper/folkode
+  # develop -> dev, main -> latest
+  TAG: ${{ github.ref == 'refs/heads/main' && 'latest' || 'dev' }}
+
+jobs:
+  build-and-push:
+    name: Imágenes Docker
+    # Solo desde develop o main: un workflow_dispatch desde otra rama no publica ni despliega.
+    if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Backend
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-backend:${{ env.TAG }}
+            ${{ env.IMAGE_PREFIX }}-backend:${{ github.sha }}
+
+      - name: Frontend
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ github.ref == 'refs/heads/main' && vars.API_URL_PRODUCTION || vars.API_URL_DEV }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-frontend:${{ env.TAG }}
+            ${{ env.IMAGE_PREFIX }}-frontend:${{ github.sha }}
+
+  deploy:
+    name: Despliegue en la VPS
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Un entorno por rama: permite pedir aprobación para producción y separar secretos.
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+    steps:
+      - uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          SERVICIO_BACKEND: ${{ github.ref == 'refs/heads/main' && 'folkode_backend_prod' || 'folkode_backend_dev' }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: SERVICIO_BACKEND
+          script: |
+            set -e
+            cd /opt/folkode
+            docker compose pull
+            docker compose up -d
+            docker exec "$SERVICIO_BACKEND" npx prisma migrate deploy

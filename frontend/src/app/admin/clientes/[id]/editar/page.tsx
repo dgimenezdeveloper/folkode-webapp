@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { FiArrowLeft, FiSave, FiLoader, FiUser, FiMail, FiPhone, FiGlobe, FiBriefcase } from 'react-icons/fi'
 import { clientService } from '@/services/client.service'
+import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
 
 interface Client {
   id: string
@@ -25,6 +26,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   const token = (session as { accessToken?: string })?.accessToken
 
   const [isLoading, setIsLoading] = useState(false)
+  const errores = useFormErrors()
   const [isFetching, setIsFetching] = useState(true)
   const [client, setClient] = useState<Client | null>(null)
 
@@ -44,6 +46,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    errores.reset()
     setIsLoading(true)
 
     const formData = new FormData(e.currentTarget)
@@ -65,7 +68,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
       router.refresh()
     } catch (error) {
       console.error('Error updating client:', error)
-      alert(error instanceof Error ? error.message : 'Error al actualizar el cliente')
+      errores.showError(error, 'Error al actualizar el cliente')
     } finally {
       setIsLoading(false)
     }
@@ -106,6 +109,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Información básica</h2>
@@ -120,11 +124,13 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   type="text"
                   id="name"
                   name="name"
+                  {...errores.fieldProps('name')}
                   required
                   defaultValue={client.name}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors truncate"
                 />
               </div>
+              <FieldError name="name" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-2">
@@ -136,10 +142,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   type="text"
                   id="company"
                   name="company"
+                  {...errores.fieldProps('company')}
                   defaultValue={client.company || ''}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="company" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>
@@ -158,10 +166,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   type="email"
                   id="email"
                   name="email"
+                  {...errores.fieldProps('email')}
                   defaultValue={client.email || ''}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="email" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
@@ -173,10 +183,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   type="tel"
                   id="phone"
                   name="phone"
+                  {...errores.fieldProps('phone')}
                   defaultValue={client.phone || ''}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="phone" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">
@@ -188,10 +200,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   type="url"
                   id="website"
                   name="website"
+                  {...errores.fieldProps('website')}
                   defaultValue={client.website || ''}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="website" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="avatar" className="block text-sm font-medium text-gray-700 mb-2">
@@ -203,10 +217,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   type="url"
                   id="avatar"
                   name="avatar"
+                  {...errores.fieldProps('avatar')}
                   defaultValue={client.avatar || ''}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="avatar" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>
@@ -217,10 +233,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
           <textarea
             id="notes"
             name="notes"
+            {...errores.fieldProps('notes')}
             rows={4}
             defaultValue={client.notes || ''}
             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
           />
+          <FieldError name="notes" errors={errores.fieldErrors} />
         </div>
 
         {/* Submit */}

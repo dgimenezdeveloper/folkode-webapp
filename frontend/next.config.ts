@@ -6,6 +6,8 @@ import path from "path";
 const raiz = process.env.VERCEL ? path.join(__dirname, "..") : path.join(__dirname);
 
 const nextConfig: NextConfig = {
+  // Genera .next/standalone para la imagen Docker (frontend/Dockerfile).
+  output: "standalone",
   images: {
     remotePatterns: [
       {

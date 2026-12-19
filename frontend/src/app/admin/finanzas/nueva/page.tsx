@@ -9,6 +9,7 @@ import { TransactionType } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
 import { projectService } from '@/services/project.service'
 import { clientService } from '@/services/client.service'
+import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
 
 interface Project {
   id: string
@@ -42,6 +43,7 @@ export default function NewTransactionPage() {
   const token = (session as { accessToken?: string })?.accessToken
 
   const [isLoading, setIsLoading] = useState(false)
+  const errores = useFormErrors()
   const [projects, setProjects] = useState<Project[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [transactionType, setTransactionType] = useState<TransactionType>(TransactionType.INCOME)
@@ -62,6 +64,7 @@ export default function NewTransactionPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    errores.reset()
     setIsLoading(true)
 
     const formData = new FormData(e.currentTarget)
@@ -83,7 +86,7 @@ export default function NewTransactionPage() {
       router.refresh()
     } catch (error) {
       console.error('Error creating transaction:', error)
-      alert(error instanceof Error ? error.message : 'Error al crear la transacción')
+      errores.showError(error, 'Error al crear la transacción')
     } finally {
       setIsLoading(false)
     }
@@ -105,6 +108,7 @@ export default function NewTransactionPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
         {/* Type Selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Tipo de transacción</h2>
@@ -167,10 +171,12 @@ export default function NewTransactionPage() {
                 type="text"
                 id="description"
                 name="description"
+                {...errores.fieldProps('description')}
                 required
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 placeholder="Ej: Pago por desarrollo de landing page"
               />
+              <FieldError name="description" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-2">
@@ -182,6 +188,7 @@ export default function NewTransactionPage() {
                   type="number"
                   id="amount"
                   name="amount"
+                  {...errores.fieldProps('amount')}
                   required
                   min="0"
                   step="0.01"
@@ -189,6 +196,7 @@ export default function NewTransactionPage() {
                   placeholder="0.00"
                 />
               </div>
+              <FieldError name="amount" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-2">
@@ -200,11 +208,13 @@ export default function NewTransactionPage() {
                   type="date"
                   id="date"
                   name="date"
+                  {...errores.fieldProps('date')}
                   required
                   defaultValue={new Date().toISOString().split('T')[0]}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 />
               </div>
+              <FieldError name="date" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
@@ -213,6 +223,7 @@ export default function NewTransactionPage() {
               <select
                 id="category"
                 name="category"
+                {...errores.fieldProps('category')}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
                 <option value="">Seleccionar categoría</option>
@@ -220,6 +231,7 @@ export default function NewTransactionPage() {
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>
+              <FieldError name="category" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>
@@ -235,6 +247,7 @@ export default function NewTransactionPage() {
               <select
                 id="projectId"
                 name="projectId"
+                {...errores.fieldProps('projectId')}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
                 <option value="">Sin proyecto</option>
@@ -242,6 +255,7 @@ export default function NewTransactionPage() {
                   <option key={project.id} value={project.id}>{project.title}</option>
                 ))}
               </select>
+              <FieldError name="projectId" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="clientId" className="block text-sm font-medium text-gray-700 mb-2">
@@ -250,6 +264,7 @@ export default function NewTransactionPage() {
               <select
                 id="clientId"
                 name="clientId"
+                {...errores.fieldProps('clientId')}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
               >
                 <option value="">Sin cliente</option>
@@ -257,6 +272,7 @@ export default function NewTransactionPage() {
                   <option key={client.id} value={client.id}>{client.name}</option>
                 ))}
               </select>
+              <FieldError name="clientId" errors={errores.fieldErrors} />
             </div>
           </div>
         </div>

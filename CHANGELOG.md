@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
@@ -10,12 +11,19 @@
 ### Fixed
 - Errores uniformes `{ error, code, status, details? }`, mapeo de códigos Prisma P2025 (404), P2002 (409) y P2003 (409), bloqueo al eliminar clientes con proyectos asociados y sanitización de errores 500 en producción (#215).
 - Rutas inexistentes y JSON malformado responden con el formato uniforme (404 `NOT_FOUND`, 400 `INVALID_JSON`); `P2002`, `P2003` y `P2025` también se mapean en proyectos y estadísticas; en producción un error no controlado devuelve `INTERNAL_ERROR`; el mensaje de `P2003` distingue borrados de referencias inexistentes; el frontend muestra el mensaje del backend al fallar una operación (#215).
+- Modelo de datos: `Transaction.amount` pasa a `Decimal(12,2)` (los totales de finanzas no pierden centavos; la API sigue devolviendo números y rechaza montos mayores a 9.999.999.999,99); `Project.technologies` y `ProjectSection`/`ProjectSubsection.images` pasan de JSON en texto a `String[]` (la API y el admin ya no usan `JSON.parse`/`JSON.stringify`, y `technologies` e `images` de sección se validan como arreglos de textos); índices en las claves foráneas, `Transaction.date` y `Project.status`. La migración conserva los datos existentes (#225).
+- Backend: resolución de hallazgos [RV284-I1], [RV284-I2], [RV284-M1], [RV284-M2] y [RV284-M3]: lectura estricta de `req.validated.id`, migración de mensajes de error a Zod v4 en español, validación estricta de `amount`, y validación Zod de query params en clientes y finanzas; los controladores de clientes, transacciones y login responden con `AppError` y el formato uniforme (un `clientId` o `projectId` inexistente responde 400 `INVALID_REFERENCE` y no 500), y los textos de tipo incorrecto salen en español (#214).
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 - Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
+- Backend: el seed se puede correr varias veces sin errores ni duplicados; los datos de ejemplo usan `upsert` (proyectos por `slug`, el resto con ids fijos `seed-…`) y la lógica vive en `sembrar.ts`, con prueba (#277).
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
+- Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
+- Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
+- Formulario de contacto funcional: `POST /api/contact` público valida con zod, guarda el mensaje en `ContactMessage` (estado `PENDING`), descarta los envíos de bots con un campo trampa y limita a 5 envíos por minuto por IP (`TRUST_PROXY`, entero no negativo, para leer la IP real detrás del proxy). El formulario suma teléfono y empresa, y muestra el error real conservando lo escrito (#213).
+- Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).
 - Pruebas del backend sobre las rutas modularizadas, con Jest en modo ESM (#218).
 - `/revisar-pr` corrige todos los hallazgos abiertos, también los de revisiones anteriores (#218).
@@ -23,4 +31,5 @@
 - Plantillas de PR e issues y guía de trabajo.
 - Verificación local (`scripts/verificar-cambios.sh`) y hook `pre-push` (#260).
 - Constitución del proyecto, documentos protegidos (#268) y devcontainer (#270).
+- Imágenes Docker del backend y del frontend (Node 22, sin root, sin `.env`) y workflow de despliegue en la VPS vía GHCR, apagado hasta definir `DEPLOY_ENABLED` (#279).
 - Documentación del modelo de datos (`docs/modelo-de-datos.md`) y prueba que detecta si el schema de Prisma se desalinea de los tipos del front y de las validaciones; la lista de clientes tipa sus proyectos con `title` (#184).
