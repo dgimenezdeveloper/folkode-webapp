@@ -6,6 +6,7 @@
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
+- Frontend: se eliminaron dependencias no utilizadas y fuentes de vulnerabilidades (`prisma`, `@prisma/*`, `@auth/prisma-adapter`, `better-sqlite3`, `pg`, `bcryptjs`, `date-fns`, `swiper`); actualización de `next` y `eslint-config-next` a `16.5.1`, `next-auth` a `5.0.0-beta.32` y `zod` a `^4.6.6` (#220).
 
 ### Fixed
 - Backend: resolución de hallazgos [RV284-I1], [RV284-I2], [RV284-M1], [RV284-M2] y [RV284-M3]: lectura estricta de `req.validated.id`, migración de mensajes de error a Zod v4 en español, validación estricta de `amount`, y validación Zod de query params en clientes y finanzas; los controladores de clientes, transacciones y login responden con `AppError` y el formato uniforme (un `clientId` o `projectId` inexistente responde 400 `INVALID_REFERENCE` y no 500), y los textos de tipo incorrecto salen en español (#214).
