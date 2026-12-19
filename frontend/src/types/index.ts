@@ -143,7 +143,7 @@ export interface UpdateProjectDTO extends Partial<CreateProjectDTO> {
     title: string;
     description: string;
     key?: string;
-    images?: string;
+    images?: string[];
     order?: number
   }[]
 }
