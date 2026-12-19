@@ -14,12 +14,14 @@
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 - Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
+- Backend: el seed se puede correr varias veces sin errores ni duplicados; los datos de ejemplo usan `upsert` (proyectos por `slug`, el resto con ids fijos `seed-…`) y la lógica vive en `sembrar.ts`, con prueba (#277).
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
 
 - Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
+- Formulario de contacto funcional: `POST /api/contact` público valida con zod, guarda el mensaje en `ContactMessage` (estado `PENDING`), descarta los envíos de bots con un campo trampa y limita a 5 envíos por minuto por IP (`TRUST_PROXY`, entero no negativo, para leer la IP real detrás del proxy). El formulario suma teléfono y empresa, y muestra el error real conservando lo escrito (#213).
 - Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).
 - Pruebas del backend sobre las rutas modularizadas, con Jest en modo ESM (#218).
