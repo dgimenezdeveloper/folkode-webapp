@@ -116,21 +116,21 @@ describe("fetchApi", () => {
       }),
     });
 
-    try {
-      await fetchApi("/api/projects", {
-        method: "POST",
-        body: {} as unknown as BodyInit,
-      });
-      throw new Error("Debería haber lanzado ApiError");
-    } catch (error) {
-      expect(error).toBeInstanceOf(ApiError);
-      expect(error).toMatchObject({
-        message: "Error de validación",
-        status: 400,
-        code: "VALIDATION_ERROR",
-        details,
-      });
-    }
+    const error = await fetchApi("/api/projects", {
+      method: "POST",
+      body: {} as unknown as BodyInit,
+    }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      message: "Error de validación",
+      status: 400,
+      code: "VALIDATION_ERROR",
+      details,
+    });
   });
 
   it("usa el mensaje de fallback cuando la respuesta de error no es JSON válido", async () => {
@@ -140,17 +140,17 @@ describe("fetchApi", () => {
       json: jest.fn().mockRejectedValue(new SyntaxError("Unexpected token")),
     });
 
-    try {
-      await fetchApi("/api/projects");
-      throw new Error("Debería haber lanzado ApiError");
-    } catch (error) {
-      expect(error).toBeInstanceOf(ApiError);
-      expect(error).toMatchObject({
-        message: "Error HTTP 502",
-        status: 502,
-        details: undefined,
-      });
-    }
+    const error = await fetchApi("/api/projects").then(
+      () => null,
+      (e: unknown) => e,
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      message: "Error HTTP 502",
+      status: 502,
+      details: undefined,
+    });
   });
 
   it("propaga el error cuando falla la red", async () => {
