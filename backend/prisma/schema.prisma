@@ -3,8 +3,6 @@ generator client {
   binaryTargets = ["native", "windows", "debian-openssl-3.0.x", "darwin", "darwin-arm64", "linux-musl-openssl-3.0.x"]
 }
 
-
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -72,7 +70,7 @@ model Project {
   demoUrl      String?
   liveUrl      String?
   githubUrl    String?
-  technologies String           @default("[]")
+  technologies String[]         @default([])
   clientId     String?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
@@ -80,6 +78,9 @@ model Project {
   images       ProjectImage[]
   sections     ProjectSection[]
   transactions Transaction[]
+
+  @@index([clientId])
+  @@index([status])
 }
 
 model ProjectImage {
@@ -90,6 +91,8 @@ model ProjectImage {
   projectId String
   createdAt DateTime @default(now())
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
 }
 
 model ProjectSection {
@@ -98,11 +101,13 @@ model ProjectSection {
   title       String
   description String
   order       Int                 @default(0)
-  images      String              @default("[]")
+  images      String[]            @default([])
   projectId   String
   createdAt   DateTime            @default(now())
   project     Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
   subsections ProjectSubsection[]
+
+  @@index([projectId])
 }
 
 model ProjectSubsection {
@@ -110,11 +115,13 @@ model ProjectSubsection {
   key         String
   title       String
   description String
-  images      String         @default("[]")
+  images      String[]       @default([])
   order       Int            @default(0)
   sectionId   String
   createdAt   DateTime       @default(now())
   section     ProjectSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId])
 }
 
 model Client {
@@ -136,7 +143,7 @@ model Client {
 model Transaction {
   id          String          @id @default(cuid())
   type        TransactionType
-  amount      Float
+  amount      Decimal         @db.Decimal(12, 2)
   description String
   date        DateTime        @default(now())
   category    String?
@@ -146,6 +153,10 @@ model Transaction {
   updatedAt   DateTime        @updatedAt
   client      Client?         @relation(fields: [clientId], references: [id])
   project     Project?        @relation(fields: [projectId], references: [id])
+
+  @@index([date])
+  @@index([projectId])
+  @@index([clientId])
 }
 
 model Testimonial {
@@ -157,6 +168,8 @@ model Testimonial {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   client    Client   @relation(fields: [clientId], references: [id])
+
+  @@index([clientId])
 }
 
 model ContactMessage {

@@ -21,6 +21,7 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "zod": "^4.3.6"
   },
@@ -34,5 +35,9 @@
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "glob": "^15.0.9",
+    "minimatch": "^11.0.19"
   }
 }

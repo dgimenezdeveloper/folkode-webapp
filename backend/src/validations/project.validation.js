@@ -43,7 +43,7 @@ export const projectCreateSchema = z.object({
   liveUrl: z.string().url("liveUrl debe ser URL válida").optional().nullable(),
   githubUrl: z.string().url("githubUrl debe ser URL válida").optional().nullable(),
 
-  technologies: z.any().optional(),
+  technologies: z.array(z.string()).optional(),
 
   images: z.array(z.object({
     url: z.string().url("images.url debe ser URL válida"),
@@ -56,7 +56,7 @@ export const projectCreateSchema = z.object({
     title: z.string().trim().min(1, "sections.title es requerido"),
     description: z.string().optional(),
     order: z.number().int().optional(),
-    images: z.any().optional(),
+    images: z.array(z.string()).optional(),
   })).optional(),
 });
 

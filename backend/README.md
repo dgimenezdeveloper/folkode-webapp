@@ -36,7 +36,7 @@
 ## Estructura
 - `prisma/` — Esquema y migraciones de base de datos (ver [docs/modelo-de-datos.md](../docs/modelo-de-datos.md))
 - `prisma.config.ts` — Configuración de Prisma
-- `seed.ts` — Script de seed de base de datos
+- `seed.ts` — Script de seed de base de datos (la lógica está en `sembrar.ts`; se puede correr varias veces)
 - `server.js` — Carga el `.env` y levanta el servidor
 - `src/` — API REST: `app.js`, `routes/`, `controllers/`, `services/`, `middlewares/`, `validations/`
 - `tests/` — Pruebas (`npm test`)

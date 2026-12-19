@@ -90,7 +90,7 @@ describe('errores de los formularios del admin (#217)', () => {
     ;(projectService.getProject as jest.Mock).mockResolvedValue({
       id: 'p1', title: 'Proyecto', slug: 'proyecto', description: 'Descripción', shortDesc: null,
       category: 'WEB', status: 'COMPLETED', featured: false, demoUrl: null, liveUrl: null,
-      githubUrl: null, clientId: null, technologies: '[]', images: [], sections: [],
+      githubUrl: null, clientId: null, technologies: [], images: [], sections: [],
     })
     ;(projectService.updateProject as jest.Mock).mockRejectedValue(errorDeValidacion('slug', 'El slug ya existe'))
     await act(async () => {

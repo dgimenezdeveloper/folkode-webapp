@@ -164,6 +164,12 @@
   outline: none;
 }
 
+/* Foco visible para teclado: .btn quita el contorno del navegador, así que lo repone acá (WCAG 2.4.7). */
+.btn:focus-visible {
+  outline: 2px solid var(--color-brand-green);
+  outline-offset: 2px;
+}
+
 .btn-primary {
   background-color: var(--color-brand-moss);
   color: var(--color-text-inverse); /* #060912: Ratio 8.68:1 (AAA) */
