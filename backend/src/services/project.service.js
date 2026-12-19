@@ -126,9 +126,7 @@ export async function create(data) {
       demoUrl: demoUrl ?? null,
       liveUrl: liveUrl ?? null,
       githubUrl: githubUrl ?? null,
-      technologies: Array.isArray(technologies)
-        ? JSON.stringify(technologies)
-        : (technologies ?? '[]'),
+      technologies: technologies ?? [],
       images:
         Array.isArray(images) && images.length > 0
           ? {
@@ -147,9 +145,7 @@ export async function create(data) {
                 title: sec.title,
                 description: sec.description ?? '',
                 order: sec.order ?? idx,
-                images: Array.isArray(sec.images)
-                  ? JSON.stringify(sec.images)
-                  : sec.images || '[]',
+                images: sec.images ?? [],
               })),
             }
           : undefined,
@@ -209,9 +205,7 @@ export async function update(id, data) {
       demoUrl: demoUrl ?? null,
       liveUrl: liveUrl ?? null,
       githubUrl: githubUrl ?? null,
-      technologies: Array.isArray(technologies)
-        ? JSON.stringify(technologies)
-        : (technologies ?? '[]'),
+      technologies: technologies ?? [],
       images: Array.isArray(images)
         ? {
             deleteMany: {},
@@ -230,9 +224,7 @@ export async function update(id, data) {
               title: sec.title,
               description: sec.description ?? '',
               order: sec.order ?? idx,
-              images: Array.isArray(sec.images)
-                ? JSON.stringify(sec.images)
-                : sec.images || '[]',
+              images: sec.images ?? [],
             })),
           }
         : undefined,
