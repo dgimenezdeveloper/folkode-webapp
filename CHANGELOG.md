@@ -19,6 +19,7 @@
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
+- Observabilidad del backend: logger estructurado con pino (nivel por `LOG_LEVEL`), request id en cada log y en las respuestas de error (`requestId`, header `X-Request-Id`), y `/api/health` que verifica la base y responde 503 `DB_UNAVAILABLE` si falla (#247).
 - Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
 - Formulario de contacto funcional: `POST /api/contact` público valida con zod, guarda el mensaje en `ContactMessage` (estado `PENDING`), descarta los envíos de bots con un campo trampa y limita a 5 envíos por minuto por IP (`TRUST_PROXY`, entero no negativo, para leer la IP real detrás del proxy). El formulario suma teléfono y empresa, y muestra el error real conservando lo escrito (#213).
 - Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
