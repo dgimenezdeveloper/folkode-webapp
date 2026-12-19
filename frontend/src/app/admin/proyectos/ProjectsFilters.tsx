@@ -30,31 +30,45 @@ export default function ProjectsFilters() {
     const from = searchParams.get('from') || ''
     const [search, setSearch] = useState('')
 
-
     const updateParams = useCallback((values: {
         search?: string
         category?: string
         status?: string
         from?: string
     }) => {
-
         const params = new URLSearchParams(window.location.search)
 
         if (values.search !== undefined) {
             const trimmed = values.search.trim()
-            trimmed ? params.set('search', trimmed) : params.delete('search')
+            if (trimmed) {
+                params.set('search', trimmed)
+            } else {
+                params.delete('search')
+            }
         }
 
         if (values.category !== undefined) {
-            values.category ? params.set('category', values.category) : params.delete('category')
+            if (values.category) {
+                params.set('category', values.category)
+            } else {
+                params.delete('category')
+            }
         }
 
         if (values.status !== undefined) {
-            values.status ? params.set('status', values.status) : params.delete('status')
+            if (values.status) {
+                params.set('status', values.status)
+            } else {
+                params.delete('status')
+            }
         }
 
         if (values.from !== undefined) {
-            values.from ? params.set('from', values.from) : params.delete('from')
+            if (values.from) {
+                params.set('from', values.from)
+            } else {
+                params.delete('from')
+            }
         }
 
         params.delete('page')
@@ -75,7 +89,6 @@ export default function ProjectsFilters() {
         return () => clearTimeout(timeout)
 
     }, [search, updateParams, searchParams])
-
 
     return (
         <>
