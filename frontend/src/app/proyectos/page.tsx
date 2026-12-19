@@ -5,9 +5,16 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { ExternalLink, ArrowLeft } from 'lucide-react'
 
+const TITULO = 'Proyectos y casos de éxito'
+const DESCRIPCION =
+  'Proyectos de Folkode: sitios institucionales, software de gestión, plataformas multimedia y e-commerce desarrollados a medida para nuestros clientes.'
+
 export const metadata: Metadata = {
-  title: 'Proyectos & Casos de Éxito | Folkode',
-  description: 'Catálogo de proyectos y soluciones digitales desarrolladas por Folkode Group.',
+  title: TITULO,
+  description: DESCRIPCION,
+  alternates: { canonical: '/proyectos' },
+  openGraph: { title: `${TITULO} | Folkode`, description: DESCRIPCION, url: '/proyectos' },
+  twitter: { title: `${TITULO} | Folkode`, description: DESCRIPCION },
 }
 
 const allProjects = [
