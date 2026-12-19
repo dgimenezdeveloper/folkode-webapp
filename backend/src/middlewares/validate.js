@@ -1,4 +1,4 @@
-import { AppError } from "../utils/AppError.js";
+import { AppError } from '../utils/AppError.js';
 
 export function validate(schema, pick) {
   return (req, res, next) => {
@@ -6,17 +6,12 @@ export function validate(schema, pick) {
 
     if (!parsed.success) {
       const details = parsed.error.issues.map((i) => ({
-        field: i.path.join("."),
+        field: i.path.join('.'),
         message: i.message,
       }));
 
       return next(
-        new AppError(
-          "Error de validación",
-          400,
-          "VALIDATION_ERROR",
-          details
-        )
+        new AppError('Error de validación', 400, 'VALIDATION_ERROR', details),
       );
     }
 

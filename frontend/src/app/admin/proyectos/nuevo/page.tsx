@@ -1,285 +1,418 @@
-'use client'
+"use client";
 
-import { useState, useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { FiArrowLeft, FiSave, FiLoader, FiPlus, FiX, FiImage, FiAlignLeft } from 'react-icons/fi'
-import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
-import { useSession } from 'next-auth/react'
-import { clientService } from '@/services/client.service'
-import { projectService } from '@/services/project.service'
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  FiArrowLeft,
+  FiSave,
+  FiLoader,
+  FiPlus,
+  FiX,
+  FiImage,
+  FiAlignLeft,
+} from "react-icons/fi";
+import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
+import { useSession } from "next-auth/react";
+import { clientService } from "@/services/client.service";
+import { projectService } from "@/services/project.service";
+import { ApiErrorDetail } from "@/services/api";
+import { extractFormErrors } from "@/lib/form-errors";
 
 interface Client {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 
 const categoryOptions: { value: ProjectCategory; label: string }[] = [
-  { value: ProjectCategory.ECOMMERCE, label: 'E-commerce' },
-  { value: ProjectCategory.LANDING_PAGE, label: 'Landing Page' },
-  { value: ProjectCategory.CORPORATIVO, label: 'Corporativo' },
-  { value: ProjectCategory.MULTIMEDIA, label: 'Multimedia' },
-  { value: ProjectCategory.WEB, label: 'Web' },
-  { value: ProjectCategory.SOFTWARE, label: 'Software' },
-]
+  { value: ProjectCategory.ECOMMERCE, label: "E-commerce" },
+  { value: ProjectCategory.LANDING_PAGE, label: "Landing Page" },
+  { value: ProjectCategory.CORPORATIVO, label: "Corporativo" },
+  { value: ProjectCategory.MULTIMEDIA, label: "Multimedia" },
+  { value: ProjectCategory.WEB, label: "Web" },
+  { value: ProjectCategory.SOFTWARE, label: "Software" },
+];
 
 const statusOptions: { value: ProjectStatus; label: string }[] = [
-  { value: ProjectStatus.IN_DEVELOPMENT, label: 'En desarrollo' },
-  { value: ProjectStatus.COMPLETED, label: 'Completado' },
-  { value: ProjectStatus.MAINTENANCE, label: 'Mantenimiento' },
-  { value: ProjectStatus.PAUSED, label: 'Pausado' },
-]
+  { value: ProjectStatus.IN_DEVELOPMENT, label: "En desarrollo" },
+  { value: ProjectStatus.COMPLETED, label: "Completado" },
+  { value: ProjectStatus.MAINTENANCE, label: "Mantenimiento" },
+  { value: ProjectStatus.PAUSED, label: "Pausado" },
+];
 
 const commonTechnologies = [
-  'React', 'Next.js', 'Vue.js', 'Angular', 'TypeScript', 'JavaScript',
-  'Node.js', 'Express', 'NestJS', 'Python', 'Django', 'FastAPI',
-  'PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Prisma',
-  'Tailwind CSS', 'Sass', 'Bootstrap', 'Material UI',
-  'Docker', 'AWS', 'Vercel', 'Netlify', 'Firebase'
-]
+  "React",
+  "Next.js",
+  "Vue.js",
+  "Angular",
+  "TypeScript",
+  "JavaScript",
+  "Node.js",
+  "Express",
+  "NestJS",
+  "Python",
+  "Django",
+  "FastAPI",
+  "PostgreSQL",
+  "MySQL",
+  "MongoDB",
+  "Redis",
+  "Prisma",
+  "Tailwind CSS",
+  "Sass",
+  "Bootstrap",
+  "Material UI",
+  "Docker",
+  "AWS",
+  "Vercel",
+  "Netlify",
+  "Firebase",
+];
+
+// Acepta cualquier URL http(s) que el backend también acepte, incluido localhost.
+function esUrlHttp(valor: string): boolean {
+  try {
+    const url = new URL(valor);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function quitarErroresDe(errores: Record<string, string>, prefijo: string) {
+  return Object.fromEntries(
+    Object.entries(errores).filter(([clave]) => !clave.startsWith(prefijo)),
+  );
+}
+
+// Posición en el formulario de cada entrada que se envía (las vacías se descartan).
+function posicionesCompletas<T>(entradas: T[], texto: (entrada: T) => string) {
+  return entradas.flatMap((entrada, i) => (texto(entrada).trim() !== "" ? [i] : []));
+}
+
+// Traduce `images.N.*` y `sections.N.*` del backend a la posición real en el formulario.
+function reubicarErrores(
+  errores: Record<string, string>,
+  posicionesDeImagenes: number[],
+  posicionesDeSecciones: number[],
+) {
+  const resultado: Record<string, string> = {};
+  for (const [campo, mensaje] of Object.entries(errores)) {
+    const coincidencia = /^(images|sections)\.(\d+)(\..+)?$/.exec(campo);
+    if (!coincidencia) {
+      resultado[campo] = mensaje;
+      continue;
+    }
+    const [, grupo, indice, resto = ""] = coincidencia;
+    const posiciones = grupo === "images" ? posicionesDeImagenes : posicionesDeSecciones;
+    resultado[`${grupo}.${posiciones[Number(indice)] ?? indice}${resto}`] = mensaje;
+  }
+  return resultado;
+}
 
 export default function NewProjectPage() {
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [clients, setClients] = useState<Client[]>([])
-  const [technologies, setTechnologies] = useState<string[]>([])
-  const [newTech, setNewTech] = useState('')
+  const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([]);
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [technologies, setTechnologies] = useState<string[]>([]);
+  const [newTech, setNewTech] = useState("");
   const techSuggestions = commonTechnologies.filter(
-    tech =>
+    (tech) =>
       tech.toLowerCase().includes(newTech.toLowerCase()) &&
-      !technologies.includes(tech)
-  )
-  const techDropdownRef = useRef<HTMLDivElement | null>(null)
-  const [imageUrls, setImageUrls] = useState<string[]>([''])
-  const [sections, setSections] = useState([{ title: '', description: '', images: [''] }])
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const hasErrors = Object.keys(errors).length > 0
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const submitErrorRef = useRef<HTMLDivElement | null>(null)
-  const [activeTechIndex, setActiveTechIndex] = useState(-1)
+      !technologies.includes(tech),
+  );
+  const techDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [sections, setSections] = useState([
+    { title: "", description: "", images: [""] },
+  ]);
+  const [clientErrors, setErrors] = useState<Record<string, string>>({});
+  // Errores que devolvió el backend: se muestran junto a su campo, pero no bloquean el reenvío.
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const errors = { ...serverErrors, ...clientErrors };
+  const hasErrors = Object.keys(clientErrors).length > 0;
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submitErrorRef = useRef<HTMLDivElement | null>(null);
+  const [activeTechIndex, setActiveTechIndex] = useState(-1);
 
-  const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const { data: session } = useSession();
+  const token = (session as { accessToken?: string })?.accessToken;
 
   useEffect(() => {
     if (token) {
-      clientService.getClients(token)
-        .then(data => {
-          if (Array.isArray(data)) setClients(data)
+      clientService
+        .getClients(token)
+        .then((data) => {
+          if (Array.isArray(data)) setClients(data);
         })
-        .catch(console.error)
+        .catch(console.error);
     }
-  }, [token])
+  }, [token]);
+
+  const clearServerError = (field: string) => {
+    setServerErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const clearFieldError = (field: string) => {
+    clearServerError(field);
+    setErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const addTechnology = (tech: string) => {
     if (tech && !technologies.includes(tech)) {
-      setTechnologies([...technologies, tech])
+      setTechnologies([...technologies, tech]);
+      clearFieldError("technologies");
     }
-    setNewTech('')
-  }
+    setNewTech("");
+    setActiveTechIndex(-1);
+  };
 
   const removeTechnology = (tech: string) => {
-    setTechnologies(technologies.filter(t => t !== tech))
-  }
-
+    setTechnologies(technologies.filter((t) => t !== tech));
+    clearFieldError("technologies");
+  };
   const addImageUrl = () => {
-    setImageUrls([...imageUrls, ''])
-  }
+    setImageUrls([...imageUrls, ""]);
+  };
 
   const updateImageUrl = (index: number, value: string) => {
-    const newUrls = [...imageUrls]
-    newUrls[index] = value
-    setImageUrls(newUrls)
-  }
+    const newUrls = [...imageUrls];
+    newUrls[index] = value;
+    setImageUrls(newUrls);
+    clearFieldError(`images.${index}.url`);
+  };
 
   const removeImageUrl = (index: number) => {
-    setImageUrls(imageUrls.filter((_, i) => i !== index))
-  }
+    setImageUrls(imageUrls.filter((_, i) => i !== index));
+    setErrors((prev) => quitarErroresDe(prev, "images."));
+    setServerErrors((prev) => quitarErroresDe(prev, "images."));
+  };
 
   // --- Manejo de Secciones ---
   const addSection = () => {
-    setSections([...sections, { title: '', description: '', images: [''] }])
-  }
+    setSections([...sections, { title: "", description: "", images: [""] }]);
+  };
 
   const removeSection = (index: number) => {
-    setSections(sections.filter((_, i) => i !== index))
-  }
+    setSections(sections.filter((_, i) => i !== index));
+    setErrors((prev) => quitarErroresDe(prev, "sections."));
+    setServerErrors((prev) => quitarErroresDe(prev, "sections."));
+  };
 
-  const updateSection = (index: number, field: 'title' | 'description', value: string) => {
-    setSections(prev =>
-      prev.map((s, i) =>
-        i === index ? { ...s, [field]: value } : s
-      )
-    )
-  }
+  const updateSection = (
+    index: number,
+    field: "title" | "description",
+    value: string,
+  ) => {
+    setSections((prev) =>
+      prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)),
+    );
+    clearFieldError(`sections.${index}.${field}`);
+  };
 
   const addSectionImage = (sectionIndex: number) => {
-    const newSections = [...sections]
-    newSections[sectionIndex].images.push('')
-    setSections(newSections)
-  }
+    const newSections = [...sections];
+    newSections[sectionIndex].images.push("");
+    setSections(newSections);
+  };
 
   const removeSectionImage = (sectionIndex: number, imageIndex: number) => {
-    const newSections = [...sections]
-    newSections[sectionIndex].images.splice(imageIndex, 1)
-    setSections(newSections)
-  }
+    const newSections = [...sections];
+    newSections[sectionIndex].images.splice(imageIndex, 1);
+    setSections(newSections);
+  };
 
-  const updateSectionImage = (sectionIndex: number, imageIndex: number, value: string) => {
-    const newSections = [...sections]
-    newSections[sectionIndex].images[imageIndex] = value
-    setSections(newSections)
-  }
+  const updateSectionImage = (
+    sectionIndex: number,
+    imageIndex: number,
+    value: string,
+  ) => {
+    const newSections = [...sections];
+    newSections[sectionIndex].images[imageIndex] = value;
+    setSections(newSections);
+    clearFieldError(`sections.${sectionIndex}.images`);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    const formData = new FormData(e.currentTarget)
+    const formData = new FormData(e.currentTarget);
 
-    const newErrors: Record<string, string> = {}
+    const newErrors: Record<string, string> = {};
 
-    const title = formData.get('title') as string
-    const slug = formData.get('slug') as string
-    const description = formData.get('description') as string
-    const category = formData.get('category') as string
-    const status = formData.get('status') as string
+    const title = formData.get("title") as string;
+    const slug = formData.get("slug") as string;
+    const description = formData.get("description") as string;
+    const category = formData.get("category") as string;
+    const status = formData.get("status") as string;
 
-    if (!title.trim()) newErrors.title = 'El título es obligatorio'
-    if (!slug.trim()) newErrors.slug = 'El slug es obligatorio'
-    if (!description.trim()) newErrors.description = 'La descripción es obligatoria'
-    if (!category) newErrors.category = 'Debes seleccionar una categoría'
-    if (!status) newErrors.status = 'Debes seleccionar un estado'
+    if (!title.trim()) newErrors.title = "El título es obligatorio";
+    if (!slug.trim()) newErrors.slug = "El slug es obligatorio";
+    if (!description.trim())
+      newErrors.description = "La descripción es obligatoria";
+    if (!category) newErrors.category = "Debes seleccionar una categoría";
+    if (!status) newErrors.status = "Debes seleccionar un estado";
 
-    setErrors(newErrors)
+    setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
-
-      const firstError = Object.keys(newErrors)[0]
-
-      const field = document.getElementById(firstError)
+      const firstError = Object.keys(newErrors)[0];
+      const field = document.getElementById(firstError);
 
       field?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center'
-      })
-
-        ; (field as HTMLElement)?.focus()
-
-      return
+        behavior: "smooth",
+        block: "center",
+      });
+      (field as HTMLElement)?.focus();
+      return;
     }
 
-    setSubmitError(null)
-    setIsLoading(true)
+    setSubmitError(null);
+    setSubmitDetails([]);
+    setServerErrors({});
+    setIsLoading(true);
+
+    // El backend numera lo que recibe, ya sin las entradas vacías: guardamos a qué
+    // posición del formulario corresponde cada una para mostrar el error en su campo.
+    const posicionesDeImagenes = posicionesCompletas(imageUrls, (url) => url);
+    const posicionesDeSecciones = posicionesCompletas(sections, (sec) => sec.title);
 
     const data = {
-      title: formData.get('title') as string,
-      slug: formData.get('slug') as string,
-      description: formData.get('description') as string,
-      shortDesc: formData.get('shortDesc') as string,
-      category: formData.get('category') as ProjectCategory,
-      status: formData.get('status') as ProjectStatus,
-      featured: formData.get('featured') === 'on',
-      demoUrl: formData.get('demoUrl') as string || null,
-      liveUrl: formData.get('liveUrl') as string || null,
-      githubUrl: formData.get('githubUrl') as string || null,
-      clientId: formData.get('clientId') as string || null,
+      title: formData.get("title") as string,
+      slug: formData.get("slug") as string,
+      description: formData.get("description") as string,
+      shortDesc: formData.get("shortDesc") as string,
+      category: formData.get("category") as ProjectCategory,
+      status: formData.get("status") as ProjectStatus,
+      featured: formData.get("featured") === "on",
+      demoUrl: (formData.get("demoUrl") as string) || null,
+      liveUrl: (formData.get("liveUrl") as string) || null,
+      githubUrl: (formData.get("githubUrl") as string) || null,
+      clientId: (formData.get("clientId") as string) || null,
       technologies,
-      images: imageUrls.filter(url => url.trim() !== '').map((url, index) => ({
-        url,
-        alt: formData.get('title') as string,
-        order: index
-      })),
-      sections: sections.filter(sec => sec.title.trim() !== '').map((sec, index) => ({
-        title: sec.title,
-        description: sec.description,
-        order: index,
-        images: sec.images.filter(img => img.trim() !== '').join(',') // Prisma las guarda como Stringified JSON array si es string, simplifiquemos a CSV o armemos un JSON
-      })).map(sec => ({
-        ...sec,
-        // Convertimos el join(',') a JSON real porque el backend espera un string que sea JSON parseable `["url", "url"]` o lo convertirá él.
-        images: JSON.stringify(sec.images ? sec.images.split(',') : [])
-      }))
-    }
+      images: imageUrls
+        .filter((url) => url.trim() !== "")
+        .map((url, index) => ({
+          url,
+          alt: formData.get("title") as string,
+          order: index,
+        })),
+      sections: sections
+        .filter((sec) => sec.title.trim() !== "")
+        .map((sec, index) => ({
+          title: sec.title,
+          description: sec.description,
+          order: index,
+          images: sec.images.filter((img) => img.trim() !== "").join(","),
+        }))
+        .map((sec) => ({
+          ...sec,
+          images: JSON.stringify(sec.images ? sec.images.split(",") : []),
+        })),
+    };
 
     try {
-      const project = await projectService.createProject(data as unknown as Parameters<typeof projectService.createProject>[0], token)
+      const project = await projectService.createProject(
+        data as unknown as Parameters<typeof projectService.createProject>[0],
+        token,
+      );
 
-      router.push(`/admin/proyectos/${project.id}`)
+      router.push(`/admin/proyectos/${project.id}`);
     } catch (error) {
+      console.error("Error creating project:", error);
+      const parsed = extractFormErrors(error, "Error al crear el proyecto");
+      setSubmitError(parsed.message);
+      setSubmitDetails(parsed.details);
 
-      console.error('Error creating project:', error)
-
-      const message = error instanceof Error ? error.message : 'Error al crear el proyecto'
-
-      setSubmitError(message)
+      setServerErrors(
+        reubicarErrores(parsed.fieldErrors, posicionesDeImagenes, posicionesDeSecciones),
+      );
 
       setTimeout(() => {
-        submitErrorRef.current?.focus()
-      }, 0)
+        submitErrorRef.current?.focus();
+      }, 0);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const generateSlug = (title: string) => {
     return title
       .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '')
-  }
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  };
 
+  // En validateField: usar updater funcional
   const validateField = (name: string, value: string) => {
-    const newErrors = { ...errors }
+    clearServerError(name);
+    setErrors((prev) => {
+      const newErrors = { ...prev };
 
-    switch (name) {
-      case 'title':
-        if (!value.trim()) newErrors.title = 'El título es obligatorio'
-        else delete newErrors.title
-        break
+      switch (name) {
+        case "title":
+          if (!value.trim()) newErrors.title = "El título es obligatorio";
+          else delete newErrors.title;
+          break;
 
-      case 'slug':
-        if (!value.trim()) {
-          newErrors.slug = 'El slug es obligatorio'
-        } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
-          newErrors.slug = 'El slug solo puede contener letras minúsculas, números y guiones'
-        } else {
-          delete newErrors.slug
-        }
-        break
+        case "slug":
+          if (!value.trim()) {
+            newErrors.slug = "El slug es obligatorio";
+          } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
+            newErrors.slug =
+              "El slug solo puede contener letras minúsculas, números y guiones";
+          } else {
+            delete newErrors.slug;
+          }
+          break;
 
-      case 'description':
-        if (!value.trim()) newErrors.description = 'La descripción es obligatoria'
-        else delete newErrors.description
-        break
+        case "description":
+          if (!value.trim())
+            newErrors.description = "La descripción es obligatoria";
+          else delete newErrors.description;
+          break;
 
-      case 'category':
-        if (!value) newErrors.category = 'Debes seleccionar una categoría'
-        else delete newErrors.category
-        break
+        case "category":
+          if (!value) newErrors.category = "Debes seleccionar una categoría";
+          else delete newErrors.category;
+          break;
 
-      case 'status':
-        if (!value) newErrors.status = 'Debes seleccionar un estado'
-        else delete newErrors.status
-        break
+        case "status":
+          if (!value) newErrors.status = "Debes seleccionar un estado";
+          else delete newErrors.status;
+          break;
 
-      case 'liveUrl':
-      case 'demoUrl':
-      case 'githubUrl':
+        case "liveUrl":
+        case "demoUrl":
+        case "githubUrl":
+          if (value && !esUrlHttp(value)) {
+            newErrors[name] = "Debe ser una URL válida";
+          } else {
+            delete newErrors[name];
+          }
+          break;
 
-        if (value && !/^https?:\/\/.+\..+/.test(value)) {
-          newErrors[name] = 'Debe ser una URL válida'
-        } else {
-          delete newErrors[name]
-        }
+        default:
+          delete newErrors[name];
+          break;
+      }
 
-        break
-    }
-
-    setErrors(newErrors)
-  }
-
+      return newErrors;
+    });
+  };
   // Cerrar dropdown de tecnologías al hacer click fuera
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -287,73 +420,83 @@ export default function NewProjectPage() {
         techDropdownRef.current &&
         !techDropdownRef.current.contains(event.target as Node)
       ) {
-        setNewTech('')
+        setNewTech("");
       }
-    }
+    };
 
-    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [])
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handleTechKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setActiveTechIndex(prev =>
-        prev < techSuggestions.length - 1 ? prev + 1 : prev
-      )
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveTechIndex((prev) =>
+        prev < techSuggestions.length - 1 ? prev + 1 : prev,
+      );
     }
 
-    if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setActiveTechIndex(prev =>
-        prev > 0 ? prev - 1 : prev
-      )
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveTechIndex((prev) => (prev > 0 ? prev - 1 : prev));
     }
 
-    if (e.key === 'Enter') {
-      e.preventDefault()
+    if (e.key === "Enter") {
+      e.preventDefault();
 
-      if (activeTechIndex >= 0) {
-        addTechnology(techSuggestions[activeTechIndex])
+      if (activeTechIndex >= 0 && techSuggestions[activeTechIndex]) {
+        addTechnology(techSuggestions[activeTechIndex]);
       } else {
-        addTechnology(newTech)
+        addTechnology(newTech);
       }
     }
 
-    if (e.key === 'Escape') {
-      setNewTech('')
+    if (e.key === "Escape") {
+      setNewTech("");
+      setActiveTechIndex(-1);
     }
-  }
+  };
 
   return (
     <section className="!p-5">
       <div className="flex items-center gap-4 !mb-6">
         <Link
           href="/admin/proyectos"
-          className="!p-2 text-gray-300 hover:text-gray-900 hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border !mb-2 gap-2 font-medium"
+          className="!p-2 text-gray-300 hover:text-white hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border !mb-2 gap-2 font-medium"
         >
           <FiArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="!text-5xl font-bold text-gray-900">Nuevo Proyecto</h1>
-          <p className="text-gray-300 !mt-1">Completa la información del proyecto</p>
+          <h1 className="!text-5xl font-bold text-gray-100">Nuevo Proyecto</h1>
+          <p className="text-gray-300 !mt-1">
+            Completa la información del proyecto
+          </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="!space-y-6" aria-busy={isLoading}>
+      <form
+        onSubmit={handleSubmit}
+        className="!space-y-6"
+        aria-busy={isLoading}
+      >
         <fieldset
           disabled={isLoading}
           className={`${isLoading ? "opacity-70 pointer-events-none" : "flex flex-col gap-4"}`}
         >
           {/* Basic Info */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">Información básica</h2>
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
+              Información básica
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="title" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="title"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Título del proyecto <span aria-hidden="true">*</span>
                 </label>
                 <input
@@ -367,11 +510,15 @@ export default function NewProjectPage() {
                   className="input w-full !px-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="Mi proyecto increíble"
                   onChange={(e) => {
-                    validateField('title', e.target.value)
+                    validateField("title", e.target.value);
 
-                    const slugInput = document.getElementById('slug') as HTMLInputElement
+                    const slugInput = document.getElementById(
+                      "slug",
+                    ) as HTMLInputElement;
                     if (slugInput && !slugInput.dataset.modified) {
-                      slugInput.value = generateSlug(e.target.value)
+                      const generated = generateSlug(e.target.value);
+                      slugInput.value = generated;
+                      if (generated) clearFieldError("slug");
                     }
                   }}
                 />
@@ -379,13 +526,17 @@ export default function NewProjectPage() {
                   <p
                     id="title-error"
                     role="alert"
-                    className="text-sm text-red-500 mt-1">
+                    className="text-sm text-red-500 mt-1"
+                  >
                     {errors.title}
                   </p>
                 )}
               </div>
               <div>
-                <label htmlFor="slug" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="slug"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Slug (URL) *
                 </label>
                 <input
@@ -398,17 +549,25 @@ export default function NewProjectPage() {
                   className="input w-full !px-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="mi-proyecto-increible"
                   onChange={(e) => {
-                    validateField('slug', e.target.value)
-
-                    e.target.dataset.modified = 'true'
+                    validateField("slug", e.target.value);
+                    e.target.dataset.modified = "true";
                   }}
                 />
                 {errors.slug && (
-                  <p id="slug-error" role="alert" className="text-sm text-red-500 mt-1">{errors.slug}</p>
+                  <p
+                    id="slug-error"
+                    role="alert"
+                    className="text-sm text-red-500 mt-1"
+                  >
+                    {errors.slug}
+                  </p>
                 )}
               </div>
               <div className="md:col-span-2">
-                <label htmlFor="shortDesc" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="shortDesc"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Descripción corta
                 </label>
                 <input
@@ -416,12 +575,29 @@ export default function NewProjectPage() {
                   id="shortDesc"
                   name="shortDesc"
                   maxLength={160}
+                  aria-invalid={!!errors.shortDesc}
+                  aria-describedby={
+                    errors.shortDesc ? "shortDesc-error" : undefined
+                  }
+                  onChange={(e) => validateField("shortDesc", e.target.value)}
                   className="input w-full !px-4 !py-2.5 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="Una breve descripción para mostrar en la lista"
                 />
+                {errors.shortDesc && (
+                  <p
+                    id="shortDesc-error"
+                    role="alert"
+                    className="text-sm text-red-400 mt-1"
+                  >
+                    {errors.shortDesc}
+                  </p>
+                )}
               </div>
               <div className="md:col-span-2">
-                <label htmlFor="description" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="description"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Descripción completa *
                 </label>
                 <textarea
@@ -429,12 +605,23 @@ export default function NewProjectPage() {
                   name="description"
                   required
                   rows={4}
+                  aria-required="true"
+                  aria-invalid={!!errors.description}
+                  aria-describedby={
+                    errors.description ? "description-error" : undefined
+                  }
                   className="w-full !px-4 !py-2.5 border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition-colors resize-none"
                   placeholder="Describe el proyecto en detalle..."
-                  onChange={(e) => validateField('description', e.target.value)}
+                  onChange={(e) => validateField("description", e.target.value)}
                 />
                 {errors.description && (
-                  <p className="text-sm text-red-500 mt-1">{errors.description}</p>
+                  <p
+                    id="description-error"
+                    role="alert"
+                    className="text-sm text-red-500 mt-1"
+                  >
+                    {errors.description}
+                  </p>
                 )}
               </div>
             </div>
@@ -442,67 +629,111 @@ export default function NewProjectPage() {
 
           {/* Category & Status */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">Clasificación</h2>
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
+              Clasificación
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label htmlFor="category" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="category"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Categoría *
                 </label>
                 <select
                   id="category"
                   name="category"
                   required
+                  aria-invalid={!!errors.category}
                   className="w-full !px-4 !py-3 input border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
-                  onChange={(e) => validateField('category', e.target.value)}
+                  onChange={(e) => validateField("category", e.target.value)}
                 >
-                  <option value="" className='!text-xl md:!text-lg'>Selecciona una categoría</option>
+                  <option value="" className="!text-xl md:!text-lg">
+                    Selecciona una categoría
+                  </option>
 
-                  {categoryOptions.map(option => (
-                    <option key={option.value} value={option.value} className='!text-xl md:!text-lg'>{option.label}</option>
+                  {categoryOptions.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                      className="!text-xl md:!text-lg"
+                    >
+                      {option.label}
+                    </option>
                   ))}
                 </select>
                 {errors.category && (
-                  <p className="text-sm !text-red-400 !mt-1 !mb-0">{errors.category}</p>
+                  <p role="alert" className="text-sm !text-red-400 !mt-1 !mb-0">
+                    {errors.category}
+                  </p>
                 )}
               </div>
               <div>
-                <label htmlFor="status" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="status"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Estado *
                 </label>
                 <select
                   id="status"
                   name="status"
                   required
+                  aria-invalid={!!errors.status}
                   className="w-full !px-4 !py-2.5 input border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
-                  onChange={(e) => validateField('status', e.target.value)}
+                  onChange={(e) => validateField("status", e.target.value)}
                 >
-                  <option value="" className='!text-xl md:!text-lg'>Selecciona un estado</option>
+                  <option value="" className="!text-xl md:!text-lg">
+                    Selecciona un estado
+                  </option>
 
-                  {statusOptions.map(option => (
-                    <option key={option.value} value={option.value} className='!text-xl md:!text-lg'>{option.label}</option>
+                  {statusOptions.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                      className="!text-xl md:!text-lg"
+                    >
+                      {option.label}
+                    </option>
                   ))}
                 </select>
                 {errors.status && (
-                  <p className="text-sm !text-red-400 !mt-1 !mb-0">{errors.status}</p>
+                  <p role="alert" className="text-sm !text-red-400 !mt-1 !mb-0">
+                    {errors.status}
+                  </p>
                 )}
               </div>
               <div>
-                <label htmlFor="clientId" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="clientId"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   Cliente
                 </label>
                 <select
                   id="clientId"
                   name="clientId"
+                  aria-invalid={!!errors.clientId}
                   className="w-full !px-4 !py-2.5 input border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
-                  onChange={(e) => validateField('clientId', e.target.value)}
+                  onChange={(e) => validateField("clientId", e.target.value)}
                 >
-                  <option value="" className='!text-xl md:!text-lg'>Sin cliente asignado</option>
-                  {clients.map(client => (
-                    <option key={client.id} value={client.id} className='!text-xl md:!text-lg'>{client.name}</option>
+                  <option value="" className="!text-xl md:!text-lg">
+                    Sin cliente asignado
+                  </option>
+                  {clients.map((client) => (
+                    <option
+                      key={client.id}
+                      value={client.id}
+                      className="!text-xl md:!text-lg"
+                    >
+                      {client.name}
+                    </option>
                   ))}
                 </select>
                 {errors.clientId && (
-                  <p className="text-sm !text-red-400 !mt-1 !mb-0">{errors.clientId}</p>
+                  <p role="alert" className="text-sm !text-red-400 !mt-1 !mb-0">
+                    {errors.clientId}
+                  </p>
                 )}
               </div>
               <div className="flex items-center">
@@ -510,9 +741,13 @@ export default function NewProjectPage() {
                   type="checkbox"
                   id="featured"
                   name="featured"
+                  onChange={() => clearFieldError("featured")}
                   className="w-5 h-5 text-primary border-gray-300 rounded focus:ring-primary"
                 />
-                <label htmlFor="featured" className="!ml-2 text-sm font-medium text-gray-600">
+                <label
+                  htmlFor="featured"
+                  className="!ml-2 text-sm font-medium text-gray-600"
+                >
                   Proyecto destacado
                 </label>
               </div>
@@ -521,58 +756,110 @@ export default function NewProjectPage() {
 
           {/* URLs */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">Enlaces</h2>
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
+              Enlaces
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label htmlFor="liveUrl" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="liveUrl"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   URL del sitio
                 </label>
                 <input
                   type="url"
                   id="liveUrl"
                   name="liveUrl"
-                  onChange={(e) => validateField('liveUrl', e.target.value)}
+                  aria-invalid={!!errors.liveUrl}
+                  aria-describedby={
+                    errors.liveUrl ? "liveUrl-error" : undefined
+                  }
+                  onChange={(e) => validateField("liveUrl", e.target.value)}
                   className="input w-full !px-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="https://ejemplo.com"
                 />
+                {errors.liveUrl && (
+                  <p
+                    id="liveUrl-error"
+                    role="alert"
+                    className="text-sm text-red-400 mt-1"
+                  >
+                    {errors.liveUrl}
+                  </p>
+                )}
               </div>
               <div>
-                <label htmlFor="demoUrl" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="demoUrl"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   URL de demo
                 </label>
                 <input
                   type="url"
                   id="demoUrl"
                   name="demoUrl"
-                  onChange={(e) => validateField('demoUrl', e.target.value)}
+                  aria-invalid={!!errors.demoUrl}
+                  aria-describedby={
+                    errors.demoUrl ? "demoUrl-error" : undefined
+                  }
+                  onChange={(e) => validateField("demoUrl", e.target.value)}
                   className="input w-full !px-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="https://demo.ejemplo.com"
                 />
+                {errors.demoUrl && (
+                  <p
+                    id="demoUrl-error"
+                    role="alert"
+                    className="text-sm text-red-400 mt-1"
+                  >
+                    {errors.demoUrl}
+                  </p>
+                )}
               </div>
               <div>
-                <label htmlFor="githubUrl" className="block text-sm font-medium text-gray-600 !mb-2">
+                <label
+                  htmlFor="githubUrl"
+                  className="block text-sm font-medium text-gray-600 !mb-2"
+                >
                   URL de GitHub
                 </label>
                 <input
                   type="url"
                   id="githubUrl"
                   name="githubUrl"
-                  onChange={(e) => validateField('githubUrl', e.target.value)}
+                  aria-invalid={!!errors.githubUrl}
+                  aria-describedby={
+                    errors.githubUrl ? "githubUrl-error" : undefined
+                  }
+                  onChange={(e) => validateField("githubUrl", e.target.value)}
                   className="input w-full !px-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                   placeholder="https://github.com/user/repo"
                 />
+                {errors.githubUrl && (
+                  <p
+                    id="githubUrl-error"
+                    role="alert"
+                    className="text-sm text-red-400 mt-1"
+                  >
+                    {errors.githubUrl}
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
           {/* Technologies */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">Tecnologías</h2>
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
+              Tecnologías
+            </h2>
 
             {/* Selected technologies */}
             {technologies.length > 0 && (
               <div className="flex flex-wrap gap-2 !mb-4">
-                {technologies.map(tech => (
+                {technologies.map((tech) => (
                   <span
                     key={tech}
                     className="!w-fit inline-flex items-center justify-between gap-1 !px-3 !py-1.5 bg-[#1e293b] rounded-full text-sm"
@@ -590,17 +877,33 @@ export default function NewProjectPage() {
               </div>
             )}
 
+            {errors.technologies && (
+              <p
+                id="technologies-error"
+                role="alert"
+                className="text-sm text-red-400 !mb-4"
+              >
+                {errors.technologies}
+              </p>
+            )}
+
             {/* Add technology */}
             <div ref={techDropdownRef} className="flex flex-wrap gap-2 !mb-4">
               <input
                 type="text"
+                role="combobox"
                 value={newTech}
                 aria-autocomplete="list"
                 aria-controls="tech-suggestions"
-                aria-expanded={techSuggestions.length > 0}
+                aria-expanded={Boolean(newTech && techSuggestions.length > 0)}
                 aria-haspopup="listbox"
-                onChange={(e) => setNewTech(e.target.value)}
-                onKeyDown={(e) => { handleTechKeyDown(e) }}
+                onChange={(e) => {
+                  setNewTech(e.target.value);
+                  setActiveTechIndex(-1);
+                }}
+                onKeyDown={(e) => {
+                  handleTechKeyDown(e);
+                }}
                 className="input flex-1 !px-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                 placeholder="Agregar tecnología..."
               />
@@ -616,64 +919,75 @@ export default function NewProjectPage() {
                 <div
                   id="tech-suggestions"
                   role="listbox"
-                  className="absolute border border-gray-700 rounded-lg bg-[#0d1421] !mt-12 max-h-40 overflow-y-auto">
-                  {
-                    techSuggestions.map(tech => (
-                      <button
-                        role="option"
-                        key={tech}
-                        type="button"
-                        onClick={() => addTechnology(tech)}
-                        className={`block w-full text-left px-4 py-2 ${activeTechIndex === techSuggestions.indexOf(tech) ? "bg-gray-800" : ""
-                          }`}
-                      >
-                        {tech}
-                      </button>
-                    ))
-                  }
+                  className="absolute border border-gray-700 rounded-lg bg-[#0d1421] !mt-12 max-h-40 overflow-y-auto"
+                >
+                  {techSuggestions.map((tech, idx) => (
+                    <button
+                      role="option"
+                      aria-selected={activeTechIndex === idx}
+                      key={tech}
+                      type="button"
+                      onClick={() => addTechnology(tech)}
+                      className={`block w-full text-left px-4 py-2 ${activeTechIndex === idx ? "bg-gray-800" : ""}`}
+                    >
+                      {tech}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
 
             {/* Common technologies */}
             <div className="flex flex-wrap gap-2">
-              {commonTechnologies.filter(t => !technologies.includes(t)).map(tech => (
-                <button
-                  key={tech}
-                  type="button"
-                  onClick={() => addTechnology(tech)}
-                  className="!px-3 !py-1.5 bg-gray-800 cursor-pointer text-gray-300 rounded-full text-sm hover:bg-gray-900 transition-colors"
-                >
-                  + {tech}
-                </button>
-              ))}
+              {commonTechnologies
+                .filter((t) => !technologies.includes(t))
+                .map((tech) => (
+                  <button
+                    key={tech}
+                    type="button"
+                    onClick={() => addTechnology(tech)}
+                    className="!px-3 !py-1.5 bg-gray-800 cursor-pointer text-gray-300 rounded-full text-sm hover:bg-gray-900 transition-colors"
+                  >
+                    + {tech}
+                  </button>
+                ))}
             </div>
           </div>
 
           {/* Images */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">Imágenes</h2>
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
+              Imágenes
+            </h2>
             <div className="space-y-3">
               {imageUrls.map((url, index) => (
-                <div key={index} className="flex gap-2 !mb-4 items-center">
-                  <div className="flex-1 relative">
-                    <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                    <input
-                      type="url"
-                      value={url}
-                      onChange={(e) => updateImageUrl(index, e.target.value)}
-                      className="input w-full !pl-10 !pr-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
-                      placeholder="https://ejemplo.com/imagen.jpg"
-                    />
+                <div key={index} className="!mb-4">
+                  <div className="flex gap-2 items-center">
+                    <div className="flex-1 relative">
+                      <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <input
+                        type="url"
+                        value={url}
+                        aria-invalid={!!errors[`images.${index}.url`]}
+                        onChange={(e) => updateImageUrl(index, e.target.value)}
+                        className="input w-full !pl-10 !pr-4 !py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                        placeholder="https://ejemplo.com/imagen.jpg"
+                      />
+                    </div>
+                    {imageUrls.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeImageUrl(index)}
+                        className="!p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      >
+                        <FiX className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
-                  {imageUrls.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeImageUrl(index)}
-                      className="!p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <FiX className="w-5 h-5" />
-                    </button>
+                  {errors[`images.${index}.url`] && (
+                    <p role="alert" className="text-sm text-red-400 mt-1">
+                      {errors[`images.${index}.url`]}
+                    </p>
                   )}
                 </div>
               ))}
@@ -687,14 +1001,23 @@ export default function NewProjectPage() {
               </button>
             </div>
           </div>
+
           {/* Sections */}
           <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700 !p-6">
-            <h2 className="!text-3xl font-semibold text-gray-900 !mb-4">Secciones Detalladas</h2>
-            <p className="text-sm text-gray-500 !mb-6">Agrega casos de estudio, explicaciones técnicas o características específicas de tu proyecto.</p>
+            <h2 className="!text-3xl font-semibold text-gray-100 !mb-4">
+              Secciones Detalladas
+            </h2>
+            <p className="text-sm text-gray-500 !mb-6">
+              Agrega casos de estudio, explicaciones técnicas o características
+              específicas de tu proyecto.
+            </p>
 
             <div className="space-y-8">
               {sections.map((section, sIndex) => (
-                <div key={sIndex} className="!p-5 border border-gray-700 rounded-lg bg-[#0d1421] relative">
+                <div
+                  key={sIndex}
+                  className="!p-5 border border-gray-700 rounded-lg bg-[#0d1421] relative"
+                >
                   {sections.length > 1 && (
                     <button
                       type="button"
@@ -718,10 +1041,18 @@ export default function NewProjectPage() {
                       <input
                         type="text"
                         value={section.title}
-                        onChange={(e) => updateSection(sIndex, 'title', e.target.value)}
+                        aria-invalid={!!errors[`sections.${sIndex}.title`]}
+                        onChange={(e) =>
+                          updateSection(sIndex, "title", e.target.value)
+                        }
                         className="input w-full !px-4 !py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
                         placeholder="Ej. El Desafío Principal"
                       />
+                      {errors[`sections.${sIndex}.title`] && (
+                        <p role="alert" className="text-sm text-red-400 mt-1">
+                          {errors[`sections.${sIndex}.title`]}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-600 !mb-2">
@@ -730,7 +1061,9 @@ export default function NewProjectPage() {
                       <textarea
                         rows={3}
                         value={section.description}
-                        onChange={(e) => updateSection(sIndex, 'description', e.target.value)}
+                        onChange={(e) =>
+                          updateSection(sIndex, "description", e.target.value)
+                        }
                         className="w-full !px-4 !py-2 border input rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none bg-[#0d1421] text-white"
                         placeholder="Explica este apartado del proyecto..."
                       />
@@ -741,19 +1074,32 @@ export default function NewProjectPage() {
                       <label className="block text-sm font-medium text-gray-600 !mb-2 text-primary">
                         Imágenes de esta sección
                       </label>
+                      {errors[`sections.${sIndex}.images`] && (
+                        <p role="alert" className="text-sm text-red-400 !mb-2">
+                          {errors[`sections.${sIndex}.images`]}
+                        </p>
+                      )}
                       <div className="space-y-2">
                         {section.images.map((url, imgIndex) => (
                           <div key={imgIndex} className="flex gap-2">
                             <input
                               type="url"
                               value={url}
-                              onChange={(e) => updateSectionImage(sIndex, imgIndex, e.target.value)}
+                              onChange={(e) =>
+                                updateSectionImage(
+                                  sIndex,
+                                  imgIndex,
+                                  e.target.value,
+                                )
+                              }
                               className="input flex-1 !px-4 !py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary bg-white"
                               placeholder="Link de imagen"
                             />
                             <button
                               type="button"
-                              onClick={() => removeSectionImage(sIndex, imgIndex)}
+                              onClick={() =>
+                                removeSectionImage(sIndex, imgIndex)
+                              }
                               className="!p-2 !px-3 text-gray-400 hover:text-red-500 cursor-pointer bg-gray-800 hover:bg-gray-900 rounded transition-colors"
                             >
                               <FiX className="w-4 h-4" />
@@ -765,7 +1111,8 @@ export default function NewProjectPage() {
                           onClick={() => addSectionImage(sIndex)}
                           className="text-sm border-2 border-dashed border-gray-700 rounded font-medium text-primary !mt-3 cursor-pointer hover:text-gray-300 transition-colors flex items-center text-left !p-2 gap-2"
                         >
-                          <FiPlus className="w-4 h-4" /> Agregar imagen a la sección
+                          <FiPlus className="w-4 h-4" /> Agregar imagen a la
+                          sección
                         </button>
                       </div>
                     </div>
@@ -784,6 +1131,7 @@ export default function NewProjectPage() {
             </div>
           </div>
         </fieldset>
+
         {/* Submit */}
         <div className="flex flex-col md:flex-row justify-end gap-4">
           <Link
@@ -807,24 +1155,36 @@ export default function NewProjectPage() {
             ) : (
               <>
                 <FiSave className="w-5 h-5" />
-                <span className="!font-medium !mb-0 !w-fit !h-fit">Crear Proyecto</span>
+                <span className="!font-medium !mb-0 !w-fit !h-fit">
+                  Crear Proyecto
+                </span>
               </>
             )}
           </button>
         </div>
       </form>
-      {
-        submitError && (
-          <div
-            role="alert"
-            ref={submitErrorRef}
-            tabIndex={-1}
-            aria-live="assertive"
-            className="p-4 bg-red-500/10 border border-red-500 text-red-400 rounded-lg">
-            {submitError}
-          </div>
-        )
-      }
-    </section >
-  )
+
+      {submitError && (
+        <div
+          role="alert"
+          ref={submitErrorRef}
+          tabIndex={-1}
+          aria-live="assertive"
+          className="mt-4 p-4 bg-red-500/10 border border-red-500 text-red-300 rounded-lg"
+        >
+          <p className="font-medium !text-red-300 !mb-0">{submitError}</p>
+          {submitDetails.length > 0 && (
+            <ul className="mt-2 list-disc list-inside text-sm space-y-1">
+              {submitDetails.map((d, idx) => (
+                <li key={`${d.field}-${idx}`}>
+                  {d.field ? <strong>{d.field}: </strong> : null}
+                  {d.message}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }

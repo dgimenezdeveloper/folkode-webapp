@@ -10,14 +10,17 @@
 
 ### Fixed
 
+- Backend: resolución de hallazgos [RV284-I1], [RV284-I2], [RV284-M1], [RV284-M2] y [RV284-M3]: lectura estricta de `req.validated.id`, migración de mensajes de error a Zod v4 en español, validación estricta de `amount`, y validación Zod de query params en clientes y finanzas; los controladores de clientes, transacciones y login responden con `AppError` y el formato uniforme (un `clientId` o `projectId` inexistente responde 400 `INVALID_REFERENCE` y no 500), y los textos de tipo incorrecto salen en español (#214).
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
 - Frontend: se quitaron `@prisma/adapter-pg` y los scripts de base de datos, que dependían de un `prisma/` que ya no está en el frontend (#221).
 - Frontend: Montserrat y Plus Jakarta Sans se sirven desde el repo con `next/font/local` (el build ya no depende de Google Fonts) y se aplican de verdad: las variables de fuente pasan a `<html>`, donde `globals.css` las usa. Plus Jakarta Sans incluye la itálica real. Raíz de Turbopack alineada con la de Vercel (#281).
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
+- Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
 
 - En progreso (#230)
+- Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).
 - Pruebas del backend sobre las rutas modularizadas, con Jest en modo ESM (#218).
 - `/revisar-pr` corrige todos los hallazgos abiertos, también los de revisiones anteriores (#218).
@@ -25,4 +28,5 @@
 - Plantillas de PR e issues y guía de trabajo.
 - Verificación local (`scripts/verificar-cambios.sh`) y hook `pre-push` (#260).
 - Constitución del proyecto, documentos protegidos (#268) y devcontainer (#270).
+- Imágenes Docker del backend y del frontend (Node 22, sin root, sin `.env`) y workflow de despliegue en la VPS vía GHCR, apagado hasta definir `DEPLOY_ENABLED` (#279).
 - Documentación del modelo de datos (`docs/modelo-de-datos.md`) y prueba que detecta si el schema de Prisma se desalinea de los tipos del front y de las validaciones; la lista de clientes tipa sus proyectos con `title` (#184).

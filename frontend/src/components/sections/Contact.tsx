@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Mail, Phone, CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-react'
+import { contactService } from '@/services/contact.service'
 
 const contactSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
@@ -32,18 +33,9 @@ export default function Contact() {
     setSubmitStatus('idle')
 
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-
-      if (response.ok) {
-        setSubmitStatus('success')
-        reset()
-      } else {
-        setSubmitStatus('error')
-      }
+      await contactService.sendMessage(data)
+      setSubmitStatus('success')
+      reset()
     } catch {
       setSubmitStatus('error')
     } finally {

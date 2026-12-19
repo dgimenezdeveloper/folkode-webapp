@@ -1,92 +1,90 @@
 import * as clientService from '../services/client.service.js';
+import { AppError } from '../utils/AppError.js';
 
-export async function list(req, res) {
+// Deja pasar los AppError y convierte cualquier otro error en uno genérico, sin exponer detalles internos.
+function fallar(next, error, mensaje, code) {
+  if (error instanceof AppError) return next(error);
+  console.error(`${mensaje}:`, error);
+  return next(new AppError(mensaje, 500, code));
+}
+
+export async function list(req, res, next) {
   try {
-    const search = req.query.search ? String(req.query.search) : undefined;
-    const clients = await clientService.list(search);
+    const clients = await clientService.list(req.validated?.search);
     return res.json(clients);
   } catch (error) {
-    console.error('Error al obtener clientes:', error);
-    return res.status(500).json({ error: 'Error al obtener clientes' });
+    return fallar(
+      next,
+      error,
+      'Error al obtener clientes',
+      'CLIENT_LIST_ERROR',
+    );
   }
 }
 
-export async function getById(req, res) {
+export async function getById(req, res, next) {
   try {
-    const client = await clientService.getById(req.params.id);
+    const client = await clientService.getById(req.validated.id);
     if (!client) {
-      return res.status(404).json({ error: 'Cliente no encontrado' });
+      throw new AppError('Cliente no encontrado', 404, 'CLIENT_NOT_FOUND');
     }
     return res.json(client);
   } catch (error) {
-    console.error('Error al obtener cliente:', error);
-    return res.status(500).json({ error: 'Error al obtener el cliente' });
+    return fallar(
+      next,
+      error,
+      'Error al obtener el cliente',
+      'CLIENT_GET_ERROR',
+    );
   }
 }
 
-export async function create(req, res) {
+export async function create(req, res, next) {
   try {
-    const { name, email, phone, company, website, avatar, notes } = req.body;
-
-    if (!name) {
-      return res.status(400).json({ error: 'El nombre es requerido' });
-    }
-
-    const client = await clientService.create({
-      name,
-      email,
-      phone,
-      company,
-      website,
-      avatar,
-      notes,
-    });
-
+    const { id: _unusedId, ...data } = req.validated;
+    const client = await clientService.create(data);
     return res.status(201).json(client);
   } catch (error) {
-    console.error('Error al crear cliente:', error);
-    return res.status(500).json({ error: 'Error al crear el cliente' });
+    return fallar(
+      next,
+      error,
+      'Error al crear el cliente',
+      'CLIENT_CREATE_ERROR',
+    );
   }
 }
 
-export async function update(req, res) {
+export async function update(req, res, next) {
   try {
-    const { name, email, phone, company, website, avatar, notes } = req.body;
-
-    if (!name) {
-      return res.status(400).json({ error: 'El nombre es requerido' });
-    }
-
-    const updated = await clientService.update(req.params.id, {
-      name,
-      email,
-      phone,
-      company,
-      website,
-      avatar,
-      notes,
-    });
-
+    const { id, ...data } = req.validated;
+    const updated = await clientService.update(id, data);
     if (!updated) {
-      return res.status(404).json({ error: 'Cliente no encontrado' });
+      throw new AppError('Cliente no encontrado', 404, 'CLIENT_NOT_FOUND');
     }
-
     return res.json(updated);
   } catch (error) {
-    console.error('Error al actualizar cliente:', error);
-    return res.status(500).json({ error: 'Error al actualizar el cliente' });
+    return fallar(
+      next,
+      error,
+      'Error al actualizar el cliente',
+      'CLIENT_UPDATE_ERROR',
+    );
   }
 }
 
-export async function remove(req, res) {
+export async function remove(req, res, next) {
   try {
-    const deleted = await clientService.remove(req.params.id);
+    const deleted = await clientService.remove(req.validated.id);
     if (!deleted) {
-      return res.status(404).json({ error: 'Cliente no encontrado' });
+      throw new AppError('Cliente no encontrado', 404, 'CLIENT_NOT_FOUND');
     }
     return res.status(204).send();
   } catch (error) {
-    console.error('Error al eliminar cliente:', error);
-    return res.status(500).json({ error: 'Error al eliminar el cliente' });
+    return fallar(
+      next,
+      error,
+      'Error al eliminar el cliente',
+      'CLIENT_DELETE_ERROR',
+    );
   }
 }
