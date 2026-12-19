@@ -10,6 +10,7 @@ import {
 import jwt from 'jsonwebtoken';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
+import { logger } from '../src/lib/logger.js';
 
 process.env.AUTH_SECRET = 'clave-de-prueba';
 
@@ -39,7 +40,7 @@ beforeAll(() => {
 afterAll(() => server.close());
 
 beforeEach(() => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(logger, 'error').mockImplementation(() => {});
   stub('user', { findUnique: async () => ({ id: 'u1', role: 'ADMIN' }) });
   client = {
     findMany: jest.fn(async () => []),
@@ -264,6 +265,7 @@ describe('errores uniformes y casos de borde de clientes y transacciones [RV284-
       error: 'Cliente no encontrado',
       code: 'CLIENT_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -404,9 +406,9 @@ describe('proyectos', () => {
     project.create.mockRejectedValue(falla);
     const res = await crear(proyecto);
     expect(res.status).toBe(500);
-    expect(console.error).toHaveBeenCalledWith(
-      'Error al crear el proyecto:',
-      falla,
+    expect(logger.error).toHaveBeenCalledWith(
+      { err: falla },
+      'Error al crear el proyecto',
     );
   });
 });
