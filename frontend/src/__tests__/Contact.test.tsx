@@ -78,11 +78,6 @@ describe("Formulario de Contacto (Contact)", () => {
       `${API_URL}/api/contact`,
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({
-          name: "Juan Pérez",
-          email: "juan@startup.com",
-          message: "Necesitamos desarrollar un sistema de gestión web.",
-        }),
       }),
     );
 
@@ -90,6 +85,12 @@ describe("Formulario de Contacto (Contact)", () => {
     expect((callOptions.headers as Headers).get("Content-Type")).toBe(
       "application/json",
     );
+    expect(JSON.parse(callOptions.body as string)).toMatchObject({
+      name: "Juan Pérez",
+      email: "juan@startup.com",
+      message: "Necesitamos desarrollar un sistema de gestión web.",
+      website: "",
+    });
 
     await waitFor(() => {
       expect(nameInput.value).toBe("");
@@ -125,11 +126,7 @@ describe("Formulario de Contacto (Contact)", () => {
 
     fireEvent.submit(form);
 
-    expect(
-      await screen.findByText(
-        "Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a contactofolkode@gmail.com",
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/error interno/i)).toBeInTheDocument();
 
     expect(nameInput.value).toBe("María Gómez");
     expect(emailInput.value).toBe("maria@empresa.com");
