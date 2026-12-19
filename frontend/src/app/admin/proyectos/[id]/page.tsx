@@ -60,14 +60,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     notFound()
   }
 
-  // Parse technologies from JSON string
-  const technologies: string[] = (() => {
-    try {
-      return JSON.parse(project.technologies) as string[]
-    } catch {
-      return []
-    }
-  })()
+  const technologies: string[] = project.technologies ?? []
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('es-AR', {
@@ -195,9 +188,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 <h2 className="text-lg font-semibold text-gray-900">Secciones del proyecto</h2>
               </div>
               <div className="!p-6 space-y-6">
-                {project.sections.map((section: { key?: string, title: string, description: string, images?: string }, idx: number) => {
-                  const hasImages = section.images && section.images !== '[]'
-                  const parsedImages = hasImages ? JSON.parse(section.images as string) : []
+                {project.sections.map((section: { key?: string, title: string, description: string, images?: string[] }, idx: number) => {
+                  const parsedImages = section.images ?? []
                   return (
                     <div key={section.key || idx} className="border border-gray-200 rounded-lg !p-5">
                       <h3 className="font-medium text-gray-900">{section.title}</h3>

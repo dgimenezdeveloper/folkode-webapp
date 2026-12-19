@@ -12,6 +12,9 @@ export const transactionsQuerySchema = z.object({
   projectId: texto('projectId').trim().optional(),
 });
 
+// Tope de Transaction.amount en la base: Decimal(12,2) (#225).
+const MONTO_MAXIMO = 9_999_999_999.99;
+
 // Rechaza booleanos, arreglos y null antes de convertir numéricamente [RV284-M1]
 const strictPositiveNumber = z.preprocess(
   (val) => {
@@ -30,7 +33,8 @@ const strictPositiveNumber = z.preprocess(
           : 'amount debe ser un número válido',
     })
     .finite('amount debe ser un número válido')
-    .positive('amount debe ser mayor a 0'),
+    .positive('amount debe ser mayor a 0')
+    .max(MONTO_MAXIMO, `amount no puede superar ${MONTO_MAXIMO}`),
 );
 
 export const transactionCreateSchema = z.object({

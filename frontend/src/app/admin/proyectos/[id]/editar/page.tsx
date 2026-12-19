@@ -52,7 +52,7 @@ interface Project {
     title: string;
     description: string;
     key?: string;
-    images?: string;
+    images?: string[];
     order?: number;
   }[];
 }
@@ -152,11 +152,7 @@ export default function EditProjectPage({
         if (Array.isArray(clientsData)) setClients(clientsData);
         setProject(projectData as unknown as Project);
 
-        const techParsed =
-          typeof projectData.technologies === "string"
-            ? JSON.parse(projectData.technologies)
-            : projectData.technologies || [];
-        setTechnologies(techParsed);
+        setTechnologies(projectData.technologies || []);
 
         setImageUrls(
           projectData.images?.map((img: { url: string }) => img.url) || [""],
@@ -168,11 +164,11 @@ export default function EditProjectPage({
               (sec: {
                 title: string;
                 description: string;
-                images?: string | null;
+                images?: string[] | null;
               }) => ({
                 title: sec.title,
                 description: sec.description,
-                images: sec.images ? JSON.parse(sec.images) : [],
+                images: sec.images ?? [],
               }),
             ),
           );
@@ -307,11 +303,7 @@ export default function EditProjectPage({
           title: sec.title,
           description: sec.description,
           order: index,
-          images: sec.images.filter((img) => img.trim() !== "").join(","),
-        }))
-        .map((sec) => ({
-          ...sec,
-          images: JSON.stringify(sec.images ? sec.images.split(",") : []),
+          images: sec.images.filter((img) => img.trim() !== ""),
         })),
     };
 
