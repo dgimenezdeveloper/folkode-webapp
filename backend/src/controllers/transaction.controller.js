@@ -1,3 +1,4 @@
+import { logger } from '../lib/logger.js';
 import * as transactionService from '../services/transaction.service.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -20,7 +21,7 @@ function fallar(next, error, mensaje, code) {
       ),
     );
   }
-  console.error(`${mensaje}:`, error);
+  logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }
 

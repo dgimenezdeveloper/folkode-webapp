@@ -1,3 +1,4 @@
+import { logger } from '../lib/logger.js';
 import * as statsService from '../services/stats.service.js';
 
 export async function getStats(req, res) {
@@ -5,7 +6,7 @@ export async function getStats(req, res) {
     const stats = await statsService.getStats();
     return res.json(stats);
   } catch (error) {
-    console.error('Error obteniendo estadísticas:', error);
+    logger.error({ err: error }, 'Error obteniendo estadísticas');
     return res.status(500).json({ error: 'Error al obtener estadísticas' });
   }
 }

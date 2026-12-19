@@ -1,10 +1,11 @@
+import { logger } from '../lib/logger.js';
 import * as clientService from '../services/client.service.js';
 import { AppError } from '../utils/AppError.js';
 
 // Deja pasar los AppError y convierte cualquier otro error en uno genérico, sin exponer detalles internos.
 function fallar(next, error, mensaje, code) {
   if (error instanceof AppError) return next(error);
-  console.error(`${mensaje}:`, error);
+  logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }
 
