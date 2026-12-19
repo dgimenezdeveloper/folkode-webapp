@@ -19,7 +19,7 @@
 
 ### Added
 
-- En progreso (#230)
+- Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
 - Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
 - Backend modularizado en rutas, controladores y servicios; carga del .env al iniciar (#218).
 - Pruebas del backend sobre las rutas modularizadas, con Jest en modo ESM (#218).
