@@ -19,6 +19,7 @@
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
+- SEO técnico del frontend: `sitemap.xml` y `robots.txt` generados (el admin y `/api` quedan bloqueados, y el admin sale con `X-Robots-Tag: noindex`), JSON-LD de `Organization` y `WebSite` en la home, y título, descripción, canonical y Open Graph propios en cada página pública; los títulos de `/nosotros` y `/proyectos` ya no repiten la marca. La URL del sitio sale de `NEXT_PUBLIC_SITE_URL` (por defecto `https://www.folkode.com.ar`) (#248).
 - Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
 - Formulario de contacto funcional: `POST /api/contact` público valida con zod, guarda el mensaje en `ContactMessage` (estado `PENDING`), descarta los envíos de bots con un campo trampa y limita a 5 envíos por minuto por IP (`TRUST_PROXY`, entero no negativo, para leer la IP real detrás del proxy). El formulario suma teléfono y empresa, y muestra el error real conservando lo escrito (#213).
 - Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).
