@@ -1,6 +1,17 @@
-import { jest, describe, it, expect, beforeAll, afterAll } from '@jest/globals';
+import express from 'express';
+import {
+  jest,
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  afterEach,
+} from '@jest/globals';
 import { app } from '../src/app.js';
-import { leerCorsOrigins } from '../src/middlewares/cors.js';
+import { corsMiddleware, leerCorsOrigins } from '../src/middlewares/cors.js';
+import { errorHandler } from '../src/middlewares/errorHandler.js';
 
 let server;
 let base;
@@ -12,10 +23,16 @@ beforeAll(() => {
 
 afterAll(() => server.close());
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('Utilidad leerCorsOrigins (#216)', () => {
-  it('usa http://localhost:3000 por defecto si no se define variable', () => {
+  it('usa http://localhost:3000 por defecto si no se define variable o está vacía', () => {
     expect(leerCorsOrigins(undefined)).toEqual(['http://localhost:3000']);
     expect(leerCorsOrigins('')).toEqual(['http://localhost:3000']);
+    expect(leerCorsOrigins('   ')).toEqual(['http://localhost:3000']);
+    expect(leerCorsOrigins(' , , ')).toEqual(['http://localhost:3000']);
   });
 
   it('separa orígenes por comas y recorta espacios', () => {
@@ -68,9 +85,64 @@ describe('Control de acceso CORS con lista blanca (#216)', () => {
     );
   });
 
+  it('maneja peticiones preflight OPTIONS según la lista blanca', async () => {
+    const permitido = await fetch(`${base}/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'http://localhost:3000',
+        'Access-Control-Request-Method': 'POST',
+      },
+    });
+    expect(permitido.status).toBe(204);
+    expect(permitido.headers.get('access-control-allow-origin')).toBe(
+      'http://localhost:3000',
+    );
+
+    const rechazado = await fetch(`${base}/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'http://origen-no-autorizado.com',
+        'Access-Control-Request-Method': 'POST',
+      },
+    });
+    expect(rechazado.status).toBe(403);
+    expect(rechazado.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
   it('permite peticiones sin cabecera Origin (herramientas locales, SSR)', async () => {
     const res = await fetch(`${base}/health`);
     expect(res.status).toBe(200);
+  });
+
+  it('aplica orígenes personalizados configurados mediante leerCorsOrigins', async () => {
+    const customApp = express();
+    customApp.use(corsMiddleware(leerCorsOrigins('https://folkode.com.ar')));
+    customApp.get('/ping', (_req, res) => res.json({ ok: true }));
+    customApp.use(errorHandler);
+
+    const customServer = customApp.listen(0);
+    const customBase = `http://127.0.0.1:${customServer.address().port}`;
+
+    try {
+      const ok = await fetch(`${customBase}/ping`, {
+        headers: { Origin: 'https://folkode.com.ar' },
+      });
+      expect(ok.status).toBe(200);
+      expect(ok.headers.get('access-control-allow-origin')).toBe(
+        'https://folkode.com.ar',
+      );
+
+      const bloqueado = await fetch(`${customBase}/ping`, {
+        headers: { Origin: 'http://localhost:3000' },
+      });
+      expect(bloqueado.status).toBe(403);
+      expect(await bloqueado.json()).toMatchObject({
+        code: 'CORS_ERROR',
+        status: 403,
+      });
+    } finally {
+      await new Promise((resolve) => customServer.close(resolve));
+    }
   });
 });
 

@@ -2,13 +2,16 @@ import cors from 'cors';
 import { AppError } from '../utils/AppError.js';
 
 export function leerCorsOrigins(valor = process.env.CORS_ORIGINS) {
-  if (!valor || typeof valor !== 'string') {
+  if (typeof valor !== 'string') {
     return ['http://localhost:3000'];
   }
-  return valor
+
+  const origenes = valor
     .split(',')
     .map((origen) => origen.trim())
     .filter(Boolean);
+
+  return origenes.length > 0 ? origenes : ['http://localhost:3000'];
 }
 
 export function corsMiddleware(origenesPermitidos = leerCorsOrigins()) {
