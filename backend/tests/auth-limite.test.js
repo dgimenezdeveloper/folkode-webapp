@@ -6,6 +6,7 @@ import {
   beforeAll,
   afterAll,
   beforeEach,
+  afterEach,
 } from '@jest/globals';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
@@ -16,17 +17,31 @@ import {
 
 let server;
 let base;
+let authSecretPrevio;
 
 beforeAll(() => {
+  authSecretPrevio = process.env.AUTH_SECRET;
+  process.env.AUTH_SECRET = 'clave-de-prueba';
   server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}/api`;
 });
 
-afterAll(() => server.close());
+afterAll(() => {
+  if (authSecretPrevio === undefined) {
+    delete process.env.AUTH_SECRET;
+  } else {
+    process.env.AUTH_SECRET = authSecretPrevio;
+  }
+  server.close();
+});
 
 beforeEach(() => {
   almacenDeLogin.resetAll();
   jest.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 describe('límite de intentos de login por IP (#216)', () => {
