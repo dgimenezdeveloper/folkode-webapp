@@ -29,7 +29,7 @@ describe('Página de Finanzas del Admin (#212)', () => {
     global.fetch = originalFetch;
   });
 
-  it('solicita el resumen de estadísticas /api/stats con el Bearer token de la sesión', async () => {
+  it('solicita el resumen de estadísticas /api/stats con el Bearer token de la sesión y sin caché', async () => {
     (auth as jest.Mock).mockResolvedValue({
       accessToken: 'token-finanzas-212',
     });
@@ -55,9 +55,11 @@ describe('Página de Finanzas del Admin (#212)', () => {
       searchParams: Promise.resolve({}),
     });
 
+    // Validamos que se envíe el token Y que no se cachee la respuesta
     expect(global.fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/stats'),
       expect.objectContaining({
+        cache: 'no-store',
         headers: { Authorization: 'Bearer token-finanzas-212' },
       }),
     );

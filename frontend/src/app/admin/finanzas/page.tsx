@@ -26,9 +26,11 @@ async function getFilterData(token?: string) {
   try {
     const [projectsRes, clientsRes] = await Promise.all([
       fetch(`${API_URL}/api/projects?select=id,title&orderBy=title`, {
+        cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       }),
       fetch(`${API_URL}/api/clients?select=id,name&orderBy=name`, {
+        cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       }),
     ]);
@@ -36,8 +38,6 @@ async function getFilterData(token?: string) {
     const projectsData = await projectsRes.json();
     const clientsData = await clientsRes.json();
 
-    // /api/projects returns { data: [...], pagination: {...} } or an array directly
-    // Also handling potential error objects if unauthorized
     const projects = Array.isArray(projectsData)
       ? projectsData
       : projectsData.data || [];
@@ -54,6 +54,7 @@ async function getFilterData(token?: string) {
 async function getSummary(token?: string) {
   try {
     const res = await fetch(`${API_URL}/api/stats`, {
+      cache: 'no-store',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) return { income: 0, expenses: 0, balance: 0 };
