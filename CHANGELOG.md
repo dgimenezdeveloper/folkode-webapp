@@ -3,12 +3,14 @@
 ## [Unreleased]
 
 ### Security
+- Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
 
 ### Fixed
+- Relaciones entre entidades: el `onDelete` de cliente-proyectos, proyecto-transacciones, cliente-transacciones y cliente-testimonios queda explícito y comentado en el schema (sin cambios en la base ni migración) y se documenta en el README y en `docs/modelo-de-datos.md`; borrar un cliente con testimonios responde 409 `CLIENT_HAS_TESTIMONIALS` y no 500 (#185).
 - Modelo de datos: `Transaction.amount` pasa a `Decimal(12,2)` (los totales de finanzas no pierden centavos; la API sigue devolviendo números y rechaza montos mayores a 9.999.999.999,99); `Project.technologies` y `ProjectSection`/`ProjectSubsection.images` pasan de JSON en texto a `String[]` (la API y el admin ya no usan `JSON.parse`/`JSON.stringify`, y `technologies` e `images` de sección se validan como arreglos de textos); índices en las claves foráneas, `Transaction.date` y `Project.status`. La migración conserva los datos existentes (#225).
 - Backend: resolución de hallazgos [RV284-I1], [RV284-I2], [RV284-M1], [RV284-M2] y [RV284-M3]: lectura estricta de `req.validated.id`, migración de mensajes de error a Zod v4 en español, validación estricta de `amount`, y validación Zod de query params en clientes y finanzas; los controladores de clientes, transacciones y login responden con `AppError` y el formato uniforme (un `clientId` o `projectId` inexistente responde 400 `INVALID_REFERENCE` y no 500), y los textos de tipo incorrecto salen en español (#214).
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).

@@ -47,6 +47,7 @@ beforeEach(() => {
     findUnique: jest.fn(async () => ({ id: 'c1' })),
     create: jest.fn(async ({ data }) => data),
     update: jest.fn(async ({ data }) => data),
+    delete: jest.fn(async () => ({ id: 'c1' })),
   };
   stub('client', client);
 
@@ -58,6 +59,32 @@ beforeEach(() => {
     delete: jest.fn(async () => ({ id: 't1' })),
   };
   stub('transaction', transaction);
+});
+
+describe('DELETE /clients/:id (#185)', () => {
+  it('borra el cliente y responde 204', async () => {
+    const res = await req('/clients/c1', { method: 'DELETE' });
+    expect(res.status).toBe(204);
+    expect(client.delete).toHaveBeenCalledWith({ where: { id: 'c1' } });
+  });
+
+  it('con testimonios responde 409 CLIENT_HAS_TESTIMONIALS y no 500', async () => {
+    client.delete.mockRejectedValueOnce(
+      Object.assign(new Error('fk'), { code: 'P2003' }),
+    );
+    const res = await req('/clients/c1', { method: 'DELETE' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({
+      code: 'CLIENT_HAS_TESTIMONIALS',
+      status: 409,
+    });
+  });
+
+  it('un cliente inexistente sigue respondiendo 404', async () => {
+    client.findUnique.mockResolvedValueOnce(null);
+    const res = await req('/clients/nope', { method: 'DELETE' });
+    expect(res.status).toBe(404);
+  });
 });
 
 describe('POST /auth/login (#214)', () => {
