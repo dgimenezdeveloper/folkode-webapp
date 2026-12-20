@@ -30,7 +30,6 @@ afterAll(() => server.close());
 
 beforeEach(() => {
   almacenDeContacto.resetAll();
-  jest.spyOn(console, 'error').mockImplementation(() => {});
   contactMessage = { create: jest.fn(async ({ data }) => ({ id: 'm1', status: 'PENDING', ...data })) };
   Object.defineProperty(prisma, 'contactMessage', { value: contactMessage, configurable: true });
 });

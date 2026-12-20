@@ -24,6 +24,7 @@
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
+    "pino": "^10.4.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
