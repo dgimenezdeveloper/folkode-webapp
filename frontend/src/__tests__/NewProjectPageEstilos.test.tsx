@@ -113,4 +113,71 @@ describe('Estilos de Nuevo Proyecto (#174)', () => {
       '/admin/proyectos',
     )
   })
+
+  // [RV297-B1] Tailwind v4 solo genera utilidades de los tokens de @theme: `primary` vive en :root.
+  it('no usa utilidades *-primary que Tailwind no genera (usar brand-moss)', () => {
+    expect(fuente).not.toMatch(/(?<![\w-])(?:[\w:-]*:)?(?:border|bg|text|ring)-primary(?![\w-])/)
+  })
+
+  it('los dos textarea usan los mismos tokens que el resto de los campos', () => {
+    render(<NewProjectPage />)
+    const areas = screen.getAllByRole('textbox').filter((e) => e.tagName === 'TEXTAREA')
+    expect(areas).toHaveLength(2)
+    for (const area of areas) {
+      expect(area).toHaveClass('bg-canvas', 'text-text-primary', 'border-border-default')
+      expect(area).not.toHaveClass('focus:outline-none', 'bg-surface')
+    }
+  })
+
+  // [RV297-I1]
+  it('el desplegable de tecnologías va elevado y anclado a su contenedor', () => {
+    render(<NewProjectPage />)
+    const entrada = screen.getByPlaceholderText(/agregar tecnología/i)
+    fireEvent.change(entrada, { target: { value: 'Rea' } })
+    const lista = screen.getByRole('listbox')
+    expect(lista).toHaveClass('bg-surface-elevated', 'shadow-elevated', 'z-10')
+    expect(lista.parentElement).toHaveClass('relative')
+  })
+
+  it('el ícono del título de cada sección no está sobredimensionado', () => {
+    render(<NewProjectPage />)
+    const icono = screen.getByRole('heading', { name: /sección 1/i }).querySelector('svg')
+    expect(icono).toHaveClass('w-5', 'h-5')
+  })
+
+  // [RV297-I2]
+  it('los campos de imágenes y secciones tienen etiqueta accesible', () => {
+    render(<NewProjectPage />)
+    expect(screen.getByRole('textbox', { name: 'URL de imagen 1' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Título de la sección')).toBeInTheDocument()
+    expect(screen.getByLabelText('Descripción', { selector: 'textarea#section-0-description' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /agregar imagen a la/i }))
+    expect(
+      screen.getByRole('textbox', { name: 'URL de imagen 1 de la sección 1' }),
+    ).toBeInTheDocument()
+  })
+
+  it('con dos secciones, los id de los campos no se repiten', () => {
+    render(<NewProjectPage />)
+    const añadir = screen.getByRole('button', { name: /añadir sección/i })
+    fireEvent.click(añadir)
+    fireEvent.click(añadir)
+    const ids = Array.from(document.querySelectorAll('[id]')).map((e) => e.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  // [RV297-M1] y [RV297-M3]
+  it('las etiquetas no mezclan colores de texto ni las opciones fuerzan un tamaño', () => {
+    expect(fuente).not.toMatch(/<label[^>]*text-text-secondary[^>]*text-brand-moss/)
+    expect(fuente).not.toMatch(/!text-xl/)
+  })
+
+  it('el checkbox de destacado usa accent-brand-moss', () => {
+    render(<NewProjectPage />)
+    expect(screen.getByLabelText(/proyecto destacado/i)).toHaveClass('accent-brand-moss')
+  })
+
+  it('no usa el prefijo ! (los estilos base están en @layer base)', () => {
+    expect(fuente).not.toMatch(/["`\s]!(?:p|m|w|h|text|space|font|gap|flex)[a-z]*-?[\w.\[\]/:-]*/)
+  })
 })

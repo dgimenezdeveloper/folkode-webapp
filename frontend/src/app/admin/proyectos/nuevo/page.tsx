@@ -457,18 +457,18 @@ export default function NewProjectPage() {
   };
 
   return (
-    <section className="!p-5">
-      <div className="flex items-center gap-4 !mb-6">
+    <section className="p-5">
+      <div className="flex items-center gap-4 mb-6">
         <Link
           href="/admin/proyectos"
           aria-label="Volver a proyectos"
-          className="!p-2 text-text-secondary hover:text-text-primary hover:bg-surface rounded-sm transition-colors inline-flex items-center border border-border-subtle !mb-2 gap-2 font-medium"
+          className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface rounded-sm transition-colors inline-flex items-center border border-border-subtle mb-2 gap-2 font-medium"
         >
           <FiArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="!text-4xl font-display font-extrabold text-text-primary">Nuevo Proyecto</h1>
-          <p className="text-text-secondary !mt-1">
+          <h1 className="text-4xl font-display font-extrabold text-text-primary">Nuevo Proyecto</h1>
+          <p className="text-text-secondary mt-1">
             Completa la información del proyecto
           </p>
         </div>
@@ -476,7 +476,7 @@ export default function NewProjectPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="!space-y-6"
+        className="space-y-6"
         aria-busy={isLoading}
       >
         <fieldset
@@ -484,15 +484,15 @@ export default function NewProjectPage() {
           className={`${isLoading ? "opacity-70 pointer-events-none" : "flex flex-col gap-4"}`}
         >
           {/* Basic Info */}
-          <div className="bg-surface rounded-md shadow-card border border-border-subtle !p-6">
-            <h2 className="!text-2xl font-display font-bold text-text-primary !mb-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+            <h2 className="text-2xl font-display font-bold text-text-primary mb-4">
               Información básica
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label
                   htmlFor="title"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Título del proyecto <span aria-hidden="true">*</span>
                 </label>
@@ -504,7 +504,7 @@ export default function NewProjectPage() {
                   aria-required="true"
                   aria-invalid={!!errors.title}
                   aria-describedby={errors.title ? "title-error" : undefined}
-                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="Mi proyecto increíble"
                   onChange={(e) => {
                     validateField("title", e.target.value);
@@ -532,7 +532,7 @@ export default function NewProjectPage() {
               <div>
                 <label
                   htmlFor="slug"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Slug (URL) *
                 </label>
@@ -543,7 +543,7 @@ export default function NewProjectPage() {
                   aria-required="true"
                   aria-invalid={!!errors.slug}
                   aria-describedby={errors.slug ? "slug-error" : undefined}
-                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="mi-proyecto-increible"
                   onChange={(e) => {
                     validateField("slug", e.target.value);
@@ -563,7 +563,7 @@ export default function NewProjectPage() {
               <div className="md:col-span-2">
                 <label
                   htmlFor="shortDesc"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Descripción corta
                 </label>
@@ -577,7 +577,7 @@ export default function NewProjectPage() {
                     errors.shortDesc ? "shortDesc-error" : undefined
                   }
                   onChange={(e) => validateField("shortDesc", e.target.value)}
-                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2.5 border border-border-subtle rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="Una breve descripción para mostrar en la lista"
                 />
                 {errors.shortDesc && (
@@ -593,7 +593,7 @@ export default function NewProjectPage() {
               <div className="md:col-span-2">
                 <label
                   htmlFor="description"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Descripción completa *
                 </label>
@@ -607,7 +607,7 @@ export default function NewProjectPage() {
                   aria-describedby={
                     errors.description ? "description-error" : undefined
                   }
-                  className="w-full !px-4 !py-2.5 border border-border-subtle rounded-sm focus:ring-2 focus:ring-brand-moss focus:outline-none transition-colors resize-none"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors resize-none"
                   placeholder="Describe el proyecto en detalle..."
                   onChange={(e) => validateField("description", e.target.value)}
                 />
@@ -625,15 +625,15 @@ export default function NewProjectPage() {
           </div>
 
           {/* Category & Status */}
-          <div className="bg-surface rounded-md shadow-card border border-border-subtle !p-6">
-            <h2 className="!text-2xl font-display font-bold text-text-primary !mb-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+            <h2 className="text-2xl font-display font-bold text-text-primary mb-4">
               Clasificación
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label
                   htmlFor="category"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Categoría *
                 </label>
@@ -642,10 +642,10 @@ export default function NewProjectPage() {
                   name="category"
                   required
                   aria-invalid={!!errors.category}
-                  className="w-full !px-4 !py-3 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="w-full px-4 py-3 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   onChange={(e) => validateField("category", e.target.value)}
                 >
-                  <option value="" className="!text-xl md:!text-lg">
+                  <option value="">
                     Selecciona una categoría
                   </option>
 
@@ -653,14 +653,14 @@ export default function NewProjectPage() {
                     <option
                       key={option.value}
                       value={option.value}
-                      className="!text-xl md:!text-lg"
+                     
                     >
                       {option.label}
                     </option>
                   ))}
                 </select>
                 {errors.category && (
-                  <p role="alert" className="text-sm !text-status-error !mt-1 !mb-0">
+                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
                     {errors.category}
                   </p>
                 )}
@@ -668,7 +668,7 @@ export default function NewProjectPage() {
               <div>
                 <label
                   htmlFor="status"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Estado *
                 </label>
@@ -677,10 +677,10 @@ export default function NewProjectPage() {
                   name="status"
                   required
                   aria-invalid={!!errors.status}
-                  className="w-full !px-4 !py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   onChange={(e) => validateField("status", e.target.value)}
                 >
-                  <option value="" className="!text-xl md:!text-lg">
+                  <option value="">
                     Selecciona un estado
                   </option>
 
@@ -688,14 +688,14 @@ export default function NewProjectPage() {
                     <option
                       key={option.value}
                       value={option.value}
-                      className="!text-xl md:!text-lg"
+                     
                     >
                       {option.label}
                     </option>
                   ))}
                 </select>
                 {errors.status && (
-                  <p role="alert" className="text-sm !text-status-error !mt-1 !mb-0">
+                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
                     {errors.status}
                   </p>
                 )}
@@ -703,7 +703,7 @@ export default function NewProjectPage() {
               <div>
                 <label
                   htmlFor="clientId"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Cliente
                 </label>
@@ -711,24 +711,24 @@ export default function NewProjectPage() {
                   id="clientId"
                   name="clientId"
                   aria-invalid={!!errors.clientId}
-                  className="w-full !px-4 !py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   onChange={(e) => validateField("clientId", e.target.value)}
                 >
-                  <option value="" className="!text-xl md:!text-lg">
+                  <option value="">
                     Sin cliente asignado
                   </option>
                   {clients.map((client) => (
                     <option
                       key={client.id}
                       value={client.id}
-                      className="!text-xl md:!text-lg"
+                     
                     >
                       {client.name}
                     </option>
                   ))}
                 </select>
                 {errors.clientId && (
-                  <p role="alert" className="text-sm !text-status-error !mt-1 !mb-0">
+                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
                     {errors.clientId}
                   </p>
                 )}
@@ -739,11 +739,11 @@ export default function NewProjectPage() {
                   id="featured"
                   name="featured"
                   onChange={() => clearFieldError("featured")}
-                  className="w-5 h-5 text-brand-moss border-border-default rounded-sm focus:ring-brand-moss"
+                  className="w-5 h-5 accent-brand-moss border-border-default rounded-sm focus:ring-brand-moss"
                 />
                 <label
                   htmlFor="featured"
-                  className="!ml-2 text-sm font-medium text-text-secondary"
+                  className="ml-2 text-sm font-medium text-text-secondary"
                 >
                   Proyecto destacado
                 </label>
@@ -752,15 +752,15 @@ export default function NewProjectPage() {
           </div>
 
           {/* URLs */}
-          <div className="bg-surface rounded-md shadow-card border border-border-subtle !p-6">
-            <h2 className="!text-2xl font-display font-bold text-text-primary !mb-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+            <h2 className="text-2xl font-display font-bold text-text-primary mb-4">
               Enlaces
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label
                   htmlFor="liveUrl"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   URL del sitio
                 </label>
@@ -773,7 +773,7 @@ export default function NewProjectPage() {
                     errors.liveUrl ? "liveUrl-error" : undefined
                   }
                   onChange={(e) => validateField("liveUrl", e.target.value)}
-                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="https://ejemplo.com"
                 />
                 {errors.liveUrl && (
@@ -789,7 +789,7 @@ export default function NewProjectPage() {
               <div>
                 <label
                   htmlFor="demoUrl"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   URL de demo
                 </label>
@@ -802,7 +802,7 @@ export default function NewProjectPage() {
                     errors.demoUrl ? "demoUrl-error" : undefined
                   }
                   onChange={(e) => validateField("demoUrl", e.target.value)}
-                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="https://demo.ejemplo.com"
                 />
                 {errors.demoUrl && (
@@ -818,7 +818,7 @@ export default function NewProjectPage() {
               <div>
                 <label
                   htmlFor="githubUrl"
-                  className="block text-sm font-medium text-text-secondary !mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   URL de GitHub
                 </label>
@@ -831,7 +831,7 @@ export default function NewProjectPage() {
                     errors.githubUrl ? "githubUrl-error" : undefined
                   }
                   onChange={(e) => validateField("githubUrl", e.target.value)}
-                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="https://github.com/user/repo"
                 />
                 {errors.githubUrl && (
@@ -848,18 +848,18 @@ export default function NewProjectPage() {
           </div>
 
           {/* Technologies */}
-          <div className="bg-surface rounded-md shadow-card border border-border-subtle !p-6">
-            <h2 className="!text-2xl font-display font-bold text-text-primary !mb-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+            <h2 className="text-2xl font-display font-bold text-text-primary mb-4">
               Tecnologías
             </h2>
 
             {/* Selected technologies */}
             {technologies.length > 0 && (
-              <div className="flex flex-wrap gap-2 !mb-4">
+              <div className="flex flex-wrap gap-2 mb-4">
                 {technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="!w-fit inline-flex items-center justify-between gap-1 !px-3 !py-1.5 bg-surface-elevated rounded-sm text-sm"
+                    className="w-fit inline-flex items-center justify-between gap-1 px-3 py-1.5 bg-surface-elevated rounded-sm text-sm"
                   >
                     {tech}
                     <button
@@ -879,14 +879,14 @@ export default function NewProjectPage() {
               <p
                 id="technologies-error"
                 role="alert"
-                className="text-sm text-status-error !mb-4"
+                className="text-sm text-status-error mb-4"
               >
                 {errors.technologies}
               </p>
             )}
 
             {/* Add technology */}
-            <div ref={techDropdownRef} className="flex flex-wrap gap-2 !mb-4">
+            <div ref={techDropdownRef} className="relative flex flex-wrap gap-2 mb-4">
               <input
                 type="text"
                 role="combobox"
@@ -902,7 +902,7 @@ export default function NewProjectPage() {
                 onKeyDown={(e) => {
                   handleTechKeyDown(e);
                 }}
-                className="bg-canvas text-text-primary placeholder:text-text-muted flex-1 !px-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="bg-canvas text-text-primary placeholder:text-text-muted flex-1 px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                 placeholder="Agregar tecnología..."
               />
 
@@ -910,7 +910,7 @@ export default function NewProjectPage() {
                 type="button"
                 onClick={() => addTechnology(newTech)}
                 aria-label="Agregar la tecnología escrita"
-                className="!px-4 !py-2.5 bg-surface-elevated text-text-primary hover:text-brand-moss cursor-pointer rounded-sm hover:bg-surface-hover transition-colors"
+                className="px-4 py-2.5 bg-surface-elevated text-text-primary hover:text-brand-moss cursor-pointer rounded-sm hover:bg-surface-hover transition-colors"
               >
                 <FiPlus className="w-5 h-5" />
               </button>
@@ -918,7 +918,7 @@ export default function NewProjectPage() {
                 <div
                   id="tech-suggestions"
                   role="listbox"
-                  className="absolute border border-border-subtle rounded-sm bg-surface !mt-12 max-h-40 overflow-y-auto"
+                  className="absolute top-full left-0 z-10 mt-1 border border-border-subtle rounded-sm bg-surface-elevated shadow-elevated max-h-40 overflow-y-auto"
                 >
                   {techSuggestions.map((tech, idx) => (
                     <button
@@ -945,7 +945,7 @@ export default function NewProjectPage() {
                     key={tech}
                     type="button"
                     onClick={() => addTechnology(tech)}
-                    className="!px-3 !py-1.5 bg-surface-elevated cursor-pointer text-text-secondary rounded-sm text-sm hover:bg-surface-hover transition-colors"
+                    className="px-3 py-1.5 bg-surface-elevated cursor-pointer text-text-secondary rounded-sm text-sm hover:bg-surface-hover transition-colors"
                   >
                     + {tech}
                   </button>
@@ -954,22 +954,23 @@ export default function NewProjectPage() {
           </div>
 
           {/* Images */}
-          <div className="bg-surface rounded-md shadow-card border border-border-subtle !p-6">
-            <h2 className="!text-2xl font-display font-bold text-text-primary !mb-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+            <h2 className="text-2xl font-display font-bold text-text-primary mb-4">
               Imágenes
             </h2>
             <div className="space-y-3">
               {imageUrls.map((url, index) => (
-                <div key={index} className="!mb-4">
+                <div key={index} className="mb-4">
                   <div className="flex gap-2 items-center">
                     <div className="flex-1 relative">
                       <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary w-5 h-5" />
                       <input
                         type="url"
                         value={url}
+                        aria-label={`URL de imagen ${index + 1}`}
                         aria-invalid={!!errors[`images.${index}.url`]}
                         onChange={(e) => updateImageUrl(index, e.target.value)}
-                        className="bg-canvas text-text-primary placeholder:text-text-muted w-full !pl-10 !pr-4 !py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                        className="bg-canvas text-text-primary placeholder:text-text-muted w-full pl-10 pr-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                         placeholder="https://ejemplo.com/imagen.jpg"
                       />
                     </div>
@@ -978,7 +979,7 @@ export default function NewProjectPage() {
                         type="button"
                         onClick={() => removeImageUrl(index)}
                         aria-label={`Quitar la imagen ${index + 1}`}
-                        className="!p-2.5 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
+                        className="p-2.5 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
                       >
                         <FiX className="w-5 h-5" />
                       </button>
@@ -994,7 +995,7 @@ export default function NewProjectPage() {
               <button
                 type="button"
                 onClick={addImageUrl}
-                className="w-full !py-2.5 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-border-default text-text-secondary rounded-sm hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-border-default text-text-secondary rounded-sm hover:border-brand-moss hover:text-brand-moss transition-colors flex items-center justify-center gap-2"
               >
                 <FiPlus className="w-5 h-5" />
                 Agregar otra imagen
@@ -1003,11 +1004,11 @@ export default function NewProjectPage() {
           </div>
 
           {/* Sections */}
-          <div className="bg-surface rounded-md shadow-card border border-border-subtle !p-6">
-            <h2 className="!text-2xl font-display font-bold text-text-primary !mb-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+            <h2 className="text-2xl font-display font-bold text-text-primary mb-4">
               Secciones Detalladas
             </h2>
-            <p className="text-sm text-text-secondary !mb-6">
+            <p className="text-sm text-text-secondary mb-6">
               Agrega casos de estudio, explicaciones técnicas o características
               específicas de tu proyecto.
             </p>
@@ -1016,37 +1017,41 @@ export default function NewProjectPage() {
               {sections.map((section, sIndex) => (
                 <div
                   key={sIndex}
-                  className="!p-5 border border-border-subtle rounded-md bg-surface-elevated relative"
+                  className="p-5 border border-border-subtle rounded-md bg-surface-elevated relative"
                 >
                   {sections.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeSection(sIndex)}
                       aria-label={`Quitar la sección ${sIndex + 1}`}
-                      className="absolute top-4 cursor-pointer right-4 !p-2 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
+                      className="absolute top-4 cursor-pointer right-4 p-2 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
                     >
                       <FiX className="w-5 h-5" />
                     </button>
                   )}
 
-                  <h3 className="!font-medium !text-2xl !text-text-secondary !mt-0 !mb-4 !mx-0 flex items-center gap-2">
-                    <FiAlignLeft className="w-10 h-10" />
+                  <h3 className="font-medium text-2xl text-text-secondary mt-0 mb-4 mx-0 flex items-center gap-2">
+                    <FiAlignLeft className="w-5 h-5" />
                     Sección {sIndex + 1}
                   </h3>
 
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="block !text-sm font-medium text-text-secondary !mb-2">
+                      <label
+                        htmlFor={`section-${sIndex}-title`}
+                        className="block text-sm font-medium text-text-secondary mb-2"
+                      >
                         Título de la sección
                       </label>
                       <input
                         type="text"
+                        id={`section-${sIndex}-title`}
                         value={section.title}
                         aria-invalid={!!errors[`sections.${sIndex}.title`]}
                         onChange={(e) =>
                           updateSection(sIndex, "title", e.target.value)
                         }
-                        className="bg-canvas text-text-primary placeholder:text-text-muted w-full !px-4 !py-2 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                        className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                         placeholder="Ej. El Desafío Principal"
                       />
                       {errors[`sections.${sIndex}.title`] && (
@@ -1056,27 +1061,31 @@ export default function NewProjectPage() {
                       )}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-text-secondary !mb-2">
+                      <label
+                        htmlFor={`section-${sIndex}-description`}
+                        className="block text-sm font-medium text-text-secondary mb-2"
+                      >
                         Descripción
                       </label>
                       <textarea
+                        id={`section-${sIndex}-description`}
                         rows={3}
                         value={section.description}
                         onChange={(e) =>
                           updateSection(sIndex, "description", e.target.value)
                         }
-                        className="w-full !px-4 !py-2 border bg-canvas text-text-primary placeholder:text-text-muted rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors resize-none bg-surface"
+                        className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors resize-none"
                         placeholder="Explica este apartado del proyecto..."
                       />
                     </div>
 
                     {/* Section Images */}
-                    <div className="!mt-2">
-                      <label className="block text-sm font-medium text-text-secondary !mb-2 text-brand-moss">
+                    <div className="mt-2">
+                      <label className="block text-sm font-medium text-brand-moss mb-2">
                         Imágenes de esta sección
                       </label>
                       {errors[`sections.${sIndex}.images`] && (
-                        <p role="alert" className="text-sm text-status-error !mb-2">
+                        <p role="alert" className="text-sm text-status-error mb-2">
                           {errors[`sections.${sIndex}.images`]}
                         </p>
                       )}
@@ -1086,6 +1095,7 @@ export default function NewProjectPage() {
                             <input
                               type="url"
                               value={url}
+                              aria-label={`URL de imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
                               onChange={(e) =>
                                 updateSectionImage(
                                   sIndex,
@@ -1093,7 +1103,7 @@ export default function NewProjectPage() {
                                   e.target.value,
                                 )
                               }
-                              className="bg-canvas text-text-primary placeholder:text-text-muted flex-1 !px-4 !py-2 text-sm border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss"
+                              className="bg-canvas text-text-primary placeholder:text-text-muted flex-1 px-4 py-2 text-sm border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss"
                               placeholder="Link de imagen"
                             />
                             <button
@@ -1102,7 +1112,7 @@ export default function NewProjectPage() {
                                 removeSectionImage(sIndex, imgIndex)
                               }
                               aria-label={`Quitar la imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
-                              className="!p-2 !px-3 text-text-secondary hover:text-status-error cursor-pointer bg-surface-elevated hover:bg-surface-hover rounded-sm transition-colors"
+                              className="p-2 px-3 text-text-secondary hover:text-status-error cursor-pointer bg-surface-elevated hover:bg-surface-hover rounded-sm transition-colors"
                             >
                               <FiX className="w-4 h-4" />
                             </button>
@@ -1111,7 +1121,7 @@ export default function NewProjectPage() {
                         <button
                           type="button"
                           onClick={() => addSectionImage(sIndex)}
-                          className="text-sm border-2 border-dashed border-border-subtle rounded-sm font-medium text-brand-moss !mt-3 cursor-pointer hover:text-text-primary transition-colors flex items-center text-left !p-2 gap-2"
+                          className="text-sm border-2 border-dashed border-border-subtle rounded-sm font-medium text-brand-moss mt-3 cursor-pointer hover:text-text-primary transition-colors flex items-center text-left p-2 gap-2"
                         >
                           <FiPlus className="w-4 h-4" /> Agregar imagen a la
                           sección
@@ -1125,7 +1135,7 @@ export default function NewProjectPage() {
               <button
                 type="button"
                 onClick={addSection}
-                className="w-full !py-3 !mt-4 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-primary/30 text-brand-moss bg-primary/5 rounded-sm hover:border-primary hover:bg-primary/10 transition-all flex items-center justify-center gap-2 font-medium"
+                className="w-full py-3 mt-4 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-brand-moss/30 text-brand-moss bg-brand-moss/5 rounded-sm hover:border-brand-moss hover:bg-brand-moss/10 transition-all flex items-center justify-center gap-2 font-medium"
               >
                 <FiPlus className="w-5 h-5" />
                 Añadir sección
@@ -1157,7 +1167,7 @@ export default function NewProjectPage() {
             ) : (
               <>
                 <FiSave className="w-5 h-5" />
-                <span className="!font-medium !mb-0 !w-fit !h-fit">
+                <span className="font-medium mb-0 w-fit h-fit">
                   Crear Proyecto
                 </span>
               </>
@@ -1174,7 +1184,7 @@ export default function NewProjectPage() {
           aria-live="assertive"
           className="mt-4 p-4 bg-status-error/10 border border-status-error text-status-error rounded-sm"
         >
-          <p className="font-medium !text-status-error !mb-0">{submitError}</p>
+          <p className="font-medium text-status-error mb-0">{submitError}</p>
           {submitDetails.length > 0 && (
             <ul className="mt-2 list-disc list-inside text-sm space-y-1">
               {submitDetails.map((d, idx) => (
