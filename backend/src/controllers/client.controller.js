@@ -80,6 +80,16 @@ export async function remove(req, res, next) {
     }
     return res.status(204).send();
   } catch (error) {
+    // P2003: la relación Testimonial -> Client es RESTRICT, no se puede borrar un cliente con testimonios.
+    if (error?.code === 'P2003') {
+      return next(
+        new AppError(
+          'No se puede eliminar un cliente que tiene testimonios',
+          409,
+          'CLIENT_HAS_TESTIMONIALS',
+        ),
+      );
+    }
     return fallar(
       next,
       error,
