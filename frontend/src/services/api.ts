@@ -65,7 +65,7 @@ export async function fetchApi<T>(
 
   if (!response.ok) {
     const message =
-      data?.error || data?.message || `Error status: ${response.status}`;
+      data?.error || data?.message || `Error HTTP ${response.status}`;
     const details = Array.isArray(data?.details) ? data.details : undefined;
     throw new ApiError(message, response.status, data?.code, details);
   }

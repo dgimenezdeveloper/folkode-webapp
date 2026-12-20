@@ -51,13 +51,13 @@ describe('fetchApi (#215)', () => {
       respuesta(502, undefined, false),
     );
 
-    await expect(fetchApi('/api/clients')).rejects.toThrow('Error status: 502');
+    await expect(fetchApi('/api/clients')).rejects.toThrow('Error HTTP 502');
   });
 
   it('si el JSON de error no trae mensaje, informa el status', async () => {
     (global.fetch as jest.Mock).mockResolvedValue(respuesta(500, {}));
 
-    await expect(fetchApi('/api/clients')).rejects.toThrow('Error status: 500');
+    await expect(fetchApi('/api/clients')).rejects.toThrow('Error HTTP 500');
   });
 
   it('devuelve los datos cuando la respuesta es exitosa', async () => {
