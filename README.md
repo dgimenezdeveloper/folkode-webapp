@@ -184,7 +184,7 @@ Runs automated quality gates on every Pull Request:
 | **Carousel / Sliders** | Swiper | `12.0.3` | Mobile-friendly image and testimonial carousels |
 | **Client Auth** | Auth.js (NextAuth) | `5.0-beta.30` | Edge middleware protection and JWT session cookies |
 | **Backend Framework** | Express | `4.18.2` | REST API routing and middleware pipeline |
-| **Database ORM** | Prisma | `7.3.0` / `6.19`| Multi-platform schema mapping and type-safe queries |
+| **Database ORM** | Prisma | `7.10`| Multi-platform schema mapping and type-safe queries |
 | **Primary Database** | PostgreSQL | `16` | Relational data store for ERP transactions |
 | **Data Validation** | Zod | `v4.3.6` | Strict runtime validation for API requests |
 | **Password Hashing** | bcryptjs | `3.0.3` | Salted hashing for administrative passwords |

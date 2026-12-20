@@ -20,6 +20,7 @@
    npm install
    ```
    > El script `postinstall` ejecuta `prisma generate` automáticamente. El cliente se genera para tu SO. Si no tienes `.env`, se usará una variable dummy solo para generación, pero no funcionará para migraciones ni uso real.
+   > Con Prisma 7 la URL de la base ya no está en `schema.prisma`: la leen `prisma.config.ts` (CLI) y el adapter `@prisma/adapter-pg` (`src/lib/prisma.js` y `seed.ts`), ambos desde `DATABASE_URL`.
 
 3. **Ejecutar migraciones:**
    ```bash
