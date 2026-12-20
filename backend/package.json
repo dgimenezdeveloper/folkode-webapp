@@ -22,6 +22,7 @@
     "dotenv": "^17.2.3",
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "zod": "^4.3.6"
   },

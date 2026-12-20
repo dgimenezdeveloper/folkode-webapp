@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Backend: endurecimiento HTTP con `helmet` (cabeceras de seguridad y `X-Powered-By` deshabilitado), lista blanca de CORS configurable por entorno (`CORS_ORIGINS`), límite de 100 KB en `express.json` y rate limit contra fuerza bruta en `/api/auth/login` (máximo 5 intentos fallidos en 15 minutos) (#216).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
