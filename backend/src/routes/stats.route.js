@@ -5,6 +5,11 @@ import { requireRole } from '../middlewares/roleMiddleware.js';
 
 const router = Router();
 
-router.get('/', authMiddleware, requireRole('ADMIN'), controller.getStats);
+router.get(
+  '/',
+  authMiddleware,
+  requireRole('ADMIN', 'EDITOR'),
+  controller.getStats,
+);
 
 export default router;
