@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
-import { organizationJsonLd, webSiteJsonLd } from '@/lib/seo'
+import { metadataCompartido, organizationJsonLd, webSiteJsonLd } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Hero from '@/components/sections/Hero'
@@ -19,8 +19,7 @@ export const metadata: Metadata = {
   title: { absolute: TITULO },
   description: DESCRIPCION,
   alternates: { canonical: '/' },
-  openGraph: { title: TITULO, description: DESCRIPCION, url: '/' },
-  twitter: { title: TITULO, description: DESCRIPCION },
+  ...metadataCompartido({ titulo: TITULO, descripcion: DESCRIPCION, ruta: '/' }),
 }
 
 export default function Home() {

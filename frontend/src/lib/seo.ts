@@ -3,9 +3,21 @@
 
 const URL_POR_DEFECTO = 'https://www.folkode.com.ar'
 
-function normalizarUrl(valor: string | undefined): string {
-  const url = (valor ?? '').trim().replace(/\/+$/, '')
-  return /^https:\/\/[^/]+$/.test(url) ? url : URL_POR_DEFECTO
+// Acepta solo un origen https (sin ruta, query, hash ni credenciales); si no, usa la URL de producción.
+export function normalizarUrl(valor: string | undefined): string {
+  try {
+    const url = new URL((valor ?? '').trim())
+    const esOrigen =
+      url.protocol === 'https:' &&
+      url.pathname === '/' &&
+      !url.search &&
+      !url.hash &&
+      !url.username &&
+      !url.password
+    return esOrigen ? url.origin : URL_POR_DEFECTO
+  } catch {
+    return URL_POR_DEFECTO
+  }
 }
 
 export const SITE_URL = normalizarUrl(process.env.NEXT_PUBLIC_SITE_URL)
@@ -27,6 +39,36 @@ export const PERFILES = [
   'https://www.linkedin.com/in/folkode',
   'https://www.instagram.com/fol.kode',
 ]
+
+// Open Graph y Twitter de una página pública. Next.js fusiona la metadata de forma superficial:
+// si la página define `openGraph` o `twitter`, reemplaza los del layout, así que se repiten los valores base.
+export function metadataCompartido({
+  titulo,
+  descripcion,
+  ruta,
+}: {
+  titulo: string
+  descripcion: string
+  ruta: string
+}) {
+  return {
+    openGraph: {
+      type: 'website' as const,
+      locale: 'es_AR',
+      siteName: SITE_NAME,
+      title: titulo,
+      description: descripcion,
+      url: ruta,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: 'summary' as const,
+      title: titulo,
+      description: descripcion,
+      images: [OG_IMAGE.url],
+    },
+  }
+}
 
 export function organizationJsonLd() {
   return {

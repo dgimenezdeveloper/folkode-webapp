@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { metadataCompartido } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { Calendar, Users, Coffee, ArrowLeft } from 'lucide-react'
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
   title: TITULO,
   description: DESCRIPCION,
   alternates: { canonical: '/nosotros' },
-  openGraph: { title: `${TITULO} | Folkode`, description: DESCRIPCION, url: '/nosotros' },
-  twitter: { title: `${TITULO} | Folkode`, description: DESCRIPCION },
+  ...metadataCompartido({ titulo: `${TITULO} | Folkode`, descripcion: DESCRIPCION, ruta: '/nosotros' }),
 }
 
 export default function NosotrosPage() {

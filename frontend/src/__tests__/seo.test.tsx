@@ -3,7 +3,8 @@ import { join } from 'path'
 import { render } from '@testing-library/react'
 import sitemap from '@/app/sitemap'
 import robots from '@/app/robots'
-import { SITE_URL, organizationJsonLd, webSiteJsonLd } from '@/lib/seo'
+import { SITE_URL, normalizarUrl, organizationJsonLd, webSiteJsonLd } from '@/lib/seo'
+import nextConfig from '../../next.config'
 import { metadata as raiz } from '@/app/layout'
 import { metadata as nosotros } from '@/app/nosotros/page'
 import { metadata as proyectos } from '@/app/proyectos/page'
@@ -21,6 +22,27 @@ describe('URL del sitio', () => {
 
   it('metadataBase del layout usa la misma URL', () => {
     expect(String(raiz.metadataBase)).toBe(`${SITE_URL}/`)
+  })
+})
+
+describe('normalizarUrl', () => {
+  const defecto = 'https://www.folkode.com.ar'
+
+  it('acepta un origen https y quita la barra final', () => {
+    expect(normalizarUrl('https://preview.folkode.com.ar/')).toBe('https://preview.folkode.com.ar')
+  })
+
+  it.each([
+    ['vacía', undefined],
+    ['http', 'http://folkode.com.ar'],
+    ['con espacios', 'https://folkode .com.ar'],
+    ['con ruta', 'https://folkode.com.ar/inicio'],
+    ['con query', 'https://folkode.com.ar?a=1'],
+    ['con hash', 'https://folkode.com.ar/#x'],
+    ['con credenciales', 'https://usuario:clave@folkode.com.ar'],
+    ['con caracteres inválidos', 'https://folkode<>.com.ar'],
+  ])('usa la URL por defecto si es %s', (_nombre, valor) => {
+    expect(normalizarUrl(valor)).toBe(defecto)
   })
 })
 
@@ -107,6 +129,19 @@ describe('metadata por página pública', () => {
     expect(meta.openGraph?.description).toBeTruthy()
   })
 
+  // Next.js fusiona la metadata de forma superficial: si la página define openGraph o twitter,
+  // reemplaza los del layout. Por eso cada página debe traer completos los valores de compartido.
+  it.each(paginas)('$nombre conserva imagen, tipo, idioma y card al compartirse', ({ meta }) => {
+    const og = meta.openGraph as Record<string, unknown>
+    const tw = meta.twitter as Record<string, unknown>
+    expect(og.type).toBe('website')
+    expect(og.locale).toBe('es_AR')
+    expect(og.siteName).toBe('Folkode')
+    expect(JSON.stringify(og.images)).toMatch(/\.png|\.jpg|\.webp/)
+    expect(tw.card).toBe('summary')
+    expect(JSON.stringify(tw.images)).toMatch(/\.png|\.jpg|\.webp/)
+  })
+
   it('el title de nosotros y proyectos no repite la marca (la agrega el template)', () => {
     expect(String(nosotros.title)).not.toMatch(/Folkode/)
     expect(String(proyectos.title)).not.toMatch(/Folkode/)
@@ -134,11 +169,12 @@ describe('home', () => {
 })
 
 describe('áreas privadas', () => {
-  const config = readFileSync(join(__dirname, '..', '..', 'next.config.ts'), 'utf8')
-
-  it('el admin sale con X-Robots-Tag noindex', () => {
-    expect(config).toMatch(/\/admin\/:path\*/)
-    expect(config).toMatch(/X-Robots-Tag/)
-    expect(config).toMatch(/noindex/)
+  it('el admin sale con X-Robots-Tag noindex', async () => {
+    const reglas = await nextConfig.headers!()
+    const admin = reglas.find((r) => r.source === '/admin/:path*')
+    expect(admin).toBeDefined()
+    expect(admin!.headers).toEqual(
+      expect.arrayContaining([{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }])
+    )
   })
 })
