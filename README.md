@@ -97,9 +97,9 @@ model Project {
   demoUrl      String?
   liveUrl      String?
   githubUrl    String?
-  technologies String           @default("[]")
+  technologies String[]         @default([])
   clientId     String?
-  client       Client?          @relation(fields: [clientId], references: [id])
+  client       Client?          @relation(fields: [clientId], references: [id], onDelete: SetNull)
   images       ProjectImage[]
   sections     ProjectSection[]
   transactions Transaction[]
@@ -126,14 +126,14 @@ model Client {
 model Transaction {
   id          String          @id @default(cuid())
   type        TransactionType // INCOME | EXPENSE
-  amount      Float
+  amount      Decimal         @db.Decimal(12, 2)
   description String
   date        DateTime        @default(now())
   category    String?
   projectId   String?
   clientId    String?
-  client      Client?         @relation(fields: [clientId], references: [id])
-  project     Project?        @relation(fields: [projectId], references: [id])
+  client      Client?         @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  project     Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 }
@@ -184,7 +184,7 @@ Runs automated quality gates on every Pull Request:
 | **Carousel / Sliders** | Swiper | `12.0.3` | Mobile-friendly image and testimonial carousels |
 | **Client Auth** | Auth.js (NextAuth) | `5.0-beta.30` | Edge middleware protection and JWT session cookies |
 | **Backend Framework** | Express | `4.18.2` | REST API routing and middleware pipeline |
-| **Database ORM** | Prisma | `7.3.0` / `6.19`| Multi-platform schema mapping and type-safe queries |
+| **Database ORM** | Prisma | `7.10`| Multi-platform schema mapping and type-safe queries |
 | **Primary Database** | PostgreSQL | `16` | Relational data store for ERP transactions |
 | **Data Validation** | Zod | `v4.3.6` | Strict runtime validation for API requests |
 | **Password Hashing** | bcryptjs | `3.0.3` | Salted hashing for administrative passwords |
@@ -284,6 +284,15 @@ Gestionado a través de Prisma ORM sobre PostgreSQL 16:
 - **`Project` & `ProjectSection`:** Registro exhaustivo de desarrollos, enlaces en vivo, repositorio, tecnologías y desglose en secciones.
 - **`Client`:** Base de datos de clientes corporativos y emprendedores.
 - **`Transaction`:** Registro contable de flujos monetarios (`INCOME` / `EXPENSE`) asociados a un cliente o proyecto específico.
+
+**Relaciones** (detalle en [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md)):
+
+| Relación | Cardinalidad | Al borrar el padre |
+|---|---|---|
+| `Client` → `Project` | uno a muchos | el proyecto queda sin cliente (`SetNull`) |
+| `Project` → `Transaction` | uno a muchos | la transacción queda sin proyecto (`SetNull`) |
+| `Client` → `Transaction` | uno a muchos | la transacción queda sin cliente (`SetNull`) |
+| `Client` → `Testimonial` | uno a muchos | no se puede borrar un cliente con testimonios (`Restrict`, la API responde 409) |
 - **`ContactMessage`:** Bandeja de entrada de mensajes de clientes con estados (`PENDING`, `READ`, `REPLIED`, `ARCHIVED`).
 
 ---
