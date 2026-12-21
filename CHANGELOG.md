@@ -22,6 +22,7 @@
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
+- Acciones rápidas del panel: foco visible, feedback en hover, foco y pulsado, bordes e íconos con contraste mínimo de 3:1 e íconos decorativos ocultos a lectores de pantalla; el bloque pasa a `components/admin/QuickActions` con pruebas (#125).
 - SEO técnico del frontend: `sitemap.xml` y `robots.txt` generados (el admin y `/api` quedan bloqueados, y el admin sale con `X-Robots-Tag: noindex`), JSON-LD de `Organization` y `WebSite` en la home, y título, descripción, canonical y Open Graph propios en cada página pública; los títulos de `/nosotros` y `/proyectos` ya no repiten la marca. La URL del sitio sale de `NEXT_PUBLIC_SITE_URL` (por defecto `https://www.folkode.com.ar`) (#248).
 - Observabilidad del backend: logger estructurado con pino (nivel por `LOG_LEVEL`), request id en cada log y en las respuestas de error (`requestId`, header `X-Request-Id`), y `/api/health` que verifica la base y responde 503 `DB_UNAVAILABLE` si falla (#247).
 - Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
