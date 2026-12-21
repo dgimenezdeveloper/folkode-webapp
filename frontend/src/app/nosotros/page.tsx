@@ -1,13 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { metadataCompartido } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { Calendar, Users, Coffee, ArrowLeft } from 'lucide-react'
 
+const TITULO = 'Sobre nosotros e historia'
+const DESCRIPCION =
+  'Conocé la historia de Folkode, un equipo nacido del trabajo colectivo universitario, el significado de nuestro nombre y la simbología de la Cruz Pampa.'
+
 export const metadata: Metadata = {
-  title: 'Sobre Nosotros & Historia | Folkode',
-  description:
-    'Conocé la historia fundacional, el significado de nuestro nombre y la simbología de la Cruz Pampa detrás de Folkode.',
+  title: TITULO,
+  description: DESCRIPCION,
+  alternates: { canonical: '/nosotros' },
+  ...metadataCompartido({ titulo: `${TITULO} | Folkode`, descripcion: DESCRIPCION, ruta: '/nosotros' }),
 }
 
 export default function NosotrosPage() {
