@@ -70,6 +70,7 @@ describe('errores generales (#215)', () => {
       error: 'Ruta no encontrada',
       code: 'NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -84,6 +85,7 @@ describe('errores generales (#215)', () => {
       error: 'El cuerpo de la petición no es un JSON válido',
       code: 'INVALID_JSON',
       status: 400,
+      requestId: expect.any(String),
     });
   });
 });
@@ -155,6 +157,7 @@ describe('POST /auth/login (#214 / #215)', () => {
       error: 'Credenciales inválidas',
       code: 'INVALID_CREDENTIALS',
       status: 401,
+      requestId: expect.any(String),
     });
   });
 });
@@ -218,6 +221,7 @@ describe('clientes (#214 / #215)', () => {
       error: 'Cliente no encontrado',
       code: 'CLIENT_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -229,6 +233,7 @@ describe('clientes (#214 / #215)', () => {
       error: 'Cliente no encontrado',
       code: 'CLIENT_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -243,10 +248,11 @@ describe('clientes (#214 / #215)', () => {
       error: 'No se puede eliminar el cliente porque tiene proyectos asociados',
       code: 'CLIENT_HAS_PROJECTS',
       status: 409,
+      requestId: expect.any(String),
     });
   });
 
-  it('DELETE responde 409 CONFLICT si Prisma arroja P2003 por FK', async () => {
+  it('DELETE responde 409 CLIENT_HAS_TESTIMONIALS si Prisma arroja P2003 por FK', async () => {
     const err = new Error('Foreign key constraint failed');
     err.code = 'P2003';
     client.delete.mockRejectedValue(err);
@@ -254,9 +260,10 @@ describe('clientes (#214 / #215)', () => {
     const res = await req('/clients/c1', { method: 'DELETE' });
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({
-      error: 'No se puede eliminar porque tiene registros asociados',
-      code: 'CONFLICT',
+      error: 'No se puede eliminar un cliente que tiene testimonios',
+      code: 'CLIENT_HAS_TESTIMONIALS',
       status: 409,
+      requestId: expect.any(String),
     });
   });
 });
@@ -370,6 +377,7 @@ describe('transacciones (#214 / #215)', () => {
       error: 'Transacción no encontrada',
       code: 'TRANSACTION_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -381,6 +389,7 @@ describe('transacciones (#214 / #215)', () => {
       error: 'Transacción no encontrada',
       code: 'TRANSACTION_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -398,6 +407,7 @@ describe('transacciones (#214 / #215)', () => {
       error: 'Recurso no encontrado',
       code: 'NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 });
@@ -587,6 +597,7 @@ describe('proyectos', () => {
       error: 'Hace referencia a un registro asociado que no existe',
       code: 'CONFLICT',
       status: 409,
+      requestId: expect.any(String),
     });
   });
 
@@ -600,6 +611,7 @@ describe('proyectos', () => {
       error: 'Proyecto no encontrado',
       code: 'PROJECT_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -610,6 +622,7 @@ describe('proyectos', () => {
       error: 'Proyecto no encontrado',
       code: 'PROJECT_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 });
