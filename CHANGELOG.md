@@ -19,6 +19,7 @@
 - Backend: el seed se puede correr varias veces sin errores ni duplicados; los datos de ejemplo usan `upsert` (proyectos por `slug`, el resto con ids fijos `seed-…`) y la lógica vive en `sembrar.ts`, con prueba (#277).
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
+- Frontend: eliminación de más de 400 clases con `!important` en vistas del admin y landing tras encapsular el reseteo de márgenes de `h1-h6` y `p` en `@layer base` dentro de `globals.css`, restableciendo la precedencia nativa de capas en Tailwind CSS v4 (#232).
 
 ### Added
 - Observabilidad del backend: logger estructurado con pino (nivel por `LOG_LEVEL`), request id en cada log y en las respuestas de error (`requestId`, header `X-Request-Id`), y `/api/health` que verifica la base y responde 503 `DB_UNAVAILABLE` si falla (#247).
