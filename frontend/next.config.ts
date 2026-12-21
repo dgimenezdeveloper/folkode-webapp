@@ -27,6 +27,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // El panel de administración no se indexa nunca (robots.txt lo bloquea para rastreo; esto evita
+  // que aparezca en resultados si alguien lo enlaza).
+  async headers() {
+    return [
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   outputFileTracingRoot: raiz,
   turbopack: {
     root: raiz,

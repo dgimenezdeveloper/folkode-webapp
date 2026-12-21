@@ -11,6 +11,7 @@ import jwt from 'jsonwebtoken';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
 import { almacenDeLogin } from '../src/middlewares/rateLimit.js';
+import { logger } from '../src/lib/logger.js';
 
 process.env.AUTH_SECRET = 'clave-de-prueba';
 
@@ -40,14 +41,15 @@ beforeAll(() => {
 afterAll(() => server.close());
 
 beforeEach(() => {
-  almacenDeLogin.resetAll();
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  almacenDeLogin?.resetAll?.();
+  jest.spyOn(logger, 'error').mockImplementation(() => {});
   stub('user', { findUnique: async () => ({ id: 'u1', role: 'ADMIN' }) });
   client = {
     findMany: jest.fn(async () => []),
     findUnique: jest.fn(async () => ({ id: 'c1' })),
     create: jest.fn(async ({ data }) => data),
     update: jest.fn(async ({ data }) => data),
+    delete: jest.fn(async () => ({ id: 'c1' })),
   };
   stub('client', client);
 
@@ -59,6 +61,32 @@ beforeEach(() => {
     delete: jest.fn(async () => ({ id: 't1' })),
   };
   stub('transaction', transaction);
+});
+
+describe('DELETE /clients/:id (#185)', () => {
+  it('borra el cliente y responde 204', async () => {
+    const res = await req('/clients/c1', { method: 'DELETE' });
+    expect(res.status).toBe(204);
+    expect(client.delete).toHaveBeenCalledWith({ where: { id: 'c1' } });
+  });
+
+  it('con testimonios responde 409 CLIENT_HAS_TESTIMONIALS y no 500', async () => {
+    client.delete.mockRejectedValueOnce(
+      Object.assign(new Error('fk'), { code: 'P2003' }),
+    );
+    const res = await req('/clients/c1', { method: 'DELETE' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({
+      code: 'CLIENT_HAS_TESTIMONIALS',
+      status: 409,
+    });
+  });
+
+  it('un cliente inexistente sigue respondiendo 404', async () => {
+    client.findUnique.mockResolvedValueOnce(null);
+    const res = await req('/clients/nope', { method: 'DELETE' });
+    expect(res.status).toBe(404);
+  });
 });
 
 describe('POST /auth/login (#214)', () => {
@@ -266,6 +294,7 @@ describe('errores uniformes y casos de borde de clientes y transacciones [RV284-
       error: 'Cliente no encontrado',
       code: 'CLIENT_NOT_FOUND',
       status: 404,
+      requestId: expect.any(String),
     });
   });
 
@@ -406,9 +435,9 @@ describe('proyectos', () => {
     project.create.mockRejectedValue(falla);
     const res = await crear(proyecto);
     expect(res.status).toBe(500);
-    expect(console.error).toHaveBeenCalledWith(
-      'Error al crear el proyecto:',
-      falla,
+    expect(logger.error).toHaveBeenCalledWith(
+      { err: falla },
+      'Error al crear el proyecto',
     );
   });
 });
