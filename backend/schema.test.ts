@@ -158,4 +158,27 @@ describe("schema de Prisma frente a los tipos que lo reflejan (#184)", () => {
   ])("%s tiene un índice en %s (#225)", (modelo, campo) => {
     expect(modelosPrisma.get(modelo) ?? "").toContain(`@@index([${campo}])`);
   });
+  // Relaciones entre entidades (#185): el comportamiento al borrar el padre queda escrito en el schema.
+  it.each([
+    ["Project", "client", "SetNull"],
+    ["Transaction", "client", "SetNull"],
+    ["Transaction", "project", "SetNull"],
+    ["Testimonial", "client", "Restrict"],
+    ["ProjectImage", "project", "Cascade"],
+    ["ProjectSection", "project", "Cascade"],
+    ["ProjectSubsection", "section", "Cascade"],
+  ])("%s.%s declara onDelete: %s (#185)", (modelo, campo, accion) => {
+    const linea = (modelosPrisma.get(modelo) ?? "")
+      .split("\n")
+      .find((l) => l.trim().startsWith(`${campo} `));
+    expect(linea).toContain(`onDelete: ${accion}`);
+  });
+
+  it.each([
+    ["Client", "projects", "Project[]"],
+    ["Client", "transactions", "Transaction[]"],
+    ["Project", "transactions", "Transaction[]"],
+  ])("%s tiene la relación inversa %s como %s (#185)", (modelo, campo, tipo) => {
+    expect(modelosPrisma.get(modelo) ?? "").toMatch(new RegExp(`${campo}\\s+${tipo.replace("[]", "\\[\\]")}`));
+  });
 });

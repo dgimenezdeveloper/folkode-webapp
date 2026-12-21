@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
@@ -10,6 +11,7 @@
 
 ### Fixed
 - Frontend: el formulario de creación de proyectos del admin usa los tokens del sistema visual (superficies, bordes, texto, radios y sombras; sin colores hexadecimales sueltos), títulos en Montserrat, etiquetas y textos de ayuda con contraste AA, botón principal y de cancelar con los estilos de marca (`btn-primary`/`btn-outline`) y `aria-label` en los botones y el enlace de solo ícono (#174).
+- Relaciones entre entidades: el `onDelete` de cliente-proyectos, proyecto-transacciones, cliente-transacciones y cliente-testimonios queda explícito y comentado en el schema (sin cambios en la base ni migración) y se documenta en el README y en `docs/modelo-de-datos.md`; borrar un cliente con testimonios responde 409 `CLIENT_HAS_TESTIMONIALS` y no 500 (#185).
 - Modelo de datos: `Transaction.amount` pasa a `Decimal(12,2)` (los totales de finanzas no pierden centavos; la API sigue devolviendo números y rechaza montos mayores a 9.999.999.999,99); `Project.technologies` y `ProjectSection`/`ProjectSubsection.images` pasan de JSON en texto a `String[]` (la API y el admin ya no usan `JSON.parse`/`JSON.stringify`, y `technologies` e `images` de sección se validan como arreglos de textos); índices en las claves foráneas, `Transaction.date` y `Project.status`. La migración conserva los datos existentes (#225).
 - Backend: resolución de hallazgos [RV284-I1], [RV284-I2], [RV284-M1], [RV284-M2] y [RV284-M3]: lectura estricta de `req.validated.id`, migración de mensajes de error a Zod v4 en español, validación estricta de `amount`, y validación Zod de query params en clientes y finanzas; los controladores de clientes, transacciones y login responden con `AppError` y el formato uniforme (un `clientId` o `projectId` inexistente responde 400 `INVALID_REFERENCE` y no 500), y los textos de tipo incorrecto salen en español (#214).
 - Backend: `prisma` y `@prisma/client` alineados en 6.19.3, sin `@prisma/adapter-pg`, y `npx prisma db seed` apunta a `seed.ts` (#221).
@@ -20,6 +22,7 @@
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 
 ### Added
+- Observabilidad del backend: logger estructurado con pino (nivel por `LOG_LEVEL`), request id en cada log y en las respuestas de error (`requestId`, header `X-Request-Id`), y `/api/health` que verifica la base y responde 503 `DB_UNAVAILABLE` si falla (#247).
 - Pruebas unitarias en el frontend para `fetchApi` (incluyendo errores `ApiError` con `details`), el formulario de contacto y el formulario de creación de proyectos del admin; corrección de tipos de `jest-dom` en `tsc --noEmit` (#230).
 - Formulario de contacto funcional: `POST /api/contact` público valida con zod, guarda el mensaje en `ContactMessage` (estado `PENDING`), descarta los envíos de bots con un campo trampa y limita a 5 envíos por minuto por IP (`TRUST_PROXY`, entero no negativo, para leer la IP real detrás del proxy). El formulario suma teléfono y empresa, y muestra el error real conservando lo escrito (#213).
 - Validación Zod para clientes, transacciones y login con respuestas uniformes de error (#214).

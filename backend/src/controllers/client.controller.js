@@ -1,10 +1,11 @@
+import { logger } from '../lib/logger.js';
 import * as clientService from '../services/client.service.js';
 import { AppError } from '../utils/AppError.js';
 
 // Deja pasar los AppError y convierte cualquier otro error en uno genérico, sin exponer detalles internos.
 function fallar(next, error, mensaje, code) {
   if (error instanceof AppError) return next(error);
-  console.error(`${mensaje}:`, error);
+  logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }
 
@@ -80,6 +81,16 @@ export async function remove(req, res, next) {
     }
     return res.status(204).send();
   } catch (error) {
+    // P2003: la relación Testimonial -> Client es RESTRICT, no se puede borrar un cliente con testimonios.
+    if (error?.code === 'P2003') {
+      return next(
+        new AppError(
+          'No se puede eliminar un cliente que tiene testimonios',
+          409,
+          'CLIENT_HAS_TESTIMONIALS',
+        ),
+      );
+    }
     return fallar(
       next,
       error,
