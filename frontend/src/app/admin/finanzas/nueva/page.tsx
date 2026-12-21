@@ -49,14 +49,13 @@ export default function NewTransactionPage() {
   const [transactionType, setTransactionType] = useState<TransactionType>(TransactionType.INCOME)
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) return
 
     Promise.all([
       projectService.getProjects({}, token),
       clientService.getClients(token)
     ]).then(([projectsRes, clientsData]) => {
-      // projectService.getProjects returns PaginatedProjects | Project[]
-      const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data;
+      const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data
       setProjects(projectsData)
       setClients(clientsData)
     }).catch(console.error)
@@ -108,7 +107,7 @@ export default function NewTransactionPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
+        <FormErrorAlert message={errores.message} details={errores.details} />
         {/* Type Selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Tipo de transacción</h2>
