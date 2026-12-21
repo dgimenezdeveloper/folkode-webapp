@@ -65,15 +65,337 @@
 
 # Folkode Backend API
 
-- `/api/health` — Endpoint de salud
+- `/api/health` — Endpoint de verificación de salud del servidor y la base de datos (público).
 
-La API requiere autenticación para todas las operaciones sobre `/api/projects`.
+---
 
-### 📁 Proyectos (`src/routes/project.route.js`)
-- **`GET /api/projects`**: Lista todos los proyectos. Soporta paginación (`?page=1&limit=10`) y filtros (`?status=COMPLETED&search=texto`). Requiere Bearer Token (Admin).
-- **`GET /api/projects/:id`**: Obtiene el detalle de un proyecto, incluyendo sus secciones, subsecciones e imágenes ordenadas. Requiere Bearer Token (Admin).
-- **`POST /api/projects`**: Crea un proyecto nuevo. Valida campos obligatorios y la unicidad del `slug`. Los campos `category` y `status` deben coincidir estrictamente con los Enums definidos en la base de datos. Requiere Bearer Token (Admin).
-- **`PUT /api/projects/:id`**: Edita un proyecto existente. Reemplaza por completo el array de imágenes si se detectan cambios en la galería. Requiere Bearer Token (Admin).
+## 📁 Módulo de Proyectos (`/api/projects`)
+
+Todos los endpoints de proyectos son privados y requieren autenticación mediante JSON Web Token con rol de administrador (`ADMIN`).
+
+### Headers comunes para rutas protegidas
+- `Authorization: Bearer <token_jwt>`
+- `Content-Type: application/json`
+
+### Formato estándar de errores
+Todas las excepciones son capturadas por el middleware `errorHandler` y responden con la estructura unificada de `AppError`:
+
+{
+  "error": "Descripción del error",
+  "code": "CODIGO_DE_ERROR",
+  "status": 400,
+  "requestId": "uuid-del-request",
+  "details": [
+    {
+      "field": "title",
+      "message": "title es requerido"
+    }
+  ]
+}
+
+*(La propiedad `details` se incluye únicamente cuando el error proviene de validaciones Zod).*
+
+---
+
+### Enums del dominio
+
+#### ProjectCategory
+- `ECOMMERCE`: Tiendas virtuales y comercio electrónico.
+- `LANDING_PAGE`: Páginas de aterrizaje o presentación.
+- `CORPORATIVO`: Sitios web empresariales e institucionales.
+- `MULTIMEDIA`: Plataformas de contenido multimedia o streaming.
+- `WEB`: Aplicaciones web interactivas y portales.
+- `SOFTWARE`: Sistemas ERP, CRM o software a medida.
+
+#### ProjectStatus
+- `IN_DEVELOPMENT`: Proyecto en fase de desarrollo activa.
+- `COMPLETED`: Proyecto finalizado y entregado.
+- `MAINTENANCE`: Proyecto en soporte o mantenimiento evolutivo.
+- `PAUSED`: Proyecto pausado temporalmente.
+
+---
+
+### Endpoints
+
+#### 1. GET `/api/projects` — Listar proyectos paginados y filtrados
+Obtiene el listado paginado de proyectos ordenados por fecha de actualización descendente (`updatedAt: desc`), incluyendo cliente e imágenes ordenadas.
+
+- **Query Parameters (opcionales):**
+  - `page`: Número de página (entero positivo, por defecto `1`).
+  - `limit`: Cantidad por página (entero positivo máx. 100, por defecto `10`).
+  - `status`: Filtro exacto por valor de `ProjectStatus`.
+  - `category`: Filtro exacto por valor de `ProjectCategory`.
+  - `search`: Búsqueda insensible a mayúsculas en el título del proyecto o en el nombre/email del cliente asociado.
+
+- **Ejemplo Request:**
+  `GET /api/projects?page=1&limit=2&status=COMPLETED&category=WEB`
+
+- **Ejemplo Response (200 OK):**
+{
+  "data": [
+    {
+      "id": "cuid-proj-01",
+      "title": "Portal Web Institucional",
+      "slug": "portal-web-institucional",
+      "description": "Desarrollo integral de plataforma web institucional moderna.",
+      "shortDesc": "Plataforma institucional con diseño responsivo.",
+      "category": "WEB",
+      "status": "COMPLETED",
+      "featured": true,
+      "demoUrl": "https://demo.folkode.com.ar",
+      "liveUrl": "https://sitio.cliente.com",
+      "githubUrl": "https://github.com/FolkodeGroup/ejemplo",
+      "technologies": ["Next.js", "TypeScript", "Tailwind CSS"],
+      "clientId": "seed-cliente-juan",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "updatedAt": "2026-03-20T14:30:00.000Z",
+      "client": {
+        "id": "seed-cliente-juan",
+        "name": "Juan Pérez",
+        "email": "juan@empresa.com",
+        "company": "Empresa S.A."
+      },
+      "images": [
+        {
+          "id": "img-01",
+          "url": "https://res.cloudinary.com/demo/image/upload/sample1.webp",
+          "alt": "Portada del portal",
+          "order": 0,
+          "projectId": "cuid-proj-01",
+          "createdAt": "2026-01-15T10:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "total": 1,
+    "page": 1,
+    "limit": 2,
+    "totalPages": 1
+  }
+}
+
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): Parámetros de query fuera de rango.
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
+  - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
+  - `500 Internal Server Error` (`PROJECT_FETCH_ERROR`): Falla en la base de datos.
+
+---
+
+#### 2. GET `/api/projects/:id` — Obtener detalle de un proyecto
+Recupera la entidad completa por su CUID, resolviendo cliente, galería de imágenes (`order: asc`), secciones con subsecciones (`order: asc`) y transacciones contables (`date: desc`).
+
+- **Parámetros de ruta:**
+  - `id`: CUID del proyecto (string requerido, no vacío).
+
+- **Ejemplo Request:**
+  `GET /api/projects/cuid-proj-01`
+
+- **Ejemplo Response (200 OK):**
+{
+  "id": "cuid-proj-01",
+  "title": "Portal Web Institucional",
+  "slug": "portal-web-institucional",
+  "description": "Desarrollo integral de plataforma web institucional moderna.",
+  "shortDesc": "Plataforma institucional con diseño responsivo.",
+  "category": "WEB",
+  "status": "COMPLETED",
+  "featured": true,
+  "demoUrl": "https://demo.folkode.com.ar",
+  "liveUrl": "https://sitio.cliente.com",
+  "githubUrl": "https://github.com/FolkodeGroup/ejemplo",
+  "technologies": ["Next.js", "TypeScript", "Tailwind CSS"],
+  "clientId": "seed-cliente-juan",
+  "createdAt": "2026-01-15T10:00:00.000Z",
+  "updatedAt": "2026-03-20T14:30:00.000Z",
+  "client": {
+    "id": "seed-cliente-juan",
+    "name": "Juan Pérez",
+    "email": "juan@empresa.com",
+    "company": "Empresa S.A."
+  },
+  "images": [
+    {
+      "id": "img-01",
+      "url": "https://res.cloudinary.com/demo/image/upload/sample1.webp",
+      "alt": "Portada del portal",
+      "order": 0,
+      "projectId": "cuid-proj-01",
+      "createdAt": "2026-01-15T10:00:00.000Z"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-01",
+      "key": "desafio",
+      "title": "El Desafío",
+      "description": "Migrar una arquitectura legada hacia servicios web modernos.",
+      "order": 0,
+      "images": ["https://res.cloudinary.com/demo/image/upload/sec1.webp"],
+      "projectId": "cuid-proj-01",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "subsections": []
+    }
+  ],
+  "transactions": []
+}
+
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): ID ausente o en blanco.
+  - `401 Unauthorized` (`UNAUTHORIZED`): Token ausente o inválido.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos suficientes.
+  - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto inexistente para el ID dado.
+  - `500 Internal Server Error` (`PROJECT_GET_ERROR`): Error interno.
+
+---
+
+#### 3. POST `/api/projects` — Crear nuevo proyecto
+Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidadas de imágenes y secciones.
+
+- **Campos del Body (JSON):**
+  - `title` *(string, obligatorio)*: Nombre del proyecto.
+  - `slug` *(string, obligatorio)*: Identificador amigable único para URL.
+  - `description` *(string, obligatorio)*: Explicación detallada.
+  - `shortDesc` *(string, opcional)*: Resumen para tarjetas.
+  - `category` *(ProjectCategory, obligatorio)*: Categoría permitida.
+  - `status` *(ProjectStatus, obligatorio)*: Estado permitido.
+  - `featured` *(boolean, opcional)*: Si aparece en destacados (defecto: `false`).
+  - `clientId` *(string | null, opcional)*: ID de cliente existente.
+  - `demoUrl` *(string | null, opcional)*: URL válida de demo.
+  - `liveUrl` *(string | null, opcional)*: URL válida del sitio en producción.
+  - `githubUrl` *(string | null, opcional)*: URL válida del repositorio.
+  - `technologies` *(string[], opcional)*: Arreglo de strings con tecnologías.
+  - `images` *(array, opcional)*: Lista de `{ url: string, alt?: string, order?: number }`.
+  - `sections` *(array, opcional)*: Lista de `{ title: string, description?: string, key?: string, order?: number, images?: string[] }`.
+
+- **Ejemplo Request Body:**
+{
+  "title": "Sistema ERP Luminova",
+  "slug": "sistema-erp-luminova",
+  "description": "Sistema de gestión integral para ensamblado y trazabilidad de luminarias.",
+  "shortDesc": "ERP de manufactura y control de stock.",
+  "category": "SOFTWARE",
+  "status": "IN_DEVELOPMENT",
+  "featured": true,
+  "clientId": "seed-cliente-maria",
+  "liveUrl": "https://luminovaerp.pythonanywhere.com",
+  "technologies": ["React", "Python", "Django", "PostgreSQL"],
+  "images": [
+    {
+      "url": "https://res.cloudinary.com/demo/image/upload/luminova-01.webp",
+      "alt": "Panel ERP",
+      "order": 0
+    }
+  ],
+  "sections": [
+    {
+      "key": "arquitectura",
+      "title": "Arquitectura Backend",
+      "description": "API REST modular en Django conectada a PostgreSQL.",
+      "order": 0,
+      "images": []
+    }
+  ]
+}
+
+- **Ejemplo Response (201 Created):**
+{
+  "id": "cuid-proj-99",
+  "title": "Sistema ERP Luminova",
+  "slug": "sistema-erp-luminova",
+  "description": "Sistema de gestión integral para ensamblado y trazabilidad de luminarias.",
+  "shortDesc": "ERP de manufactura y control de stock.",
+  "category": "SOFTWARE",
+  "status": "IN_DEVELOPMENT",
+  "featured": true,
+  "demoUrl": null,
+  "liveUrl": "https://luminovaerp.pythonanywhere.com",
+  "githubUrl": null,
+  "technologies": ["React", "Python", "Django", "PostgreSQL"],
+  "clientId": "seed-cliente-maria",
+  "createdAt": "2026-12-21T13:00:00.000Z",
+  "updatedAt": "2026-12-21T13:00:00.000Z",
+  "client": {
+    "id": "seed-cliente-maria",
+    "name": "María González",
+    "company": "Mi Tienda Online"
+  },
+  "images": [
+    {
+      "id": "img-99",
+      "url": "https://res.cloudinary.com/demo/image/upload/luminova-01.webp",
+      "alt": "Panel ERP",
+      "order": 0,
+      "projectId": "cuid-proj-99",
+      "createdAt": "2026-12-21T13:00:00.000Z"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-99",
+      "key": "arquitectura",
+      "title": "Arquitectura Backend",
+      "description": "API REST modular en Django conectada a PostgreSQL.",
+      "order": 0,
+      "images": [],
+      "projectId": "cuid-proj-99",
+      "createdAt": "2026-12-21T13:00:00.000Z"
+    }
+  ]
+}
+
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): Faltan campos requeridos o tipos incorrectos.
+  - `401 Unauthorized` (`UNAUTHORIZED`): No autenticado.
+  - `403 Forbidden` (`FORBIDDEN`): Rol no autorizado.
+  - `409 Conflict` (`PROJECT_SLUG_EXISTS`): Ya existe un proyecto con ese `slug`.
+  - `500 Internal Server Error` (`PROJECT_CREATE_ERROR`): Error al persistir el proyecto.
+
+---
+
+#### 4. PUT `/api/projects/:id` — Actualizar proyecto existente
+Actualiza los atributos del proyecto. Si se envían `images` o `sections`, la colección completa se reemplaza por los nuevos elementos enviados.
+
+- **Parámetros de ruta:**
+  - `id`: CUID del proyecto a editar.
+
+- **Body:** Mismo esquema que en `POST /api/projects`.
+
+- **Ejemplo Response (200 OK):**
+  Retorna el objeto `Project` con los campos actualizados y sus relaciones resueltas.
+
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): Datos inválidos en el cuerpo.
+  - `401 Unauthorized` (`UNAUTHORIZED`): Token ausente o inválido.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos.
+  - `404 Not Found` (`PROJECT_NOT_FOUND`): El proyecto con ese `id` no existe.
+  - `409 Conflict` (`PROJECT_SLUG_EXISTS`): El nuevo `slug` colisiona con otro proyecto existente.
+  - `500 Internal Server Error` (`PROJECT_UPDATE_ERROR`): Error interno al actualizar.
+
+---
+
+#### 5. DELETE `/api/projects/:id` — Eliminar proyecto
+Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`) sobre sus imágenes y secciones, y desvinculación (`SetNull`) sobre sus transacciones asociadas.
+
+- **Parámetros de ruta:**
+  - `id`: CUID del proyecto a eliminar.
+
+- **Ejemplo Request:**
+  `DELETE /api/projects/cuid-proj-99`
+
+- **Ejemplo Response (200 OK):**
+{
+  "message": "Proyecto eliminado correctamente",
+  "id": "cuid-proj-99"
+}
+
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): `:id` inválido.
+  - `401 Unauthorized` (`UNAUTHORIZED`): No autenticado.
+  - `403 Forbidden` (`FORBIDDEN`): Permiso denegado.
+  - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto no encontrado.
+  - `500 Internal Server Error` (`PROJECT_DELETE_ERROR`): Error durante la eliminación.
 
 ### 👥 Clientes (`src/routes/client.route.js`)
 - **`GET /api/clients`**: Devuelve una lista con todos los clientes activos. Ahora soporta búsqueda opcional por nombre, email o empresa (`?search=texto`). Requiere Bearer Token (Admin).
