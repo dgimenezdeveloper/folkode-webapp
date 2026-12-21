@@ -37,7 +37,6 @@ beforeAll(() => {
 afterAll(() => server.close());
 
 beforeEach(() => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
   stub('user', { findUnique: async () => ({ id: 'u1', role: 'ADMIN' }) });
 });
 
