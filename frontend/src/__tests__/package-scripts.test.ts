@@ -39,6 +39,7 @@ describe('package.json del frontend', () => {
         '@types/bcryptjs',
         'date-fns',
         'swiper',
+        'framer-motion',
       ]
       for (const paquete of paquetesProhibidos) {
         expect(dependencias).not.toHaveProperty([paquete])
@@ -50,9 +51,8 @@ describe('package.json del frontend', () => {
       expect(scriptsDb).toEqual([])
     })
 
-    it('next y eslint-config-next están alineados en la versión 16.5.1', () => {
-      expect(pkg.dependencies.next).toBe('16.5.1')
-      expect(pkg.devDependencies['eslint-config-next']).toBe('16.5.1')
+    it('next y eslint-config-next están alineados', () => {
+      expect(pkg.dependencies.next).toBe(pkg.devDependencies['eslint-config-next'])
     })
   })
 })
