@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams, } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import { useCallback, useEffect, useState } from 'react'
 import { FiSearch, FiX } from 'react-icons/fi'
@@ -30,31 +30,45 @@ export default function ProjectsFilters() {
     const from = searchParams.get('from') || ''
     const [search, setSearch] = useState('')
 
-
     const updateParams = useCallback((values: {
         search?: string
         category?: string
         status?: string
         from?: string
     }) => {
-
         const params = new URLSearchParams(window.location.search)
 
         if (values.search !== undefined) {
             const trimmed = values.search.trim()
-            trimmed ? params.set('search', trimmed) : params.delete('search')
+            if (trimmed) {
+                params.set('search', trimmed)
+            } else {
+                params.delete('search')
+            }
         }
 
         if (values.category !== undefined) {
-            values.category ? params.set('category', values.category) : params.delete('category')
+            if (values.category) {
+                params.set('category', values.category)
+            } else {
+                params.delete('category')
+            }
         }
 
         if (values.status !== undefined) {
-            values.status ? params.set('status', values.status) : params.delete('status')
+            if (values.status) {
+                params.set('status', values.status)
+            } else {
+                params.delete('status')
+            }
         }
 
         if (values.from !== undefined) {
-            values.from ? params.set('from', values.from) : params.delete('from')
+            if (values.from) {
+                params.set('from', values.from)
+            } else {
+                params.delete('from')
+            }
         }
 
         params.delete('page')
@@ -62,7 +76,6 @@ export default function ProjectsFilters() {
         router.replace(`?${params.toString()}`)
     }, [router])
 
-    // debounce SOLO para search
     useEffect(() => {
         const currentSearch = searchParams.get('search') || ''
 
@@ -73,14 +86,12 @@ export default function ProjectsFilters() {
         }, 400)
 
         return () => clearTimeout(timeout)
-
     }, [search, updateParams, searchParams])
-
 
     return (
         <>
             <div className="w-full lg:w-[25%] flex flex-col items-start flex-1 md:flex-initial">
-                <span className='!w-fit !h-7 !text-slate-500'>
+                <span className="w-fit h-7 text-slate-500">
                     Buscar proyectos / clientes:
                 </span>
                 <div className="relative w-full">
@@ -90,7 +101,7 @@ export default function ProjectsFilters() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar proyectos o clientes..."
-                        className="!w-full bg-[#161f30] rounded border border-white/5 !pl-10 !pr-10 !py-2.5 text-white rounded-lg focus:outline-none transition-colors placeholder:text-slate-600"
+                        className="w-full bg-[#161f30] rounded border border-white/5 pl-10 pr-10 py-2.5 text-white rounded-lg focus:outline-none transition-colors placeholder:text-slate-600"
                     />
                     {search && (
                         <button
@@ -106,8 +117,8 @@ export default function ProjectsFilters() {
                     )}
                 </div>
             </div>
-            <div className='flex flex-col'>
-                <span className='!w-fit !h-7 !text-slate-500'>
+            <div className="flex flex-col">
+                <span className="w-fit h-7 text-slate-500">
                     Filtrar por categoría:
                 </span>
 
@@ -117,10 +128,10 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({
                             category: value,
-                            status: status // mantiene el estado actual
+                            status: status
                         })
                     }}
-                    className="!px-2 !py-2.5 border active:!outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
                 >
                     <option value="">Todas las categorías</option>
 
@@ -130,8 +141,8 @@ export default function ProjectsFilters() {
                 </select>
             </div>
 
-            <div className='flex flex-col'>
-                <span className='!w-fit !h-7 !text-slate-500'>
+            <div className="flex flex-col">
+                <span className="w-fit h-7 text-slate-500">
                     Filtrar por estado:
                 </span>
 
@@ -141,7 +152,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({ status: value })
                     }}
-                    className="!px-2 !py-2.5 border active:!outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
                 >
                     <option value="">Todos los estados</option>
 
@@ -151,8 +162,8 @@ export default function ProjectsFilters() {
                 </select>
             </div>
 
-            <div className='flex flex-col'>
-                <span className='!w-fit !h-7 !text-slate-500'>
+            <div className="flex flex-col">
+                <span className="w-fit h-7 text-slate-500">
                     Fecha desde:
                 </span>
 
@@ -163,7 +174,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({ from: value })
                     }}
-                    className="!px-2 !py-2.5 border active:!outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
                 />
             </div>
         </>
