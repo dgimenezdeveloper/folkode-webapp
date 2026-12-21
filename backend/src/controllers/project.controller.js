@@ -1,3 +1,4 @@
+import { logger } from '../lib/logger.js';
 import * as projectService from '../services/project.service.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -17,7 +18,7 @@ export async function list(req, res, next) {
     if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
       return next(error);
     }
-    console.error('Error interno al obtener proyectos:', error);
+    logger.error({ err: error }, 'Error interno al obtener proyectos');
     return next(
       new AppError(
         'Error interno al obtener proyectos',
@@ -36,7 +37,7 @@ export async function getById(req, res, next) {
     if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
       return next(error);
     }
-    console.error('Error al obtener el proyecto:', error);
+    logger.error({ err: error }, 'Error al obtener el proyecto');
     return next(
       new AppError('Error al obtener el proyecto', 500, 'PROJECT_GET_ERROR'),
     );
@@ -51,7 +52,7 @@ export async function create(req, res, next) {
     if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
       return next(error);
     }
-    console.error('Error al crear el proyecto:', error);
+    logger.error({ err: error }, 'Error al crear el proyecto');
     return next(
       new AppError('Error al crear el proyecto', 500, 'PROJECT_CREATE_ERROR'),
     );
@@ -66,7 +67,7 @@ export async function update(req, res, next) {
     if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
       return next(error);
     }
-    console.error('Error al actualizar el proyecto:', error);
+    logger.error({ err: error }, 'Error al actualizar el proyecto');
     return next(
       new AppError(
         'Error al actualizar el proyecto',
@@ -88,7 +89,7 @@ export async function remove(req, res, next) {
     if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
       return next(error);
     }
-    console.error('Error al eliminar el proyecto:', error);
+    logger.error({ err: error }, 'Error al eliminar el proyecto');
     return next(
       new AppError(
         'Error al eliminar el proyecto',

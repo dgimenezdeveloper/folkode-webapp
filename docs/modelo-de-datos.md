@@ -2,11 +2,12 @@
 
 El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema.prisma) (PostgreSQL). Este documento resume qué guarda cada modelo, cómo se relacionan y qué hay que tocar al cambiarlo. Revisado contra el frontend en la #184 (diciembre de 2026).
 
-## Estado de la revisión (#184)
+## Estado de la revisión (#184, #185)
 
 - La migración inicial (`20260127235713_init`) coincide con el schema: `prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma` no encuentra diferencias.
 - Los modelos copiados en `frontend/src/lib/db/types.ts` tienen los mismos campos, tipos, nulabilidad y enums que el schema.
 - Todos los campos que leen o envían los formularios del admin (proyectos, clientes y finanzas) existen en el schema.
+- Las relaciones de la #185 (cliente-proyectos, proyecto-transacciones y cliente-transacciones, con sus inversas y su `onDelete`) las vigila `backend/schema.test.ts`.
 - `backend/schema.test.ts` falla si el schema deja de coincidir con esos tipos, con los enums de `frontend/src/types/index.ts` o con las validaciones zod de proyectos.
 
 ## Modelos
@@ -26,12 +27,14 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 
 ## Relaciones
 
+Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Prisma ya aplicaba, sin cambiar el SQL ni crear migración) y se explican con comentarios en los modelos `Client` y `Project`.
+
 | Relación | Cardinalidad | Al borrar el padre |
 |---|---|---|
 | `Client` → `Project` (`Project.clientId`, opcional) | uno a muchos | `SET NULL`: el proyecto queda sin cliente |
 | `Client` → `Transaction` (`Transaction.clientId`, opcional) | uno a muchos | `SET NULL` |
 | `Project` → `Transaction` (`Transaction.projectId`, opcional) | uno a muchos | `SET NULL` |
-| `Client` → `Testimonial` (`Testimonial.clientId`, obligatorio) | uno a muchos | `RESTRICT`: no se puede borrar un cliente con testimonios |
+| `Client` → `Testimonial` (`Testimonial.clientId`, obligatorio) | uno a muchos | `RESTRICT`: no se puede borrar un cliente con testimonios; `DELETE /api/clients/:id` responde 409 `CLIENT_HAS_TESTIMONIALS` |
 | `Project` → `ProjectImage` y `ProjectSection` | uno a muchos | `CASCADE` |
 | `ProjectSection` → `ProjectSubsection` | uno a muchos | `CASCADE` |
 | `User` → `Account` y `Session` | uno a muchos | `CASCADE` |
@@ -63,3 +66,4 @@ Necesitan migración, así que quedan para la #186 o para issues propias:
 - **Tablas de NextAuth sin uso** (`Account`, `Session`, `VerificationToken`, `User.emailVerified` y `User.image`): se pueden borrar si no se planea usar el adaptador de Prisma.
 - **Falta un índice en `Project.category`** (se filtra por categoría en el admin).
 - **`Testimonial` no se relaciona con `Project`**, aunque la sección pública muestra el nombre del proyecto.
+- **Una transacción puede apuntar a un proyecto de otro cliente**: nada valida que `Transaction.clientId` coincida con el `clientId` del proyecto. Es una regla de negocio por decidir.

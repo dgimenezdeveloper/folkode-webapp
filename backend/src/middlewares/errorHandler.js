@@ -1,10 +1,7 @@
+import { logger } from '../lib/logger.js';
 import { AppError } from '../utils/AppError.js';
 
 export function errorHandler(err, req, res, next) {
-  if (process.env.NODE_ENV !== 'test') {
-    console.error('🔥 Error capturado:', err);
-  }
-
   let status = err.status || 500;
   let code = err.code || 'INTERNAL_ERROR';
   let message = err.message || 'Error interno del servidor';
@@ -50,10 +47,15 @@ export function errorHandler(err, req, res, next) {
     }
   }
 
+  // Un 5xx es una falla del servidor; un 4xx, un error del pedido.
+  const nivel = status >= 500 ? 'error' : 'warn';
+  logger[nivel]({ err, code, status }, message);
+
   const response = {
     error: message,
     code,
     status,
+    requestId: req.id,
   };
 
   if (details) {

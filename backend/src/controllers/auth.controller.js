@@ -1,3 +1,4 @@
+import { logger } from '../lib/logger.js';
 import * as authService from '../services/auth.service.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -24,7 +25,7 @@ export async function login(req, res, next) {
     if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
       return next(error);
     }
-    console.error('Error en login:', error);
-    return next(new AppError('Error en el servidor', 500, 'LOGIN_ERROR'));
+    logger.error({ err: error }, 'Error en login');
+    return next(new AppError('Error en el servidor', 500, 'AUTH_ERROR'));
   }
 }

@@ -5,7 +5,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -74,9 +73,10 @@ model Project {
   clientId     String?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
-  client       Client?          @relation(fields: [clientId], references: [id])
+  client       Client?          @relation(fields: [clientId], references: [id], onDelete: SetNull)
   images       ProjectImage[]
   sections     ProjectSection[]
+  /// Un proyecto tiene muchas transacciones. Al borrarlo, quedan sin proyecto (SetNull).
   transactions Transaction[]
 
   @@index([clientId])
@@ -135,8 +135,11 @@ model Client {
   notes        String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  /// Un cliente tiene muchos proyectos. Al borrarlo, sus proyectos quedan sin cliente (SetNull).
   projects     Project[]
+  /// Un cliente tiene muchos testimonios. Con testimonios no se puede borrar (Restrict).
   testimonials Testimonial[]
+  /// Un cliente tiene muchas transacciones. Al borrarlo, quedan sin cliente (SetNull).
   transactions Transaction[]
 }
 
@@ -151,8 +154,8 @@ model Transaction {
   clientId    String?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
-  client      Client?         @relation(fields: [clientId], references: [id])
-  project     Project?        @relation(fields: [projectId], references: [id])
+  client      Client?         @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  project     Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
   @@index([date])
   @@index([projectId])
@@ -167,7 +170,7 @@ model Testimonial {
   clientId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  client    Client   @relation(fields: [clientId], references: [id])
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
 
   @@index([clientId])
 }
