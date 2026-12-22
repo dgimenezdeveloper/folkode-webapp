@@ -143,7 +143,7 @@ export default function Testimonials() {
           </div>
 
           {/* Testimonial card - Fixed height container */}
-          <div className="rounded-3xl p-5 md:p-16 pt-16 min-h-[420px] md:min-h-[380px] flex flex-col bg-[var(--color-background)] border-2 border-[var(--color-border)] shadow-2xl shadow-black/10 items-center justify-center w-full">
+          <div className="rounded-3xl p-5 min-h-[420px] md:min-h-[380px] flex flex-col bg-[var(--color-background)] border-2 border-[var(--color-border)] shadow-2xl shadow-black/10 items-center justify-center w-full">
             <AnimatePresence mode="sync" custom={direction} initial={false}>
               <motion.div
                 key={currentIndex}

@@ -30,14 +30,14 @@ describe('Saneamiento de especificidad y remoción de !important (#232)', () => 
     expect(conStyleJsx).toEqual([])
   })
 
-  it('reduce las clases con !important numérico a menos de 20 (Criterio de Aceptación)', () => {
-    const regex = /(^|[ "`])!([a-z-]+[0-9])/g
+  it('reduce las clases con !important a menos de 20 (Criterio de Aceptación)', () => {
+    // Cubre variantes (md:!p-6), cualquier comilla y clases sin número (!bg-transparent).
+    const regex = /(^|[\s"'`:])!(-?[a-z]+-[a-z0-9[]|(flex|hidden|block|grid|border|glass)\b)/g
     let totalOcurrencias = 0
 
     for (const archivo of archivosTsx) {
       const contenido = readFileSync(archivo, 'utf8')
-      const matches = [...contenido.matchAll(regex)]
-      totalOcurrencias += matches.length
+      totalOcurrencias += [...contenido.matchAll(regex)].length
     }
 
     expect(totalOcurrencias).toBeLessThan(20)
@@ -56,13 +56,18 @@ describe('Saneamiento de especificidad y remoción de !important (#232)', () => 
 
   it('declara los estilos base de reseteo en @layer base dentro de globals.css', () => {
     const globalsCss = readFileSync(path.join(FRONTEND_SRC, 'app', 'globals.css'), 'utf8')
-    const matchLayerBase = globalsCss.match(/@layer\s+base\s*\{([\s\S]*?)\n\}/)
+    const capaBase = globalsCss.match(/@layer\s+base\s*\{([\s\S]*?)\n\}/)?.[1] ?? ''
 
-    expect(matchLayerBase).not.toBeNull()
-    const contenidoLayer = matchLayerBase![1]
+    expect(capaBase).toContain('box-sizing: border-box')
+    expect(capaBase).toMatch(/h1, h2, h3, h4, h5, h6\s*\{[^}]*margin:\s*0;/)
+    expect(capaBase).toMatch(/\n\s*p\s*\{[^}]*margin:\s*0;/)
+    // Un reseteo de margen o relleno fuera de las capas volvería a ganarle a las utilidades.
+    expect(globalsCss.replace(capaBase, '')).not.toMatch(/(^|\n)\s*\*[^{]*\{[^}]*(margin|padding):/)
+  })
 
-    expect(contenidoLayer).toContain('box-sizing: border-box')
-    expect(contenidoLayer).toContain('h1, h2, h3, h4, h5, h6')
-    expect(contenidoLayer).toContain('margin: 0')
+  it('no deja que la tarjeta de testimonios cambie de relleno al quitar !important', () => {
+    const seccion = readFileSync(path.join(FRONTEND_SRC, 'components', 'sections', 'Testimonials.tsx'), 'utf8')
+
+    expect(seccion).not.toMatch(/md:p-16|pt-16/)
   })
 })
