@@ -179,7 +179,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
           </caption>
           <thead className="border-b border-gray-100 text-left">
             <tr className="border-b border-white/5 bg-[#161f30]">
-              <th className="flex-1 px-6 py-4 font-bold text-lg"
+              <th className="flex-1 px-6 py-4 text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'title'
@@ -192,7 +192,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Proyecto
                 </Link>
               </th>
-              <th className="px-6 py-4 font-bold text-lg"
+              <th className="px-6 py-4 text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'clientName'
@@ -205,7 +205,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Cliente
                 </Link>
               </th>
-              <th className="px-6 py-4 font-bold text-lg md:hidden lg:table-cell"
+              <th className="px-6 py-4 text-[1.2rem] md:hidden lg:table-cell"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'category'
@@ -218,7 +218,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Categoría
                 </Link>
               </th>
-              <th className="px-6 py-4 font-bold text-lg"
+              <th className="px-6 py-4 text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'status'
@@ -231,7 +231,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Estado
                 </Link>
               </th>
-              <th className="text-center px-6 py-4 text-sm font-bold text-slate-300 text-lg">Acciones</th>
+              <th className="text-center px-6 py-4 font-bold text-slate-300 text-[1.2rem]">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">

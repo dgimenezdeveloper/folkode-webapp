@@ -43,6 +43,17 @@ describe('Saneamiento de especificidad y remoción de !important (#232)', () => 
     expect(totalOcurrencias).toBeLessThan(20)
   })
 
+  it('mantiene las cinco cabeceras de la tabla de proyectos en 1.2rem', () => {
+    const pagina = readFileSync(path.join(FRONTEND_SRC, 'app', 'admin', 'proyectos', 'page.tsx'), 'utf8')
+    const cabeceras = [...pagina.matchAll(/<th className="([^"]*)"/g)].map((m) => m[1])
+
+    expect(cabeceras).toHaveLength(5)
+    for (const clases of cabeceras) {
+      expect(clases).toContain('text-[1.2rem]')
+      expect(clases).not.toMatch(/(^|\s)text-(sm|base|lg|xl)(\s|$)/)
+    }
+  })
+
   it('declara los estilos base de reseteo en @layer base dentro de globals.css', () => {
     const globalsCss = readFileSync(path.join(FRONTEND_SRC, 'app', 'globals.css'), 'utf8')
     const matchLayerBase = globalsCss.match(/@layer\s+base\s*\{([\s\S]*?)\n\}/)
