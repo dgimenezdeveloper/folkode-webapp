@@ -651,7 +651,11 @@ export default function NewProjectPage() {
                     <option
                       key={option.value}
                       value={option.value}
+<<<<<<<<< Temporary merge branch 1
+                      className="text-xl md:text-lg"
+=========
 
+>>>>>>>>> Temporary merge branch 2
                     >
                       {option.label}
                     </option>
@@ -686,7 +690,11 @@ export default function NewProjectPage() {
                     <option
                       key={option.value}
                       value={option.value}
+<<<<<<<<< Temporary merge branch 1
+                      className="text-xl md:text-lg"
+=========
 
+>>>>>>>>> Temporary merge branch 2
                     >
                       {option.label}
                     </option>
@@ -719,7 +727,11 @@ export default function NewProjectPage() {
                     <option
                       key={client.id}
                       value={client.id}
+<<<<<<<<< Temporary merge branch 1
+                      className="text-xl md:text-lg"
+=========
 
+>>>>>>>>> Temporary merge branch 2
                     >
                       {client.name}
                     </option>
