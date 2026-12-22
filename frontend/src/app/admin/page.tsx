@@ -11,6 +11,7 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 import { auth } from '@/lib/auth/auth'
+import { QuickActions } from '@/components/admin/QuickActions'
 
 import { API_URL } from '@/services/api'
 
@@ -272,48 +273,7 @@ async function DashboardContent() {
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl p-4 sm:p-6">
-        <h3 className="font-bold text-base sm:text-lg text-white mb-4 sm:mb-6">Acciones Rápidas</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-          <Link
-            href="/admin/proyectos/nuevo"
-            className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-6 rounded-xl border-2 border-[#1e2a3a] hover:border-[#86A869]/50 hover:bg-[#86A869]/10 transition-all duration-300 group"
-          >
-            <div className="p-2 sm:p-4 rounded-xl bg-[#1e2a3a] group-hover:bg-[#86A869]/20 transition-colors">
-              <FiFolder className="w-5 h-5 sm:w-7 sm:h-7 text-[#86A869]" />
-            </div>
-            <span className="text-xs sm:text-sm font-semibold text-gray-300 group-hover:text-white transition-colors text-center">Nuevo Proyecto</span>
-          </Link>
-          <Link
-            href="/admin/clientes/nuevo"
-            className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-6 rounded-xl border-2 border-[#1e2a3a] hover:border-[#3383B7]/50 hover:bg-[#3383B7]/10 transition-all duration-300 group"
-          >
-            <div className="p-2 sm:p-4 rounded-xl bg-[#1e2a3a] group-hover:bg-[#3383B7]/20 transition-colors">
-              <FiUsers className="w-5 h-5 sm:w-7 sm:h-7 text-[#3383B7]" />
-            </div>
-            <span className="text-xs sm:text-sm font-semibold text-gray-300 group-hover:text-white transition-colors text-center">Nuevo Cliente</span>
-          </Link>
-          <Link
-            href="/admin/finanzas/nueva"
-            className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-6 rounded-xl border-2 border-[#1e2a3a] hover:border-green-500/50 hover:bg-green-500/10 transition-all duration-300 group"
-          >
-            <div className="p-2 sm:p-4 rounded-xl bg-[#1e2a3a] group-hover:bg-green-500/20 transition-colors">
-              <FiDollarSign className="w-5 h-5 sm:w-7 sm:h-7 text-green-400" />
-            </div>
-            <span className="text-xs sm:text-sm font-semibold text-gray-300 group-hover:text-white transition-colors text-center">Nueva Transacción</span>
-          </Link>
-          <Link
-            href="/admin/mensajes"
-            className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-6 rounded-xl border-2 border-[#1e2a3a] hover:border-purple-500/50 hover:bg-purple-500/10 transition-all duration-300 group"
-          >
-            <div className="p-2 sm:p-4 rounded-xl bg-[#1e2a3a] group-hover:bg-purple-500/20 transition-colors">
-              <FiMessageSquare className="w-5 h-5 sm:w-7 sm:h-7 text-purple-400" />
-            </div>
-            <span className="text-xs sm:text-sm font-semibold text-gray-300 group-hover:text-white transition-colors text-center">Ver Mensajes</span>
-          </Link>
-        </div>
-      </div>
+      <QuickActions />
     </div>
   )
 }
