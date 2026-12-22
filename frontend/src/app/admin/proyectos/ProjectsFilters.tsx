@@ -92,7 +92,7 @@ export default function ProjectsFilters() {
     return (
         <>
             <div className="w-full lg:w-[25%] flex flex-col items-start flex-1 md:flex-initial">
-                <span className="w-fit min-h-7 text-slate-500">
+                <span className="w-fit min-h-7 text-gray-300">
                     Buscar proyectos / clientes:
                 </span>
                 <div className="relative w-full">
@@ -102,7 +102,7 @@ export default function ProjectsFilters() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar proyectos o clientes..."
-                        className="w-full bg-[#161f30] rounded border border-white/5 pl-10 pr-10 py-2.5 text-white rounded-lg focus:outline-none transition-colors placeholder:text-slate-600"
+                        className="w-full bg-[#161f30] rounded border border-white/5 pl-10 pr-10 py-2.5 text-white rounded-lg focus:outline-none transition-colors placeholder:text-gray-400"
                     />
                     {search && (
                         <button
@@ -110,7 +110,7 @@ export default function ProjectsFilters() {
                                 setSearch('')
                                 updateParams({ search: '' })
                             }}
-                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition"
+                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition"
                             type="button"
                         >
                             <FiX className="w-5 h-5" />
@@ -119,7 +119,7 @@ export default function ProjectsFilters() {
                 </div>
             </div>
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-slate-500">
+                <span className="w-fit h-7 text-gray-300">
                     Filtrar por categoría:
                 </span>
 
@@ -143,7 +143,7 @@ export default function ProjectsFilters() {
             </div>
 
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-slate-500">
+                <span className="w-fit h-7 text-gray-300">
                     Filtrar por estado:
                 </span>
 
@@ -164,7 +164,7 @@ export default function ProjectsFilters() {
             </div>
 
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-slate-500">
+                <span className="w-fit h-7 text-gray-300">
                     Fecha desde:
                 </span>
 

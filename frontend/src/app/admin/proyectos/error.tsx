@@ -32,11 +32,11 @@ export default function ProjectsError({
                 <FiAlertCircle className="w-8 h-8 text-red-500" />
             </div>
 
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
+            <h2 className="text-xl font-bold text-white mb-4">
                 ¡Ups! Algo salió mal
             </h2>
 
-            <p className="text-gray-600 mb-8 max-w-md">
+            <p className="text-gray-300 mb-8 max-w-md">
                 No pudimos cargar la información de los proyectos.
                 {error.message ? ` Detalles: ${error.message}` : ' El servidor podría estar temporalmente fuera de servicio.'}
             </p>

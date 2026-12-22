@@ -37,3 +37,21 @@ describe('Contraste del detalle de proyecto (#232)', () => {
     expect(filtros).toMatch(/min-h-7 text-slate-500">\s*Buscar proyectos/)
   })
 })
+
+describe('Contraste de las pantallas oscuras cuyas clases cambió el PR (#232)', () => {
+  it.each([
+    'page.tsx',
+    'proyectos/page.tsx',
+    'proyectos/ProjectsFilters.tsx',
+    'proyectos/error.tsx',
+  ])('admin/%s no usa texto oscuro ni fondos claros al pasar el puntero', (archivo) => {
+    const texto = readFileSync(path.resolve(__dirname, '../app/admin', archivo), 'utf8')
+      .split('\n')
+      // Los íconos piden 3:1, no 4.5:1.
+      .filter((linea) => !/<Fi|<DeleteProjectButton|p-2 text-gray-500/.test(linea))
+      .join('\n')
+
+    expect(texto).not.toMatch(/(?<![\w:-])text-(gray|slate)-(400|500|600|900)/)
+    expect(texto).not.toContain('hover:bg-gray-100')
+  })
+})

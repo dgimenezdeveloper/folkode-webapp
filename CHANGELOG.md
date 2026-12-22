@@ -22,6 +22,7 @@
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
 - Frontend: se quitaron los 341 modificadores `!important` de las clases de Tailwind en el panel y las secciones públicas, que ya no hacen falta con los estilos base en `@layer base`; se declara además `margin: 0` en `h1-h6` y `p` en esa capa. Se borraron las minutas `RESPONSIVE_IMPROVEMENTS.md` y `RESPONSIVE_SUMMARY.md` de la raíz (#232).
 - Frontend: el texto del detalle de un proyecto en el admin se lee sobre los fondos oscuros y las tecnologías se ven sobre la tarjeta blanca (#232).
+- Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
 - Acciones rápidas del panel: foco visible, feedback en hover, foco y pulsado, bordes e íconos con contraste mínimo de 3:1 e íconos decorativos ocultos a lectores de pantalla; el bloque pasa a `components/admin/QuickActions` con pruebas (#125).

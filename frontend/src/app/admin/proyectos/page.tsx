@@ -151,8 +151,8 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     return (
       <div className="bg-[#0d1421] rounded-xl shadow-sm border border-white/10 p-12 flex flex-col items-center text-center">
         <FiFolder className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No hay proyectos</h3>
-        <p className="text-gray-500 mb-4">
+        <h3 className="text-lg font-medium text-white mb-2">No hay proyectos</h3>
+        <p className="text-gray-300 mb-4">
           {searchParams.search || searchParams.category || searchParams.status
             ? 'No se encontraron proyectos con los filtros aplicados'
             : 'Comienza creando tu primer proyecto'}
@@ -256,7 +256,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     </div>
                     <div className="flex flex-col">
                       <p className="font-bold text-white mb-0 w-full md:w-40 lg:w-full">{project.title}</p>
-                      <p className="text-sm text-slate-500 truncate max-w-xs mb-0 w-full md:w-40 lg:w-full">{project.shortDesc ?? ''}...</p>
+                      <p className="text-sm text-gray-300 truncate max-w-xs mb-0 w-full md:w-40 lg:w-full">{project.shortDesc ?? ''}...</p>
                     </div>
                   </div>
                 </td>
@@ -264,7 +264,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   <span className="text-slate-300 w-fit">{project.client?.name}</span>
                 </td>
                 <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
-                  <span className="text-slate-400 w-fit">{categoryLabels[project.category]}</span>
+                  <span className="text-gray-300 w-fit">{categoryLabels[project.category]}</span>
                 </td>
                 <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
                   <span className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
@@ -314,7 +314,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2 flex items-center gap-2 hover:bg-gray-100"
+                          className="p-2 flex items-center gap-2 hover:bg-white/5"
                         >
                           <FiExternalLink className="w-4 h-4" />Ver sitio
                         </a>
@@ -322,14 +322,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
                       <Link
                         href={`/admin/proyectos/${project.id}`}
-                        className="p-2 flex items-center gap-2 hover:bg-gray-100"
+                        className="p-2 flex items-center gap-2 hover:bg-white/5"
                       >
                         <FiEye className="w-4 h-4" />Ver detalles
                       </Link>
 
                       <Link
                         href={`/admin/proyectos/${project.id}/editar`}
-                        className="p-2 flex items-center gap-2 hover:bg-gray-100"
+                        className="p-2 flex items-center gap-2 hover:bg-white/5"
                       >
                         <FiEdit2 className="w-4 h-4" />Editar
                       </Link>
@@ -371,8 +371,8 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                 <div className="flex-1 flex">
                   <div className="min-w-0 w-full">
                     <h3 className="font-medium text-white m-0 mt-0 mb-2 flex-1 w-full">{project.title}</h3>
-                    <p className="text-sm text-gray-600">{project.client?.name}</p>
-                    <p className="text-sm text-gray-600">{project.shortDesc ?? ''}</p>
+                    <p className="text-sm text-gray-300">{project.client?.name}</p>
+                    <p className="text-sm text-gray-300">{project.shortDesc ?? ''}</p>
                     <span className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
                       <div className={`w-2 h-2 rounded-full ${statusColors[project.status].includes('bg-green') ? 'bg-green-500' : statusColors[project.status].includes('bg-yellow') ? 'bg-yellow-500' : 'bg-blue-500'}`}></div>
                       {statusLabels[project.status]}
@@ -392,7 +392,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                             href={project.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2 flex items-center gap-2 hover:bg-gray-100"
+                            className="p-2 flex items-center gap-2 hover:bg-white/5"
                           >
                             <FiExternalLink className="w-4 h-4" />Ver sitio
                           </a>
@@ -400,14 +400,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
                         <Link
                           href={`/admin/proyectos/${project.id}`}
-                          className="p-2 flex items-center gap-2 hover:bg-gray-100"
+                          className="p-2 flex items-center gap-2 hover:bg-white/5"
                         >
                           <FiEye className="w-4 h-4" />Ver detalles
                         </Link>
 
                         <Link
                           href={`/admin/proyectos/${project.id}/editar`}
-                          className="p-2 flex items-center gap-2 hover:bg-gray-100"
+                          className="p-2 flex items-center gap-2 hover:bg-white/5"
                         >
                           <FiEdit2 className="w-4 h-4" />Editar
                         </Link>
@@ -492,7 +492,7 @@ export default async function ProjectsPage({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <h1 className="text-5xl font-bold text-white">Proyectos</h1>
-          <p className="text-slate-500 mt-1">Gestiona todos los proyectos de Folkode</p>
+          <p className="text-gray-300 mt-1">Gestiona todos los proyectos de Folkode</p>
         </div>
         <Link
           href="/admin/proyectos/nuevo"

@@ -61,12 +61,12 @@ function StatCard({
     <div className="bg-[#0f1520] rounded-2xl p-4 sm:p-5 md:p-6 pb-0 border-2 border-[#1e2a3a] h-full hover:border-[#86A869]/30 transition-all duration-300 group">
       <div className="flex flex-col sm:flex-row items-start sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div className="w-full sm:flex-1">
-          <p className="text-xs sm:text-sm md:text-sm font-medium text-gray-500 truncate">{title}</p>
+          <p className="text-xs sm:text-sm md:text-sm font-medium text-gray-300 truncate">{title}</p>
           <p className="text-xl sm:text-2xl md:text-3xl font-bold text-white mt-1 sm:mt-2 break-words">{value}</p>
           {change && (
             <div className={`flex items-center gap-1 sm:gap-1.5 mt-2 sm:mt-3 text-xs sm:text-sm font-medium ${changeType === 'positive' ? 'text-green-400' :
               changeType === 'negative' ? 'text-red-400' :
-                'text-gray-400'
+                'text-gray-300'
               }`}>
               {changeType === 'positive' && <FiTrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />}
               {changeType === 'negative' && <FiTrendingDown className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />}
@@ -178,21 +178,21 @@ async function DashboardContent() {
                       <FiCheckCircle className={`w-4 h-4 sm:w-6 sm:h-6 ${project.status === 'COMPLETED' ? 'text-green-400' :
                         project.status === 'IN_DEVELOPMENT' ? 'text-blue-400' :
                           project.status === 'MAINTENANCE' ? 'text-yellow-500' :
-                            'text-gray-400'
+                            'text-gray-300'
                         }`} />
                     ) : (<FiClock className={`w-4 h-4 sm:w-6 sm:h-6 ${project.status === 'MAINTENANCE' ? 'text-yellow-500' : 'text-blue-400'}`} />)
                     }
                   </div>
                   <div className="flex-1 min-w-0 w-full">
                     <p className="font-semibold text-white truncate mb-1 text-sm sm:text-lg w-full">{project.title}</p>
-                    <p className="text-xs sm:text-sm text-gray-400 w-fit truncate">
+                    <p className="text-xs sm:text-sm text-gray-300 w-fit truncate">
                       {project.client?.name || 'Sin cliente'} • {formatDate(typeof project.updatedAt === 'string' ? new Date(project.updatedAt) : project.updatedAt)}
                     </p>
                   </div>
                   <span className={`text-xs font-semibold border px-2 sm:px-3 py-1 sm:py-1.5 flex items-center justify-center rounded-lg flex-shrink-0 ${project.status === 'COMPLETED' ? 'bg-green-500/15 text-green-400 border-green-400/15' :
                     project.status === 'IN_DEVELOPMENT' ? 'bg-blue-500/15 text-blue-400 border-blue-400/15' :
                       project.status === 'MAINTENANCE' ? 'bg-yellow-500/15 text-yellow-400 border-yellow-500/15' :
-                        'bg-gray-500/15 text-gray-400 border-gray-400/15'
+                        'bg-gray-500/15 text-gray-300 border-gray-400/15'
                     }`}>
                     {project.status === 'COMPLETED' ? 'Completado' :
                       project.status === 'IN_DEVELOPMENT' ? 'En desarrollo' :
@@ -206,7 +206,7 @@ async function DashboardContent() {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
                   <FiFolder className="w-8 h-8 text-gray-500" />
                 </div>
-                <p className="text-gray-500 mb-2">No hay proyectos todavía</p>
+                <p className="text-gray-300 mb-2">No hay proyectos todavía</p>
                 <Link href="/admin/proyectos/nuevo" className="text-[#86A869] hover:text-[#9BC277] font-medium text-sm transition-colors">
                   Crear primer proyecto →
                 </Link>
@@ -248,7 +248,7 @@ async function DashboardContent() {
                   </div>
                   <div className="flex-1 min-w-0 w-full">
                     <p className="font-semibold text-white truncate text-sm sm:text-lg mb-1 w-full">{transaction.description}</p>
-                    <p className="text-xs sm:text-sm text-gray-400 w-fit truncate">
+                    <p className="text-xs sm:text-sm text-gray-300 w-fit truncate">
                       {transaction.client?.name || transaction.project?.title || 'General'} • {formatDate(typeof transaction.date === 'string' ? new Date(transaction.date) : transaction.date)}
                     </p>
                   </div>
@@ -263,7 +263,7 @@ async function DashboardContent() {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
                   <FiDollarSign className="w-8 h-8 text-gray-500" />
                 </div>
-                <p className="text-gray-500 mb-2">No hay transacciones todavía</p>
+                <p className="text-gray-300 mb-2">No hay transacciones todavía</p>
                 <Link href="/admin/finanzas/nueva" className="text-[#86A869] hover:text-[#9BC277] font-medium text-sm transition-colors">
                   Registrar primera transacción →
                 </Link>
@@ -304,7 +304,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="mb-6">
-        <p className="text-gray-500 mt-1">Bienvenido al panel de administración de Folkode</p>
+        <p className="text-gray-300 mt-1">Bienvenido al panel de administración de Folkode</p>
       </div>
 
       <Suspense fallback={<LoadingState />}>
