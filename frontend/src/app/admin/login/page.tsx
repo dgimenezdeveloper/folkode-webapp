@@ -5,7 +5,15 @@ import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
-import { FiMail, FiLock, FiAlertCircle, FiLoader, FiEye, FiEyeOff } from 'react-icons/fi'
+import {
+  FiMail,
+  FiLock,
+  FiAlertCircle,
+  FiLoader,
+  FiEye,
+  FiEyeOff,
+  FiArrowLeft,
+} from 'react-icons/fi'
 
 function LoginForm() {
   const router = useRouter()
@@ -13,14 +21,12 @@ function LoginForm() {
   const callbackUrl = searchParams.get('callbackUrl') || '/admin'
   const error = searchParams.get('error')
 
-  // Estados
   const [email, setEmail] = useState('')
-  const[password, setPassword] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
 
-  // Validaciones
-  const[emailError, setEmailError] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [loginError, setLoginError] = useState<string | null>(
@@ -39,7 +45,6 @@ function LoginForm() {
     return ''
   }
 
-  // Validación en tiempo real mientras el usuario escribe
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value
     setEmail(newValue)
@@ -54,10 +59,10 @@ function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     const currentEmailError = validateEmail(email)
     const currentPasswordError = validatePassword(password)
-    
+
     if (currentEmailError || currentPasswordError) {
       setEmailError(currentEmailError)
       setPasswordError(currentPasswordError)
@@ -90,133 +95,152 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0f1a] px-4 sm:px-6 relative overflow-hidden font-sans selection:bg-[#86A869]/30">
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_15%_15%,rgba(134,168,105,0.08),transparent_40%)]" />
-        <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_85%_85%,rgba(51,131,183,0.08),transparent_40%)]" />
-      </div>
-
-      <div className="w-full max-w-md relative z-10 py-6 sm:py-10 animate-in fade-in zoom-in duration-500 slide-in-from-bottom-4">
-        {/* Logo */}
+    <main className="min-h-screen flex items-center justify-center bg-canvas px-4 sm:px-6 py-8 font-sans">
+      <div className="w-full max-w-md">
+        {/* Cabecera de marca */}
         <div className="text-center mb-6 sm:mb-8 flex flex-col items-center">
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-[#86A869] to-[#3383B7] rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
-            <div className="relative inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-[#0f1520] rounded-2xl p-0.5 border border-white/10 mb-4 sm:mb-6">
-              <Image
-                src="/folkode-logo.webp"
-                alt="Folkode"
-                width={48}
-                height={48}
-                className="rounded-lg w-10 h-10 sm:w-12 sm:h-12"
-                priority
-              />
-            </div>
-          </div>
-          
-          <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-white/70 mb-2">
+          <Link
+            href="/"
+            aria-label="Folkode - Ir al sitio principal"
+            className="mb-5 inline-flex items-center justify-center rounded-sm p-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-moss"
+          >
+            <Image
+              src="/Folkode_Logo_Normal_Black_Costado.webp"
+              alt="Folkode"
+              width={168}
+              height={56}
+              className="h-11 w-auto object-contain"
+              priority
+            />
+          </Link>
+
+          <span className="inline-flex items-center px-3 py-1 rounded-full border border-border-subtle bg-surface text-brand-moss text-xs font-semibold uppercase tracking-wider mb-3">
+            Acceso interno
+          </span>
+
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-text-primary mb-2">
             Panel de Administración
           </h1>
-          <p className="text-gray-500 text-xs sm:text-sm px-4">Ingresa tus credenciales para continuar</p>
+          <p className="text-text-secondary text-sm">
+            Ingresá tus credenciales para continuar
+          </p>
         </div>
-        
-        {/* Tarjeta de Formulario Principal - Glassmorphism */}
-        <div className="bg-[#0f1520]/60 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl p-5 sm:p-8 w-full relative overflow-hidden">
-          
-          <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
 
+        {/* Tarjeta del formulario */}
+        <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-6 sm:p-8 w-full">
           {loginError && (
-            <div className="mb-5 sm:mb-6 p-3 sm:p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2">
-              <FiAlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p className="text-xs sm:text-sm font-medium m-0">{loginError}</p>
+            <div
+              role="alert"
+              className="mb-5 p-3.5 bg-status-error/10 border border-status-error/30 rounded-sm flex items-center gap-3 text-status-error"
+            >
+              <FiAlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <p className="text-sm font-medium text-status-error m-0">{loginError}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5" noValidate>
-            
-            {/* Campo Correo */}
-            <div className="flex flex-col gap-1.5 sm:gap-2">
-              <label htmlFor="email" className="text-xs sm:text-sm font-medium text-gray-300 ml-1">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+            {/* Correo electrónico */}
+            <div className="flex flex-col gap-2">
+              <label htmlFor="email" className="text-sm font-medium text-text-secondary">
                 Correo electrónico
               </label>
-              <div className={`group flex items-stretch h-[50px] sm:h-[56px] bg-[#1e2a3a] border rounded-xl overflow-hidden transition-all duration-300 ${
-                emailError 
-                  ? 'border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.15)]' 
-                  : 'border-white/5 focus-within:border-[#86A869] focus-within:shadow-[0_0_15px_rgba(134,168,105,0.15)] hover:border-white/10'
-              }`}>
-                <div className="flex items-center justify-center pl-4 pr-3 sm:px-4 bg-transparent">
-                  <FiMail className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300 ${
-                    emailError ? 'text-red-400' : 'text-gray-500 group-focus-within:text-[#86A869]'
-                  }`} aria-hidden="true" />
+              <div
+                className={`group flex items-stretch h-12 bg-surface-elevated border rounded-sm overflow-hidden transition-colors ${
+                  emailError
+                    ? 'border-status-error focus-within:ring-2 focus-within:ring-status-error/30'
+                    : 'border-border-default hover:border-border-focus/60 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-brand-moss/30'
+                }`}
+              >
+                <div className="flex items-center justify-center pl-3.5 pr-3">
+                  <FiMail
+                    className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
+                      emailError
+                        ? 'text-status-error'
+                        : 'text-text-muted group-focus-within:text-brand-moss'
+                    }`}
+                    aria-hidden="true"
+                  />
                 </div>
-                {/* Nota: text-base en móviles previene el zoom automático en iOS */}
                 <input
                   type="email"
                   id="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                  aria-required="true"
+                  aria-invalid={!!emailError}
+                  aria-describedby={emailError ? 'email-error' : undefined}
                   value={email}
                   onChange={handleEmailChange}
                   onBlur={() => setEmailError(validateEmail(email))}
                   disabled={isLoading}
-                  className="flex-1 w-full h-full !bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-white placeholder:text-gray-600 focus:placeholder-transparent placeholder:transition-colors px-0 m-0"
-                  placeholder="Correo electrónico"
-                  style={{ 
-                    WebkitBoxShadow: '0 0 0px 1000px #1e2a3a inset', 
-                    WebkitTextFillColor: '#ffffff'
-                  }}
+                  className="flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted pr-3.5"
+                  placeholder="nombre@folkode.com.ar"
                 />
               </div>
               {emailError && (
-                <p className="text-red-400 text-xs flex items-center gap-1.5 font-medium ml-1 animate-in slide-in-from-left-1" role="alert">
-                  <FiAlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                <p
+                  id="email-error"
+                  className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
+                  role="alert"
+                >
+                  <FiAlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{emailError}</span>
                 </p>
               )}
             </div>
 
-            {/* Campo Contraseña */}
-            <div className="flex flex-col gap-1.5 sm:gap-2">
-              <label htmlFor="password" className="text-xs sm:text-sm font-medium text-gray-300 ml-1">
+            {/* Contraseña */}
+            <div className="flex flex-col gap-2">
+              <label htmlFor="password" className="text-sm font-medium text-text-secondary">
                 Contraseña
               </label>
-              <div className={`group flex items-stretch h-[50px] sm:h-[56px] bg-[#1e2a3a] border rounded-xl overflow-hidden transition-all duration-300 ${
-                passwordError 
-                  ? 'border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.15)]' 
-                  : 'border-white/5 focus-within:border-[#86A869] focus-within:shadow-[0_0_15px_rgba(134,168,105,0.15)] hover:border-white/10'
-              }`}>
-                <div className="flex items-center justify-center pl-4 pr-3 sm:px-4 bg-transparent">
-                  <FiLock 
-                    className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300 ${
-                      passwordError ? 'text-red-400' : 'text-gray-500 group-focus-within:text-[#86A869]'
-                    }`} 
-                    aria-hidden="true" 
+              <div
+                className={`group flex items-stretch h-12 bg-surface-elevated border rounded-sm overflow-hidden transition-colors ${
+                  passwordError
+                    ? 'border-status-error focus-within:ring-2 focus-within:ring-status-error/30'
+                    : 'border-border-default hover:border-border-focus/60 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-brand-moss/30'
+                }`}
+              >
+                <div className="flex items-center justify-center pl-3.5 pr-3">
+                  <FiLock
+                    className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
+                      passwordError
+                        ? 'text-status-error'
+                        : 'text-text-muted group-focus-within:text-brand-moss'
+                    }`}
+                    aria-hidden="true"
                   />
                 </div>
-                
+
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                  aria-required="true"
+                  aria-invalid={!!passwordError}
+                  aria-describedby={passwordError ? 'password-error' : undefined}
                   value={password}
                   onChange={handlePasswordChange}
                   onBlur={() => setPasswordError(validatePassword(password))}
                   disabled={isLoading}
-                  className="flex-1 w-full h-full !bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-white placeholder:text-gray-600 focus:placeholder-transparent placeholder:transition-colors px-0 m-0 tracking-widest"
-                  placeholder="Contraseña"
-                  style={{ 
-                    WebkitBoxShadow: '0 0 0px 1000px #1e2a3a inset', 
-                    WebkitTextFillColor: '#ffffff'
-                  }}
+                  className={`flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted ${
+                    password && !showPassword ? 'tracking-widest' : ''
+                  }`}
+                  placeholder="Ingresá tu contraseña"
                 />
-                
-                {/* Botón de alternar visibilidad (Accesible) */}
+
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isLoading || !password}
-                  className="flex items-center justify-center px-4 bg-transparent text-gray-500 hover:text-white transition-colors focus:outline-none focus-visible:text-[#86A869] disabled:opacity-50"
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  className="flex items-center justify-center px-3.5 bg-transparent text-text-muted hover:text-text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-moss disabled:opacity-40 disabled:cursor-not-allowed"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showPassword}
                   aria-controls="password"
-                  title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {showPassword ? (
                     <FiEyeOff className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
@@ -226,48 +250,45 @@ function LoginForm() {
                 </button>
               </div>
               {passwordError && (
-                <p className="text-red-400 text-xs flex items-center gap-1.5 font-medium ml-1 animate-in slide-in-from-left-1" role="alert">
-                  <FiAlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                <p
+                  id="password-error"
+                  className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
+                  role="alert"
+                >
+                  <FiAlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{passwordError}</span>
                 </p>
               )}
             </div>
 
-            {/* Recordar Usuario */}
-            <div className="flex items-center justify-between mt-1">
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={rememberMe}
-                onClick={() => setRememberMe(!rememberMe)}
-                disabled={isLoading}
-                className="flex items-center gap-3 text-sm text-gray-400 hover:text-white transition-colors focus:outline-none group disabled:opacity-50 py-2"
+            {/* Recordar usuario */}
+            <div className="flex items-center">
+              <label
+                htmlFor="rememberMe"
+                className="inline-flex items-center gap-2.5 text-sm text-text-secondary hover:text-text-primary transition-colors cursor-pointer py-1 select-none"
               >
-                <div className={`w-4 h-4 sm:w-4 sm:h-4 rounded border flex items-center justify-center transition-all ${
-                  rememberMe 
-                    ? 'bg-[#86A869] border-[#86A869]' 
-                    : 'bg-transparent border-gray-600 group-hover:border-[#86A869]'
-                }`}>
-                  {rememberMe && (
-                    <svg className="w-3 h-3 text-[#0a0f1a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  )}
-                </div>
-                Recordar usuario
-              </button>
+                <input
+                  id="rememberMe"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  disabled={isLoading}
+                  className="w-4 h-4 accent-brand-moss rounded-sm border border-border-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss cursor-pointer disabled:opacity-50"
+                />
+                <span>Recordar usuario</span>
+              </label>
             </div>
 
-            {/* Botón Iniciar Sesión (Deshabilitado si hay errores o vacío) */}
+            {/* Botón principal */}
             <button
               type="submit"
               disabled={isLoading || !!emailError || !!passwordError || !email || !password}
-              className="w-full h-[50px] sm:h-[56px] mt-2 bg-gradient-to-r from-[#86A869] to-[#3383B7] hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm sm:text-base font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-[#86A869]/20 hover:shadow-[#86A869]/30"
+              className="btn btn-primary w-full h-12 mt-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
               {isLoading ? (
                 <>
-                  <FiLoader className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-                  Iniciando...
+                  <FiLoader className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" aria-hidden="true" />
+                  <span>Iniciando sesión...</span>
                 </>
               ) : (
                 'Iniciar sesión'
@@ -275,29 +296,39 @@ function LoginForm() {
             </button>
           </form>
 
-          {/* Volver */}
-          <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-white/5 text-center">
-            <Link href="/" className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-500 hover:text-[#86A869] transition-colors font-medium group py-2">
-              <span className="group-hover:-translate-x-1 transition-transform">← Volver al sitio</span>
+          {/* Volver al sitio */}
+          <div className="mt-6 pt-5 border-t border-border-subtle text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-brand-moss transition-colors font-medium py-1.5 px-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss group"
+            >
+              <FiArrowLeft
+                className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform"
+                aria-hidden="true"
+              />
+              <span>Volver al sitio</span>
             </Link>
           </div>
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-gray-600 text-xs mt-6 sm:mt-8 px-4">
+        {/* Pie */}
+        <p className="text-center text-text-muted text-xs mt-6 px-4">
           © {new Date().getFullYear()} Folkode. Todos los derechos reservados.
         </p>
       </div>
-    </div>
+    </main>
   )
 }
 
 function LoginLoading() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0f1a]">
+    <div className="min-h-screen flex items-center justify-center bg-canvas">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-14 h-14 border-4 border-[#86A869]/30 border-t-[#86A869] rounded-full animate-spin"></div>
-        <p className="text-gray-400 font-medium animate-pulse">Cargando...</p>
+        <div
+          className="w-12 h-12 border-4 border-brand-moss/30 border-t-brand-moss rounded-full animate-spin"
+          aria-hidden="true"
+        />
+        <p className="text-text-secondary font-medium text-sm">Cargando...</p>
       </div>
     </div>
   )
