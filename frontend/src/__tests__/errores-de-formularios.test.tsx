@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs'
 import path from 'path'
-import { Suspense } from 'react'
+import { createRef, Suspense } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ApiError } from '@/services/api'
 import { extractFormErrors } from '@/lib/form-errors'
@@ -149,5 +149,14 @@ describe('rutas del front y URL de la API (#217)', () => {
   it('el formulario de contacto no apunta a una ruta del front', () => {
     const fuente = readFileSync(path.join(src, 'components/sections/Contact.tsx'), 'utf8')
     expect(fuente).not.toMatch(/fetch\(['"`]\/api\//)
+  })
+})
+
+describe('FormErrorAlert y el foco (#232)', () => {
+  it('entrega la referencia del aviso al formulario para que pueda enfocarlo', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<FormErrorAlert ref={ref} message="Error de validación" details={[]} />)
+
+    expect(ref.current).toBe(screen.getByRole('alert'))
   })
 })

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, use, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -122,6 +122,7 @@ export default function EditProjectPage({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([]);
+  const submitErrorRef = useRef<HTMLDivElement | null>(null);
 
   const { data: session } = useSession();
   const token = (session as { accessToken?: string })?.accessToken;
@@ -135,6 +136,7 @@ export default function EditProjectPage({
     });
   };
 
+  // Atributos de accesibilidad para el input del campo `name`.
   const fieldProps = (name: string) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
@@ -171,6 +173,7 @@ export default function EditProjectPage({
             ),
           );
         } else {
+          // Estado vacío por defecto si no hay
           setSections([{ title: "", description: "", images: [""] }]);
         }
         setIsFetching(false);
@@ -181,6 +184,7 @@ export default function EditProjectPage({
       });
   }, [id, token]);
 
+  // --- Manejo de Secciones ---
   const addSection = () => {
     setSections([...sections, { title: "", description: "", images: [""] }]);
   };
@@ -323,6 +327,9 @@ export default function EditProjectPage({
       if (Object.keys(parsed.fieldErrors).length > 0) {
         setErrors(parsed.fieldErrors);
       }
+      setTimeout(() => {
+        submitErrorRef.current?.focus();
+      }, 0);
     } finally {
       setIsLoading(false);
     }
@@ -367,6 +374,7 @@ export default function EditProjectPage({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <FormErrorAlert
+          ref={submitErrorRef}
           message={submitError}
           details={submitDetails}
         />

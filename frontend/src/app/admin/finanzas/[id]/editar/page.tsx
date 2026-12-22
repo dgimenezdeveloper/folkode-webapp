@@ -59,7 +59,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
       clientService.getClients(token),
       transactionService.getTransactionById(id, token)
     ]).then(([projectsRes, clientsData, transactionData]) => {
-      const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data
+      const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data;
       setProjects(projectsData)
       setClients(clientsData)
       setTransaction(transactionData)
@@ -141,7 +141,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <FormErrorAlert message={errores.message} details={errores.details} />
+        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
         {/* Type Selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Tipo de transacción</h2>
