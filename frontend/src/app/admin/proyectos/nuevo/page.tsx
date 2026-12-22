@@ -284,6 +284,8 @@ export default function NewProjectPage() {
     setServerErrors({});
     setIsLoading(true);
 
+    // El backend numera lo que recibe, ya sin las entradas vacías: guardamos a qué
+    // posición del formulario corresponde cada una para mostrar el error en su campo.
     const posicionesDeImagenes = posicionesCompletas(imageUrls, (url) => url);
     const posicionesDeSecciones = posicionesCompletas(sections, (sec) => sec.title);
 
@@ -351,6 +353,7 @@ export default function NewProjectPage() {
       .replace(/(^-|-$)/g, "");
   };
 
+  // En validateField: usar updater funcional
   const validateField = (name: string, value: string) => {
     clearServerError(name);
     setErrors((prev) => {
@@ -407,7 +410,7 @@ export default function NewProjectPage() {
       return newErrors;
     });
   };
-
+  // Cerrar dropdown de tecnologías al hacer click fuera
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (

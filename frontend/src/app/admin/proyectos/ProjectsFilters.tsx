@@ -76,6 +76,7 @@ export default function ProjectsFilters() {
         router.replace(`?${params.toString()}`)
     }, [router])
 
+    // debounce SOLO para search
     useEffect(() => {
         const currentSearch = searchParams.get('search') || ''
 
@@ -128,7 +129,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({
                             category: value,
-                            status: status
+                            status: status // mantiene el estado actual
                         })
                     }}
                     className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"

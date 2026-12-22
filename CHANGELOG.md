@@ -20,7 +20,7 @@
 - Backend: el seed se puede correr varias veces sin errores ni duplicados; los datos de ejemplo usan `upsert` (proyectos por `slug`, el resto con ids fijos `seed-…`) y la lógica vive en `sembrar.ts`, con prueba (#277).
 - El barrido del tablero pasa a TO-DO las issues con responsable y sin bloqueos que quedaron en BACKLOG, como las asignadas antes de que existiera el workflow (#184).
 - Frontend: los formularios del admin (proyectos, clientes y finanzas) muestran el error real del backend y los errores por campo, sin `alert()`; `fetchApi` lanza un `ApiError` con `status`, `code` y `details`. Una sola `API_URL`, sin las rutas proxy de `src/app/api` (borrar un proyecto vuelve a funcionar) y el formulario de contacto llama al backend (#217).
-- Frontend: eliminación de más de 400 clases con `!important` en vistas del admin y landing tras encapsular el reseteo de márgenes de `h1-h6` y `p` en `@layer base` dentro de `globals.css`, restableciendo la precedencia nativa de capas en Tailwind CSS v4 (#232).
+- Frontend: se quitaron los 341 modificadores `!important` de las clases de Tailwind en el panel y las secciones públicas, que ya no hacen falta con los estilos base en `@layer base`; se declara además `margin: 0` en `h1-h6` y `p` en esa capa. Se borraron las minutas `RESPONSIVE_IMPROVEMENTS.md` y `RESPONSIVE_SUMMARY.md` de la raíz (#232).
 
 ### Added
 - Acciones rápidas del panel: foco visible, feedback en hover, foco y pulsado, bordes e íconos con contraste mínimo de 3:1 e íconos decorativos ocultos a lectores de pantalla; el bloque pasa a `components/admin/QuickActions` con pruebas (#125).
