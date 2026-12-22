@@ -289,9 +289,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
-                    <FiGlobe className="w-5 h-5 text-primary" />
+                    <FiGlobe className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Sitio en vivo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 ml-auto" />
+                    <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
                 {project.demoUrl && (
@@ -301,9 +301,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
-                    <FiExternalLink className="w-5 h-5 text-primary" />
+                    <FiExternalLink className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Demo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 ml-auto" />
+                    <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
                 {project.githubUrl && (
@@ -313,9 +313,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
-                    <FiGithub className="w-5 h-5 text-primary" />
+                    <FiGithub className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Repositorio</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 ml-auto" />
+                    <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
               </div>
@@ -345,7 +345,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               <div className="p-4 border-t border-gray-100">
                 <Link
                   href={`/admin/finanzas?projectId=${project.id}`}
-                  className="block text-center text-sm text-primary hover:underline"
+                  className="block text-center text-sm text-gray-700 hover:underline"
                 >
                   Ver todas las transacciones
                 </Link>

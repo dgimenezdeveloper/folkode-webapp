@@ -26,4 +26,14 @@ describe('Contraste del detalle de proyecto (#232)', () => {
   it('usa un color de texto definido en las tecnologías, que van sobre fondo blanco', () => {
     expect(tramo('{/* Technologies */}', '{/* Sections */}')).not.toContain('text-primary')
   })
+
+  it('no usa un color sin definir en los enlaces y transacciones de las tarjetas blancas', () => {
+    expect(pagina.slice(pagina.indexOf('{/* Links */}'))).not.toContain('text-primary')
+  })
+
+  it('deja crecer el rótulo del buscador para que el campo no lo tape', () => {
+    const filtros = readFileSync(path.resolve(__dirname, '../app/admin/proyectos/ProjectsFilters.tsx'), 'utf8')
+
+    expect(filtros).toMatch(/min-h-7 text-slate-500">\s*Buscar proyectos/)
+  })
 })
