@@ -77,7 +77,7 @@ Todos los endpoints de proyectos son privados y requieren autenticación mediant
 
 ### Headers comunes para rutas protegidas
 - `Authorization: Bearer <token_jwt>`
-- `Content-Type: application/json`
+- `Content-Type: application/json` (solo en `POST` y `PUT`)
 
 ### Formato estándar de errores
 Todas las excepciones son capturadas por el middleware `errorHandler` y responden con la estructura unificada de `AppError`:
@@ -193,7 +193,7 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
 ```
 
 - **Posibles errores:**
-  - `400 Bad Request` (`VALIDATION_ERROR`): Parámetros de query fuera de rango.
+  - `400 Bad Request` (`VALIDATION_ERROR`): Parámetros de query fuera de rango, `status` o `category` que no están en el enum, o `search` en blanco.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
   - `500 Internal Server Error` (`PROJECT_FETCH_ERROR`): Falla en la base de datos.
@@ -282,7 +282,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `title` *(string, obligatorio)*: Nombre del proyecto.
   - `slug` *(string, obligatorio)*: Identificador amigable único para URL.
   - `description` *(string, obligatorio)*: Explicación detallada.
-  - `shortDesc` *(string, opcional)*: Resumen para tarjetas.
+  - `shortDesc` *(string | null, opcional)*: Resumen para tarjetas.
   - `category` *(ProjectCategory, obligatorio)*: Categoría permitida.
   - `status` *(ProjectStatus, obligatorio)*: Estado permitido.
   - `featured` *(boolean, opcional)*: Si aparece en destacados (defecto: `false`).
@@ -291,8 +291,8 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `liveUrl` *(string | null, opcional)*: URL válida del sitio en producción.
   - `githubUrl` *(string | null, opcional)*: URL válida del repositorio.
   - `technologies` *(string[], opcional)*: Arreglo de strings con tecnologías.
-  - `images` *(array, opcional)*: Lista de `{ url: string, alt?: string, order?: number }`.
-  - `sections` *(array, opcional)*: Lista de `{ title: string, description?: string, key?: string, order?: number, images?: string[] }`.
+  - `images` *(array, opcional)*: Lista de `{ url: string, alt?: string, order?: number }`. `url` debe ser una URL válida; por defecto, `alt` es el título del proyecto y `order` es `0`.
+  - `sections` *(array, opcional)*: Lista de `{ title: string, description?: string, key?: string, order?: number, images?: string[] }`. `title` es obligatorio en cada sección; por defecto, `key` es `sec_<índice>` y `order` es el índice.
 
 - **Ejemplo Request Body:**
 
@@ -496,7 +496,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 ---
 
 #### 5. DELETE `/api/projects/:id` — Eliminar proyecto
-Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`) sobre sus imágenes y secciones, y desvinculación (`SetNull`) sobre sus transacciones asociadas.
+Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`) sobre sus imágenes, secciones y subsecciones, y desvinculación (`SetNull`) sobre sus transacciones asociadas.
 
 - **Parámetros de ruta:**
   - `id`: CUID del proyecto a eliminar.
@@ -519,7 +519,9 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto no encontrado.
   - `500 Internal Server Error` (`PROJECT_DELETE_ERROR`): Error durante la eliminación.
 
-### 👥 Clientes (`src/routes/client.route.js`)
+---
+
+## 👥 Clientes (`src/routes/client.route.js`)
 - **`GET /api/clients`**: Devuelve una lista con todos los clientes activos. Ahora soporta búsqueda opcional por nombre, email o empresa (`?search=texto`). Requiere Bearer Token (Admin).
 - **`GET /api/clients/:id`**: Obtiene el detalle de un cliente específico por su ID, relacionando también sus transacciones y proyectos asociados. Requiere Bearer Token (Admin).
 - **`POST /api/clients`**: Crea un nuevo cliente. Valida que el nombre sea obligatorio. Requiere Bearer Token (Admin).
@@ -575,6 +577,7 @@ En el proyecto **Frontend**, hemos preparado dos archivos vitales para poder con
 - `GET /api/projects/:id` — Detalle de proyecto
 - `POST /api/projects` — Crear proyecto
 - `PUT /api/projects/:id` — Actualizar proyecto
+- `DELETE /api/projects/:id` — Eliminar proyecto
 - `GET /api/clients` — Lista todos los clientes
 - `GET /api/clients/:id` — Detalle de cliente
 - `POST /api/clients` — Crear cliente
