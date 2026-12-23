@@ -14,9 +14,9 @@ import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
 import { API_URL, ApiError } from '@/services/api'
-import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface SearchParams {
   search?: string
@@ -272,7 +272,6 @@ export default async function FinancesPage({
         </Link>
       </PageHeader>
 
-      {/* Summary Cards */}
       {filterData.error !== undefined && <AvisoDeCarga que="los filtros" status={filterData.error} />}
       {summary.error !== undefined ? (
         <AvisoDeCarga que="las estadísticas" status={summary.error} />
@@ -316,7 +315,6 @@ export default async function FinancesPage({
         </div>
       )}
 
-      {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
         <form className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">

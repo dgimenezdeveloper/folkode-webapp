@@ -91,7 +91,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     order = 'asc'
   } = searchParams
 
-  // Filtro por fecha
   if (from) {
     projects = projects.filter(p => new Date(p.createdAt) >= new Date(from))
   }
@@ -100,7 +99,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     projects = projects.filter(p => new Date(p.createdAt) <= new Date(to))
   }
 
-  // Ordenamiento dinámico
   if (sort) {
     projects.sort((a, b) => {
       const getValue = (project: Project) => {
@@ -236,8 +234,8 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
           <tbody className="divide-y divide-gray-100">
             {paginatedProjects.map((project) => (
               <tr key={project.id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors border-white/5 flex flex-wrap sm:table-row">
-                <td className="px-2.5 md:px-3 lg:px-6 py-8 w-full sm:w-auto lg:w-fit">
-                  <div className="flex items-center gap-3 w-fit">
+                <td className="px-2.5 md:px-3 lg:px-6 py-8 w-full sm:w-auto lg:w-fit ">
+                  <div className="flex items-center gap-3 w-fit ">
                     <div className="w-12 h-12 bg-[#161f30] border-white/5 rounded-lg overflow-hidden flex-shrink-0">
                       {project.images && project.images[0] ? (
                         <Image
@@ -253,7 +251,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-col">
+                    <div className='flex flex-col'>
                       <p className="font-bold text-white mb-0 w-full md:w-40 lg:w-full">{project.title}</p>
                       <p className="text-sm text-gray-300 truncate max-w-xs mb-0 w-full md:w-40 lg:w-full">{project.shortDesc ?? ''}...</p>
                     </div>
@@ -487,7 +485,7 @@ export default async function ProjectsPage({
   const params = await searchParams
 
   return (
-    <section className="p-5">
+    <section className='p-5'>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <h1 className="text-5xl font-bold text-white">Proyectos</h1>
