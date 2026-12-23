@@ -677,4 +677,37 @@ describe('hallazgos de la revisión del #300 (#215)', () => {
 
     expect(await res.json()).toMatchObject({ error: 'Error al obtener clientes', code: 'CLIENT_LIST_ERROR', status: 500 });
   });
+
+  it('la falta de AUTH_SECRET responde AUTH_CONFIG_ERROR [RV300-M5]', async () => {
+    const secreto = process.env.AUTH_SECRET;
+    const bcrypt = (await import('bcryptjs')).default;
+    const password = await bcrypt.hash('clave-de-prueba', 4);
+    stub('user', { findUnique: async () => ({ id: 'u1', email: 'a@folkode.com.ar', role: 'ADMIN', password }) });
+    delete process.env.AUTH_SECRET;
+    try {
+      const res = await req('/auth/login', {
+        method: 'POST',
+        body: { email: 'a@folkode.com.ar', password: 'clave-de-prueba' },
+        auth: false,
+      });
+      expect((await res.json()).code).toBe('AUTH_CONFIG_ERROR');
+    } finally {
+      process.env.AUTH_SECRET = secreto;
+    }
+  });
+
+  it('para borrar un cliente pide como mucho un proyecto [RV300-M6]', async () => {
+    await req('/clients/c1', { method: 'DELETE' });
+
+    expect(client.findUnique.mock.calls[0][0].include).toEqual({ projects: { select: { id: true }, take: 1 } });
+  });
+
+  it('si la base falla al autenticar responde 500 y no 401 [RV300-M8]', async () => {
+    stub('user', { findUnique: async () => { throw new Error('connect ECONNREFUSED'); } });
+
+    const res = await req('/clients');
+
+    expect(res.status).toBe(500);
+    expect((await res.json()).code).toBe('AUTH_ERROR');
+  });
 });

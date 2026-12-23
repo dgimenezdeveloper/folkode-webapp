@@ -17,7 +17,7 @@ export async function login(req, res, next) {
       throw new AppError(
         'AUTH_SECRET no configurado',
         500,
-        'AUTH_SECRET_MISSING',
+        'AUTH_CONFIG_ERROR',
       );
     }
 

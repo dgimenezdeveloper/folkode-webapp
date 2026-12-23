@@ -47,7 +47,7 @@ export async function update(id, data) {
 export async function remove(id) {
   const existing = await prisma.client.findUnique({
     where: { id },
-    include: { projects: true },
+    include: { projects: { select: { id: true }, take: 1 } },
   });
   if (!existing) return false;
 
