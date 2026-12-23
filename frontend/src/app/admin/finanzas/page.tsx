@@ -327,8 +327,8 @@ export default async function FinancesPage({
 
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
-        <form className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1 relative">
+        <form className="flex flex-col md:flex-row md:flex-wrap gap-4">
+          <div className="flex-1 md:min-w-64 relative">
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
