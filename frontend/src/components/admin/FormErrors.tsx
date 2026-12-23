@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { ApiErrorDetail } from '@/services/api'
 import { extractFormErrors } from '@/lib/form-errors'
 
@@ -12,13 +12,6 @@ export function useFormErrors() {
   const [message, setMessage] = useState<string | null>(null)
   const [details, setDetails] = useState<ApiErrorDetail[]>([])
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const alertRef = useRef<HTMLDivElement | null>(null)
-  const focoPendiente = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Si el formulario se desmonta antes de que se enfoque el aviso, se cancela el foco pendiente.
-  useEffect(() => () => {
-    if (focoPendiente.current) clearTimeout(focoPendiente.current)
-  }, [])
 
   const reset = useCallback(() => {
     setMessage(null)
@@ -31,8 +24,6 @@ export function useFormErrors() {
     setMessage(parsed.message)
     setDetails(parsed.details)
     setFieldErrors(parsed.fieldErrors)
-    if (focoPendiente.current) clearTimeout(focoPendiente.current)
-    focoPendiente.current = setTimeout(() => alertRef.current?.focus(), 0)
   }, [])
 
   // El error de un campo deja de mostrarse en cuanto se vuelve a editar.
@@ -52,7 +43,7 @@ export function useFormErrors() {
     onInput: () => clearFieldError(name),
   })
 
-  return { message, details, fieldErrors, alertRef, reset, showError, fieldProps, clearFieldError }
+  return { message, details, fieldErrors, reset, showError, fieldProps, clearFieldError }
 }
 
 interface FormErrorAlertProps {
@@ -62,11 +53,18 @@ interface FormErrorAlertProps {
 
 /** Aviso con el error real del backend. Recibe el foco al aparecer. */
 export const FormErrorAlert = forwardRef<HTMLDivElement, FormErrorAlertProps>(
-  function FormErrorAlert({ message, details }, ref) {
+  function FormErrorAlert({ message, details }, forwardedRef) {
+    const innerRef = useRef<HTMLDivElement | null>(null)
+    useImperativeHandle(forwardedRef, () => innerRef.current as HTMLDivElement, [message])
+
+    useEffect(() => {
+      if (message) innerRef.current?.focus()
+    }, [message])
+
     if (!message) return null
     return (
       <div
-        ref={ref}
+        ref={innerRef}
         tabIndex={-1}
         role="alert"
         className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"

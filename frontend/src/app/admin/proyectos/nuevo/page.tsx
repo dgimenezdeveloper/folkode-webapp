@@ -178,6 +178,7 @@ export default function NewProjectPage() {
     setTechnologies(technologies.filter((t) => t !== tech));
     clearFieldError("technologies");
   };
+
   const addImageUrl = () => {
     setImageUrls([...imageUrls, ""]);
   };
@@ -644,7 +645,10 @@ export default function NewProjectPage() {
                     Selecciona una categoría
                   </option>
                   {categoryOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
                       {option.label}
                     </option>
                   ))}
@@ -674,7 +678,10 @@ export default function NewProjectPage() {
                     Selecciona un estado
                   </option>
                   {statusOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
+                    <option
+                      key={option.value}
+                      value={option.value}
+                    >
                       {option.label}
                     </option>
                   ))}
@@ -703,7 +710,10 @@ export default function NewProjectPage() {
                     Sin cliente asignado
                   </option>
                   {clients.map((client) => (
-                    <option key={client.id} value={client.id}>
+                    <option
+                      key={client.id}
+                      value={client.id}
+                    >
                       {client.name}
                     </option>
                   ))}

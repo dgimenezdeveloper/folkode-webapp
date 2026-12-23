@@ -91,6 +91,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     order = 'asc'
   } = searchParams
 
+  // Filtro por fecha
   if (from) {
     projects = projects.filter(p => new Date(p.createdAt) >= new Date(from))
   }
@@ -99,6 +100,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     projects = projects.filter(p => new Date(p.createdAt) <= new Date(to))
   }
 
+  // Ordenamiento dinámico
   if (sort) {
     projects.sort((a, b) => {
       const getValue = (project: Project) => {
@@ -167,7 +169,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="bg-[#0d1421] rounded-xl shadow-sm sm:border border-white/5">
-      <div className="overflow-x-auto ">
+      <div className="overflow-x-auto">
         <table
           className="w-full hidden md:table"
           aria-describedby="projects-table-description">
@@ -176,7 +178,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
           </caption>
           <thead className="border-b border-gray-100 text-left">
             <tr className="border-b border-white/5 bg-[#161f30]">
-              <th className="flex-1 !px-6 !py-4 text-bold text-[1.2rem]"
+              <th className="flex-1 px-6 py-4 text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'title'
@@ -185,11 +187,11 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       : 'descending'
                     : 'none'
                 }>
-                <Link href={createSortLink('title')} className='!text-slate-300'>
+                <Link href={createSortLink('title')} className="text-slate-300">
                   Proyecto
                 </Link>
               </th>
-              <th className="!px-6 !py-4 text-bold text-[1.2rem]"
+              <th className="px-6 py-4 text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'clientName'
@@ -198,11 +200,11 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       : 'descending'
                     : 'none'
                 }>
-                <Link href={createSortLink('clientName')} className='!text-slate-300'>
+                <Link href={createSortLink('clientName')} className="text-slate-300">
                   Cliente
                 </Link>
               </th>
-              <th className="!px-6 !py-4 text-bold text-[1.2rem] md:hidden lg:table-cell"
+              <th className="px-6 py-4 text-[1.2rem] md:hidden lg:table-cell"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'category'
@@ -211,11 +213,11 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       : 'descending'
                     : 'none'
                 }>
-                <Link href={createSortLink('category')} className='!text-slate-300'>
+                <Link href={createSortLink('category')} className="text-slate-300">
                   Categoría
                 </Link>
               </th>
-              <th className="!px-6 !py-4 text-bold text-[1.2rem]"
+              <th className="px-6 py-4 text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === 'status'
@@ -224,18 +226,18 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       : 'descending'
                     : 'none'
                 }>
-                <Link href={createSortLink('status')} className='!text-slate-300'>
+                <Link href={createSortLink('status')} className="text-slate-300">
                   Estado
                 </Link>
               </th>
-              <th className="text-center !px-6 !py-4 text-sm font-bold text-slate-300 text-[1.2rem]">Acciones</th>
+              <th className="text-center px-6 py-4 font-bold text-slate-300 text-[1.2rem]">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {paginatedProjects.map((project) => (
               <tr key={project.id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors border-white/5 flex flex-wrap sm:table-row">
-                <td className="!px-2.5 md:!px-3 lg:!px-6 !py-8 w-full sm:w-auto lg:!w-fit ">
-                  <div className="flex items-center gap-3 w-fit ">
+                <td className="px-2.5 md:px-3 lg:px-6 py-8 w-full sm:w-auto lg:w-fit">
+                  <div className="flex items-center gap-3 w-fit">
                     <div className="w-12 h-12 bg-[#161f30] border-white/5 rounded-lg overflow-hidden flex-shrink-0">
                       {project.images && project.images[0] ? (
                         <Image
@@ -251,32 +253,32 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         </div>
                       )}
                     </div>
-                    <div className='flex flex-col'>
-                      <p className="font-medium !text-white !font-bold !mb-0 !w-full md:!w-40 lg:!w-full">{project.title}</p>
-                      <p className="text-sm text-slate-500 truncate max-w-xs !mb-0 !w-full md:!w-40 lg:!w-full">{project.shortDesc ?? ''}...</p>
+                    <div className="flex flex-col">
+                      <p className="font-bold text-white mb-0 w-full md:w-40 lg:w-full">{project.title}</p>
+                      <p className="text-sm text-gray-300 truncate max-w-xs mb-0 w-full md:w-40 lg:w-full">{project.shortDesc ?? ''}...</p>
                     </div>
                   </div>
                 </td>
-                <td className="!px-2.5 md:!px-3 lg:!px-6 !py-1 md:!py-4 !w-full lg:!w-fit">
-                  <span className="text-slate-300 !w-fit">{project.client?.name}</span>
+                <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
+                  <span className="text-slate-300 w-fit">{project.client?.name}</span>
                 </td>
-                <td className="!px-2.5 md:!px-3 lg:!px-6 !py-1 md:!py-4 !w-full lg:!w-fit">
-                  <span className="text-slate-400 !w-fit">{categoryLabels[project.category]}</span>
+                <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
+                  <span className="text-gray-300 w-fit">{categoryLabels[project.category]}</span>
                 </td>
-                <td className="!px-2.5 md:!px-3 lg:!px-6 !py-1 md:!py-4 !w-full lg:!w-fit">
-                  <span className={`inline-flex justify-center items-center gap-2 !px-2.5 !py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
+                <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
+                  <span className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
                     <div className={`w-2 h-2 rounded-full ${statusColors[project.status].includes('bg-green') ? 'bg-green-500' : statusColors[project.status].includes('bg-yellow') ? 'bg-yellow-500' : 'bg-blue-500'}`}></div>
                     {statusLabels[project.status]}
                   </span>
                 </td>
-                <td className="!px-2.5 md:!px-3 lg:!px-6 !py-4 !w-full lg:!w-fit">
+                <td className="px-2.5 md:px-3 lg:px-6 py-4 w-full lg:w-fit">
                   <div className="hidden xl:flex items-center justify-center lg:justify-end gap-2 w-full">
                     {project.liveUrl && (
                       <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="!p-2 !text-gray-500 hover:text-primary hover:!bg-green-600/20 hover:!text-green-600 rounded-lg transition-colors"
+                        className="p-2 text-gray-500 hover:text-primary hover:bg-green-600/20 hover:text-green-600 rounded-lg transition-colors"
                         title="Ver sitio"
                       >
                         <ExternalLink className="w-4 h-4" aria-label="Ver sitio del proyecto" />
@@ -284,19 +286,19 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     )}
                     <Link
                       href={`/admin/proyectos/${project.id}`}
-                      className="!p-2 !text-gray-500 hover:text-primary hover:!bg-blue-600/20 hover:!text-blue-600 rounded-lg transition-colors"
+                      className="p-2 text-gray-500 hover:text-primary hover:bg-blue-600/20 hover:text-blue-600 rounded-lg transition-colors"
                       title="Ver detalles"
                     >
                       <Eye className="w-4 h-4" aria-label="Ver detalles del proyecto" />
                     </Link>
                     <Link
                       href={`/admin/proyectos/${project.id}/editar`}
-                      className="!p-2 !text-gray-500 hover:text-blue-600 hover:!bg-orange-500/20 hover:!text-orange-600 rounded-lg transition-colors"
+                      className="p-2 text-gray-500 hover:text-blue-600 hover:bg-orange-500/20 hover:text-orange-600 rounded-lg transition-colors"
                       title="Editar"
                     >
                       <Edit2 className="w-4 h-4" aria-label="Editar proyecto" />
                     </Link>
-                    <DeleteProjectButton projectId={project.id} projectTitle={project.title} styles='hover:!bg-red !text-gray-500' />
+                    <DeleteProjectButton projectId={project.id} projectTitle={project.title} styles="hover:bg-red-500/30 text-gray-500" />
                   </div>
                   <details className="relative xl:hidden flex items-center justify-center">
                     <summary
@@ -305,13 +307,13 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       <MoreVertical className="w-6 h-6 text-gray-500" />
                     </summary>
 
-                    <div className="absolute right-0 gap-2 !p-2 !w-40 text-left bg-[#161b22] shadow-lg rounded-lg border border-white/10 flex flex-col z-10 !mt-[1rem]">
+                    <div className="absolute right-0 gap-2 p-2 w-40 text-left bg-[#161b22] shadow-lg rounded-lg border border-white/10 flex flex-col z-10 mt-4">
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="!p-2 flex items-center gap-2 hover:bg-gray-100"
+                          className="p-2 flex items-center gap-2 hover:bg-white/5"
                         >
                           <ExternalLink className="w-4 h-4" />Ver sitio
                         </a>
@@ -319,14 +321,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
                       <Link
                         href={`/admin/proyectos/${project.id}`}
-                        className="!p-2 flex items-center gap-2 hover:bg-gray-100"
+                        className="p-2 flex items-center gap-2 hover:bg-white/5"
                       >
                         <Eye className="w-4 h-4" />Ver detalles
                       </Link>
 
                       <Link
                         href={`/admin/proyectos/${project.id}/editar`}
-                        className="!p-2 flex items-center gap-2 hover:bg-gray-100"
+                        className="p-2 flex items-center gap-2 hover:bg-white/5"
                       >
                         <Edit2 className="w-4 h-4" />Editar
                       </Link>
@@ -348,9 +350,9 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
         {/* Mobile cards */}
         <div className="flex flex-col gap-5 md:hidden p-4 space-y-4">
           {paginatedProjects.map((project) => (
-            <div key={project.id} className="bg-[#161b22] rounded-lg !py-4 !px-2 !pt-[2rem]">
-              <div className="flex gap-3 !mb-0">
-                <div className="w-12 h-12 rounded-lg !mt-[0rem] overflow-hidden flex-shrink-0">
+            <div key={project.id} className="bg-[#161b22] rounded-lg py-4 px-2 pt-8">
+              <div className="flex gap-3 mb-0">
+                <div className="w-12 h-12 rounded-lg mt-0 overflow-hidden flex-shrink-0">
                   {project.images && project.images[0] ? (
                     <Image
                       src={project.images[0].url}
@@ -366,16 +368,16 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   )}
                 </div>
                 <div className="flex-1 flex">
-                  <div className='min-w-0 w-full'>
-                    <h3 className="font-medium !text-white !m-0 !mt-0 !mb-2 flex-1 w-full ">{project.title}</h3>
-                    <p className="text-sm text-gray-600">{project.client?.name}</p>
-                    <p className="text-sm text-gray-600">{project.shortDesc ?? ''}</p>
-                    <span className={`inline-flex justify-center items-center gap-2 !px-2.5 !py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
+                  <div className="min-w-0 w-full">
+                    <h3 className="font-medium text-white m-0 mt-0 mb-2 flex-1 w-full">{project.title}</h3>
+                    <p className="text-sm text-gray-300">{project.client?.name}</p>
+                    <p className="text-sm text-gray-300">{project.shortDesc ?? ''}</p>
+                    <span className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
                       <div className={`w-2 h-2 rounded-full ${statusColors[project.status].includes('bg-green') ? 'bg-green-500' : statusColors[project.status].includes('bg-yellow') ? 'bg-yellow-500' : 'bg-blue-500'}`}></div>
                       {statusLabels[project.status]}
                     </span>
                   </div>
-                  <div className="flex flex-col items-center !mt-[0rem] gap-2">
+                  <div className="flex flex-col items-center mt-0 gap-2">
                     <details className="relative">
                       <summary
                         className="list-none cursor-pointer p-2"
@@ -383,13 +385,13 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         <MoreVertical className="w-6 h-6 text-gray-500" />
                       </summary>
 
-                      <div className="absolute right-0 gap-2 !p-2 w-40 text-left !bg-[#161b22] border-white/10 shadow-lg rounded-lg border flex flex-col z-10">
+                      <div className="absolute right-0 gap-2 p-2 w-40 text-left bg-[#161b22] border-white/10 shadow-lg rounded-lg border flex flex-col z-10">
                         {project.liveUrl && (
                           <a
                             href={project.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="!p-2 flex items-center gap-2 hover:bg-gray-100"
+                            className="p-2 flex items-center gap-2 hover:bg-white/5"
                           >
                             <ExternalLink className="w-4 h-4" />Ver sitio
                           </a>
@@ -397,14 +399,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
                         <Link
                           href={`/admin/proyectos/${project.id}`}
-                          className="!p-2 flex items-center gap-2 hover:bg-gray-100"
+                          className="p-2 flex items-center gap-2 hover:bg-white/5"
                         >
                           <Eye className="w-4 h-4" />Ver detalles
                         </Link>
 
                         <Link
                           href={`/admin/proyectos/${project.id}/editar`}
-                          className="!p-2 flex items-center gap-2 hover:bg-gray-100"
+                          className="p-2 flex items-center gap-2 hover:bg-white/5"
                         >
                           <Edit2 className="w-4 h-4" />Editar
                         </Link>
@@ -413,7 +415,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           projectId={project.id}
                           projectTitle={project.title}
                           text="Eliminar"
-                          styles="text-[#a3b18a] text-base !px-2 !py-2"
+                          styles="text-[#a3b18a] text-base px-2 py-2"
                         />
                       </div>
                     </details>
@@ -425,14 +427,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
         </div>
 
         {/* Pagination */}
-        <div className="!w-full flex items-center justify-center !px-6 !py-4 border-t border-white/5">
+        <div className="w-full flex items-center justify-center px-6 py-4 border-t border-white/5">
           <div className="flex items-center gap-2">
             {currentPage > 1 && (
               <Link
                 href={{
                   query: { ...searchParams, page: currentPage - 1 }
                 }}
-                className="!px-3 !py-1.5 text-sm rounded-lg transition-colors"
+                className="px-3 py-1.5 text-sm rounded-lg transition-colors"
                 aria-label="Página anterior"
               >
                 Anterior
@@ -448,9 +450,9 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   href={{
                     query: { ...searchParams, page: pageNumber }
                   }}
-                  className={`!px-3 !py-1.5 text-sm rounded-lg transition-colors ${pageNumber === currentPage
-                    ? 'bg-[#003d5b] hover:bg-[#a3b18a] !text-white'
-                    : 'bg-[#161f30] hover:bg-[#a3b18a]/20 hover:!text-[#a3b18a]'
+                  className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${pageNumber === currentPage
+                    ? 'bg-[#003d5b] hover:bg-[#a3b18a] text-white'
+                    : 'bg-[#161f30] hover:bg-[#a3b18a]/20 hover:text-[#a3b18a]'
                     }`}
                   aria-current={pageNumber === currentPage ? 'page' : undefined}
                 >
@@ -464,7 +466,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                 href={{
                   query: { ...searchParams, page: currentPage + 1 }
                 }}
-                className="!px-3 !py-1.5 text-sm rounded-lg transition-colors"
+                className="px-3 py-1.5 text-sm rounded-lg transition-colors"
                 aria-label="Página siguiente"
               >
                 Siguiente
@@ -485,15 +487,15 @@ export default async function ProjectsPage({
   const params = await searchParams
 
   return (
-    <section className='!p-5'>
+    <section className="p-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="!text-5xl font-bold text-white">Proyectos</h1>
-          <p className="text-slate-500 !mt-1">Gestiona todos los proyectos de Folkode</p>
+          <h1 className="text-5xl font-bold text-white">Proyectos</h1>
+          <p className="text-gray-300 mt-1">Gestiona todos los proyectos de Folkode</p>
         </div>
         <Link
           href="/admin/proyectos/nuevo"
-          className="inline-flex items-center border !mb-5 lg:!mb-2 gap-2 !px-4 !py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
+          className="inline-flex items-center border mb-5 lg:mb-2 gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
         >
           <Plus className="w-5 h-5" />
           Nuevo Proyecto
@@ -501,7 +503,7 @@ export default async function ProjectsPage({
       </div>
 
       {/* Filters */}
-      <div className="bg-[#0d1421] rounded-xl shadow-sm border border-white/5 !p-4 !mb-6 flex flex-col md:flex-row flex-wrap gap-5 2xl:gap-20">
+      <div className="bg-[#0d1421] rounded-xl shadow-sm border border-white/5 p-4 mb-6 flex flex-col md:flex-row flex-wrap gap-5 2xl:gap-20">
         <ProjectsFilters />
       </div>
 
