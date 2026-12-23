@@ -1,16 +1,11 @@
 import { logger } from '../lib/logger.js';
 import * as projectService from '../services/project.service.js';
 import { AppError } from '../utils/AppError.js';
+import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
 export async function list(req, res, next) {
   try {
-    const {
-      page = 1,
-      limit = 10,
-      status,
-      search,
-      category,
-    } = req.validated;
+    const { page = 1, limit = 10, status, search, category } = req.validated;
 
     const result = await projectService.list({
       page,
@@ -21,7 +16,9 @@ export async function list(req, res, next) {
     });
     return res.json(result);
   } catch (error) {
-    if (error instanceof AppError) return next(error);
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
     logger.error({ err: error }, 'Error interno al obtener proyectos');
     return next(
       new AppError(
@@ -38,7 +35,9 @@ export async function getById(req, res, next) {
     const project = await projectService.getById(req.params.id);
     return res.json(project);
   } catch (error) {
-    if (error instanceof AppError) return next(error);
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
     logger.error({ err: error }, 'Error al obtener el proyecto');
     return next(
       new AppError('Error al obtener el proyecto', 500, 'PROJECT_GET_ERROR'),
@@ -51,7 +50,9 @@ export async function create(req, res, next) {
     const created = await projectService.create(req.validated);
     return res.status(201).json(created);
   } catch (error) {
-    if (error instanceof AppError) return next(error);
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
     logger.error({ err: error }, 'Error al crear el proyecto');
     return next(
       new AppError('Error al crear el proyecto', 500, 'PROJECT_CREATE_ERROR'),
@@ -64,7 +65,9 @@ export async function update(req, res, next) {
     const updated = await projectService.update(req.params.id, req.validated);
     return res.json(updated);
   } catch (error) {
-    if (error instanceof AppError) return next(error);
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
     logger.error({ err: error }, 'Error al actualizar el proyecto');
     return next(
       new AppError(
@@ -84,7 +87,9 @@ export async function remove(req, res, next) {
       id,
     });
   } catch (error) {
-    if (error instanceof AppError) return next(error);
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
     logger.error({ err: error }, 'Error al eliminar el proyecto');
     return next(
       new AppError(

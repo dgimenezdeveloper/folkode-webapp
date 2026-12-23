@@ -288,7 +288,7 @@ Gestionado a través de Prisma ORM sobre PostgreSQL 16:
 
 | Relación | Cardinalidad | Al borrar el padre |
 |---|---|---|
-| `Client` → `Project` | uno a muchos | el proyecto queda sin cliente (`SetNull`) |
+| `Client` → `Project` | uno a muchos | el proyecto queda sin cliente (`SetNull`); la API no deja borrar un cliente con proyectos (409) |
 | `Project` → `Transaction` | uno a muchos | la transacción queda sin proyecto (`SetNull`) |
 | `Client` → `Transaction` | uno a muchos | la transacción queda sin cliente (`SetNull`) |
 | `Client` → `Testimonial` | uno a muchos | no se puede borrar un cliente con testimonios (`Restrict`, la API responde 409) |
