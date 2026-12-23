@@ -18,7 +18,6 @@ jest.mock('next-auth', () => {
 jest.mock('next-auth/providers/credentials', () => ({ __esModule: true, default: (config: unknown) => config }))
 jest.mock('next-auth/react', () => ({
   signIn: jest.fn(),
-  useSession: () => ({ data: null, status: 'unauthenticated' }),
 }))
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn(), refresh: jest.fn() }),

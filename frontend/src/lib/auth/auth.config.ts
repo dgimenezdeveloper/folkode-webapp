@@ -19,7 +19,7 @@ export default {
         token.id = user.id
         token.accessToken = user.accessToken
       }
-      // La cookie se renueva en cada lectura y el token del backend no: al vencer, se cierra la sesión.
+      // Una cookie anterior a este cambio puede durar más que el token: al vencer este, se cierra la sesión.
       return tokenVencido(token.accessToken) ? null : token
     },
     session({ session, token }) {
@@ -45,7 +45,7 @@ export default {
         }
         return false // Redirect to login
       } else if (isLoginPage && isLoggedIn && nextUrl.searchParams.get('error') !== 'SesionVencida') {
-        // Con sesión vencida no se redirige: un pedido en curso puede haber repuesto la cookie.
+        // Si el cierre falló, redirigir desde el aviso haría un bucle.
         // Redirect logged in users away from login page
         return Response.redirect(new URL('/admin', nextUrl))
       }

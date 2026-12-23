@@ -6,11 +6,9 @@ import { fetchApi } from '@/services/api'
 import LoginPage from '@/app/admin/login/page'
 
 let mockQuery = ''
-let mockEstado = 'unauthenticated'
 jest.mock('next-auth/react', () => ({
   signIn: jest.fn(),
   signOut: jest.fn(),
-  useSession: () => ({ data: null, status: mockEstado }),
 }))
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn(), refresh: jest.fn() }),
@@ -91,34 +89,9 @@ describe('401 del backend (#219)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Tu sesión venció. Volvé a iniciar sesión.')
   })
 
-  // Las precargas del panel pueden reponer la cookie después del primer cierre.
-  // Se espera a que termine la lectura de sesión: si está en curso, la repone otra vez.
-  it.each([
-    ['authenticated', 'error=SesionVencida', 1],
-    ['loading', 'error=SesionVencida', 0],
-    ['unauthenticated', 'error=SesionVencida', 0],
-    ['authenticated', '', 0],
-  ])('con la sesión %s y "%s", el login la cierra %i veces', (estado, query, veces) => {
-    mockEstado = estado
-    mockQuery = query
-    render(<LoginPage />)
-    expect(signOut).toHaveBeenCalledTimes(veces)
-    if (veces) expect(signOut).toHaveBeenCalledWith({ redirect: false })
-  })
-
-  it('no cierra la sesión que se acaba de abrir desde el aviso', async () => {
-    mockEstado = 'unauthenticated'
+  it('el login no cierra ninguna sesión por su cuenta', () => {
     mockQuery = 'error=SesionVencida'
-    ;(signIn as jest.Mock).mockResolvedValue({ ok: true })
-    const { rerender } = render(<LoginPage />)
-
-    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'admin@folkode.com.ar' } })
-    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'password123' } })
-    fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }))
-    await waitFor(() => expect(signIn).toHaveBeenCalled())
-    mockEstado = 'authenticated'
-    rerender(<LoginPage />)
-
+    render(<LoginPage />)
     expect(signOut).not.toHaveBeenCalled()
   })
 
