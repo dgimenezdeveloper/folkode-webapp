@@ -34,15 +34,25 @@ export function errorHandler(err, req, res, next) {
     code = 'INVALID_JSON';
     message = 'El cuerpo de la petición no es un JSON válido';
     details = undefined;
+  } else if (err.type === 'entity.too.large') {
+    code = 'PAYLOAD_TOO_LARGE';
+    message = 'El cuerpo de la petición es demasiado grande';
+    details = undefined;
+  } else if (!(err instanceof AppError) && status >= 400 && status < 500) {
+    // Otros errores de Express (URL o codificación inválida) traen el mensaje en inglés.
+    code = 'BAD_REQUEST';
+    message = 'Petición inválida';
+    details = undefined;
   }
 
-  // En producción se enmascaran mensajes y detalles de errores 500.
+  // En producción se enmascaran los errores 500 y cualquier 5xx que no haya definido la API.
   // El code solo se conserva si lo definió un AppError propio: los demás
   // (ECONNREFUSED, códigos de Postgres) son detalles internos.
-  if (process.env.NODE_ENV === 'production' && status === 500) {
+  const esPropio = err instanceof AppError;
+  if (process.env.NODE_ENV === 'production' && status >= 500 && (status === 500 || !esPropio)) {
     message = 'Error interno del servidor';
     details = undefined;
-    if (!(err instanceof AppError)) {
+    if (!esPropio) {
       code = 'INTERNAL_ERROR';
     }
   }

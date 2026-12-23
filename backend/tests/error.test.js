@@ -21,7 +21,6 @@ describe('Middleware errorHandler (#215)', () => {
       json: jest.fn().mockReturnThis(),
     };
     next = jest.fn();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -163,5 +162,57 @@ describe('Middleware errorHandler (#215)', () => {
       code: 'PROJECT_CREATE_ERROR',
       status: 500,
     });
+  });
+});
+
+describe('errores ajenos a la API (#215)', () => {
+  let res;
+
+  beforeEach(() => {
+    res = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn().mockReturnThis(),
+    };
+  });
+
+  afterEach(() => {
+    process.env.NODE_ENV = 'test';
+  });
+
+  const responder = (err) => {
+    errorHandler(err, { method: 'GET' }, res, jest.fn());
+    return res.json.mock.calls[0][0];
+  };
+
+  it('en producción enmascara cualquier 5xx que no sea un AppError', () => {
+    process.env.NODE_ENV = 'production';
+    const err = Object.assign(new Error('upstream db:5432 caído'), { status: 502, code: 'EPIPE' });
+
+    expect(responder(err)).toEqual({ error: 'Error interno del servidor', code: 'INTERNAL_ERROR', status: 502 });
+  });
+
+  it('en producción conserva el mensaje de un AppError 503 propio', () => {
+    process.env.NODE_ENV = 'production';
+
+    expect(responder(new AppError('Base de datos no disponible', 503, 'DB_UNAVAILABLE'))).toMatchObject({
+      error: 'Base de datos no disponible',
+      code: 'DB_UNAVAILABLE',
+    });
+  });
+
+  it('un cuerpo demasiado grande responde 413 PAYLOAD_TOO_LARGE en español', () => {
+    const err = Object.assign(new Error('request entity too large'), { status: 413, type: 'entity.too.large' });
+
+    expect(responder(err)).toEqual({
+      error: 'El cuerpo de la petición es demasiado grande',
+      code: 'PAYLOAD_TOO_LARGE',
+      status: 413,
+    });
+  });
+
+  it('otro error 4xx de Express responde BAD_REQUEST sin su mensaje en inglés', () => {
+    const err = Object.assign(new URIError("Failed to decode param '%E0'"), { status: 400 });
+
+    expect(responder(err)).toEqual({ error: 'Petición inválida', code: 'BAD_REQUEST', status: 400 });
   });
 });
