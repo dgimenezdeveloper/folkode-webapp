@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Security
+
+- En progreso (#222)
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
@@ -15,6 +17,7 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Fixed
+
 - Frontend: después del login solo se redirige a rutas del panel; un `callbackUrl` hacia otro sitio ya no saca a quien ingresa de la aplicación (#160).
 - Frontend: la pantalla de login (`/admin/login`) adopta los tokens del sistema visual (paleta oficial sin hex sueltos, tipografía `Montserrat` y `Plus Jakarta Sans`, logotipo actualizado, botón `btn-primary` con contraste AAA, foco visible y autofill oscuro en sus campos), sin la casilla «Recordar usuario», que no hacía nada (#244), y con pruebas unitarias (#160).
 - Frontend: el panel y finanzas avisan cuando no pueden cargar los datos (antes mostraban $ 0 o «No hay transacciones»), el filtro por proyecto de finanzas trae hasta 100 y no 10, y su encabezado y sus filtros se leen (#212).
@@ -34,6 +37,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+
 - Documentación técnica exhaustiva de los endpoints de Proyectos (`/api/projects`) en `backend/README.md`: especificación de autenticación JWT y roles RBAC, estructura uniforme de errores (`AppError`), enums de categoría y estado, listas de parámetros de consulta y campos del cuerpo, ejemplos completos de Request y Response JSON, y catálogo de códigos de estado HTTP (#134).
 - Acciones rápidas del panel: foco visible, feedback en hover, foco y pulsado, bordes e íconos con contraste mínimo de 3:1 e íconos decorativos ocultos a lectores de pantalla; el bloque pasa a `components/admin/QuickActions` con pruebas (#125).
 - SEO técnico del frontend: `sitemap.xml` y `robots.txt` generados (el admin y `/api` quedan bloqueados, y el admin sale con `X-Robots-Tag: noindex`), JSON-LD de `Organization` y `WebSite` en la home, y título, descripción, canonical y Open Graph propios en cada página pública; los títulos de `/nosotros` y `/proyectos` ya no repiten la marca. La URL del sitio sale de `NEXT_PUBLIC_SITE_URL` (por defecto `https://www.folkode.com.ar`) (#248).

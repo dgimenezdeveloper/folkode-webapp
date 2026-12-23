@@ -1,43 +1,43 @@
-import { Router } from 'express';
-import * as controller from '../controllers/project.controller.js';
-import { authMiddleware } from '../middlewares/authMiddleware.js';
-import { requireRole } from '../middlewares/roleMiddleware.js';
-import { validate } from '../middlewares/validate.js';
+import { Router } from "express";
+import * as controller from "../controllers/project.controller.js";
+import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { requireRole } from "../middlewares/roleMiddleware.js";
+import { validate } from "../middlewares/validate.js";
 import {
   projectIdParamSchema,
   projectsQuerySchema,
   projectCreateSchema,
   projectUpdateSchema,
-} from '../validations/project.validation.js';
+} from "../validations/project.validation.js";
 
 const router = Router();
-const admin = [authMiddleware, requireRole('ADMIN')];
+const gestionProyectos = [authMiddleware, requireRole("ADMIN", "EDITOR")];
 const validarId = validate(projectIdParamSchema, (req) => req.params);
 
 router.get(
-  '/',
-  admin,
+  "/",
+  gestionProyectos,
   validate(projectsQuerySchema, (req) => req.query),
   controller.list,
 );
 
 router.post(
-  '/',
-  admin,
+  "/",
+  gestionProyectos,
   validate(projectCreateSchema, (req) => req.body),
   controller.create,
 );
 
-router.get('/:id', admin, validarId, controller.getById);
+router.get("/:id", gestionProyectos, validarId, controller.getById);
 
 router.put(
-  '/:id',
-  admin,
+  "/:id",
+  gestionProyectos,
   validarId,
   validate(projectUpdateSchema, (req) => req.body),
   controller.update,
 );
 
-router.delete('/:id', admin, validarId, controller.remove);
+router.delete("/:id", gestionProyectos, validarId, controller.remove);
 
 export default router;
