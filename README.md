@@ -6,7 +6,7 @@
 
 # ⚡ Folkode WebApp — Software Factory Portal & Management ERP
 
-[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016.1%20%7C%20React%2019-black?logo=nextdotjs&logoColor=white)](#)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016.5%20%7C%20React%2019-black?logo=nextdotjs&logoColor=white)](#)
 [![Backend](https://img.shields.io/badge/Backend-Express%204.18%20%7C%20Node.js%2020-lightgrey?logo=express&logoColor=black)](#)
 [![ORM](https://img.shields.io/badge/ORM-Prisma%207%20%26%206-2D3748?logo=prisma&logoColor=white)](#)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%2016-336791?logo=postgresql&logoColor=white)](#)
@@ -61,7 +61,7 @@ folkode-webapp/
 │   │   ├── components/      # UI layout, sections (Hero, Projects, Services, Team)
 │   │   ├── lib/             # Auth.js config, database types, utility formatters
 │   │   └── services/        # Client API layer (project.service, client.service, transactions.service)
-│   └── package.json         # Frontend dependencies (Next 16, React 19, Tailwind v4, Swiper)
+│   └── package.json         # Frontend dependencies (Next 16, React 19, Tailwind v4)
 ├── start-backend.sh / .bat  # Cross-platform automated backend dev runners
 └── start-frontend.sh / .bat # Cross-platform automated frontend dev runners
 ```
@@ -177,16 +177,15 @@ Runs automated quality gates on every Pull Request:
 
 | Tier / Domain | Technology | Version | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Frontend Framework** | Next.js (App Router) | `16.1.4` | Server-Side Rendering, Turbopack, and routing |
+| **Frontend Framework** | Next.js (App Router) | `16.5.1` | Server-Side Rendering, Turbopack, and routing |
 | **UI Library** | React | `19.2.3` | Modern component tree and reactive hooks |
 | **Styling Engine** | Tailwind CSS | `v4.1.18` | Next-generation utility-first styling |
-| **Animations** | Motion (Framer Motion)| `12.29.0` | Scroll-driven reveals and fluid modal transitions |
-| **Carousel / Sliders** | Swiper | `12.0.3` | Mobile-friendly image and testimonial carousels |
-| **Client Auth** | Auth.js (NextAuth) | `5.0-beta.30` | Edge middleware protection and JWT session cookies |
+| **Animations** | Motion | `12.29.0` | Scroll-driven reveals and fluid modal transitions |
+| **Client Auth** | Auth.js (NextAuth) | 5.0-beta.32 | Edge middleware protection and JWT session cookies |
 | **Backend Framework** | Express | `4.18.2` | REST API routing and middleware pipeline |
 | **Database ORM** | Prisma | `7.10`| Multi-platform schema mapping and type-safe queries |
 | **Primary Database** | PostgreSQL | `16` | Relational data store for ERP transactions |
-| **Data Validation** | Zod | `v4.3.6` | Strict runtime validation for API requests |
+| **Data Validation** | Zod | `v4.3.6` (backend) · `v4.6.6` (frontend) | Strict runtime validation for API requests and forms |
 | **Password Hashing** | bcryptjs | `3.0.3` | Salted hashing for administrative passwords |
 | **Testing** | Jest + RTL | `30.2.0` | Unit test validation on frontend and backend |
 
@@ -226,7 +225,7 @@ chmod +x start-backend.sh start-frontend.sh
    # DATABASE_URL="postgresql://user:password@localhost:5432/folkode_db"
    # AUTH_SECRET="<generalo con: openssl rand -base64 32>"
    # SEED_ADMIN_PASSWORD="<elegí una>"
-   
+
    npm install
    npm run prisma:migrate
    npm run seed            # Seeds demo clients, projects, transactions, and admin user
@@ -238,7 +237,7 @@ chmod +x start-backend.sh start-frontend.sh
    cd ../frontend
    cp .env.example .env.local
    # Ensure NEXT_PUBLIC_API_URL="http://localhost:4000"
-   
+
    npm install
    npm run dev             # Starts Next.js on http://localhost:3000
    ```
@@ -272,7 +271,7 @@ chmod +x start-backend.sh start-frontend.sh
 
 El repositorio implementa una arquitectura desacoplada que separa la interfaz de usuario de los servicios de base de datos y la API REST:
 - **`backend/`:** Servidor Node.js con Express 4.18, validación con esquemas Zod, autenticación JWT Bearer, hashing con bcryptjs y ORM Prisma 7 conectado a PostgreSQL 16. Corre en el puerto `4000`.
-- **`frontend/`:** Aplicación Next.js 16 (App Router + Turbopack), React 19, estilos con Tailwind CSS v4, animaciones con Framer Motion y carruseles Swiper. Corre en el puerto `3000`.
+- **`frontend/`:** Aplicación Next.js 16 (App Router + Turbopack), React 19, estilos con Tailwind CSS v4 y animaciones con Motion. Corre en el puerto `3000`.
 - **Scripts Automatizados:** Scripts `.sh` y `.bat` en la raíz para iniciar ambos entornos con un solo comando, gestionando automáticamente la creación del cliente Prisma según el sistema operativo.
 
 ---
@@ -318,9 +317,9 @@ Gestionado a través de Prisma ORM sobre PostgreSQL 16:
 
 ## 👥 Equipo Fundador / Founders & Core Team
 
-- **Darío Giménez** — *Lead Developer, Co-Founder & Systems Architect*  
+- **Darío Giménez** — *Lead Developer, Co-Founder & Systems Architect*
   [GitHub](https://github.com/dgimenezdeveloper) • [LinkedIn](https://www.linkedin.com/in/daseg/) • [Portfolio](https://portafolio-daseg.vercel.app/)
-- **Equipo Folkode** — *Desarrolladores, Diseñadores UX/UI y Gestores de Proyectos*  
+- **Equipo Folkode** — *Desarrolladores, Diseñadores UX/UI y Gestores de Proyectos*
   [Folkode Group GitHub](https://github.com/FolkodeGroup) • [Sitio Oficial](https://folkode.com.ar)
 
 ---

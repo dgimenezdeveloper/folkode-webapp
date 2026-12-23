@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs'
 import path from 'path'
-import { Suspense } from 'react'
+import { createRef, Suspense } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ApiError } from '@/services/api'
 import { extractFormErrors } from '@/lib/form-errors'
@@ -149,5 +149,33 @@ describe('rutas del front y URL de la API (#217)', () => {
   it('el formulario de contacto no apunta a una ruta del front', () => {
     const fuente = readFileSync(path.join(src, 'components/sections/Contact.tsx'), 'utf8')
     expect(fuente).not.toMatch(/fetch\(['"`]\/api\//)
+  })
+})
+
+describe('FormErrorAlert y el foco (#232)', () => {
+  it('entrega la referencia del aviso al formulario para que pueda enfocarlo', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<FormErrorAlert ref={ref} message="Error de validación" details={[]} />)
+
+    expect(ref.current).toBe(screen.getByRole('alert'))
+  })
+})
+
+describe('Foco del aviso de error (#220)', () => {
+  it('enfoca el aviso al aparecer y otra vez cuando el mismo error se repite', () => {
+    const { rerender } = render(<FormErrorAlert message="Email inválido" details={[]} />)
+    expect(screen.getByRole('alert')).toHaveFocus()
+
+    rerender(<FormErrorAlert message={null} details={[]} />)
+    rerender(<FormErrorAlert message="Email inválido" details={[]} />)
+    expect(screen.getByRole('alert')).toHaveFocus()
+  })
+
+  it('enfoca el aviso aunque reciba una referencia de tipo función', () => {
+    let nodo: HTMLDivElement | null = null
+    render(<FormErrorAlert ref={(elemento) => { nodo = elemento }} message="Email inválido" details={[]} />)
+
+    expect(screen.getByRole('alert')).toHaveFocus()
+    expect(nodo).toBe(screen.getByRole('alert'))
   })
 })

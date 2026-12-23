@@ -1,13 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
+import { metadataCompartido } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { ExternalLink, ArrowLeft } from 'lucide-react'
 
+const TITULO = 'Proyectos y casos de éxito'
+const DESCRIPCION =
+  'Proyectos de Folkode: sitios institucionales, software de gestión, plataformas multimedia y e-commerce desarrollados a medida para nuestros clientes.'
+
 export const metadata: Metadata = {
-  title: 'Proyectos & Casos de Éxito | Folkode',
-  description: 'Catálogo de proyectos y soluciones digitales desarrolladas por Folkode Group.',
+  title: TITULO,
+  description: DESCRIPCION,
+  alternates: { canonical: '/proyectos' },
+  ...metadataCompartido({ titulo: `${TITULO} | Folkode`, descripcion: DESCRIPCION, ruta: '/proyectos' }),
 }
 
 const allProjects = [

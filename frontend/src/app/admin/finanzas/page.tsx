@@ -22,8 +22,6 @@ interface SearchParams {
   clientId?: string
 }
 
-
-
 async function getFilterData(token?: string) {
   try {
     const [projectsRes, clientsRes] = await Promise.all([
@@ -44,7 +42,7 @@ async function getFilterData(token?: string) {
     const clients = Array.isArray(clientsData) ? clientsData : (clientsData.data || [])
 
     return { projects, clients }
-  } catch (error) {
+  } catch {
     return { projects: [], clients: [] }
   }
 }
@@ -59,7 +57,7 @@ async function getSummary(token?: string) {
     const income = data.totalIncome || 0
     const expenses = data.totalExpenses || 0
     return { income, expenses, balance: income - expenses }
-  } catch (error) {
+  } catch {
     return { income: 0, expenses: 0, balance: 0 }
   }
 }

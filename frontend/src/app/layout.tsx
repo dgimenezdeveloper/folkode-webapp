@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 // Fuentes variables (subconjunto latin) servidas desde el repo: el build no depende de Google Fonts.
 // Origen: Fontsource 5.3.1, licencia SIL OFL 1.1 (ver fonts/OFL-*.txt).
@@ -24,9 +25,26 @@ export const metadata: Metadata = {
     default: "Folkode | Software Factory Colaborativa Argentina",
     template: "%s | Folkode",
   },
-  description:
-    "Software factory colaborativa argentina. Desarrollamos soluciones digitales a medida: aplicaciones web, e-commerce, ERPs y automatización de procesos.",
-  metadataBase: new URL("https://folkode.com.ar"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: SITE_NAME,
+    title: "Folkode | Software Factory Colaborativa Argentina",
+    description: SITE_DESCRIPTION,
+    url: "/",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    title: "Folkode | Software Factory Colaborativa Argentina",
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
+  },
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon-16x16.png",

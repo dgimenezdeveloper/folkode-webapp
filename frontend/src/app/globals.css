@@ -132,11 +132,13 @@
     letter-spacing: -0.02em;
     font-weight: 700;
     line-height: 1.25;
+    margin: 0;
   }
 
   p {
     color: var(--color-text-secondary);
     line-height: 1.6;
+    margin: 0;
   }
 
   a {

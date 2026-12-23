@@ -8,6 +8,9 @@ const raiz = process.env.VERCEL ? path.join(__dirname, "..") : path.join(__dirna
 const nextConfig: NextConfig = {
   // Genera .next/standalone para la imagen Docker (frontend/Dockerfile).
   output: "standalone",
+  // Desde Next 16.5, `next dev` crea AGENTS.md en frontend/; las reglas del repo viven en la raíz.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [
       {
@@ -26,6 +29,16 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  // El panel de administración no se indexa nunca (robots.txt lo bloquea para rastreo; esto evita
+  // que aparezca en resultados si alguien lo enlaza).
+  async headers() {
+    return [
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
   },
   outputFileTracingRoot: raiz,
   turbopack: {
