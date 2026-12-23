@@ -702,16 +702,14 @@ describe('GET /stats (#212)', () => {
     expect(data).toHaveProperty('totalIncome');
   });
 
-  it('responde 200 OK con estadísticas a un usuario con rol EDITOR (#212, #222)', async () => {
+  it('responde 403 a un EDITOR: las finanzas son solo de ADMIN (#212, #222)', async () => {
     stub('user', {
       findUnique: async () => ({ id: 'u_editor', role: 'EDITOR' }),
     });
     mockStatsValidas();
     const res = await req('/stats');
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data).toHaveProperty('totalProjects');
-    expect(data).toHaveProperty('totalIncome');
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'FORBIDDEN', status: 403 });
   });
 
   it('responde 500 STATS_FETCH_ERROR con AppError si el servicio de stats arroja un error', async () => {

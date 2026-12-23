@@ -3,11 +3,11 @@
 ## [Unreleased]
 
 ### Security
-- `GET /api/stats` protegido con `authMiddleware` y `requireRole` para administradores y editores; responde 401/403 uniforme y propaga errores mediante `AppError` (#212).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
+- Frontend: finanzas pide sus datos con `cache: 'no-store'` explícito y el backend admite varios roles en `requireRole`, sin ampliar quién ve las estadísticas (#212).
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
 - Frontend: se eliminaron dependencias no utilizadas y fuentes de vulnerabilidades (`prisma`, `@prisma/*`, `@auth/prisma-adapter`, `better-sqlite3`, `pg`, `bcryptjs`, `date-fns`, `swiper`); actualización de `next` y `eslint-config-next` a `16.5.1`, `next-auth` a `5.0.0-beta.32` y `zod` a `^4.6.6` (#220). Se fija `source-map-js` en `^1.2.2` con `overrides` (GHSA-68fv-2mgg-jv7q) y el aviso de error de los formularios del admin pasa a enfocarse desde el propio componente, sin leer referencias durante el render.
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
