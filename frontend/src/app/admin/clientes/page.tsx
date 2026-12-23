@@ -1,11 +1,13 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { FiPlus, FiSearch, FiEdit2, FiMail, FiPhone, FiUsers, FiExternalLink } from 'react-icons/fi'
+import { Plus, Search, Edit2, Mail, Phone, Users, ExternalLink } from 'lucide-react'
 import DeleteClientButton from './DeleteClientButton'
 import { clientService } from '@/services/client.service'
 import { auth } from '@/lib/auth/auth'
 import { Client, Project } from '@/lib/db/types'
+import { EmptyState } from '@/components/admin/EmptyState'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 interface SearchParams {
   search?: string
@@ -20,27 +22,24 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
     clients = await clientService.getClients(token, searchParams.search)
   } catch (error) {
     console.error("Error fetching clients:", error)
-    // Could display an error state here, but for now fallback to empty array
   }
 
   if (clients.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-        <FiUsers className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No hay clientes</h3>
-        <p className="text-gray-500 mb-4">
-          {searchParams.search
+      <EmptyState
+        icon={Users}
+        title="No hay clientes"
+        description={
+          searchParams.search
             ? 'No se encontraron clientes con los filtros aplicados'
-            : 'Comienza agregando tu primer cliente'}
-        </p>
-        <Link
-          href="/admin/clientes/nuevo"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors"
-        >
-          <FiPlus className="w-5 h-5" />
-          Agregar cliente
-        </Link>
-      </div>
+            : 'Comienza agregando tu primer cliente'
+        }
+        action={{
+          label: 'Agregar cliente',
+          href: '/admin/clientes/nuevo',
+          icon: Plus,
+        }}
+      />
     )
   }
 
@@ -89,7 +88,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                   <div className="space-y-1">
                     {client.email && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <FiMail className="w-4 h-4 text-gray-400" />
+                        <Mail className="w-4 h-4 text-gray-400" />
                         <a href={`mailto:${client.email}`} className="hover:text-primary">
                           {client.email}
                         </a>
@@ -97,7 +96,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                     )}
                     {client.phone && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <FiPhone className="w-4 h-4 text-gray-400" />
+                        <Phone className="w-4 h-4 text-gray-400" />
                         <a href={`tel:${client.phone}`} className="hover:text-primary">
                           {client.phone}
                         </a>
@@ -125,7 +124,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                         className="p-2 text-gray-500 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
                         title="Sitio web"
                       >
-                        <FiExternalLink className="w-4 h-4" />
+                        <ExternalLink className="w-4 h-4" />
                       </a>
                     )}
                     <Link
@@ -133,7 +132,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                       className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                       title="Editar"
                     >
-                      <FiEdit2 className="w-4 h-4" />
+                      <Edit2 className="w-4 h-4" />
                     </Link>
                     <DeleteClientButton clientId={client.id} clientName={client.name} />
                   </div>
@@ -175,25 +174,24 @@ export default async function ClientsPage({
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Clientes</h1>
-          <p className="text-gray-600 mt-1">Gestiona todos los clientes de Folkode</p>
-        </div>
+      <PageHeader
+        title="Clientes"
+        description="Gestiona todos los clientes de Folkode"
+      >
         <Link
           href="/admin/clientes/nuevo"
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
         >
-          <FiPlus className="w-5 h-5" />
+          <Plus className="w-5 h-5" />
           Nuevo Cliente
         </Link>
-      </div>
+      </PageHeader>
 
       {/* Search */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
         <form className="flex gap-4">
           <div className="flex-1 relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
               name="search"
@@ -204,7 +202,7 @@ export default async function ClientsPage({
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium cursor-pointer"
           >
             Buscar
           </button>

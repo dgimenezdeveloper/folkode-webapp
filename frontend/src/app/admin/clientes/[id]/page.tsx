@@ -2,15 +2,15 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-    FiArrowLeft,
-    FiEdit2,
-    FiMail,
-    FiPhone,
-    FiGlobe,
-    FiBriefcase,
-    FiCalendar,
-    FiFolder
-} from 'react-icons/fi'
+    ArrowLeft,
+    Edit2,
+    Mail,
+    Phone,
+    Globe,
+    Briefcase,
+    Calendar,
+    Folder
+} from 'lucide-react'
 import { auth } from '@/lib/auth/auth'
 import { clientService } from '@/services/client.service'
 import DeleteClientButton from '../DeleteClientButton'
@@ -63,8 +63,9 @@ export default async function ClientDetailPage({ params }: PageProps) {
                     <Link
                         href="/admin/clientes"
                         className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors mt-1"
+                        aria-label="Volver a clientes"
                     >
-                        <FiArrowLeft className="w-5 h-5" />
+                        <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div className="flex items-center gap-4">
                         <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -86,7 +87,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             <h1 className="text-2xl font-bold text-gray-900">{client.name}</h1>
                             {client.company && (
                                 <p className="text-gray-600 mt-1 flex items-center gap-2">
-                                    <FiBriefcase className="w-4 h-4 text-gray-400" />
+                                    <Briefcase className="w-4 h-4 text-gray-400" />
                                     {client.company}
                                 </p>
                             )}
@@ -98,7 +99,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                         href={`/admin/clientes/${client.id}/editar`}
                         className="inline-flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors font-medium"
                     >
-                        <FiEdit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" />
                         Editar
                     </Link>
                     <DeleteClientButton clientId={client.id} clientName={client.name} />
@@ -133,7 +134,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     <div key={project.id} className="p-5 flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                                                <FiFolder className="w-5 h-5" />
+                                                <Folder className="w-5 h-5" />
                                             </div>
                                             <div>
                                                 <h3 className="font-medium text-gray-900">{project.title}</h3>
@@ -164,7 +165,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             {client.email && (
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-gray-50 rounded-lg text-gray-400">
-                                        <FiMail className="w-4 h-4" />
+                                        <Mail className="w-4 h-4" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Email</p>
@@ -177,7 +178,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             {client.phone && (
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-gray-50 rounded-lg text-gray-400">
-                                        <FiPhone className="w-4 h-4" />
+                                        <Phone className="w-4 h-4" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Teléfono</p>
@@ -190,7 +191,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             {client.website && (
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-gray-50 rounded-lg text-gray-400">
-                                        <FiGlobe className="w-4 h-4" />
+                                        <Globe className="w-4 h-4" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Sitio web</p>
@@ -216,7 +217,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                         <div className="p-5 space-y-5">
                             <div className="flex items-center gap-4">
                                 <div className="p-2.5 bg-gray-100 rounded-lg">
-                                    <FiCalendar className="w-5 h-5 text-gray-600" />
+                                    <Calendar className="w-5 h-5 text-gray-600" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500">Cliente desde</p>
