@@ -260,6 +260,11 @@ export default async function FinancesPage({
     getSummary(token)
   ])
 
+  // Con la sesión vencida falla todo: alcanza con un aviso.
+  if (filterData.error === 401 || summary.error === 401) {
+    return <AvisoDeCarga que="las finanzas" status={401} />
+  }
+
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
