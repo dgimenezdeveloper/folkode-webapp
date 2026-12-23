@@ -113,6 +113,35 @@ describe('Pantalla de Login (/admin/login)', () => {
     expect(screen.getByRole('button', { name: /iniciar sesión/i })).toBeDisabled()
   })
 
+  it('al enviar vacío avisa qué falta, sin llamar a signIn', () => {
+    render(<LoginPage />)
+
+    const submit = screen.getByRole('button', { name: /iniciar sesión/i })
+    expect(submit).toBeEnabled()
+    fireEvent.click(submit)
+
+    expect(screen.getByText('El correo electrónico es requerido')).toBeInTheDocument()
+    expect(screen.getByText('La contraseña es requerida')).toBeInTheDocument()
+    expect(signIn).not.toHaveBeenCalled()
+  })
+
+  it('limita el estilo de autocompletado a los campos del login', () => {
+    render(<LoginPage />)
+    const css = readFileSync(path.join(__dirname, '../app/globals.css'), 'utf8')
+
+    expect(css).not.toMatch(/input:-webkit-autofill/)
+    expect(css).toMatch(/input\.autofill-oscuro:-webkit-autofill/)
+    expect(screen.getByLabelText(/correo electrónico/i)).toHaveClass('autofill-oscuro')
+    expect(screen.getByLabelText(/^contraseña$/i)).toHaveClass('autofill-oscuro')
+  })
+
+  it('el botón deshabilitado no reacciona al puntero', () => {
+    const css = readFileSync(path.join(__dirname, '../app/globals.css'), 'utf8')
+
+    expect(css).toMatch(/\.btn-primary:hover:not\(:disabled\)/)
+    expect(css).toMatch(/\.btn:disabled\s*{[^}]*cursor: not-allowed/)
+  })
+
   it('permite mostrar y ocultar la contraseña con estado accesible', () => {
     render(<LoginPage />)
 
@@ -133,7 +162,7 @@ describe('Pantalla de Login (/admin/login)', () => {
     )
   })
 
-  it('envía las credenciales con rememberMe y redirige al callbackUrl', async () => {
+  it('envía las credenciales y redirige al callbackUrl', async () => {
     mockSearchParamsString = 'callbackUrl=%2Fadmin%2Fproyectos'
     ;(signIn as jest.Mock).mockResolvedValue({ ok: true, error: null })
 
@@ -145,14 +174,13 @@ describe('Pantalla de Login (/admin/login)', () => {
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), {
       target: { value: 'password123' },
     })
-    fireEvent.click(screen.getByLabelText(/recordar usuario/i))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }))
 
     await waitFor(() => {
       expect(signIn).toHaveBeenCalledWith('credentials', {
         email: 'admin@folkode.com.ar',
         password: 'password123',
-        rememberMe: 'true',
         redirect: false,
       })
       expect(mockPush).toHaveBeenCalledWith('/admin/proyectos')

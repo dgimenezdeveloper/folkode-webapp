@@ -25,7 +25,6 @@ function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
 
   const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
@@ -77,7 +76,6 @@ function LoginForm() {
       const result = await signIn('credentials', {
         email,
         password,
-        rememberMe: rememberMe.toString(),
         redirect: false,
       })
 
@@ -112,8 +110,8 @@ function LoginForm() {
             <Image
               src="/Folkode_Logo_Normal_Black_Costado.webp"
               alt="Folkode"
-              width={168}
-              height={56}
+              width={77}
+              height={44}
               className="h-11 w-auto object-contain"
               priority
             />
@@ -179,7 +177,7 @@ function LoginForm() {
                   onChange={handleEmailChange}
                   onBlur={() => setEmailError(validateEmail(email))}
                   disabled={isLoading}
-                  className="flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted pr-3.5"
+                  className="autofill-oscuro flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted pr-3.5"
                   placeholder="nombre@folkode.com.ar"
                 />
               </div>
@@ -231,7 +229,7 @@ function LoginForm() {
                   onChange={handlePasswordChange}
                   onBlur={() => setPasswordError(validatePassword(password))}
                   disabled={isLoading}
-                  className={`flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted ${
+                  className={`autofill-oscuro flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted ${
                     password && !showPassword ? 'tracking-widest' : ''
                   }`}
                   placeholder="Ingresá tu contraseña"
@@ -266,29 +264,11 @@ function LoginForm() {
               )}
             </div>
 
-            {/* Recordar usuario */}
-            <div className="flex items-center">
-              <label
-                htmlFor="rememberMe"
-                className="inline-flex items-center gap-2.5 text-sm text-text-secondary hover:text-text-primary transition-colors cursor-pointer py-1 select-none"
-              >
-                <input
-                  id="rememberMe"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  disabled={isLoading}
-                  className="w-4 h-4 accent-brand-moss rounded-sm border border-border-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss cursor-pointer disabled:opacity-50"
-                />
-                <span>Recordar usuario</span>
-              </label>
-            </div>
-
             {/* Botón principal */}
             <button
               type="submit"
-              disabled={isLoading || !!emailError || !!passwordError || !email || !password}
-              className="btn btn-primary w-full h-12 mt-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              disabled={isLoading || !!emailError || !!passwordError}
+              className="btn btn-primary w-full h-12 mt-1 disabled:opacity-50"
             >
               {isLoading ? (
                 <>
