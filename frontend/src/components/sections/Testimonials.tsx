@@ -119,7 +119,7 @@ export default function Testimonials() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="section-title !mb-[7rem]"
+          className="section-title mb-28"
         >
           <h2 className="text-gradient">
             Comentarios de Clientes
@@ -143,7 +143,7 @@ export default function Testimonials() {
           </div>
 
           {/* Testimonial card - Fixed height container */}
-          <div className="rounded-3xl !p-5 md:p-16 pt-16 min-h-[420px] md:min-h-[380px] flex flex-col bg-[var(--color-background)] border-2 border-[var(--color-border)] shadow-2xl shadow-black/10 items-center justify-center w-full">
+          <div className="rounded-3xl p-5 min-h-[420px] md:min-h-[380px] flex flex-col bg-[var(--color-background)] border-2 border-[var(--color-border)] shadow-2xl shadow-black/10 items-center justify-center w-full">
             <AnimatePresence mode="sync" custom={direction} initial={false}>
               <motion.div
                 key={currentIndex}
@@ -156,7 +156,7 @@ export default function Testimonials() {
                 className="flex flex-col items-center justify-center flex-1"
               >
                 {/* Rating - centered */}
-                <div className="flex justify-center gap-1.5 !mb-4">
+                <div className="flex justify-center gap-1.5 mb-4">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
@@ -177,7 +177,7 @@ export default function Testimonials() {
                 </div>
 
                 {/* Client info - always at bottom */}
-                <div className="flex flex-col items-center gap-4 !mt-10">
+                <div className="flex flex-col items-center gap-4 mt-10">
                   <div className="relative w-16 h-16 rounded-full overflow-hidden border-3 border-[var(--color-primary)] flex-shrink-0 shadow-lg shadow-[var(--color-primary)]/20">
                     <AvatarImage
                       src={currentTestimonial.client.avatar}
@@ -248,7 +248,7 @@ export default function Testimonials() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="text-center !mt-10"
+          className="text-center mt-10"
         >
           <p className="text-[var(--color-text-secondary)] text-lg mb-6">
             ¿Tenés alguna idea que quieras hacer realidad?

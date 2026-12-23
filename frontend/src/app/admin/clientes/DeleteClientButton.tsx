@@ -73,7 +73,7 @@ export default function DeleteClientButton({ clientId, clientName }: DeleteClien
 
             <p className="text-gray-700 mb-6">
               ¿Estás seguro de que deseas eliminar al cliente <strong>&quot;{clientName}&quot;</strong>?
-              Esto no eliminará los proyectos asociados, pero se desvinculará la relación.
+              Si tiene proyectos asociados, no se podrá eliminar hasta que los desvincules o los elimines.
             </p>
 
             {errorMessage && (

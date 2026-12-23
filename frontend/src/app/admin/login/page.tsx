@@ -81,7 +81,11 @@ function LoginForm() {
       })
 
       if (result?.error) {
-        setLoginError('Email o contraseña incorrectos')
+        setLoginError(
+          result.code === 'demasiados_intentos'
+            ? 'Demasiados intentos fallidos. Probá de nuevo en 15 minutos.'
+            : 'Email o contraseña incorrectos'
+        )
         setIsLoading(false)
         return
       }

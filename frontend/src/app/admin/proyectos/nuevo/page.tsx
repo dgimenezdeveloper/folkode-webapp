@@ -182,6 +182,7 @@ export default function NewProjectPage() {
     setTechnologies(technologies.filter((t) => t !== tech));
     clearFieldError("technologies");
   };
+
   const addImageUrl = () => {
     setImageUrls([...imageUrls, ""]);
   };
@@ -653,7 +654,6 @@ export default function NewProjectPage() {
                     <option
                       key={option.value}
                       value={option.value}
-                     
                     >
                       {option.label}
                     </option>
@@ -688,7 +688,6 @@ export default function NewProjectPage() {
                     <option
                       key={option.value}
                       value={option.value}
-                     
                     >
                       {option.label}
                     </option>
@@ -721,7 +720,6 @@ export default function NewProjectPage() {
                     <option
                       key={client.id}
                       value={client.id}
-                     
                     >
                       {client.name}
                     </option>
