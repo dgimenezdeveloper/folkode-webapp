@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { ApiErrorDetail } from '@/services/api'
 import { extractFormErrors } from '@/lib/form-errors'
 
@@ -55,21 +55,16 @@ interface FormErrorAlertProps {
 export const FormErrorAlert = forwardRef<HTMLDivElement, FormErrorAlertProps>(
   function FormErrorAlert({ message, details }, forwardedRef) {
     const innerRef = useRef<HTMLDivElement | null>(null)
+    useImperativeHandle(forwardedRef, () => innerRef.current as HTMLDivElement, [message])
 
     useEffect(() => {
-      if (message) {
-        if (forwardedRef && typeof forwardedRef !== 'function' && forwardedRef.current) {
-          forwardedRef.current.focus()
-        } else if (innerRef.current) {
-          innerRef.current.focus()
-        }
-      }
-    }, [message, forwardedRef])
+      if (message) innerRef.current?.focus()
+    }, [message])
 
     if (!message) return null
     return (
       <div
-        ref={forwardedRef || innerRef}
+        ref={innerRef}
         tabIndex={-1}
         role="alert"
         className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
