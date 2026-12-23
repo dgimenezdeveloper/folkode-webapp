@@ -1,6 +1,5 @@
 import express from 'express';
 import {
-  jest,
   describe,
   it,
   expect,
@@ -10,6 +9,7 @@ import {
   afterEach,
 } from '@jest/globals';
 import { app } from '../src/app.js';
+import { prisma } from '../src/lib/prisma.js';
 import { corsMiddleware, leerCorsOrigins } from '../src/middlewares/cors.js';
 import { errorHandler } from '../src/middlewares/errorHandler.js';
 
@@ -23,11 +23,23 @@ beforeAll(() => {
 
 afterAll(() => server.close());
 
+// El health check no puede depender de que haya un PostgreSQL levantado.
+beforeEach(() => {
+  Object.defineProperty(prisma, '$queryRaw', { value: async () => [], configurable: true });
+});
+
 afterEach(() => {
-  jest.restoreAllMocks();
+  delete prisma.$queryRaw;
 });
 
 describe('Utilidad leerCorsOrigins (#216)', () => {
+  it('quita las barras finales de cada origen [RV302-M1]', () => {
+    expect(leerCorsOrigins('https://www.folkode.com.ar/, http://localhost:3000//')).toEqual([
+      'https://www.folkode.com.ar',
+      'http://localhost:3000',
+    ]);
+  });
+
   it('usa http://localhost:3000 por defecto si no se define variable o está vacía', () => {
     expect(leerCorsOrigins(undefined)).toEqual(['http://localhost:3000']);
     expect(leerCorsOrigins('')).toEqual(['http://localhost:3000']);
@@ -147,10 +159,6 @@ describe('Control de acceso CORS con lista blanca (#216)', () => {
 });
 
 describe('Límite de cuerpo JSON express.json ({ limit: "100kb" }) (#216)', () => {
-  beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
   it('rechaza con 413 si el cuerpo excede los 100kb', async () => {
     const cargaGrande = { data: 'a'.repeat(1024 * 105) }; // ~105 KB
     const res = await fetch(`${base}/auth/login`, {

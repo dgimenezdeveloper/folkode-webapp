@@ -37,11 +37,13 @@ afterAll(() => {
 
 beforeEach(() => {
   almacenDeLogin.resetAll();
-  jest.spyOn(console, 'error').mockImplementation(() => {});
 });
 
+const usuarioOriginal = Object.getOwnPropertyDescriptor(prisma, 'user');
+
 afterEach(() => {
-  jest.restoreAllMocks();
+  if (usuarioOriginal) Object.defineProperty(prisma, 'user', usuarioOriginal);
+  else delete prisma.user;
 });
 
 describe('límite de intentos de login por IP (#216)', () => {
@@ -99,5 +101,61 @@ describe('límite de intentos de login por IP (#216)', () => {
       });
       expect(res.status).toBe(200);
     }
+  });
+});
+
+describe('quién queda bloqueado y por qué (#216)', () => {
+  const login = (body) =>
+    fetch(`${base}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  const usuario = (findUnique) =>
+    Object.defineProperty(prisma, 'user', { value: { findUnique }, configurable: true });
+
+  const admin = async () => ({
+    id: 'u-admin',
+    email: 'admin@folkode.com.ar',
+    password: await (await import('bcryptjs')).default.hash('clave-correcta', 4),
+    role: 'ADMIN',
+  });
+
+  const fallar = async (email, veces = LIMITE_DE_LOGIN) => {
+    for (let i = 0; i < veces; i++) await login({ email, password: 'clave-incorrecta' });
+  };
+
+  it('los fallos de un email no bloquean a otro que entra desde la misma IP [RV302-I2]', async () => {
+    usuario(async () => null);
+    await fallar('a@folkode.com.ar');
+    const datos = await admin();
+    usuario(async () => datos);
+
+    const res = await login({ email: 'admin@folkode.com.ar', password: 'clave-correcta' });
+
+    expect(res.status).toBe(200);
+  });
+
+  it('cambiar mayúsculas en el email no da intentos nuevos [RV302-I2]', async () => {
+    usuario(async () => null);
+    await fallar('admin@folkode.com.ar');
+
+    const res = await login({ email: 'ADMIN@Folkode.com.ar', password: 'clave-incorrecta' });
+
+    expect(res.status).toBe(429);
+  });
+
+  it('una caída de la base no cuenta como intento fallido [RV302-I3]', async () => {
+    usuario(async () => {
+      throw new Error('connect ECONNREFUSED');
+    });
+    await fallar('admin@folkode.com.ar');
+    const datos = await admin();
+    usuario(async () => datos);
+
+    const res = await login({ email: 'admin@folkode.com.ar', password: 'clave-correcta' });
+
+    expect(res.status).toBe(200);
   });
 });
