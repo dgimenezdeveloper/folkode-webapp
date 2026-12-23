@@ -23,7 +23,7 @@ describe('panel de administración', () => {
 
     expect(global.fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/stats'),
-      expect.objectContaining({ headers: { Authorization: 'Bearer token-de-prueba' } }),
+      expect.objectContaining({ cache: 'no-store', headers: { Authorization: 'Bearer token-de-prueba' } }),
     )
   })
 })

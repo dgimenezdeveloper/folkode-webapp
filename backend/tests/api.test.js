@@ -627,25 +627,116 @@ describe('proyectos', () => {
   });
 });
 
-describe('GET /stats [RV278-I2]', () => {
-  it('responde 401 sin token', async () => {
+describe('GET /stats (#212)', () => {
+  const mockStatsValidas = () => {
+    stub('project', {
+      count: jest.fn(async () => 0),
+      findMany: jest.fn(async () => []),
+    });
+    stub('client', {
+      count: jest.fn(async () => 0),
+    });
+    stub('transaction', {
+      aggregate: jest.fn(async () => ({ _sum: { amount: null } })),
+      findMany: jest.fn(async () => []),
+    });
+    stub('contactMessage', {
+      count: jest.fn(async () => 0),
+    });
+  };
+
+  afterEach(() => {
+    // Restaurar los stubs para que no afecten a las pruebas siguientes
+    stub('project', {
+      findUnique: jest.fn(async () => null),
+      create: jest.fn(async ({ data }) => data),
+    });
+    stub('client', client);
+    stub('transaction', transaction);
+  });
+
+  it('responde 401 UNAUTHORIZED con formato uniforme si se consulta sin token', async () => {
     const res = await req('/stats', { auth: false });
     expect(res.status).toBe(401);
     expect(await res.json()).toMatchObject({
+      error: 'No autorizado',
       code: 'UNAUTHORIZED',
       status: 401,
     });
   });
 
-  it('responde 200 a un ADMIN', async () => {
-    stub('project', { count: async () => 0, findMany: async () => [] });
-    stub('client', { count: async () => 0 });
-    stub('transaction', {
-      aggregate: async () => ({ _sum: { amount: null } }),
-      findMany: async () => [],
+  it('responde 401 INVALID_TOKEN si el token es inválido o malformado', async () => {
+    const res = await fetch(base + '/stats', {
+      headers: { Authorization: 'Bearer token-invalido-o-expirado' },
     });
-    stub('contactMessage', { count: async () => 0 });
-    expect((await req('/stats')).status).toBe(200);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({
+      error: 'Token inválido o expirado',
+      code: 'INVALID_TOKEN',
+      status: 401,
+    });
+  });
+
+  it('responde 403 FORBIDDEN si el usuario autenticado tiene rol VIEWER', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_viewer', role: 'VIEWER' }),
+    });
+    const res = await req('/stats');
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      error: 'No tiene permisos',
+      code: 'FORBIDDEN',
+      status: 403,
+    });
+  });
+
+  it('responde 200 OK con estadísticas a un usuario con rol ADMIN', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_admin', role: 'ADMIN' }),
+    });
+    mockStatsValidas();
+    const res = await req('/stats');
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data).toHaveProperty('totalProjects');
+    expect(data).toHaveProperty('totalIncome');
+  });
+
+  it('responde 403 a un EDITOR: las finanzas son solo de ADMIN (#212, #222)', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_editor', role: 'EDITOR' }),
+    });
+    mockStatsValidas();
+    const res = await req('/stats');
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'FORBIDDEN', status: 403 });
+  });
+
+  it('responde 500 STATS_FETCH_ERROR con AppError si el servicio de stats arroja un error', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_admin', role: 'ADMIN' }),
+    });
+    // Mockeamos la base con una única función que rechaza sin provocar llamadas paralelas sin capturar
+    stub('project', {
+      count: jest.fn(async () => {
+        throw new Error('Fallo de conexión a la base');
+      }),
+      findMany: jest.fn(async () => []),
+    });
+    stub('client', { count: jest.fn(async () => 0) });
+    stub('transaction', {
+      aggregate: jest.fn(async () => ({ _sum: { amount: null } })),
+      findMany: jest.fn(async () => []),
+    });
+    stub('contactMessage', { count: jest.fn(async () => 0) });
+
+    const res = await req('/stats');
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({
+      error: 'Error al obtener estadísticas',
+      code: 'STATS_FETCH_ERROR',
+      status: 500,
+    });
   });
 });
 
@@ -721,5 +812,41 @@ describe('token ilegible (#215)', () => {
 
     expect(res.status).toBe(401);
     expect((await res.json()).code).toBe('INVALID_TOKEN');
+  });
+});
+
+describe('GET /stats: errores y totales (#212)', () => {
+  const bases = (aggregate, count = async () => 0) => {
+    stub('project', { count, findMany: async () => [] });
+    stub('client', { count: async () => 0 });
+    stub('transaction', { aggregate, findMany: async () => [] });
+    stub('contactMessage', { count: async () => 0 });
+  };
+
+  it('un error de Prisma sin traducción responde STATS_FETCH_ERROR [RV301-I1]', async () => {
+    bases(async () => {
+      throw Object.assign(new Error('The table does not exist'), { code: 'P2021' });
+    });
+
+    const res = await req('/stats');
+
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener estadísticas', code: 'STATS_FETCH_ERROR' });
+  });
+
+  it('pide ingresos y egresos en paralelo y no los cruza [RV301-M4]', async () => {
+    let primeraTandaTerminada = false;
+    const egresosPedidosDespues = [];
+    bases(
+      async ({ where }) => {
+        if (where.type === 'EXPENSE') egresosPedidosDespues.push(primeraTandaTerminada);
+        return { _sum: { amount: where.type === 'INCOME' ? 300 : 100 } };
+      },
+      () => new Promise((listo) => setImmediate(() => { primeraTandaTerminada = true; listo(0); })),
+    );
+
+    const data = await (await req('/stats')).json();
+
+    expect(data).toMatchObject({ totalIncome: 300, totalExpenses: 100 });
+    expect(egresosPedidosDespues).toEqual([false]);
   });
 });
