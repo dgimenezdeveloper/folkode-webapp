@@ -73,7 +73,7 @@
 
 ## 🧪 Datos de prueba
 
-`npm run seed` carga estos datos. Se puede correr varias veces: vuelve a dejar los registros de ejemplo como estaban (incluidas las imágenes y secciones del Congreso) y no toca las contraseñas de usuarios que ya existen. **Es para desarrollo y pruebas: no lo corras sobre datos reales.**
+`npm run seed` carga estos datos. Se puede correr varias veces: no duplica registros y restaura los campos que el seed define; lo que cargues en campos que deja vacíos se conserva. Las imágenes y secciones del Congreso se reemplazan y no toca las contraseñas de usuarios que ya existen. **Es para desarrollo y pruebas: no lo corras sobre datos reales.**
 
 | Usuario | Rol | Contraseña |
 |---------|-----|------------|
@@ -85,7 +85,7 @@ Sin `SEED_ROLES_PASSWORD` no se crean `EDITOR` ni `VIEWER`.
 
 | Caso de uso | Registro | Cómo probarlo |
 |-------------|----------|---------------|
-| Paginación de proyectos | 9 proyectos | El listado muestra 8 por página |
+| Paginación de proyectos | 9 proyectos | El listado muestra 8 por página. La segunda página hoy sale vacía: es un bug del frontend, no del seed |
 | Filtro por estado | `estudio-contable-rio` | `status=PAUSED` |
 | Filtro por categoría | `estudio-contable-rio` | `category=CORPORATIVO` |
 | Proyecto con imágenes y secciones | `congreso` | Abrir el detalle o editarlo |
