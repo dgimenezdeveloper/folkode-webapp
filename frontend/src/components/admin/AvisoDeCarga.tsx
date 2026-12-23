@@ -2,9 +2,11 @@
 export function AvisoDeCarga({ que, status }: { que: string; status?: number }) {
   return (
     <div role="alert" className="bg-red-900 text-red-100 p-4 rounded-lg mb-6">
-      {status === 401 || status === 403
-        ? `No tenés permisos para ver ${que}.`
-        : `No se pudieron cargar ${que}. Probá recargar la página.`}
+      {status === 401
+        ? 'Tu sesión venció. Volvé a iniciar sesión.'
+        : status === 403
+          ? `No tenés permisos para ver ${que}.`
+          : `No se pudieron cargar ${que}. Probá recargar la página.`}
     </div>
   )
 }

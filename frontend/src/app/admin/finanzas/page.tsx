@@ -36,7 +36,8 @@ async function getFilterData(token?: string) {
       })
     ])
 
-    if (!projectsRes.ok || !clientsRes.ok) return { projects: [], clients: [], failed: true }
+    const fallo = [projectsRes, clientsRes].find((res) => !res.ok)
+    if (fallo) return { projects: [], clients: [], error: fallo.status }
 
     const projectsData = await projectsRes.json()
     const clientsData = await clientsRes.json()
@@ -48,7 +49,7 @@ async function getFilterData(token?: string) {
 
     return { projects, clients }
   } catch {
-    return { projects: [], clients: [], failed: true }
+    return { projects: [], clients: [], error: 0 }
   }
 }
 
@@ -88,7 +89,7 @@ type TransactionWithRelations = Transaction & { project?: Project; client?: Clie
 
 async function TransactionsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = session?.accessToken
 
   let transactions: TransactionWithRelations[] = []
   try {
@@ -251,7 +252,7 @@ export default async function FinancesPage({
 }) {
   const params = await searchParams
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = session?.accessToken
 
   const [filterData, summary] = await Promise.all([
     getFilterData(token),
@@ -275,7 +276,7 @@ export default async function FinancesPage({
       </div>
 
       {/* Summary Cards */}
-      {filterData.failed && <AvisoDeCarga que="los filtros" />}
+      {filterData.error !== undefined && <AvisoDeCarga que="los filtros" status={filterData.error} />}
       {summary.error !== undefined ? (
         <AvisoDeCarga que="las estadísticas" status={summary.error} />
       ) : (

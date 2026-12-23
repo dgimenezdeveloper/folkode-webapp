@@ -66,12 +66,27 @@ describe('avisos de error en panel y finanzas (#212)', () => {
   })
 
   it('la tabla avisa el error y no dice que no hay transacciones', async () => {
-    global.fetch = jest.fn().mockResolvedValue(responder(401))
+    global.fetch = jest.fn().mockResolvedValue(responder(403))
 
     const salida = await html(buscar(await finanzas(), 'TransactionsTable')!)
 
     expect(salida).toContain('No tenés permisos')
     expect(salida).not.toContain('No hay transacciones')
+  })
+
+  it('con la sesión vencida pide volver a entrar y no habla de permisos', async () => {
+    global.fetch = jest.fn().mockResolvedValue(responder(401))
+
+    const salida = await panel()
+
+    expect(salida).toContain('Tu sesión venció')
+    expect(salida).not.toContain('permisos')
+  })
+
+  it('los filtros también avisan la falta de permisos', async () => {
+    global.fetch = jest.fn().mockResolvedValue(responder(403))
+
+    expect(renderToStaticMarkup(await finanzas())).toContain('No tenés permisos para ver los filtros')
   })
 
   it('los filtros piden con token, sin caché y hasta 100 proyectos', async () => {

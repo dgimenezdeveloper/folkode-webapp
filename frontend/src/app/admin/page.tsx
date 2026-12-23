@@ -96,7 +96,7 @@ function formatDate(date: Date) {
 
 async function DashboardContent() {
   const session = await auth()
-  const { data: stats, error } = await getStats((session as { accessToken?: string })?.accessToken)
+  const { data: stats, error } = await getStats(session?.accessToken)
 
   if (!stats) {
     return (
