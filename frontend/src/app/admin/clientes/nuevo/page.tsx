@@ -59,7 +59,7 @@ export default function NewClientPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
+        <FormErrorAlert message={errores.message} details={errores.details} />
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Información básica</h2>
