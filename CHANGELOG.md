@@ -8,7 +8,7 @@
 - Se quitaron del repo credenciales y documentos internos; el seed exige `SEED_ADMIN_PASSWORD` (#187).
 - `GET /api/stats` exige sesión de administrador (#218, #212).
 - Backend: `express` 4.22.3 y dependencias transitivas sin vulnerabilidades críticas; lockfile de la raíz sin alertas (#221).
-- Frontend: se eliminaron dependencias no utilizadas y fuentes de vulnerabilidades (`prisma`, `@prisma/*`, `@auth/prisma-adapter`, `better-sqlite3`, `pg`, `bcryptjs`, `date-fns`, `swiper`); actualización de `next` y `eslint-config-next` a `16.5.1`, `next-auth` a `5.0.0-beta.32` y `zod` a `^4.6.6` (#220).
+- Frontend: se eliminaron dependencias no utilizadas y fuentes de vulnerabilidades (`prisma`, `@prisma/*`, `@auth/prisma-adapter`, `better-sqlite3`, `pg`, `bcryptjs`, `date-fns`, `swiper`); actualización de `next` y `eslint-config-next` a `16.5.1`, `next-auth` a `5.0.0-beta.32` y `zod` a `^4.6.6` (#220). Se fija `source-map-js` en `^1.2.2` con `overrides` (GHSA-68fv-2mgg-jv7q) y el aviso de error de los formularios del admin pasa a enfocarse desde el propio componente, sin leer referencias durante el render.
 
 ### Fixed
 - Frontend: el formulario de creación de proyectos del admin usa los tokens del sistema visual (superficies, bordes, texto, radios y sombras; sin colores hexadecimales sueltos), títulos en Montserrat, etiquetas y textos de ayuda con contraste AA, botón principal y de cancelar con los estilos de marca (`btn-primary`/`btn-outline`) y `aria-label` en los botones y el enlace de solo ícono (#174).
