@@ -8,8 +8,8 @@ const router = Router();
 
 router.post(
   '/login',
-  limiteDeLogin,
   validate(loginSchema, (req) => req.body),
+  limiteDeLogin,
   controller.login,
 );
 
