@@ -6,6 +6,9 @@ import DeleteClientButton from './DeleteClientButton'
 import { clientService } from '@/services/client.service'
 import { auth } from '@/lib/auth/auth'
 import { Client, Project } from '@/lib/db/types'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface SearchParams {
   search?: string
@@ -13,14 +16,14 @@ interface SearchParams {
 
 async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   let clients: Client[] = []
   try {
     clients = await clientService.getClients(token, searchParams.search)
   } catch (error) {
     console.error("Error fetching clients:", error)
-    // Could display an error state here, but for now fallback to empty array
+    return <AvisoDeCarga que="los clientes" status={error instanceof ApiError ? error.status : undefined} />
   }
 
   if (clients.length === 0) {

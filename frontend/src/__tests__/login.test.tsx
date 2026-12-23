@@ -184,6 +184,7 @@ describe('Pantalla de Login (/admin/login)', () => {
         email: 'admin@folkode.com.ar',
         password: 'password123',
         redirect: false,
+        redirectTo: '/admin/proyectos',
       })
       expect(mockPush).toHaveBeenCalledWith('/admin/proyectos')
       expect(mockRefresh).toHaveBeenCalled()

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { FiTrash2, FiAlertTriangle, FiX, FiLoader } from 'react-icons/fi'
 import { clientService } from '@/services/client.service'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface DeleteClientButtonProps {
   clientId: string
@@ -14,7 +15,7 @@ interface DeleteClientButtonProps {
 export default function DeleteClientButton({ clientId, clientName }: DeleteClientButtonProps) {
   const router = useRouter()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   const [isOpen, setIsOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)

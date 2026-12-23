@@ -1,5 +1,6 @@
 import type { NextAuthConfig } from 'next-auth'
 import type { Role } from '@/lib/db/types'
+import { DURACION_SESION, tokenVencido } from './vencimiento'
 
 // This configuration is used in the middleware (Edge Runtime)
 // It does NOT include the Prisma adapter since Prisma doesn't work in Edge
@@ -8,12 +9,25 @@ export default {
     signIn: '/admin/login',
     error: '/admin/login',
   },
+  session: { strategy: 'jwt', maxAge: DURACION_SESION },
   providers: [], // Providers are added in auth.ts with full config
   callbacks: {
-    // El proxy solo usa esta configuración: sin este callback no ve el rol y no puede bloquear a VIEWER.
+    // Estos dos callbacks los usan también el proxy y auth.ts.
+    jwt({ token, user }) {
+      if (user) {
+        token.role = user.role
+        token.id = user.id
+        token.accessToken = user.accessToken
+      }
+      // La cookie se renueva en cada lectura y el token del backend no: al vencer, se cierra la sesión.
+      return tokenVencido(token.accessToken) ? null : token
+    },
     session({ session, token }) {
-      if (session.user) session.user.role = token.role as Role
-      return session
+      if (session.user) {
+        session.user.role = token.role as Role
+        session.user.id = token.id as string
+      }
+      return Object.assign(session, { accessToken: token.accessToken as string | undefined })
     },
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user
