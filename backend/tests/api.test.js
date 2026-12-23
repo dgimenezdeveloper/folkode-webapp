@@ -711,3 +711,15 @@ describe('hallazgos de la revisión del #300 (#215)', () => {
     expect((await res.json()).code).toBe('AUTH_ERROR');
   });
 });
+
+describe('token ilegible (#215)', () => {
+  it('un token cuyo contenido no es JSON responde 401 y no 500', async () => {
+    const parte = (texto) => Buffer.from(texto).toString('base64url');
+    const token = `${parte('{"alg":"HS256","typ":"JWT"}')}.${parte('no-json')}.firma`;
+
+    const res = await fetch(`${base}/clients`, { headers: { Authorization: `Bearer ${token}` } });
+
+    expect(res.status).toBe(401);
+    expect((await res.json()).code).toBe('INVALID_TOKEN');
+  });
+});
