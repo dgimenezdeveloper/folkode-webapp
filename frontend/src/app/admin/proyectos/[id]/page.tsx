@@ -226,25 +226,25 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             </div>
             <div className="p-5 space-y-8">
               <div className="flex items-center gap-4">
-                <div className="p-2.5 bg-gray-100 rounded-lg">
-                  <Folder className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                  <Folder className="w-5 h-5 text-brand-moss" />
                 </div>
                 <div>
-                  <p className="text-sm mb-0 text-gray-300">Categoría</p>
-                  <p className="font-medium text-white mt-0.5">{categoryLabels[project.category as ProjectCategory]}</p>
+                  <p className="text-sm mb-0 text-text-muted">Categoría</p>
+                  <p className="font-medium text-text-primary mt-0.5">{categoryLabels[project.category as ProjectCategory]}</p>
                 </div>
               </div>
 
               {project.client && (
                 <div className="flex items-center gap-4">
-                  <div className="p-2.5 bg-gray-100 rounded-lg">
-                    <User className="w-5 h-5 text-gray-600" />
+                  <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                    <User className="w-5 h-5 text-brand-moss" />
                   </div>
                   <div>
-                    <p className="text-sm mb-0 text-gray-300">Cliente</p>
+                    <p className="text-sm mb-0 text-text-muted">Cliente</p>
                     <Link
                       href={`/admin/clientes/${project.client.id}`}
-                      className="font-medium text-primary hover:underline mt-0.5 block"
+                      className="font-medium text-brand-moss hover:underline mt-0.5 block"
                     >
                       {project.client.name}
                     </Link>
@@ -253,22 +253,22 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               )}
 
               <div className="flex items-center gap-4">
-                <div className="p-2.5 bg-gray-100 rounded-lg">
-                  <Calendar className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                  <Calendar className="w-5 h-5 text-brand-moss" />
                 </div>
                 <div>
-                  <p className="text-sm mb-0 text-gray-300">Creado</p>
-                  <p className="font-medium text-white mt-0.5">{formatDate(project.createdAt)}</p>
+                  <p className="text-sm mb-0 text-text-muted">Creado</p>
+                  <p className="font-medium text-text-primary mt-0.5">{formatDate(project.createdAt)}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-2.5 bg-gray-100 rounded-lg">
-                  <Calendar className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                  <Calendar className="w-5 h-5 text-brand-moss" />
                 </div>
                 <div>
-                  <p className="text-sm mb-0 text-gray-300">Actualizado</p>
-                  <p className="font-medium text-white mt-0.5">{formatDate(project.updatedAt)}</p>
+                  <p className="text-sm mb-0 text-text-muted">Actualizado</p>
+                  <p className="font-medium text-text-primary mt-0.5">{formatDate(project.updatedAt)}</p>
                 </div>
               </div>
             </div>

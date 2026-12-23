@@ -91,7 +91,7 @@ export default function ProjectsFilters() {
     return (
         <>
             <div className="w-full lg:w-[25%] flex flex-col items-start flex-1 md:flex-initial">
-                <span className='w-fit min-h-7 text-text-secondary'>
+                <span className="w-fit min-h-7 text-gray-300">
                     Buscar proyectos / clientes:
                 </span>
                 <div className="relative w-full">
@@ -117,8 +117,8 @@ export default function ProjectsFilters() {
                     )}
                 </div>
             </div>
-            <div className='flex flex-col'>
-                <span className='w-fit h-7 text-text-secondary'>
+            <div className="flex flex-col">
+                <span className="w-fit h-7 text-text-secondary">
                     Filtrar por categoría:
                 </span>
 
@@ -141,8 +141,8 @@ export default function ProjectsFilters() {
                 </select>
             </div>
 
-            <div className='flex flex-col'>
-                <span className='w-fit h-7 text-text-secondary'>
+            <div className="flex flex-col">
+                <span className="w-fit h-7 text-text-secondary">
                     Filtrar por estado:
                 </span>
 
@@ -162,8 +162,8 @@ export default function ProjectsFilters() {
                 </select>
             </div>
 
-            <div className='flex flex-col'>
-                <span className='w-fit h-7 text-text-secondary'>
+            <div className="flex flex-col">
+                <span className="w-fit h-7 text-text-secondary">
                     Fecha desde:
                 </span>
 

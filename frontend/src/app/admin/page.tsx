@@ -203,10 +203,10 @@ async function DashboardContent() {
             ) : (
               <div className="px-8 py-12 text-center">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
-                  <Folder className="w-8 h-8 text-gray-500" />
+                  <Folder className="w-8 h-8 text-text-muted" />
                 </div>
-                <p className="text-gray-300 mb-2">No hay proyectos todavía</p>
-                <Link href="/admin/proyectos/nuevo" className="text-[#86A869] hover:text-[#9BC277] font-medium text-sm transition-colors">
+                <p className="text-text-secondary mb-2">No hay proyectos todavía</p>
+                <Link href="/admin/proyectos/nuevo" className="text-brand-moss hover:text-brand-moss-hover font-medium text-sm transition-colors">
                   Crear primer proyecto →
                 </Link>
               </div>
@@ -260,10 +260,10 @@ async function DashboardContent() {
             ) : (
               <div className="px-8 py-12 text-center">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
-                  <DollarSign className="w-8 h-8 text-gray-500" />
+                  <DollarSign className="w-8 h-8 text-text-muted" />
                 </div>
-                <p className="text-gray-300 mb-2">No hay transacciones todavía</p>
-                <Link href="/admin/finanzas/nueva" className="text-[#86A869] hover:text-[#9BC277] font-medium text-sm transition-colors">
+                <p className="text-text-secondary mb-2">No hay transacciones todavía</p>
+                <Link href="/admin/finanzas/nueva" className="text-brand-moss hover:text-brand-moss-hover font-medium text-sm transition-colors">
                   Registrar primera transacción →
                 </Link>
               </div>
