@@ -71,6 +71,35 @@
 
 ---
 
+## 🧪 Datos de prueba
+
+`npm run seed` carga estos datos. Se puede correr varias veces: vuelve a dejar los registros de ejemplo como estaban (incluidas las imágenes y secciones del Congreso) y no toca las contraseñas de usuarios que ya existen. **Es para desarrollo y pruebas: no lo corras sobre datos reales.**
+
+| Usuario | Rol | Contraseña |
+|---------|-----|------------|
+| `admin@folkode.com.ar` | `ADMIN` | `SEED_ADMIN_PASSWORD` |
+| `editor@example.com` | `EDITOR` | `SEED_ROLES_PASSWORD` |
+| `viewer@example.com` | `VIEWER` | `SEED_ROLES_PASSWORD` |
+
+Sin `SEED_ROLES_PASSWORD` no se crean `EDITOR` ni `VIEWER`.
+
+| Caso de uso | Registro | Cómo probarlo |
+|-------------|----------|---------------|
+| Paginación de proyectos | 9 proyectos | El listado muestra 8 por página |
+| Filtro por estado | `estudio-contable-rio` | `status=PAUSED` |
+| Filtro por categoría | `estudio-contable-rio` | `category=CORPORATIVO` |
+| Proyecto con imágenes y secciones | `congreso` | Abrir el detalle o editarlo |
+| Proyecto sin datos opcionales | `proyecto-minimo` | Abrir el detalle o editarlo |
+| Buscar proyecto por cliente | `luminova` | Buscar "María" |
+| Borrar un cliente | `seed-cliente-borrable` | Se borra |
+| Cliente con proyectos | `seed-cliente-juan` | No se borra (`CLIENT_HAS_PROJECTS`) |
+| Cliente con testimonio y sin proyectos | `seed-cliente-testimonio` | No se borra (`CLIENT_HAS_TESTIMONIALS`) |
+| Transacciones por proyecto | las que nombran un proyecto | Filtrar por `congreso` |
+| Transacción sin categoría ni relaciones, con decimales | `seed-transaccion-8` | Aparece en finanzas |
+| Mensajes de contacto | uno por estado (`seed-mensaje-*`) | El panel cuenta 1 pendiente |
+
+---
+
 ## 📁 Módulo de Proyectos (`/api/projects`)
 
 Todos los endpoints de proyectos son privados y requieren autenticación mediante JSON Web Token con rol de administrador (`ADMIN`).
