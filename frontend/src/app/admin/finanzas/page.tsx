@@ -13,11 +13,10 @@ import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
-import { API_URL } from '@/services/api'
-import { EmptyState } from '@/components/admin/EmptyState'
-import { PageHeader } from '@/components/admin/PageHeader'
 import { API_URL, ApiError } from '@/services/api'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
+import { EmptyState } from '@/components/admin/EmptyState'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 interface SearchParams {
   search?: string
@@ -274,39 +273,6 @@ export default async function FinancesPage({
       </PageHeader>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Ingresos</p>
-              <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <TrendingDown className="w-5 h-5 text-red-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Gastos</p>
-              <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
-              <DollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Balance</p>
-              <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-                {formatCurrency(summary.balance)}
-              </p>
       {filterData.error !== undefined && <AvisoDeCarga que="los filtros" status={filterData.error} />}
       {summary.error !== undefined ? (
         <AvisoDeCarga que="las estadísticas" status={summary.error} />
@@ -315,7 +281,7 @@ export default async function FinancesPage({
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-100 rounded-lg">
-                <FiTrendingUp className="w-5 h-5 text-green-600" />
+                <TrendingUp className="w-5 h-5 text-green-600" />
               </div>
               <div>
                 <p className="text-sm text-gray-500">Ingresos</p>
@@ -326,7 +292,7 @@ export default async function FinancesPage({
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-red-100 rounded-lg">
-                <FiTrendingDown className="w-5 h-5 text-red-600" />
+                <TrendingDown className="w-5 h-5 text-red-600" />
               </div>
               <div>
                 <p className="text-sm text-gray-500">Gastos</p>
@@ -337,7 +303,7 @@ export default async function FinancesPage({
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
             <div className="flex items-center gap-3">
               <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
-                <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
+                <DollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
               </div>
               <div>
                 <p className="text-sm text-gray-500">Balance</p>
