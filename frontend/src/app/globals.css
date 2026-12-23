@@ -146,6 +146,15 @@
     text-decoration: none;
     transition: color 0.2s ease;
   }
+
+  input.autofill-oscuro:-webkit-autofill,
+  input.autofill-oscuro:-webkit-autofill:hover,
+  input.autofill-oscuro:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface-elevated) inset;
+    -webkit-text-fill-color: var(--color-text-primary);
+    caret-color: var(--color-text-primary);
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 /* ============================================================
@@ -172,13 +181,17 @@
   outline-offset: 2px;
 }
 
+.btn:disabled {
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background-color: var(--color-brand-moss);
   color: var(--color-text-inverse); /* #060912: Ratio 8.68:1 (AAA) */
   font-weight: 700;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: var(--color-brand-moss-hover);
   color: var(--color-text-inverse);
   transform: translateY(-1px);
