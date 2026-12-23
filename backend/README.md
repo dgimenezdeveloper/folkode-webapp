@@ -159,7 +159,13 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
         "id": "seed-cliente-juan",
         "name": "Juan Pérez",
         "email": "juan@empresa.com",
-        "company": "Empresa S.A."
+        "phone": "+54 9 11 1234-5678",
+        "company": "Empresa S.A.",
+        "website": "https://empresa.com.ar",
+        "avatar": null,
+        "notes": null,
+        "createdAt": "2026-01-10T09:00:00.000Z",
+        "updatedAt": "2026-01-10T09:00:00.000Z"
       },
       "images": [
         {
@@ -222,7 +228,13 @@ Recupera la entidad completa por su CUID, resolviendo cliente, galería de imág
     "id": "seed-cliente-juan",
     "name": "Juan Pérez",
     "email": "juan@empresa.com",
-    "company": "Empresa S.A."
+    "phone": "+54 9 11 1234-5678",
+    "company": "Empresa S.A.",
+    "website": "https://empresa.com.ar",
+    "avatar": null,
+    "notes": null,
+    "createdAt": "2026-01-10T09:00:00.000Z",
+    "updatedAt": "2026-01-10T09:00:00.000Z"
   },
   "images": [
     {
@@ -333,7 +345,14 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   "client": {
     "id": "seed-cliente-maria",
     "name": "María González",
-    "company": "Mi Tienda Online"
+    "email": "maria@tienda.com",
+    "phone": "+54 9 11 9876-5432",
+    "company": "Mi Tienda Online",
+    "website": "https://mitienda.com.ar",
+    "avatar": null,
+    "notes": null,
+    "createdAt": "2026-01-10T09:00:00.000Z",
+    "updatedAt": "2026-01-10T09:00:00.000Z"
   },
   "images": [
     {
