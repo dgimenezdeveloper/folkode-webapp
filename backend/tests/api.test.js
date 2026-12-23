@@ -10,6 +10,7 @@ import {
 import jwt from 'jsonwebtoken';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
+import { almacenDeLogin } from '../src/middlewares/rateLimit.js';
 import { logger } from '../src/lib/logger.js';
 
 process.env.AUTH_SECRET = 'clave-de-prueba';
@@ -40,6 +41,7 @@ beforeAll(() => {
 afterAll(() => server.close());
 
 beforeEach(() => {
+  almacenDeLogin?.resetAll?.();
   jest.spyOn(logger, 'error').mockImplementation(() => {});
   stub('user', { findUnique: async () => ({ id: 'u1', role: 'ADMIN' }) });
   client = {

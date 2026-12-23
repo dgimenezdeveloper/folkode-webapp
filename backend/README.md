@@ -56,6 +56,8 @@
 
 ## Variables de entorno
 - Crear `.env` dentro de `/backend` con la variable `DATABASE_URL`
+- `CORS_ORIGINS`: orígenes del frontend que puede usar el navegador, separados por coma (por defecto `http://localhost:3000`). En producción hay que poner el dominio real: sin él se rechazan el formulario de contacto y las acciones del admin.
+- `TRUST_PROXY`: cantidad de proxies delante del backend, para leer la IP real en los límites de envío.
 
 ## Despliegue
 - Subir `/backend` como servicio independiente en Render (Node.js)
@@ -96,11 +98,12 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 | 400 | `BAD_REQUEST` | Petición mal formada (por ejemplo, la URL mal codificada) |
 | 401 | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS` | Falta la sesión, el token no sirve o las credenciales son incorrectas |
 | 403 | `FORBIDDEN` | El rol no alcanza |
+| 403 | `CORS_ERROR` | El origen no está en `CORS_ORIGINS` |
 | 404 | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND` | La ruta o el registro no existe |
 | 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
 | 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
 | 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
-| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto |
+| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, o 5 logins rechazados en 15 minutos para una IP y un email |
 | 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
 | 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
 | 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
