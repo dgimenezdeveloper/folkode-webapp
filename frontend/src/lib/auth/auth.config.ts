@@ -44,7 +44,8 @@ export default {
           return true
         }
         return false // Redirect to login
-      } else if (isLoginPage && isLoggedIn) {
+      } else if (isLoginPage && isLoggedIn && nextUrl.searchParams.get('error') !== 'SesionVencida') {
+        // Con sesión vencida no se redirige: un pedido en curso puede haber repuesto la cookie.
         // Redirect logged in users away from login page
         return Response.redirect(new URL('/admin', nextUrl))
       }

@@ -3,11 +3,15 @@ import { signIn, signOut } from 'next-auth/react'
 import authConfig from '@/lib/auth/auth.config'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { fetchApi } from '@/services/api'
-import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import LoginPage from '@/app/admin/login/page'
 
 let mockQuery = ''
-jest.mock('next-auth/react', () => ({ signIn: jest.fn(), signOut: jest.fn() }))
+let mockEstado = 'unauthenticated'
+jest.mock('next-auth/react', () => ({
+  signIn: jest.fn(),
+  signOut: jest.fn(),
+  useSession: () => ({ data: null, status: mockEstado }),
+}))
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn(), refresh: jest.fn() }),
   useSearchParams: () => new URLSearchParams(mockQuery),
@@ -81,16 +85,41 @@ describe('401 del backend (#219)', () => {
     expect(signOut).toHaveBeenCalledTimes(1)
   })
 
-  it('el aviso de carga con 401 cierra la sesión', async () => {
-    jest.resetModules()
-    render(<AvisoDeCarga que="los clientes" status={401} />)
-    expect(screen.getByRole('alert')).toHaveTextContent('Tu sesión venció')
-  })
-
   it('el login explica que la sesión venció', () => {
     mockQuery = 'error=SesionVencida'
     render(<LoginPage />)
     expect(screen.getByRole('alert')).toHaveTextContent('Tu sesión venció. Volvé a iniciar sesión.')
+  })
+
+  // Las precargas del panel pueden reponer la cookie después del primer cierre.
+  // Se espera a que termine la lectura de sesión: si está en curso, la repone otra vez.
+  it.each([
+    ['authenticated', 'error=SesionVencida', 1],
+    ['loading', 'error=SesionVencida', 0],
+    ['unauthenticated', 'error=SesionVencida', 0],
+    ['authenticated', '', 0],
+  ])('con la sesión %s y "%s", el login la cierra %i veces', (estado, query, veces) => {
+    mockEstado = estado
+    mockQuery = query
+    render(<LoginPage />)
+    expect(signOut).toHaveBeenCalledTimes(veces)
+    if (veces) expect(signOut).toHaveBeenCalledWith({ redirect: false })
+  })
+
+  it('no cierra la sesión que se acaba de abrir desde el aviso', async () => {
+    mockEstado = 'unauthenticated'
+    mockQuery = 'error=SesionVencida'
+    ;(signIn as jest.Mock).mockResolvedValue({ ok: true })
+    const { rerender } = render(<LoginPage />)
+
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'admin@folkode.com.ar' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'password123' } })
+    fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }))
+    await waitFor(() => expect(signIn).toHaveBeenCalled())
+    mockEstado = 'authenticated'
+    rerender(<LoginPage />)
+
+    expect(signOut).not.toHaveBeenCalled()
   })
 
   // Sin `redirectTo`, signIn usa la URL actual y toma su `?error=` como un fallo del ingreso.

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, Suspense, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { signIn } from 'next-auth/react'
+import { signIn, signOut, useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { destinoSeguro } from '@/lib/destino'
@@ -36,6 +36,17 @@ function LoginForm() {
         ? 'Tu sesión venció. Volvé a iniciar sesión.'
         : null
   )
+
+  // Las precargas del panel pueden reponer la cookie mientras se cierra: si sigue viva, se cierra desde acá.
+  // Recién cuando terminó de leerse, porque una lectura en curso la volvería a escribir.
+  const { status } = useSession()
+  // La sesión que se abre desde este formulario no se toca.
+  const ingresando = useRef(false)
+  useEffect(() => {
+    if (error === 'SesionVencida' && status === 'authenticated' && !ingresando.current) {
+      void signOut({ redirect: false })
+    }
+  }, [error, status])
 
   const validateEmail = (value: string) => {
     if (!value) return 'El correo electrónico es requerido'
@@ -77,6 +88,7 @@ function LoginForm() {
     setLoginError(null)
 
     try {
+      ingresando.current = true
       const result = await signIn('credentials', {
         email,
         password,

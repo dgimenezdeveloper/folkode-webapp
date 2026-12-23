@@ -8,6 +8,7 @@ import ClientDetailPage from '@/app/admin/clientes/[id]/page'
 import ProjectsPage from '@/app/admin/proyectos/page'
 import ProjectDetailPage from '@/app/admin/proyectos/[id]/page'
 import { auth } from '@/lib/auth/auth'
+import authConfig from '@/lib/auth/auth.config'
 
 jest.mock('@/lib/auth/auth', () => ({ auth: jest.fn() }))
 jest.mock('next-auth/react', () => ({ useSession: () => ({ data: null }), signOut: jest.fn() }))
@@ -58,4 +59,14 @@ describe('páginas de servidor ante un 401 (#219)', () => {
     expect(salida).not.toContain('No hay clientes')
     expect(salida).toContain('No se pudieron cargar los clientes')
   })
+})
+
+// Un pedido en curso puede volver a escribir la cookie después del cierre.
+it('con la cookie todavía viva, el aviso de sesión vencida no rebota al panel (#219)', () => {
+  const authorized = authConfig.callbacks.authorized as unknown as (p: unknown) => true | Response
+  const entrar = (url: string) =>
+    authorized({ auth: { user: { role: 'ADMIN' } }, request: { nextUrl: new URL(url, 'http://localhost') } })
+
+  expect(entrar('/admin/login?error=SesionVencida')).toBe(true)
+  expect(entrar('/admin/login')).not.toBe(true)
 })

@@ -51,6 +51,7 @@ jest.mock('next/image', () => {
 
 jest.mock('next-auth/react', () => ({
   signIn: jest.fn(),
+  useSession: () => ({ data: null, status: 'unauthenticated' }),
 }))
 
 const fuente = readFileSync(

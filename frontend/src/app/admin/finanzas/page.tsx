@@ -13,6 +13,7 @@ import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL, ApiError } from '@/services/api'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
@@ -89,7 +90,7 @@ type TransactionWithRelations = Transaction & { project?: Project; client?: Clie
 
 async function TransactionsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = session?.accessToken
+  const token = getAccessToken(session)
 
   let transactions: TransactionWithRelations[] = []
   try {
@@ -252,7 +253,7 @@ export default async function FinancesPage({
 }) {
   const params = await searchParams
   const session = await auth()
-  const token = session?.accessToken
+  const token = getAccessToken(session)
 
   const [filterData, summary] = await Promise.all([
     getFilterData(token),
