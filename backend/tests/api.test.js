@@ -814,3 +814,39 @@ describe('token ilegible (#215)', () => {
     expect((await res.json()).code).toBe('INVALID_TOKEN');
   });
 });
+
+describe('GET /stats: errores y totales (#212)', () => {
+  const bases = (aggregate, count = async () => 0) => {
+    stub('project', { count, findMany: async () => [] });
+    stub('client', { count: async () => 0 });
+    stub('transaction', { aggregate, findMany: async () => [] });
+    stub('contactMessage', { count: async () => 0 });
+  };
+
+  it('un error de Prisma sin traducción responde STATS_FETCH_ERROR [RV301-I1]', async () => {
+    bases(async () => {
+      throw Object.assign(new Error('The table does not exist'), { code: 'P2021' });
+    });
+
+    const res = await req('/stats');
+
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener estadísticas', code: 'STATS_FETCH_ERROR' });
+  });
+
+  it('pide ingresos y egresos en paralelo y no los cruza [RV301-M4]', async () => {
+    let primeraTandaTerminada = false;
+    const egresosPedidosDespues = [];
+    bases(
+      async ({ where }) => {
+        if (where.type === 'EXPENSE') egresosPedidosDespues.push(primeraTandaTerminada);
+        return { _sum: { amount: where.type === 'INCOME' ? 300 : 100 } };
+      },
+      () => new Promise((listo) => setImmediate(() => { primeraTandaTerminada = true; listo(0); })),
+    );
+
+    const data = await (await req('/stats')).json();
+
+    expect(data).toMatchObject({ totalIncome: 300, totalExpenses: 100 });
+    expect(egresosPedidosDespues).toEqual([false]);
+  });
+});

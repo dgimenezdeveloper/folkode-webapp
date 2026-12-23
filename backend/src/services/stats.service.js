@@ -6,6 +6,7 @@ export async function getStats() {
     activeProjects,
     totalClients,
     totalTransactions,
+    totalExpenses,
     pendingMessages,
     recentTransactions,
     recentProjects,
@@ -16,6 +17,10 @@ export async function getStats() {
     prisma.transaction.aggregate({
       _sum: { amount: true },
       where: { type: 'INCOME' },
+    }),
+    prisma.transaction.aggregate({
+      _sum: { amount: true },
+      where: { type: 'EXPENSE' },
     }),
     prisma.contactMessage.count({ where: { status: 'PENDING' } }),
     prisma.transaction.findMany({
@@ -29,11 +34,6 @@ export async function getStats() {
       include: { client: true },
     }),
   ]);
-
-  const totalExpenses = await prisma.transaction.aggregate({
-    _sum: { amount: true },
-    where: { type: 'EXPENSE' },
-  });
 
   return {
     totalProjects,
