@@ -82,6 +82,7 @@ Todos los endpoints de proyectos son privados y requieren autenticación mediant
 ### Formato estándar de errores
 Todas las excepciones son capturadas por el middleware `errorHandler` y responden con la estructura unificada de `AppError`:
 
+```json
 {
   "error": "Descripción del error",
   "code": "CODIGO_DE_ERROR",
@@ -94,6 +95,7 @@ Todas las excepciones son capturadas por el middleware `errorHandler` y responde
     }
   ]
 }
+```
 
 *(La propiedad `details` se incluye únicamente cuando el error proviene de validaciones Zod).*
 
@@ -133,6 +135,8 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
   `GET /api/projects?page=1&limit=2&status=COMPLETED&category=WEB`
 
 - **Ejemplo Response (200 OK):**
+
+```json
 {
   "data": [
     {
@@ -176,6 +180,7 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
     "totalPages": 1
   }
 }
+```
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Parámetros de query fuera de rango.
@@ -195,6 +200,8 @@ Recupera la entidad completa por su CUID, resolviendo cliente, galería de imág
   `GET /api/projects/cuid-proj-01`
 
 - **Ejemplo Response (200 OK):**
+
+```json
 {
   "id": "cuid-proj-01",
   "title": "Portal Web Institucional",
@@ -242,6 +249,7 @@ Recupera la entidad completa por su CUID, resolviendo cliente, galería de imág
   ],
   "transactions": []
 }
+```
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): ID ausente o en blanco.
@@ -272,6 +280,8 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `sections` *(array, opcional)*: Lista de `{ title: string, description?: string, key?: string, order?: number, images?: string[] }`.
 
 - **Ejemplo Request Body:**
+
+```json
 {
   "title": "Sistema ERP Luminova",
   "slug": "sistema-erp-luminova",
@@ -300,8 +310,11 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
     }
   ]
 }
+```
 
 - **Ejemplo Response (201 Created):**
+
+```json
 {
   "id": "cuid-proj-99",
   "title": "Sistema ERP Luminova",
@@ -346,6 +359,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
     }
   ]
 }
+```
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Faltan campos requeridos o tipos incorrectos.
@@ -458,10 +472,13 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
   `DELETE /api/projects/cuid-proj-99`
 
 - **Ejemplo Response (200 OK):**
+
+```json
 {
   "message": "Proyecto eliminado correctamente",
   "id": "cuid-proj-99"
 }
+```
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): `:id` inválido.
