@@ -79,27 +79,8 @@ Todos los endpoints de proyectos son privados y requieren autenticación mediant
 - `Authorization: Bearer <token_jwt>`
 - `Content-Type: application/json` (solo en `POST` y `PUT`)
 
-### Formato estándar de errores
-Todas las excepciones son capturadas por el middleware `errorHandler` y responden con la estructura unificada de `AppError`:
-
-```json
-{
-  "error": "Descripción del error",
-  "code": "CODIGO_DE_ERROR",
-  "status": 400,
-  "requestId": "uuid-del-request",
-  "details": [
-    {
-      "field": "title",
-      "message": "title es requerido"
-    }
-  ]
-}
-```
-
-*(La propiedad `details` se incluye únicamente cuando el error proviene de validaciones Zod).*
-
----
+### Errores
+El formato de la respuesta y los códigos comunes a toda la API están en [Errores](#errores).
 
 Además de los errores de cada endpoint, todos pueden responder `500 Internal Server Error` (`AUTH_ERROR`) si falla la base al validar la sesión.
 
@@ -533,6 +514,21 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 ## Errores
 
 Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId" }`. Las de validación suman `details`: una lista de `{ "field", "message" }`.
+
+```json
+{
+  "error": "Descripción del error",
+  "code": "CODIGO_DE_ERROR",
+  "status": 400,
+  "requestId": "uuid-del-request",
+  "details": [
+    {
+      "field": "title",
+      "message": "title es requerido"
+    }
+  ]
+}
+```
 
 | Estado | `code` | Cuándo |
 |---|---|---|
