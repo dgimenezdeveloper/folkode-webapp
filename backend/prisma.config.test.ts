@@ -15,9 +15,7 @@ describe('prisma.config.ts', () => {
 });
 
 describe('versiones de Prisma', () => {
-  const pkg = JSON.parse(
-    readFileSync(resolve(BACKEND, 'package.json'), 'utf8'),
-  );
+  const pkg = JSON.parse(readFileSync(resolve(BACKEND, 'package.json'), 'utf8'));
   const todas = { ...pkg.dependencies, ...pkg.devDependencies };
 
   it('prisma y @prisma/client usan la misma versión', () => {
@@ -44,6 +42,6 @@ describe('schema.prisma', () => {
   });
 
   it('la url de la base sale de prisma.config.ts', () => {
-    expect((config as any).datasource?.url).toBeTruthy();
+    expect(config.datasource?.url).toBeTruthy();
   });
 });
