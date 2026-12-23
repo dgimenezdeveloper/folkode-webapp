@@ -8,7 +8,7 @@ export function leerCorsOrigins(valor = process.env.CORS_ORIGINS) {
 
   const origenes = valor
     .split(',')
-    .map((origen) => origen.trim())
+    .map((origen) => origen.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   return origenes.length > 0 ? origenes : ['http://localhost:3000'];
