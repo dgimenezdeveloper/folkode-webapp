@@ -107,7 +107,8 @@ function LoginForm() {
         return
       }
 
-      router.push(callbackUrl)
+      // `replace`: con "Atrás" no se vuelve al aviso, que cerraría la sesión recién abierta.
+      router.replace(callbackUrl)
       router.refresh()
     } catch {
       setLoginError('Ocurrió un error. Intenta de nuevo.')
