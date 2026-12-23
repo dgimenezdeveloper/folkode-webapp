@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
@@ -17,6 +15,8 @@ export interface EmptyStateProps {
   className?: string
 }
 
+// Sin 'use client': funciona tanto en Server Components (usando action.href)
+// como en Client Components (usando action.onClick).
 export function EmptyState({
   icon: Icon,
   title,
