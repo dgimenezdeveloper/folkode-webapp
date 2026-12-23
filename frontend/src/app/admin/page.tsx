@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fi'
 import { auth } from '@/lib/auth/auth'
 import { QuickActions } from '@/components/admin/QuickActions'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 import { API_URL } from '@/services/api'
 
@@ -22,23 +23,12 @@ async function getStats(token?: string) {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
 
-    if (!response.ok) {
-      throw new Error('Error al obtener estadísticas')
-    }
+    if (!response.ok) return { error: response.status }
 
-    return await response.json()
+    return { data: await response.json() }
   } catch (error) {
     console.error('Error fetching stats:', error)
-    return {
-      totalProjects: 0,
-      activeProjects: 0,
-      totalClients: 0,
-      totalIncome: 0,
-      totalExpenses: 0,
-      pendingMessages: 0,
-      recentTransactions: [],
-      recentProjects: []
-    }
+    return { error: 0 }
   }
 }
 
@@ -106,7 +96,16 @@ function formatDate(date: Date) {
 
 async function DashboardContent() {
   const session = await auth()
-  const stats = await getStats((session as { accessToken?: string })?.accessToken)
+  const { data: stats, error } = await getStats((session as { accessToken?: string })?.accessToken)
+
+  if (!stats) {
+    return (
+      <div className="space-y-12">
+        <AvisoDeCarga que="las estadísticas" status={error} />
+        <QuickActions />
+      </div>
+    )
+  }
   const balance = stats.totalIncome - stats.totalExpenses
 
   return (

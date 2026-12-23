@@ -13,7 +13,8 @@ import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
-import { API_URL } from '@/services/api'
+import { API_URL, ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface SearchParams {
   search?: string
@@ -25,15 +26,17 @@ interface SearchParams {
 async function getFilterData(token?: string) {
   try {
     const [projectsRes, clientsRes] = await Promise.all([
-      fetch(`${API_URL}/api/projects?select=id,title&orderBy=title`, {
+      fetch(`${API_URL}/api/projects?limit=100`, {
         cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       }),
-      fetch(`${API_URL}/api/clients?select=id,name&orderBy=name`, {
+      fetch(`${API_URL}/api/clients`, {
         cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       })
     ])
+
+    if (!projectsRes.ok || !clientsRes.ok) return { projects: [], clients: [], failed: true }
 
     const projectsData = await projectsRes.json()
     const clientsData = await clientsRes.json()
@@ -45,7 +48,7 @@ async function getFilterData(token?: string) {
 
     return { projects, clients }
   } catch {
-    return { projects: [], clients: [] }
+    return { projects: [], clients: [], failed: true }
   }
 }
 
@@ -55,13 +58,13 @@ async function getSummary(token?: string) {
       cache: 'no-store',
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     })
-    if (!res.ok) return { income: 0, expenses: 0, balance: 0 }
+    if (!res.ok) return { error: res.status }
     const data = await res.json()
     const income = data.totalIncome || 0
     const expenses = data.totalExpenses || 0
     return { income, expenses, balance: income - expenses }
   } catch {
-    return { income: 0, expenses: 0, balance: 0 }
+    return { error: 0 }
   }
 }
 
@@ -103,6 +106,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
     }
   } catch (error) {
     console.error("Error fetching transactions:", error)
+    return <AvisoDeCarga que="las transacciones" status={error instanceof ApiError ? error.status : undefined} />
   }
 
   if (transactions.length === 0) {
@@ -271,43 +275,48 @@ export default async function FinancesPage({
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <FiTrendingUp className="w-5 h-5 text-green-600" />
+      {filterData.failed && <AvisoDeCarga que="los filtros" />}
+      {summary.error !== undefined ? (
+        <AvisoDeCarga que="las estadísticas" status={summary.error} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <FiTrendingUp className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Ingresos</p>
+                <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm text-gray-500">Ingresos</p>
-              <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-red-100 rounded-lg">
+                <FiTrendingDown className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Gastos</p>
+                <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
+                <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Balance</p>
+                <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
+                  {formatCurrency(summary.balance)}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <FiTrendingDown className="w-5 h-5 text-red-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Gastos</p>
-              <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
-              <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Balance</p>
-              <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-                {formatCurrency(summary.balance)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">

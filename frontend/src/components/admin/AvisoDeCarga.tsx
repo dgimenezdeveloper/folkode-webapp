@@ -1,0 +1,10 @@
+/** Aviso cuando no se pudieron cargar datos del admin: un error no debe verse como «sin datos» ni como $ 0. */
+export function AvisoDeCarga({ que, status }: { que: string; status?: number }) {
+  return (
+    <div role="alert" className="bg-red-900 text-red-100 p-4 rounded-lg mb-6">
+      {status === 401 || status === 403
+        ? `No tenés permisos para ver ${que}.`
+        : `No se pudieron cargar ${que}. Probá recargar la página.`}
+    </div>
+  )
+}
