@@ -101,7 +101,7 @@ export default function ProjectsFilters() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar proyectos o clientes..."
-                        className="w-full bg-surface-elevated rounded-sm border border-border-subtle pl-10 pr-10 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand-moss transition-colors"
+                        className="w-full bg-surface-elevated rounded-sm border border-border-subtle pl-10 pr-10 py-2.5 text-text-primary rounded-lg focus:outline-none transition-colors placeholder:text-text-muted"
                     />
                     {search && (
                         <button
