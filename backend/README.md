@@ -370,12 +370,17 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 ---
 
 #### 4. PUT `/api/projects/:id` — Actualizar proyecto existente
-Actualiza los atributos del proyecto. Si se envían `images` o `sections`, la colección completa se reemplaza por los nuevos elementos enviados.
+**Reemplaza** el proyecto: no es una actualización parcial. Hay que enviar todos los datos que se quieran conservar.
+
+- `title`, `slug`, `description`, `category` y `status` son siempre obligatorios.
+- Los opcionales que se omitan se pisan: `shortDesc`, `clientId`, `demoUrl`, `liveUrl` y `githubUrl` quedan en `null`, `featured` en `false` y `technologies` en `[]`.
+- `images` y `sections` omitidas se conservan. Si se envían, reemplazan la colección completa (`[]` la vacía).
+- Enviar `sections` borra en cascada las subsecciones de las anteriores, y este endpoint no permite volver a crearlas.
 
 - **Parámetros de ruta:**
   - `id`: CUID del proyecto a editar.
 
-- **Body:** Mismo esquema que en `POST /api/projects`.
+- **Body:** Mismo esquema que en `POST /api/projects`. La respuesta incluye `client`, `images` y `sections`, pero no `subsections` ni `transactions`.
 
 - **Ejemplo Request:**
   `PUT /api/projects/cuid-proj-99`
