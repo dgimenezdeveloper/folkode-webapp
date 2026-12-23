@@ -31,16 +31,16 @@ export const ProjectFilterBtnMobile: React.FC<ProjectFiltersProps> = ({
   }, []);
 
   return (
-    <div className="w-full flex justify-center !mb-0">
+    <div className="w-full flex justify-center mb-0">
       {/* Mobile Dropdown View */}
       <div className="md:hidden w-full max-w-xs relative" ref={dropdownRef}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-center !py-4 btn-gradient border-1 border-[#003d5b] rounded-2xl text-white shadow-xl focus:outline-none transition-all hover:border-primary/50"
+          className="w-full flex items-center justify-center py-4 btn-gradient border border-[#003d5b] rounded-2xl text-white shadow-xl focus:outline-none transition-all hover:border-primary/50"
         >
-          <div className="w-full flex items-center !px-5">
+          <div className="w-full flex items-center px-5">
             <Filter size={18} className="text-primary" />
-            <span className="!h-fit flex-1 font-semibold">{activeLabel}</span>
+            <span className="h-fit flex-1 font-semibold">{activeLabel}</span>
             <motion.div
               animate={{ rotate: isOpen ? 180 : 0 }}
               transition={{ duration: 0.2 }}
@@ -60,7 +60,7 @@ export const ProjectFilterBtnMobile: React.FC<ProjectFiltersProps> = ({
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="absolute z-99 w-full bg-[#161b22] border-2 border-border rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl bg-opacity-95"
             >
-              <div className="!py-2 flex flex-col">
+              <div className="py-2 flex flex-col">
                 {categories.map((cat) => (
                   <button
                     key={cat.value}
@@ -68,7 +68,7 @@ export const ProjectFilterBtnMobile: React.FC<ProjectFiltersProps> = ({
                       onCategoryChange(cat.value);
                       setIsOpen(false);
                     }}
-                    className={`!px-6 !py-3 text-left transition-colors flex items-center justify-between ${activeCategory === cat.value
+                    className={`px-6 py-3 text-left transition-colors flex items-center justify-between ${activeCategory === cat.value
                       ? 'bg-primary/10 text-[#a3b18a] font-bold'
                       : 'text-zinc-400 hover:bg-white/5 hover:text-white'
                       }`}
