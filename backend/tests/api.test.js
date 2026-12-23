@@ -666,3 +666,15 @@ describe('pedidos sin cuerpo [RV278-M2]', () => {
     });
   });
 });
+
+describe('hallazgos de la revisión del #300 (#215)', () => {
+  it('un código de Prisma sin traducción no llega a la respuesta [RV300-I3]', async () => {
+    client.findMany.mockRejectedValue(
+      Object.assign(new Error('The table `public.Client` does not exist'), { code: 'P2021' }),
+    );
+
+    const res = await req('/clients');
+
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener clientes', code: 'CLIENT_LIST_ERROR', status: 500 });
+  });
+});

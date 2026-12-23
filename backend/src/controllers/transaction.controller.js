@@ -1,6 +1,7 @@
 import { logger } from '../lib/logger.js';
 import * as transactionService from '../services/transaction.service.js';
 import { AppError } from '../utils/AppError.js';
+import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
 const NO_ENCONTRADA = [
   'Transacción no encontrada',
@@ -8,7 +9,7 @@ const NO_ENCONTRADA = [
   'TRANSACTION_NOT_FOUND',
 ];
 
-// Deja pasar los AppError y códigos Prisma (P\d{4}) para que los procese errorHandler.js.
+// Deja pasar los AppError y los códigos de Prisma que errorHandler.js traduce.
 // P2003 (FK) en transacciones responde 400 INVALID_REFERENCE (referencia inválida).
 function fallar(next, error, mensaje, code) {
   if (error instanceof AppError) return next(error);
@@ -21,7 +22,7 @@ function fallar(next, error, mensaje, code) {
       ),
     );
   }
-  if (/^P\d{4}$/.test(error?.code)) return next(error);
+  if (loResuelveErrorHandler(error)) return next(error);
   logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }

@@ -1,6 +1,7 @@
 import { logger } from '../lib/logger.js';
 import * as projectService from '../services/project.service.js';
 import { AppError } from '../utils/AppError.js';
+import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
 export async function list(req, res, next) {
   try {
@@ -15,7 +16,7 @@ export async function list(req, res, next) {
     });
     return res.json(result);
   } catch (error) {
-    if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
+    if (loResuelveErrorHandler(error)) {
       return next(error);
     }
     logger.error({ err: error }, 'Error interno al obtener proyectos');
@@ -34,7 +35,7 @@ export async function getById(req, res, next) {
     const project = await projectService.getById(req.params.id);
     return res.json(project);
   } catch (error) {
-    if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
+    if (loResuelveErrorHandler(error)) {
       return next(error);
     }
     logger.error({ err: error }, 'Error al obtener el proyecto');
@@ -49,7 +50,7 @@ export async function create(req, res, next) {
     const created = await projectService.create(req.validated);
     return res.status(201).json(created);
   } catch (error) {
-    if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
+    if (loResuelveErrorHandler(error)) {
       return next(error);
     }
     logger.error({ err: error }, 'Error al crear el proyecto');
@@ -64,7 +65,7 @@ export async function update(req, res, next) {
     const updated = await projectService.update(req.params.id, req.validated);
     return res.json(updated);
   } catch (error) {
-    if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
+    if (loResuelveErrorHandler(error)) {
       return next(error);
     }
     logger.error({ err: error }, 'Error al actualizar el proyecto');
@@ -86,7 +87,7 @@ export async function remove(req, res, next) {
       id,
     });
   } catch (error) {
-    if (error instanceof AppError || /^P\d{4}$/.test(error?.code)) {
+    if (loResuelveErrorHandler(error)) {
       return next(error);
     }
     logger.error({ err: error }, 'Error al eliminar el proyecto');
