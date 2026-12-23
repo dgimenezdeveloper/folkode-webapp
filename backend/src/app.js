@@ -63,4 +63,9 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
+// Cualquier ruta que no coincidió con ninguna de arriba
+app.use((req, res, next) => {
+  next(new AppError('Ruta no encontrada', 404, 'NOT_FOUND'));
+});
+
 app.use(errorHandler);

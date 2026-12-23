@@ -1,6 +1,7 @@
 import { logger } from '../lib/logger.js';
 import * as authService from '../services/auth.service.js';
 import { AppError } from '../utils/AppError.js';
+import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
 export async function login(req, res, next) {
   try {
@@ -22,7 +23,9 @@ export async function login(req, res, next) {
 
     return res.json(result);
   } catch (error) {
-    if (error instanceof AppError) return next(error);
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
     logger.error({ err: error }, 'Error en login');
     return next(new AppError('Error en el servidor', 500, 'AUTH_ERROR'));
   }

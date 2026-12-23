@@ -46,7 +46,7 @@ beforeEach(() => {
   stub('user', { findUnique: async () => ({ id: 'u1', role: 'ADMIN' }) });
   client = {
     findMany: jest.fn(async () => []),
-    findUnique: jest.fn(async () => ({ id: 'c1' })),
+    findUnique: jest.fn(async () => ({ id: 'c1', projects: [] })),
     create: jest.fn(async ({ data }) => data),
     update: jest.fn(async ({ data }) => data),
     delete: jest.fn(async () => ({ id: 'c1' })),
@@ -61,6 +61,35 @@ beforeEach(() => {
     delete: jest.fn(async () => ({ id: 't1' })),
   };
   stub('transaction', transaction);
+});
+
+describe('errores generales (#215)', () => {
+  it('una ruta inexistente responde 404 NOT_FOUND con formato uniforme [QA-B1]', async () => {
+    const res = await req('/inexistente', { auth: false });
+    expect(res.status).toBe(404);
+    expect(res.headers.get('content-type')).toMatch(/application\/json/);
+    expect(await res.json()).toEqual({
+      error: 'Ruta no encontrada',
+      code: 'NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('un JSON malformado responde 400 INVALID_JSON [QA-M1]', async () => {
+    const res = await fetch(`${base}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"email":',
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: 'El cuerpo de la petición no es un JSON válido',
+      code: 'INVALID_JSON',
+      status: 400,
+      requestId: expect.any(String),
+    });
+  });
 });
 
 describe('DELETE /clients/:id (#185)', () => {
@@ -89,7 +118,7 @@ describe('DELETE /clients/:id (#185)', () => {
   });
 });
 
-describe('POST /auth/login (#214)', () => {
+describe('POST /auth/login (#214 / #215)', () => {
   it('responde 400 VALIDATION_ERROR si email no es string (evita HTTP 500)', async () => {
     const res = await req('/auth/login', {
       method: 'POST',
@@ -117,9 +146,25 @@ describe('POST /auth/login (#214)', () => {
     expect(json.code).toBe('VALIDATION_ERROR');
     expect(json.details.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('responde 401 INVALID_CREDENTIALS con formato uniforme si las credenciales fallan', async () => {
+    stub('user', { findUnique: async () => null });
+    const res = await req('/auth/login', {
+      method: 'POST',
+      body: { email: 'noexiste@folkode.com.ar', password: 'wrong' },
+      auth: false,
+    });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({
+      error: 'Credenciales inválidas',
+      code: 'INVALID_CREDENTIALS',
+      status: 401,
+      requestId: expect.any(String),
+    });
+  });
 });
 
-describe('clientes (#214)', () => {
+describe('clientes (#214 / #215)', () => {
   it('lista ordenada por nombre [RV278-B1]', async () => {
     await req('/clients');
     expect(client.findMany.mock.calls[0][0].orderBy).toEqual({ name: 'asc' });
@@ -166,9 +211,66 @@ describe('clientes (#214)', () => {
       }),
     );
   });
+
+  it('PUT a un cliente inexistente responde 404 CLIENT_NOT_FOUND', async () => {
+    client.findUnique.mockResolvedValue(null);
+    const res = await req('/clients/c_inexistente', {
+      method: 'PUT',
+      body: { name: 'Actualizado' },
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Cliente no encontrado',
+      code: 'CLIENT_NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('DELETE a un cliente inexistente responde 404 CLIENT_NOT_FOUND', async () => {
+    client.findUnique.mockResolvedValue(null);
+    const res = await req('/clients/c_inexistente', { method: 'DELETE' });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Cliente no encontrado',
+      code: 'CLIENT_NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('DELETE a un cliente con proyectos responde 409 CLIENT_HAS_PROJECTS', async () => {
+    client.findUnique.mockResolvedValue({
+      id: 'c1',
+      projects: [{ id: 'p1', title: 'Web' }],
+    });
+    const res = await req('/clients/c1', { method: 'DELETE' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: 'No se puede eliminar el cliente porque tiene proyectos asociados',
+      code: 'CLIENT_HAS_PROJECTS',
+      status: 409,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('DELETE responde 409 CLIENT_HAS_TESTIMONIALS si Prisma arroja P2003 por FK', async () => {
+    const err = new Error('Foreign key constraint failed');
+    err.code = 'P2003';
+    client.delete.mockRejectedValue(err);
+
+    const res = await req('/clients/c1', { method: 'DELETE' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: 'No se puede eliminar un cliente que tiene testimonios',
+      code: 'CLIENT_HAS_TESTIMONIALS',
+      status: 409,
+      requestId: expect.any(String),
+    });
+  });
 });
 
-describe('transacciones (#214)', () => {
+describe('transacciones (#214 / #215)', () => {
   it('falla con 400 VALIDATION_ERROR si type no es INCOME ni EXPENSE', async () => {
     const res = await req('/transactions', {
       method: 'POST',
@@ -264,6 +366,51 @@ describe('transacciones (#214)', () => {
         where: { clientId: 'c1', projectId: 'p1' },
       }),
     );
+  });
+
+  it('PUT a una transacción inexistente responde 404 TRANSACTION_NOT_FOUND', async () => {
+    transaction.findUnique.mockResolvedValue(null);
+    const res = await req('/transactions/t_inexistente', {
+      method: 'PUT',
+      body: { type: 'INCOME', amount: 100, description: 'Test' },
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Transacción no encontrada',
+      code: 'TRANSACTION_NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('DELETE a una transacción inexistente responde 404 TRANSACTION_NOT_FOUND', async () => {
+    transaction.findUnique.mockResolvedValue(null);
+    const res = await req('/transactions/t_inexistente', { method: 'DELETE' });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Transacción no encontrada',
+      code: 'TRANSACTION_NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('mapea P2025 de Prisma a 404 NOT_FOUND si la transacción desaparece al actualizar', async () => {
+    const err = new Error('Record to update not found');
+    err.code = 'P2025';
+    transaction.update.mockRejectedValue(err);
+
+    const res = await req('/transactions/t1', {
+      method: 'PUT',
+      body: { type: 'INCOME', amount: 100, description: 'Test' },
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Recurso no encontrado',
+      code: 'NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
   });
 });
 
@@ -440,27 +587,158 @@ describe('proyectos', () => {
       'Error al crear el proyecto',
     );
   });
+
+  it('mapea P2003 a 409 CONFLICT si el clientId no existe [QA-B2]', async () => {
+    const err = new Error('Foreign key constraint failed');
+    err.code = 'P2003';
+    project.create.mockRejectedValue(err);
+
+    const res = await crear({ ...proyecto, clientId: 'c_inexistente' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: 'Hace referencia a un registro asociado que no existe',
+      code: 'CONFLICT',
+      status: 409,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('PUT a un proyecto inexistente responde 404 PROJECT_NOT_FOUND [QA-M2]', async () => {
+    const res = await req('/projects/p_inexistente', {
+      method: 'PUT',
+      body: proyecto,
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Proyecto no encontrado',
+      code: 'PROJECT_NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
+
+  it('DELETE a un proyecto inexistente responde 404 PROJECT_NOT_FOUND [QA-M2]', async () => {
+    const res = await req('/projects/p_inexistente', { method: 'DELETE' });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: 'Proyecto no encontrado',
+      code: 'PROJECT_NOT_FOUND',
+      status: 404,
+      requestId: expect.any(String),
+    });
+  });
 });
 
-describe('GET /stats [RV278-I2]', () => {
-  it('responde 401 sin token', async () => {
+describe('GET /stats (#212)', () => {
+  const mockStatsValidas = () => {
+    stub('project', {
+      count: jest.fn(async () => 0),
+      findMany: jest.fn(async () => []),
+    });
+    stub('client', {
+      count: jest.fn(async () => 0),
+    });
+    stub('transaction', {
+      aggregate: jest.fn(async () => ({ _sum: { amount: null } })),
+      findMany: jest.fn(async () => []),
+    });
+    stub('contactMessage', {
+      count: jest.fn(async () => 0),
+    });
+  };
+
+  afterEach(() => {
+    // Restaurar los stubs para que no afecten a las pruebas siguientes
+    stub('project', {
+      findUnique: jest.fn(async () => null),
+      create: jest.fn(async ({ data }) => data),
+    });
+    stub('client', client);
+    stub('transaction', transaction);
+  });
+
+  it('responde 401 UNAUTHORIZED con formato uniforme si se consulta sin token', async () => {
     const res = await req('/stats', { auth: false });
     expect(res.status).toBe(401);
     expect(await res.json()).toMatchObject({
+      error: 'No autorizado',
       code: 'UNAUTHORIZED',
       status: 401,
     });
   });
 
-  it('responde 200 a un ADMIN', async () => {
-    stub('project', { count: async () => 0, findMany: async () => [] });
-    stub('client', { count: async () => 0 });
-    stub('transaction', {
-      aggregate: async () => ({ _sum: { amount: null } }),
-      findMany: async () => [],
+  it('responde 401 INVALID_TOKEN si el token es inválido o malformado', async () => {
+    const res = await fetch(base + '/stats', {
+      headers: { Authorization: 'Bearer token-invalido-o-expirado' },
     });
-    stub('contactMessage', { count: async () => 0 });
-    expect((await req('/stats')).status).toBe(200);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({
+      error: 'Token inválido o expirado',
+      code: 'INVALID_TOKEN',
+      status: 401,
+    });
+  });
+
+  it('responde 403 FORBIDDEN si el usuario autenticado tiene rol VIEWER', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_viewer', role: 'VIEWER' }),
+    });
+    const res = await req('/stats');
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      error: 'No tiene permisos',
+      code: 'FORBIDDEN',
+      status: 403,
+    });
+  });
+
+  it('responde 200 OK con estadísticas a un usuario con rol ADMIN', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_admin', role: 'ADMIN' }),
+    });
+    mockStatsValidas();
+    const res = await req('/stats');
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data).toHaveProperty('totalProjects');
+    expect(data).toHaveProperty('totalIncome');
+  });
+
+  it('responde 403 a un EDITOR: las finanzas son solo de ADMIN (#212, #222)', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_editor', role: 'EDITOR' }),
+    });
+    mockStatsValidas();
+    const res = await req('/stats');
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'FORBIDDEN', status: 403 });
+  });
+
+  it('responde 500 STATS_FETCH_ERROR con AppError si el servicio de stats arroja un error', async () => {
+    stub('user', {
+      findUnique: async () => ({ id: 'u_admin', role: 'ADMIN' }),
+    });
+    // Mockeamos la base con una única función que rechaza sin provocar llamadas paralelas sin capturar
+    stub('project', {
+      count: jest.fn(async () => {
+        throw new Error('Fallo de conexión a la base');
+      }),
+      findMany: jest.fn(async () => []),
+    });
+    stub('client', { count: jest.fn(async () => 0) });
+    stub('transaction', {
+      aggregate: jest.fn(async () => ({ _sum: { amount: null } })),
+      findMany: jest.fn(async () => []),
+    });
+    stub('contactMessage', { count: jest.fn(async () => 0) });
+
+    const res = await req('/stats');
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({
+      error: 'Error al obtener estadísticas',
+      code: 'STATS_FETCH_ERROR',
+      status: 500,
+    });
   });
 });
 
@@ -471,10 +749,106 @@ describe('pedidos sin cuerpo [RV278-M2]', () => {
     ['PUT', '/clients/c1'],
     ['POST', '/transactions'],
     ['PUT', '/transactions/t1'],
-  ])('%s %s responde 400 VALIDATION_ERROR', async (method, url) => {
+  ])('%s %s responde 400 con formato uniforme', async (method, url) => {
     const res = await req(url, { method });
     expect(res.status).toBe(400);
     const json = await res.json();
-    expect(json.code).toBe('VALIDATION_ERROR');
+    expect(json).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      status: 400,
+    });
+  });
+});
+
+describe('hallazgos de la revisión del #300 (#215)', () => {
+  it('un código de Prisma sin traducción no llega a la respuesta [RV300-I3]', async () => {
+    client.findMany.mockRejectedValue(
+      Object.assign(new Error('The table `public.Client` does not exist'), { code: 'P2021' }),
+    );
+
+    const res = await req('/clients');
+
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener clientes', code: 'CLIENT_LIST_ERROR', status: 500 });
+  });
+
+  it('la falta de AUTH_SECRET responde AUTH_CONFIG_ERROR [RV300-M5]', async () => {
+    const secreto = process.env.AUTH_SECRET;
+    const bcrypt = (await import('bcryptjs')).default;
+    const password = await bcrypt.hash('clave-de-prueba', 4);
+    stub('user', { findUnique: async () => ({ id: 'u1', email: 'a@folkode.com.ar', role: 'ADMIN', password }) });
+    delete process.env.AUTH_SECRET;
+    try {
+      const res = await req('/auth/login', {
+        method: 'POST',
+        body: { email: 'a@folkode.com.ar', password: 'clave-de-prueba' },
+        auth: false,
+      });
+      expect((await res.json()).code).toBe('AUTH_CONFIG_ERROR');
+    } finally {
+      process.env.AUTH_SECRET = secreto;
+    }
+  });
+
+  it('para borrar un cliente pide como mucho un proyecto [RV300-M6]', async () => {
+    await req('/clients/c1', { method: 'DELETE' });
+
+    expect(client.findUnique.mock.calls[0][0].include).toEqual({ projects: { select: { id: true }, take: 1 } });
+  });
+
+  it('si la base falla al autenticar responde 500 y no 401 [RV300-M8]', async () => {
+    stub('user', { findUnique: async () => { throw new Error('connect ECONNREFUSED'); } });
+
+    const res = await req('/clients');
+
+    expect(res.status).toBe(500);
+    expect((await res.json()).code).toBe('AUTH_ERROR');
+  });
+});
+
+describe('token ilegible (#215)', () => {
+  it('un token cuyo contenido no es JSON responde 401 y no 500', async () => {
+    const parte = (texto) => Buffer.from(texto).toString('base64url');
+    const token = `${parte('{"alg":"HS256","typ":"JWT"}')}.${parte('no-json')}.firma`;
+
+    const res = await fetch(`${base}/clients`, { headers: { Authorization: `Bearer ${token}` } });
+
+    expect(res.status).toBe(401);
+    expect((await res.json()).code).toBe('INVALID_TOKEN');
+  });
+});
+
+describe('GET /stats: errores y totales (#212)', () => {
+  const bases = (aggregate, count = async () => 0) => {
+    stub('project', { count, findMany: async () => [] });
+    stub('client', { count: async () => 0 });
+    stub('transaction', { aggregate, findMany: async () => [] });
+    stub('contactMessage', { count: async () => 0 });
+  };
+
+  it('un error de Prisma sin traducción responde STATS_FETCH_ERROR [RV301-I1]', async () => {
+    bases(async () => {
+      throw Object.assign(new Error('The table does not exist'), { code: 'P2021' });
+    });
+
+    const res = await req('/stats');
+
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener estadísticas', code: 'STATS_FETCH_ERROR' });
+  });
+
+  it('pide ingresos y egresos en paralelo y no los cruza [RV301-M4]', async () => {
+    let primeraTandaTerminada = false;
+    const egresosPedidosDespues = [];
+    bases(
+      async ({ where }) => {
+        if (where.type === 'EXPENSE') egresosPedidosDespues.push(primeraTandaTerminada);
+        return { _sum: { amount: where.type === 'INCOME' ? 300 : 100 } };
+      },
+      () => new Promise((listo) => setImmediate(() => { primeraTandaTerminada = true; listo(0); })),
+    );
+
+    const data = await (await req('/stats')).json();
+
+    expect(data).toMatchObject({ totalIncome: 300, totalExpenses: 100 });
+    expect(egresosPedidosDespues).toEqual([false]);
   });
 });

@@ -13,7 +13,8 @@ import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
-import { API_URL } from '@/services/api'
+import { API_URL, ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface SearchParams {
   search?: string
@@ -22,18 +23,21 @@ interface SearchParams {
   clientId?: string
 }
 
-
-
 async function getFilterData(token?: string) {
   try {
     const [projectsRes, clientsRes] = await Promise.all([
-      fetch(`${API_URL}/api/projects?select=id,title&orderBy=title`, {
+      fetch(`${API_URL}/api/projects?limit=100`, {
+        cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       }),
-      fetch(`${API_URL}/api/clients?select=id,name&orderBy=name`, {
+      fetch(`${API_URL}/api/clients`, {
+        cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       })
     ])
+
+    const fallo = [projectsRes, clientsRes].find((res) => !res.ok)
+    if (fallo) return { projects: [], clients: [], error: fallo.status }
 
     const projectsData = await projectsRes.json()
     const clientsData = await clientsRes.json()
@@ -44,23 +48,24 @@ async function getFilterData(token?: string) {
     const clients = Array.isArray(clientsData) ? clientsData : (clientsData.data || [])
 
     return { projects, clients }
-  } catch (error) {
-    return { projects: [], clients: [] }
+  } catch {
+    return { projects: [], clients: [], error: 0 }
   }
 }
 
 async function getSummary(token?: string) {
   try {
     const res = await fetch(`${API_URL}/api/stats`, {
+      cache: 'no-store',
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     })
-    if (!res.ok) return { income: 0, expenses: 0, balance: 0 }
+    if (!res.ok) return { error: res.status }
     const data = await res.json()
     const income = data.totalIncome || 0
     const expenses = data.totalExpenses || 0
     return { income, expenses, balance: income - expenses }
-  } catch (error) {
-    return { income: 0, expenses: 0, balance: 0 }
+  } catch {
+    return { error: 0 }
   }
 }
 
@@ -84,7 +89,7 @@ type TransactionWithRelations = Transaction & { project?: Project; client?: Clie
 
 async function TransactionsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = session?.accessToken
 
   let transactions: TransactionWithRelations[] = []
   try {
@@ -102,6 +107,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
     }
   } catch (error) {
     console.error("Error fetching transactions:", error)
+    return <AvisoDeCarga que="las transacciones" status={error instanceof ApiError ? error.status : undefined} />
   }
 
   if (transactions.length === 0) {
@@ -246,7 +252,7 @@ export default async function FinancesPage({
 }) {
   const params = await searchParams
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = session?.accessToken
 
   const [filterData, summary] = await Promise.all([
     getFilterData(token),
@@ -257,8 +263,8 @@ export default async function FinancesPage({
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Finanzas</h1>
-          <p className="text-gray-600 mt-1">Gestiona los ingresos y gastos de Folkode</p>
+          <h1 className="text-2xl font-bold text-white">Finanzas</h1>
+          <p className="text-gray-300 mt-1">Gestiona los ingresos y gastos de Folkode</p>
         </div>
         <Link
           href="/admin/finanzas/nueva"
@@ -270,43 +276,48 @@ export default async function FinancesPage({
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <FiTrendingUp className="w-5 h-5 text-green-600" />
+      {filterData.error !== undefined && <AvisoDeCarga que="los filtros" status={filterData.error} />}
+      {summary.error !== undefined ? (
+        <AvisoDeCarga que="las estadísticas" status={summary.error} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <FiTrendingUp className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Ingresos</p>
+                <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm text-gray-500">Ingresos</p>
-              <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-red-100 rounded-lg">
+                <FiTrendingDown className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Gastos</p>
+                <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
+                <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Balance</p>
+                <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
+                  {formatCurrency(summary.balance)}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <FiTrendingDown className="w-5 h-5 text-red-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Gastos</p>
-              <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
-              <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Balance</p>
-              <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-                {formatCurrency(summary.balance)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
@@ -318,13 +329,13 @@ export default async function FinancesPage({
               name="search"
               defaultValue={params.search}
               placeholder="Buscar transacciones..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
             />
           </div>
           <select
             name="type"
             defaultValue={params.type}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
           >
             <option value="">Todos los tipos</option>
             <option value="INCOME">Ingresos</option>
@@ -333,7 +344,7 @@ export default async function FinancesPage({
           <select
             name="projectId"
             defaultValue={params.projectId}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
           >
             <option value="">Todos los proyectos</option>
             {(filterData.projects as Array<{ id: string, title: string }>).map((project) => (
@@ -343,7 +354,7 @@ export default async function FinancesPage({
           <select
             name="clientId"
             defaultValue={params.clientId}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
           >
             <option value="">Todos los clientes</option>
             {(filterData.clients as Array<{ id: string, name: string }>).map((client) => (
