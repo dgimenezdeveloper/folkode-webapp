@@ -110,9 +110,9 @@ function LoginForm() {
             <Image
               src="/Folkode_Logo_Normal_Black_Costado.webp"
               alt="Folkode"
-              width={77}
-              height={44}
-              className="h-11 w-auto object-contain"
+              width={112}
+              height={64}
+              className="h-16 w-auto object-contain"
               priority
             />
           </Link>

@@ -84,6 +84,8 @@ describe('Pantalla de Login (/admin/login)', () => {
 
     const logo = screen.getByRole('img', { name: 'Folkode' })
     expect(logo).toHaveAttribute('src', '/Folkode_Logo_Normal_Black_Costado.webp')
+    // Con menos altura la palabra «Folkode» del logotipo no se lee.
+    expect(logo).toHaveClass('h-16')
 
     const heading = screen.getByRole('heading', {
       level: 1,
