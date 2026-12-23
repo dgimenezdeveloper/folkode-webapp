@@ -93,3 +93,19 @@ describe('avisos de error en panel y finanzas (#212)', () => {
     for (const [, opciones] of (global.fetch as jest.Mock).mock.calls) expect(opciones.headers).toEqual({})
   })
 })
+
+describe('contraste de finanzas sobre el fondo oscuro (#212)', () => {
+  it('el encabezado es claro y los filtros escriben oscuro sobre blanco [RV301-M6]', async () => {
+    ;(auth as jest.Mock).mockResolvedValue({ accessToken: 'token' })
+    global.fetch = jest.fn().mockResolvedValue(responder(200, []))
+
+    const salida = renderToStaticMarkup(await finanzas())
+
+    expect(salida).toMatch(/<h1 class="[^"]*text-white/)
+    expect(salida).toContain('<p class="text-gray-300 mt-1">')
+    const campos = salida.match(/<(input|select)[^>]*>/g)!
+    expect(campos).toHaveLength(4)
+    for (const campo of campos) expect(campo).toContain('text-gray-900')
+    expect(campos[0]).toContain('placeholder:text-gray-500')
+  })
+})
