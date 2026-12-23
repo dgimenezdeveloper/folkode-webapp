@@ -1,7 +1,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { FiPlus, FiMoreVertical, FiEdit2, FiExternalLink, FiEye, FiFolder } from 'react-icons/fi'
+import { Plus, MoreVertical, Edit2, ExternalLink, Eye, Folder } from 'lucide-react'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import DeleteProjectButton from './DeleteProjectButton'
 import type { ProjectCardData } from '@/types'
@@ -9,7 +9,8 @@ import { projectService } from '@/services/project.service'
 import ProjectsFilters from './ProjectsFilters'
 import { auth } from '@/lib/auth/auth'
 import type { Project } from '@/types'
-import ProjectsLoading from './loading'
+import { EmptyState } from '@/components/admin/EmptyState'
+
 type SortableProjectFields =
   | 'title'
   | 'category'
@@ -95,9 +96,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     order = 'asc'
   } = searchParams
 
-
-
-  // 📅 Filtro por fecha
   if (from) {
     projects = projects.filter(p => new Date(p.createdAt) >= new Date(from))
   }
@@ -106,7 +104,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     projects = projects.filter(p => new Date(p.createdAt) <= new Date(to))
   }
 
-  // 🔃 Ordenamiento dinámico
   if (sort) {
     projects.sort((a, b) => {
       const getValue = (project: Project) => {
@@ -161,22 +158,20 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
   if (paginatedProjects.length === 0) {
     return (
-      <div className="bg-[#0d1421] rounded-xl shadow-sm border border-white/10 !p-12 flex flex-col items-center text-center">
-        <FiFolder className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No hay proyectos</h3>
-        <p className="text-gray-500 mb-4">
-          {searchParams.search || searchParams.category || searchParams.status
+      <EmptyState
+        icon={Folder}
+        title="No hay proyectos"
+        description={
+          searchParams.search || searchParams.category || searchParams.status
             ? 'No se encontraron proyectos con los filtros aplicados'
-            : 'Comienza creando tu primer proyecto'}
-        </p>
-        <Link
-          href="/admin/proyectos/nuevo"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors"
-        >
-          <FiPlus className="w-5 h-5" />
-          Crear proyecto
-        </Link>
-      </div>
+            : 'Comienza creando tu primer proyecto'
+        }
+        action={{
+          label: 'Crear proyecto',
+          href: '/admin/proyectos/nuevo',
+          icon: Plus,
+        }}
+      />
     )
   }
 
@@ -262,7 +257,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <FiFolder className="w-6 h-6 text-gray-400" />
+                          <Folder className="w-6 h-6 text-gray-400" />
                         </div>
                       )}
                     </div>
@@ -294,7 +289,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         className="!p-2 !text-gray-500 hover:text-primary hover:!bg-green-600/20 hover:!text-green-600 rounded-lg transition-colors"
                         title="Ver sitio"
                       >
-                        <FiExternalLink className="w-4 h-4" aria-label="Ver sitio del proyecto" />
+                        <ExternalLink className="w-4 h-4" aria-label="Ver sitio del proyecto" />
                       </a>
                     )}
                     <Link
@@ -302,14 +297,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       className="!p-2 !text-gray-500 hover:text-primary hover:!bg-blue-600/20 hover:!text-blue-600 rounded-lg transition-colors"
                       title="Ver detalles"
                     >
-                      <FiEye className="w-4 h-4" aria-label="Ver detalles del proyecto" />
+                      <Eye className="w-4 h-4" aria-label="Ver detalles del proyecto" />
                     </Link>
                     <Link
                       href={`/admin/proyectos/${project.id}/editar`}
                       className="!p-2 !text-gray-500 hover:text-blue-600 hover:!bg-orange-500/20 hover:!text-orange-600 rounded-lg transition-colors"
                       title="Editar"
                     >
-                      <FiEdit2 className="w-4 h-4" aria-label="Editar proyecto" />
+                      <Edit2 className="w-4 h-4" aria-label="Editar proyecto" />
                     </Link>
                     <DeleteProjectButton projectId={project.id} projectTitle={project.title} styles='hover:!bg-red !text-gray-500' />
                   </div>
@@ -317,7 +312,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     <summary
                       className="list-none cursor-pointer p-2"
                       aria-label={`Abrir acciones para ${project.title}`}>
-                      <FiMoreVertical className="w-6 h-6 text-gray-500" />
+                      <MoreVertical className="w-6 h-6 text-gray-500" />
                     </summary>
 
                     <div className="absolute right-0 gap-2 !p-2 !w-40 text-left bg-[#161b22] shadow-lg rounded-lg border border-white/10 flex flex-col z-10 !mt-[1rem]">
@@ -328,7 +323,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           rel="noopener noreferrer"
                           className="!p-2 flex items-center gap-2 hover:bg-gray-100"
                         >
-                          <FiExternalLink className="w-4 h-4" />Ver sitio
+                          <ExternalLink className="w-4 h-4" />Ver sitio
                         </a>
                       )}
 
@@ -336,14 +331,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         href={`/admin/proyectos/${project.id}`}
                         className="!p-2 flex items-center gap-2 hover:bg-gray-100"
                       >
-                        <FiEye className="w-4 h-4" />Ver detalles
+                        <Eye className="w-4 h-4" />Ver detalles
                       </Link>
 
                       <Link
                         href={`/admin/proyectos/${project.id}/editar`}
                         className="!p-2 flex items-center gap-2 hover:bg-gray-100"
                       >
-                        <FiEdit2 className="w-4 h-4" />Editar
+                        <Edit2 className="w-4 h-4" />Editar
                       </Link>
 
                       <DeleteProjectButton
@@ -365,7 +360,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
           {paginatedProjects.map((project) => (
             <div key={project.id} className="bg-[#161b22] rounded-lg !py-4 !px-2 !pt-[2rem]">
               <div className="flex gap-3 !mb-0">
-                <div className="w-12 h-12  rounded-lg !mt-[0rem] overflow-hidden flex-shrink-0">
+                <div className="w-12 h-12 rounded-lg !mt-[0rem] overflow-hidden flex-shrink-0">
                   {project.images && project.images[0] ? (
                     <Image
                       src={project.images[0].url}
@@ -376,7 +371,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     />
                   ) : (
                     <div className="w-full h-full bg-[#161f30] flex items-center justify-center">
-                      <FiFolder className="w-6 h-6 text-gray-400" />
+                      <Folder className="w-6 h-6 text-gray-400" />
                     </div>
                   )}
                 </div>
@@ -395,7 +390,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       <summary
                         className="list-none cursor-pointer p-2"
                         aria-label={`Abrir acciones para ${project.title}`}>
-                        <FiMoreVertical className="w-6 h-6 text-gray-500" />
+                        <MoreVertical className="w-6 h-6 text-gray-500" />
                       </summary>
 
                       <div className="absolute right-0 gap-2 !p-2 w-40 text-left !bg-[#161b22] border-white/10 shadow-lg rounded-lg border flex flex-col z-10">
@@ -406,7 +401,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                             rel="noopener noreferrer"
                             className="!p-2 flex items-center gap-2 hover:bg-gray-100"
                           >
-                            <FiExternalLink className="w-4 h-4" />Ver sitio
+                            <ExternalLink className="w-4 h-4" />Ver sitio
                           </a>
                         )}
 
@@ -414,14 +409,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           href={`/admin/proyectos/${project.id}`}
                           className="!p-2 flex items-center gap-2 hover:bg-gray-100"
                         >
-                          <FiEye className="w-4 h-4" />Ver detalles
+                          <Eye className="w-4 h-4" />Ver detalles
                         </Link>
 
                         <Link
                           href={`/admin/proyectos/${project.id}/editar`}
                           className="!p-2 flex items-center gap-2 hover:bg-gray-100"
                         >
-                          <FiEdit2 className="w-4 h-4" />Editar
+                          <Edit2 className="w-4 h-4" />Editar
                         </Link>
 
                         <DeleteProjectButton
@@ -481,7 +476,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                 href={{
                   query: { ...searchParams, page: currentPage + 1 }
                 }}
-                className="!px-3 !py-1.5 text-sm rounded-lg  transition-colors"
+                className="!px-3 !py-1.5 text-sm rounded-lg transition-colors"
                 aria-label="Página siguiente"
               >
                 Siguiente
@@ -513,13 +508,13 @@ export default async function ProjectsPage({
           href="/admin/proyectos/nuevo"
           className="inline-flex items-center border !mb-5 lg:!mb-2 gap-2 !px-4 !py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
         >
-          <FiPlus className="w-5 h-5" />
+          <Plus className="w-5 h-5" />
           Nuevo Proyecto
         </Link>
       </div>
 
       {/* Filters */}
-      <div className="bg-[#0d1421]  rounded-xl shadow-sm border border-white/5 !p-4 !mb-6 flex flex-col md:flex-row flex-wrap gap-5 2xl:gap-20">
+      <div className="bg-[#0d1421] rounded-xl shadow-sm border border-white/5 !p-4 !mb-6 flex flex-col md:flex-row flex-wrap gap-5 2xl:gap-20">
         <ProjectsFilters />
       </div >
 

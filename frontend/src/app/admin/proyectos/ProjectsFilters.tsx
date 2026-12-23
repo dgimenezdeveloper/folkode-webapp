@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams, } from 'next/navigation'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import { useCallback, useEffect, useState } from 'react'
-import { FiSearch, FiX } from 'react-icons/fi'
+import { Search, X } from 'lucide-react'
 
 const categoryLabels: Record<ProjectCategory, string> = {
     ECOMMERCE: 'E-commerce',
@@ -84,7 +84,7 @@ export default function ProjectsFilters() {
                     Buscar proyectos / clientes:
                 </span>
                 <div className="relative w-full">
-                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <input
                         type="text"
                         value={search}
@@ -101,7 +101,7 @@ export default function ProjectsFilters() {
                             className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition"
                             type="button"
                         >
-                            <FiX className="w-5 h-5" />
+                            <X className="w-5 h-5" />
                         </button>
                     )}
                 </div>

@@ -4,14 +4,14 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  FiArrowLeft,
-  FiSave,
-  FiLoader,
-  FiPlus,
-  FiX,
-  FiImage,
-  FiAlignLeft,
-} from "react-icons/fi";
+  ArrowLeft,
+  Save,
+  Loader2,
+  Plus,
+  X,
+  Image as ImageIcon,
+  AlignLeft,
+} from "lucide-react";
 import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
 import { useSession } from "next-auth/react";
 import { clientService } from "@/services/client.service";
@@ -69,7 +69,6 @@ const commonTechnologies = [
   "Firebase",
 ];
 
-// Acepta cualquier URL http(s) que el backend también acepte, incluido localhost.
 function esUrlHttp(valor: string): boolean {
   try {
     const url = new URL(valor);
@@ -85,12 +84,10 @@ function quitarErroresDe(errores: Record<string, string>, prefijo: string) {
   );
 }
 
-// Posición en el formulario de cada entrada que se envía (las vacías se descartan).
 function posicionesCompletas<T>(entradas: T[], texto: (entrada: T) => string) {
   return entradas.flatMap((entrada, i) => (texto(entrada).trim() !== "" ? [i] : []));
 }
 
-// Traduce `images.N.*` y `sections.N.*` del backend a la posición real en el formulario.
 function reubicarErrores(
   errores: Record<string, string>,
   posicionesDeImagenes: number[],
@@ -128,7 +125,6 @@ export default function NewProjectPage() {
     { title: "", description: "", images: [""] },
   ]);
   const [clientErrors, setErrors] = useState<Record<string, string>>({});
-  // Errores que devolvió el backend: se muestran junto a su campo, pero no bloquean el reenvío.
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const errors = { ...serverErrors, ...clientErrors };
   const hasErrors = Object.keys(clientErrors).length > 0;
@@ -199,7 +195,6 @@ export default function NewProjectPage() {
     setServerErrors((prev) => quitarErroresDe(prev, "images."));
   };
 
-  // --- Manejo de Secciones ---
   const addSection = () => {
     setSections([...sections, { title: "", description: "", images: [""] }]);
   };
@@ -464,7 +459,7 @@ export default function NewProjectPage() {
           aria-label="Volver a proyectos"
           className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface rounded-sm transition-colors inline-flex items-center border border-border-subtle mb-2 gap-2 font-medium"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-4xl font-display font-extrabold text-text-primary">Nuevo Proyecto</h1>
@@ -648,13 +643,8 @@ export default function NewProjectPage() {
                   <option value="">
                     Selecciona una categoría
                   </option>
-
                   {categoryOptions.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                     
-                    >
+                    <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
@@ -683,13 +673,8 @@ export default function NewProjectPage() {
                   <option value="">
                     Selecciona un estado
                   </option>
-
                   {statusOptions.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                     
-                    >
+                    <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
@@ -718,11 +703,7 @@ export default function NewProjectPage() {
                     Sin cliente asignado
                   </option>
                   {clients.map((client) => (
-                    <option
-                      key={client.id}
-                      value={client.id}
-                     
-                    >
+                    <option key={client.id} value={client.id}>
                       {client.name}
                     </option>
                   ))}
@@ -853,7 +834,6 @@ export default function NewProjectPage() {
               Tecnologías
             </h2>
 
-            {/* Selected technologies */}
             {technologies.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {technologies.map((tech) => (
@@ -868,7 +848,7 @@ export default function NewProjectPage() {
                       aria-label={`Quitar la tecnología ${tech}`}
                       className="hover:text-status-error transition-colors cursor-pointer"
                     >
-                      <FiX className="w-4 h-4" />
+                      <X className="w-4 h-4" />
                     </button>
                   </span>
                 ))}
@@ -885,7 +865,6 @@ export default function NewProjectPage() {
               </p>
             )}
 
-            {/* Add technology */}
             <div ref={techDropdownRef} className="relative flex flex-wrap gap-2 mb-4">
               <input
                 type="text"
@@ -912,7 +891,7 @@ export default function NewProjectPage() {
                 aria-label="Agregar la tecnología escrita"
                 className="px-4 py-2.5 bg-surface-elevated text-text-primary hover:text-brand-moss cursor-pointer rounded-sm hover:bg-surface-hover transition-colors"
               >
-                <FiPlus className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
               </button>
               {newTech && techSuggestions.length > 0 && (
                 <div
@@ -936,7 +915,6 @@ export default function NewProjectPage() {
               )}
             </div>
 
-            {/* Common technologies */}
             <div className="flex flex-wrap gap-2">
               {commonTechnologies
                 .filter((t) => !technologies.includes(t))
@@ -963,7 +941,7 @@ export default function NewProjectPage() {
                 <div key={index} className="mb-4">
                   <div className="flex gap-2 items-center">
                     <div className="flex-1 relative">
-                      <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary w-5 h-5" />
+                      <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary w-5 h-5" />
                       <input
                         type="url"
                         value={url}
@@ -981,7 +959,7 @@ export default function NewProjectPage() {
                         aria-label={`Quitar la imagen ${index + 1}`}
                         className="p-2.5 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
                       >
-                        <FiX className="w-5 h-5" />
+                        <X className="w-5 h-5" />
                       </button>
                     )}
                   </div>
@@ -997,7 +975,7 @@ export default function NewProjectPage() {
                 onClick={addImageUrl}
                 className="w-full py-2.5 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-border-default text-text-secondary rounded-sm hover:border-brand-moss hover:text-brand-moss transition-colors flex items-center justify-center gap-2"
               >
-                <FiPlus className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
                 Agregar otra imagen
               </button>
             </div>
@@ -1026,12 +1004,12 @@ export default function NewProjectPage() {
                       aria-label={`Quitar la sección ${sIndex + 1}`}
                       className="absolute top-4 cursor-pointer right-4 p-2 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
                     >
-                      <FiX className="w-5 h-5" />
+                      <X className="w-5 h-5" />
                     </button>
                   )}
 
                   <h3 className="font-medium text-2xl text-text-secondary mt-0 mb-4 mx-0 flex items-center gap-2">
-                    <FiAlignLeft className="w-5 h-5" />
+                    <AlignLeft className="w-5 h-5" />
                     Sección {sIndex + 1}
                   </h3>
 
@@ -1114,7 +1092,7 @@ export default function NewProjectPage() {
                               aria-label={`Quitar la imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
                               className="p-2 px-3 text-text-secondary hover:text-status-error cursor-pointer bg-surface-elevated hover:bg-surface-hover rounded-sm transition-colors"
                             >
-                              <FiX className="w-4 h-4" />
+                              <X className="w-4 h-4" />
                             </button>
                           </div>
                         ))}
@@ -1123,7 +1101,7 @@ export default function NewProjectPage() {
                           onClick={() => addSectionImage(sIndex)}
                           className="text-sm border-2 border-dashed border-border-subtle rounded-sm font-medium text-brand-moss mt-3 cursor-pointer hover:text-text-primary transition-colors flex items-center text-left p-2 gap-2"
                         >
-                          <FiPlus className="w-4 h-4" /> Agregar imagen a la
+                          <Plus className="w-4 h-4" /> Agregar imagen a la
                           sección
                         </button>
                       </div>
@@ -1137,7 +1115,7 @@ export default function NewProjectPage() {
                 onClick={addSection}
                 className="w-full py-3 mt-4 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-brand-moss/30 text-brand-moss bg-brand-moss/5 rounded-sm hover:border-brand-moss hover:bg-brand-moss/10 transition-all flex items-center justify-center gap-2 font-medium"
               >
-                <FiPlus className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
                 Añadir sección
               </button>
             </div>
@@ -1161,12 +1139,12 @@ export default function NewProjectPage() {
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                 <span>Guardando proyecto...</span>
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 <span className="font-medium mb-0 w-fit h-fit">
                   Crear Proyecto
                 </span>

@@ -2,15 +2,15 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  FiArrowLeft,
-  FiEdit2,
-  FiExternalLink,
-  FiGithub,
-  FiCalendar,
-  FiUser,
-  FiFolder,
-  FiGlobe
-} from 'react-icons/fi'
+  ArrowLeft,
+  Edit2,
+  ExternalLink,
+  Github,
+  Calendar,
+  User,
+  Folder,
+  Globe
+} from 'lucide-react'
 import { ProjectStatus, ProjectCategory } from '@/lib/db/types'
 import { auth } from '@/lib/auth/auth'
 import { projectService } from '@/services/project.service'
@@ -87,7 +87,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             href="/admin/proyectos"
             className="!p-2 text-gray-600 hover:text-gray-900 hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border !mb-0 gap-2 font-medium"
           >
-            <FiArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
@@ -109,7 +109,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             href={`/admin/proyectos/${project.id}/editar`}
             className="inline-flex items-center border gap-2 !px-4 !py-2 text-gray-700 bg-[#0d1421] rounded-lg hover:bg-[#1a202c] transition-colors font-medium"
           >
-            <FiEdit2 className="w-4 h-4" />
+            <Edit2 className="w-4 h-4" />
             Editar
           </Link>
           <DeleteProjectButton projectId={project.id} projectTitle={project.title} redirectTo='/admin/proyectos' styles='!px-4 border border-gray-700' />
@@ -195,7 +195,6 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                       <h3 className="font-medium text-gray-900">{section.title}</h3>
                       <p className="text-gray-700 !mt-2 whitespace-pre-wrap leading-relaxed">{section.description}</p>
 
-                      {/* Section Images Gallery */}
                       {parsedImages.length > 0 && (
                         <div className="!mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
                           {parsedImages.map((imgUrl: string, imgIdx: number) => (
@@ -228,7 +227,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <div className="!p-5 !space-y-8">
               <div className="flex items-center gap-4">
                 <div className="!p-2.5 bg-gray-100 rounded-lg">
-                  <FiFolder className="w-5 h-5 text-gray-600" />
+                  <Folder className="w-5 h-5 text-gray-600" />
                 </div>
                 <div>
                   <p className="text-sm !mb-0 text-gray-500">Categoría</p>
@@ -239,7 +238,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               {project.client && (
                 <div className="flex items-center gap-4">
                   <div className="!p-2.5 bg-gray-100 rounded-lg">
-                    <FiUser className="w-5 h-5 text-gray-600" />
+                    <User className="w-5 h-5 text-gray-600" />
                   </div>
                   <div>
                     <p className="text-sm !mb-0 text-gray-500">Cliente</p>
@@ -255,7 +254,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
               <div className="flex items-center gap-4">
                 <div className="!p-2.5 bg-gray-100 rounded-lg">
-                  <FiCalendar className="w-5 h-5 text-gray-600" />
+                  <Calendar className="w-5 h-5 text-gray-600" />
                 </div>
                 <div>
                   <p className="text-sm !mb-0 text-gray-500">Creado</p>
@@ -265,7 +264,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
               <div className="flex items-center gap-4">
                 <div className="!p-2.5 bg-gray-100 rounded-lg">
-                  <FiCalendar className="w-5 h-5 text-gray-600" />
+                  <Calendar className="w-5 h-5 text-gray-600" />
                 </div>
                 <div>
                   <p className="text-sm !mb-0 text-gray-500">Actualizado</p>
@@ -289,9 +288,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 !px-4 !py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
-                    <FiGlobe className="w-5 h-5 text-primary" />
+                    <Globe className="w-5 h-5 text-primary" />
                     <span className="text-gray-700 font-medium">Sitio en vivo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 ml-auto" />
+                    <ExternalLink className="w-4 h-4 text-gray-400 ml-auto" />
                   </a>
                 )}
                 {project.demoUrl && (
@@ -301,9 +300,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 !px-4 !py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
-                    <FiExternalLink className="w-5 h-5 text-primary" />
+                    <ExternalLink className="w-5 h-5 text-primary" />
                     <span className="text-gray-700 font-medium">Demo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 !ml-auto" />
+                    <ExternalLink className="w-4 h-4 text-gray-400 !ml-auto" />
                   </a>
                 )}
                 {project.githubUrl && (
@@ -313,9 +312,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 !px-4 !py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
-                    <FiGithub className="w-5 h-5 text-primary" />
+                    <Github className="w-5 h-5 text-primary" />
                     <span className="text-gray-700 font-medium">Repositorio</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 !ml-auto" />
+                    <ExternalLink className="w-4 h-4 text-gray-400 !ml-auto" />
                   </a>
                 )}
               </div>

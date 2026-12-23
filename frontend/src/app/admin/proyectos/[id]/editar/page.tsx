@@ -4,14 +4,14 @@ import { useState, useEffect, use, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  FiArrowLeft,
-  FiSave,
-  FiLoader,
-  FiPlus,
-  FiX,
-  FiImage,
-  FiAlignLeft,
-} from "react-icons/fi";
+  ArrowLeft,
+  Save,
+  Loader2,
+  Plus,
+  X,
+  Image as ImageIcon,
+  AlignLeft,
+} from "lucide-react";
 import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
 import { useSession } from "next-auth/react";
 import { clientService } from "@/services/client.service";
@@ -338,7 +338,7 @@ export default function EditProjectPage({
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <FiLoader className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -364,7 +364,7 @@ export default function EditProjectPage({
           href={`/admin/proyectos/${id}`}
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Editar Proyecto</h1>
@@ -378,6 +378,7 @@ export default function EditProjectPage({
           message={submitError}
           details={submitDetails}
         />
+
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
@@ -629,7 +630,7 @@ export default function EditProjectPage({
                     onClick={() => removeTechnology(tech)}
                     className="hover:text-red-600 transition-colors"
                   >
-                    <FiX className="w-4 h-4" />
+                    <X className="w-4 h-4" />
                   </button>
                 </span>
               ))}
@@ -655,7 +656,7 @@ export default function EditProjectPage({
               onClick={() => addTechnology(newTech)}
               className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
             >
-              <FiPlus className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
             </button>
           </div>
 
@@ -684,7 +685,7 @@ export default function EditProjectPage({
             {imageUrls.map((url, index) => (
               <div key={index} className="flex gap-2">
                 <div className="flex-1 relative">
-                  <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <input
                     type="url"
                     value={url}
@@ -699,7 +700,7 @@ export default function EditProjectPage({
                     onClick={() => removeImageUrl(index)}
                     className="p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   >
-                    <FiX className="w-5 h-5" />
+                    <X className="w-5 h-5" />
                   </button>
                 )}
               </div>
@@ -709,7 +710,7 @@ export default function EditProjectPage({
               onClick={addImageUrl}
               className="w-full py-2.5 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
             >
-              <FiPlus className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
               Agregar otra imagen
             </button>
           </div>
@@ -737,12 +738,12 @@ export default function EditProjectPage({
                     onClick={() => removeSection(sIndex)}
                     className="absolute top-4 right-4 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   >
-                    <FiX className="w-5 h-5" />
+                    <X className="w-5 h-5" />
                   </button>
                 )}
 
                 <h3 className="font-medium text-gray-700 mb-4 flex items-center gap-2">
-                  <FiAlignLeft className="w-4 h-4" />
+                  <AlignLeft className="w-4 h-4" />
                   Sección {sIndex + 1}
                 </h3>
 
@@ -802,7 +803,7 @@ export default function EditProjectPage({
                             onClick={() => removeSectionImage(sIndex, imgIndex)}
                             className="p-2 text-gray-400 hover:text-red-500 rounded transition-colors"
                           >
-                            <FiX className="w-4 h-4" />
+                            <X className="w-4 h-4" />
                           </button>
                         </div>
                       ))}
@@ -811,7 +812,7 @@ export default function EditProjectPage({
                         onClick={() => addSectionImage(sIndex)}
                         className="text-sm font-medium text-primary hover:text-primary-600 transition-colors flex items-center gap-1"
                       >
-                        <FiPlus className="w-4 h-4" /> Agregar imagen a la
+                        <Plus className="w-4 h-4" /> Agregar imagen a la
                         sección
                       </button>
                     </div>
@@ -825,7 +826,7 @@ export default function EditProjectPage({
               onClick={addSection}
               className="w-full py-3 border-2 border-dashed border-primary/30 text-primary bg-primary/5 rounded-lg hover:border-primary hover:bg-primary/10 transition-all flex items-center justify-center gap-2 font-medium"
             >
-              <FiPlus className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
               Añadir bloque de sección
             </button>
           </div>
@@ -846,12 +847,12 @@ export default function EditProjectPage({
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 Guardar cambios
               </>
             )}
