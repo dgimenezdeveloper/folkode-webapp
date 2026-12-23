@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { FiArrowLeft, FiSave, FiLoader, FiDollarSign, FiCalendar } from 'react-icons/fi'
+import { ArrowLeft, Save, Loader2, DollarSign, Calendar } from 'lucide-react'
 import { TransactionType } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
 import { projectService } from '@/services/project.service'
@@ -55,7 +55,6 @@ export default function NewTransactionPage() {
       projectService.getProjects({}, token),
       clientService.getClients(token)
     ]).then(([projectsRes, clientsData]) => {
-      // projectService.getProjects returns PaginatedProjects | Project[]
       const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data;
       setProjects(projectsData)
       setClients(clientsData)
@@ -98,8 +97,9 @@ export default function NewTransactionPage() {
         <Link
           href="/admin/finanzas"
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+          aria-label="Volver a finanzas"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Nueva Transacción</h1>
@@ -108,7 +108,8 @@ export default function NewTransactionPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <FormErrorAlert ref={errores.alertRef} message={errores.message} details={errores.details} />
+        <FormErrorAlert message={errores.message} details={errores.details} />
+
         {/* Type Selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Tipo de transacción</h2>
@@ -127,7 +128,7 @@ export default function NewTransactionPage() {
               />
               <div className={`p-3 rounded-full mb-2 ${transactionType === 'INCOME' ? 'bg-green-100' : 'bg-gray-100'
                 }`}>
-                <FiDollarSign className={`w-6 h-6 ${transactionType === 'INCOME' ? 'text-green-600' : 'text-gray-600'
+                <DollarSign className={`w-6 h-6 ${transactionType === 'INCOME' ? 'text-green-600' : 'text-gray-600'
                   }`} />
               </div>
               <span className={`font-medium ${transactionType === 'INCOME' ? 'text-green-700' : 'text-gray-700'
@@ -149,7 +150,7 @@ export default function NewTransactionPage() {
               />
               <div className={`p-3 rounded-full mb-2 ${transactionType === 'EXPENSE' ? 'bg-red-100' : 'bg-gray-100'
                 }`}>
-                <FiDollarSign className={`w-6 h-6 ${transactionType === 'EXPENSE' ? 'text-red-600' : 'text-gray-600'
+                <DollarSign className={`w-6 h-6 ${transactionType === 'EXPENSE' ? 'text-red-600' : 'text-gray-600'
                   }`} />
               </div>
               <span className={`font-medium ${transactionType === 'EXPENSE' ? 'text-red-700' : 'text-gray-700'
@@ -203,7 +204,7 @@ export default function NewTransactionPage() {
                 Fecha *
               </label>
               <div className="relative">
-                <FiCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="date"
                   id="date"
@@ -288,16 +289,16 @@ export default function NewTransactionPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2"
+            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2 cursor-pointer"
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 Crear transacción
               </>
             )}

@@ -1,19 +1,21 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import {
-  FiPlus,
-  FiSearch,
-  FiEdit2,
-  FiTrendingUp,
-  FiTrendingDown,
-  FiDollarSign,
-  FiCalendar
-} from 'react-icons/fi'
+  Plus,
+  Search,
+  Edit2,
+  TrendingUp,
+  TrendingDown,
+  DollarSign,
+  Calendar
+} from 'lucide-react'
 import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
 import { API_URL } from '@/services/api'
+import { EmptyState } from '@/components/admin/EmptyState'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 interface SearchParams {
   search?: string
@@ -38,8 +40,6 @@ async function getFilterData(token?: string) {
     const projectsData = await projectsRes.json()
     const clientsData = await clientsRes.json()
 
-    // /api/projects returns { data: [...], pagination: {...} } or an array directly
-    // Also handling potential error objects if unauthorized
     const projects = Array.isArray(projectsData) ? projectsData : (projectsData.data || [])
     const clients = Array.isArray(clientsData) ? clientsData : (clientsData.data || [])
 
@@ -106,22 +106,20 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
 
   if (transactions.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-        <FiDollarSign className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No hay transacciones</h3>
-        <p className="text-gray-500 mb-4">
-          {searchParams.search || searchParams.type
+      <EmptyState
+        icon={DollarSign}
+        title="No hay transacciones"
+        description={
+          searchParams.search || searchParams.type
             ? 'No se encontraron transacciones con los filtros aplicados'
-            : 'Comienza registrando tu primera transacción'}
-        </p>
-        <Link
-          href="/admin/finanzas/nueva"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors"
-        >
-          <FiPlus className="w-5 h-5" />
-          Nueva transacción
-        </Link>
-      </div>
+            : 'Comienza registrando tu primera transacción'
+        }
+        action={{
+          label: 'Nueva transacción',
+          href: '/admin/finanzas/nueva',
+          icon: Plus,
+        }}
+      />
     )
   }
 
@@ -147,9 +145,9 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
                     <div className={`p-2 rounded-lg ${transaction.type === 'INCOME' ? 'bg-green-100' : 'bg-red-100'
                       }`}>
                       {transaction.type === 'INCOME' ? (
-                        <FiTrendingUp className="w-5 h-5 text-green-600" />
+                        <TrendingUp className="w-5 h-5 text-green-600" />
                       ) : (
-                        <FiTrendingDown className="w-5 h-5 text-red-600" />
+                        <TrendingDown className="w-5 h-5 text-red-600" />
                       )}
                     </div>
                     <p className="font-medium text-gray-900">{transaction.description}</p>
@@ -157,7 +155,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2 text-gray-600">
-                    <FiCalendar className="w-4 h-4 text-gray-400" />
+                    <Calendar className="w-4 h-4 text-gray-400" />
                     {formatDate(transaction.date)}
                   </div>
                 </td>
@@ -203,7 +201,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
                       className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                       title="Editar"
                     >
-                      <FiEdit2 className="w-4 h-4" />
+                      <Edit2 className="w-4 h-4" />
                     </Link>
                     <DeleteTransactionButton
                       transactionId={transaction.id}
@@ -255,26 +253,25 @@ export default async function FinancesPage({
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Finanzas</h1>
-          <p className="text-gray-600 mt-1">Gestiona los ingresos y gastos de Folkode</p>
-        </div>
+      <PageHeader
+        title="Finanzas"
+        description="Gestiona los ingresos y gastos de Folkode"
+      >
         <Link
           href="/admin/finanzas/nueva"
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
         >
-          <FiPlus className="w-5 h-5" />
+          <Plus className="w-5 h-5" />
           Nueva Transacción
         </Link>
-      </div>
+      </PageHeader>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-green-100 rounded-lg">
-              <FiTrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div>
               <p className="text-sm text-gray-500">Ingresos</p>
@@ -285,7 +282,7 @@ export default async function FinancesPage({
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-red-100 rounded-lg">
-              <FiTrendingDown className="w-5 h-5 text-red-600" />
+              <TrendingDown className="w-5 h-5 text-red-600" />
             </div>
             <div>
               <p className="text-sm text-gray-500">Gastos</p>
@@ -296,7 +293,7 @@ export default async function FinancesPage({
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
           <div className="flex items-center gap-3">
             <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
-              <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
+              <DollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
             </div>
             <div>
               <p className="text-sm text-gray-500">Balance</p>
@@ -312,7 +309,7 @@ export default async function FinancesPage({
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
         <form className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
               name="search"
@@ -352,7 +349,7 @@ export default async function FinancesPage({
           </select>
           <button
             type="submit"
-            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium cursor-pointer"
           >
             Filtrar
           </button>
