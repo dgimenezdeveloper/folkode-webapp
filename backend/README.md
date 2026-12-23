@@ -364,8 +364,79 @@ Actualiza los atributos del proyecto. Si se envían `images` o `sections`, la co
 
 - **Body:** Mismo esquema que en `POST /api/projects`.
 
+- **Ejemplo Request:**
+  `PUT /api/projects/cuid-proj-99`
+
+```json
+{
+  "title": "Sistema ERP Luminova",
+  "slug": "sistema-erp-luminova",
+  "description": "Sistema de gestión integral para ensamblado y trazabilidad de luminarias.",
+  "shortDesc": "ERP de manufactura y control de stock.",
+  "category": "SOFTWARE",
+  "status": "COMPLETED",
+  "featured": true,
+  "clientId": "seed-cliente-maria",
+  "liveUrl": "https://luminovaerp.pythonanywhere.com",
+  "technologies": ["React", "Python", "Django", "PostgreSQL"]
+}
+```
+
 - **Ejemplo Response (200 OK):**
-  Retorna el objeto `Project` con los campos actualizados y sus relaciones resueltas.
+
+```json
+{
+  "id": "cuid-proj-99",
+  "title": "Sistema ERP Luminova",
+  "slug": "sistema-erp-luminova",
+  "description": "Sistema de gestión integral para ensamblado y trazabilidad de luminarias.",
+  "shortDesc": "ERP de manufactura y control de stock.",
+  "category": "SOFTWARE",
+  "status": "COMPLETED",
+  "featured": true,
+  "demoUrl": null,
+  "liveUrl": "https://luminovaerp.pythonanywhere.com",
+  "githubUrl": null,
+  "technologies": ["React", "Python", "Django", "PostgreSQL"],
+  "clientId": "seed-cliente-maria",
+  "createdAt": "2026-12-21T13:00:00.000Z",
+  "updatedAt": "2026-12-22T10:15:00.000Z",
+  "client": {
+    "id": "seed-cliente-maria",
+    "name": "María González",
+    "email": "maria@tienda.com",
+    "phone": "+54 9 11 9876-5432",
+    "company": "Mi Tienda Online",
+    "website": "https://mitienda.com.ar",
+    "avatar": null,
+    "notes": null,
+    "createdAt": "2026-01-10T09:00:00.000Z",
+    "updatedAt": "2026-01-10T09:00:00.000Z"
+  },
+  "images": [
+    {
+      "id": "img-99",
+      "url": "https://res.cloudinary.com/demo/image/upload/luminova-01.webp",
+      "alt": "Panel ERP",
+      "order": 0,
+      "projectId": "cuid-proj-99",
+      "createdAt": "2026-12-21T13:00:00.000Z"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-99",
+      "key": "arquitectura",
+      "title": "Arquitectura Backend",
+      "description": "API REST modular en Django conectada a PostgreSQL.",
+      "order": 0,
+      "images": [],
+      "projectId": "cuid-proj-99",
+      "createdAt": "2026-12-21T13:00:00.000Z"
+    }
+  ]
+}
+```
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Datos inválidos en el cuerpo.
