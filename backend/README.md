@@ -526,7 +526,7 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`GET /api/clients/:id`**: Obtiene el detalle de un cliente específico por su ID, relacionando también sus transacciones y proyectos asociados. Requiere Bearer Token (Admin).
 - **`POST /api/clients`**: Crea un nuevo cliente. Valida que el nombre sea obligatorio. Requiere Bearer Token (Admin).
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
-- **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permenante. Requiere Bearer Token (Admin).
+- **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
 ---
 
@@ -558,7 +558,7 @@ En producción, los errores 500 responden con el mensaje «Error interno del ser
 
 ## Integración con Frontend
 
-En el proyecto **Frontend**, hemos preparado dos archivos vitales para poder consumir esta API sin repetir código en cada componente React:
+En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder consumir esta API sin repetir código en cada componente React:
 
 1. **`src/services/api.ts`**: Un _wrapper_ de `fetch` llamado `fetchApi()`.
    - ¿Para qué sirve?: Es un embudo donde pasan TODAS las peticiones hacia el backend.
