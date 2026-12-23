@@ -16,6 +16,7 @@
 
 ### Fixed
 - Frontend: la sesión del admin dura lo mismo que el token del backend y termina cuando este vence; ante un `401` se cierra la sesión y el login avisa que venció. Volver a ingresar desde una URL con `?error=` ya no muestra un error falso. `accessToken` queda tipado, con el helper `getAccessToken()`, y los listados de clientes avisan los errores de carga en vez de mostrarse vacíos (#219).
+- Frontend: en `/admin/clientes` se leen el encabezado, el buscador y las iniciales (#219).
 - Frontend: después del login solo se redirige a rutas del panel; un `callbackUrl` hacia otro sitio ya no saca a quien ingresa de la aplicación (#160).
 - Frontend: la pantalla de login (`/admin/login`) adopta los tokens del sistema visual (paleta oficial sin hex sueltos, tipografía `Montserrat` y `Plus Jakarta Sans`, logotipo actualizado, botón `btn-primary` con contraste AAA, foco visible y autofill oscuro en sus campos), sin la casilla «Recordar usuario», que no hacía nada (#244), y con pruebas unitarias (#160).
 - Frontend: el panel y finanzas avisan cuando no pueden cargar los datos (antes mostraban $ 0 o «No hay transacciones»), el filtro por proyecto de finanzas trae hasta 100 y no 10, y su encabezado y sus filtros se leen (#212).
