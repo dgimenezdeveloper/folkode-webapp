@@ -117,7 +117,7 @@ describe('contraste de finanzas sobre el fondo oscuro (#212)', () => {
     const salida = renderToStaticMarkup(await finanzas())
 
     expect(salida).toMatch(/<h1 class="[^"]*text-text-primary/)
-    expect(salida).toContain('<p class="text-gray-300 mt-1">')
+    expect(salida).toContain('<p class="text-text-secondary mt-1">')
     const campos = salida.match(/<(input|select)[^>]*>/g)!
     expect(campos).toHaveLength(4)
     for (const campo of campos) expect(campo).toContain('text-gray-900')

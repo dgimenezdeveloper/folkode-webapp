@@ -91,17 +91,17 @@ export default function ProjectsFilters() {
     return (
         <>
             <div className="w-full lg:w-[25%] flex flex-col items-start flex-1 md:flex-initial">
-                <span className="w-fit min-h-7 text-gray-300">
+                <span className='w-fit min-h-7 text-text-secondary'>
                     Buscar proyectos / clientes:
                 </span>
                 <div className="relative w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar proyectos o clientes..."
-                        className="w-full bg-[#161f30] rounded border border-white/5 pl-10 pr-10 py-2.5 text-white rounded-lg focus:outline-none transition-colors placeholder:text-gray-400"
+                        className="w-full bg-surface-elevated rounded-sm border border-border-subtle pl-10 pr-10 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand-moss transition-colors"
                     />
                     {search && (
                         <button
@@ -109,7 +109,7 @@ export default function ProjectsFilters() {
                                 setSearch('')
                                 updateParams({ search: '' })
                             }}
-                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition"
+                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition"
                             type="button"
                         >
                             <X className="w-5 h-5" />
@@ -117,8 +117,8 @@ export default function ProjectsFilters() {
                     )}
                 </div>
             </div>
-            <div className="flex flex-col">
-                <span className="w-fit h-7 text-gray-300">
+            <div className='flex flex-col'>
+                <span className='w-fit h-7 text-text-secondary'>
                     Filtrar por categoría:
                 </span>
 
@@ -131,7 +131,7 @@ export default function ProjectsFilters() {
                             status: status
                         })
                     }}
-                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 >
                     <option value="">Todas las categorías</option>
 
@@ -141,8 +141,8 @@ export default function ProjectsFilters() {
                 </select>
             </div>
 
-            <div className="flex flex-col">
-                <span className="w-fit h-7 text-gray-300">
+            <div className='flex flex-col'>
+                <span className='w-fit h-7 text-text-secondary'>
                     Filtrar por estado:
                 </span>
 
@@ -152,7 +152,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({ status: value })
                     }}
-                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 >
                     <option value="">Todos los estados</option>
 
@@ -162,8 +162,8 @@ export default function ProjectsFilters() {
                 </select>
             </div>
 
-            <div className="flex flex-col">
-                <span className="w-fit h-7 text-gray-300">
+            <div className='flex flex-col'>
+                <span className='w-fit h-7 text-text-secondary'>
                     Fecha desde:
                 </span>
 
@@ -174,7 +174,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({ from: value })
                     }}
-                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 />
             </div>
         </>
