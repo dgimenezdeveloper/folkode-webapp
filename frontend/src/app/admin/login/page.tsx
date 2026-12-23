@@ -15,12 +15,12 @@ function LoginForm() {
 
   // Estados
   const [email, setEmail] = useState('')
-  const[password, setPassword] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
 
   // Validaciones
-  const[emailError, setEmailError] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [loginError, setLoginError] = useState<string | null>(
@@ -54,10 +54,10 @@ function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     const currentEmailError = validateEmail(email)
     const currentPasswordError = validatePassword(password)
-    
+
     if (currentEmailError || currentPasswordError) {
       setEmailError(currentEmailError)
       setPasswordError(currentPasswordError)
@@ -76,7 +76,11 @@ function LoginForm() {
       })
 
       if (result?.error) {
-        setLoginError('Email o contraseña incorrectos')
+        setLoginError(
+          result.code === 'demasiados_intentos'
+            ? 'Demasiados intentos fallidos. Probá de nuevo en 15 minutos.'
+            : 'Email o contraseña incorrectos'
+        )
         setIsLoading(false)
         return
       }
@@ -113,16 +117,16 @@ function LoginForm() {
               />
             </div>
           </div>
-          
+
           <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-white/70 mb-2">
             Panel de Administración
           </h1>
           <p className="text-gray-500 text-xs sm:text-sm px-4">Ingresa tus credenciales para continuar</p>
         </div>
-        
+
         {/* Tarjeta de Formulario Principal - Glassmorphism */}
         <div className="bg-[#0f1520]/60 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl p-5 sm:p-8 w-full relative overflow-hidden">
-          
+
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
 
           {loginError && (
@@ -133,15 +137,15 @@ function LoginForm() {
           )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5" noValidate>
-            
+
             {/* Campo Correo */}
             <div className="flex flex-col gap-1.5 sm:gap-2">
               <label htmlFor="email" className="text-xs sm:text-sm font-medium text-gray-300 ml-1">
                 Correo electrónico
               </label>
               <div className={`group flex items-stretch h-[50px] sm:h-[56px] bg-[#1e2a3a] border rounded-xl overflow-hidden transition-all duration-300 ${
-                emailError 
-                  ? 'border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.15)]' 
+                emailError
+                  ? 'border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.15)]'
                   : 'border-white/5 focus-within:border-[#86A869] focus-within:shadow-[0_0_15px_rgba(134,168,105,0.15)] hover:border-white/10'
               }`}>
                 <div className="flex items-center justify-center pl-4 pr-3 sm:px-4 bg-transparent">
@@ -157,10 +161,10 @@ function LoginForm() {
                   onChange={handleEmailChange}
                   onBlur={() => setEmailError(validateEmail(email))}
                   disabled={isLoading}
-                  className="flex-1 w-full h-full !bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-white placeholder:text-gray-600 focus:placeholder-transparent placeholder:transition-colors px-0 m-0"
+                  className="flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-white placeholder:text-gray-600 focus:placeholder-transparent placeholder:transition-colors px-0 m-0"
                   placeholder="Correo electrónico"
-                  style={{ 
-                    WebkitBoxShadow: '0 0 0px 1000px #1e2a3a inset', 
+                  style={{
+                    WebkitBoxShadow: '0 0 0px 1000px #1e2a3a inset',
                     WebkitTextFillColor: '#ffffff'
                   }}
                 />
@@ -179,19 +183,19 @@ function LoginForm() {
                 Contraseña
               </label>
               <div className={`group flex items-stretch h-[50px] sm:h-[56px] bg-[#1e2a3a] border rounded-xl overflow-hidden transition-all duration-300 ${
-                passwordError 
-                  ? 'border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.15)]' 
+                passwordError
+                  ? 'border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.15)]'
                   : 'border-white/5 focus-within:border-[#86A869] focus-within:shadow-[0_0_15px_rgba(134,168,105,0.15)] hover:border-white/10'
               }`}>
                 <div className="flex items-center justify-center pl-4 pr-3 sm:px-4 bg-transparent">
-                  <FiLock 
+                  <FiLock
                     className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300 ${
                       passwordError ? 'text-red-400' : 'text-gray-500 group-focus-within:text-[#86A869]'
-                    }`} 
-                    aria-hidden="true" 
+                    }`}
+                    aria-hidden="true"
                   />
                 </div>
-                
+
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
@@ -199,14 +203,14 @@ function LoginForm() {
                   onChange={handlePasswordChange}
                   onBlur={() => setPasswordError(validatePassword(password))}
                   disabled={isLoading}
-                  className="flex-1 w-full h-full !bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-white placeholder:text-gray-600 focus:placeholder-transparent placeholder:transition-colors px-0 m-0 tracking-widest"
+                  className="flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-white placeholder:text-gray-600 focus:placeholder-transparent placeholder:transition-colors px-0 m-0 tracking-widest"
                   placeholder="Contraseña"
-                  style={{ 
-                    WebkitBoxShadow: '0 0 0px 1000px #1e2a3a inset', 
+                  style={{
+                    WebkitBoxShadow: '0 0 0px 1000px #1e2a3a inset',
                     WebkitTextFillColor: '#ffffff'
                   }}
                 />
-                
+
                 {/* Botón de alternar visibilidad (Accesible) */}
                 <button
                   type="button"
@@ -244,8 +248,8 @@ function LoginForm() {
                 className="flex items-center gap-3 text-sm text-gray-400 hover:text-white transition-colors focus:outline-none group disabled:opacity-50 py-2"
               >
                 <div className={`w-4 h-4 sm:w-4 sm:h-4 rounded border flex items-center justify-center transition-all ${
-                  rememberMe 
-                    ? 'bg-[#86A869] border-[#86A869]' 
+                  rememberMe
+                    ? 'bg-[#86A869] border-[#86A869]'
                     : 'bg-transparent border-gray-600 group-hover:border-[#86A869]'
                 }`}>
                   {rememberMe && (

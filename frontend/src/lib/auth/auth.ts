@@ -1,9 +1,14 @@
-import NextAuth from 'next-auth'
+import NextAuth, { CredentialsSignin } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import authConfig from './auth.config'
 import { Role } from '@/lib/db/types'
 
 import { API_URL } from '@/services/api'
+
+// El backend bloqueó el login: la pantalla no tiene que decir que la clave está mal.
+class DemasiadosIntentos extends CredentialsSignin {
+  code = 'demasiados_intentos'
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -31,6 +36,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             }),
           })
 
+          if (response.status === 429) throw new DemasiadosIntentos()
+
           if (!response.ok) {
             return null
           }
@@ -47,6 +54,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             accessToken: data.token,
           }
         } catch (error) {
+          if (error instanceof DemasiadosIntentos) throw error
           console.error('Error en autenticación:', error)
           return null
         }

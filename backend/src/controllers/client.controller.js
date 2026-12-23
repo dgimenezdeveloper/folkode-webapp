@@ -1,10 +1,14 @@
 import { logger } from '../lib/logger.js';
 import * as clientService from '../services/client.service.js';
 import { AppError } from '../utils/AppError.js';
+import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
-// Deja pasar los AppError y convierte cualquier otro error en uno genérico, sin exponer detalles internos.
+// Deja pasar los AppError y los códigos de Prisma que errorHandler.js traduce.
+// Convierte cualquier otro error imprevisto en 500 sin exponer detalles internos.
 function fallar(next, error, mensaje, code) {
-  if (error instanceof AppError) return next(error);
+  if (loResuelveErrorHandler(error)) {
+    return next(error);
+  }
   logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }

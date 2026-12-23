@@ -23,6 +23,7 @@
     "dotenv": "^17.2.3",
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "pino": "^10.4.0",
     "zod": "^4.3.6"
@@ -41,6 +42,7 @@
   "overrides": {
     "glob": "^15.0.9",
     "minimatch": "^11.0.19",
-    "effect": "^3.22.6"
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
   }
 }
