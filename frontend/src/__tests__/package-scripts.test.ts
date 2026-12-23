@@ -56,3 +56,21 @@ describe('package.json del frontend', () => {
     })
   })
 })
+
+describe('configuración del frontend (#220)', () => {
+  const leer = (archivo: string) => readFileSync(resolve(FRONTEND, archivo), 'utf8')
+
+  it('no depende de tsx, que solo usaban los scripts db:*', () => {
+    expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty(['tsx'])
+  })
+
+  it('el ejemplo de entorno trae las variables que pide el README', () => {
+    expect(leer('.env.example')).toMatch(/^NEXT_PUBLIC_API_URL=/m)
+    expect(leer('.env.example')).toMatch(/^AUTH_SECRET=/m)
+  })
+
+  it('next dev no crea archivos para agentes en la copia de trabajo', () => {
+    expect(leer('next.config.ts')).toMatch(/agentRules:\s*false/)
+    expect(leer('next.config.ts')).toMatch(/agentUpgrade:\s*false/)
+  })
+})
