@@ -79,7 +79,7 @@ Todos los endpoints de proyectos son privados y requieren autenticación mediant
 - `Authorization: Bearer <token_jwt>`
 - `Content-Type: application/json` (solo en `POST` y `PUT`)
 
-### Errores
+### Errores del módulo de proyectos
 El formato de la respuesta y los códigos comunes a toda la API están en [Errores](#errores).
 
 Además de los errores de cada endpoint, todos pueden responder `500 Internal Server Error` (`AUTH_ERROR`) si falla la base al validar la sesión.
@@ -366,10 +366,10 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Faltan campos requeridos o tipos incorrectos.
+  - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Rol no autorizado.
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): Ya existe un proyecto con ese `slug`.
-  - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `409 Conflict` (`CONFLICT`): El `clientId` no corresponde a ningún cliente.
   - `413 Payload Too Large` (`PAYLOAD_TOO_LARGE`): El cuerpo supera los 100 kB.
   - `500 Internal Server Error` (`PROJECT_CREATE_ERROR`): Error al persistir el proyecto.
@@ -465,11 +465,11 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Datos inválidos en el cuerpo.
+  - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos.
   - `404 Not Found` (`PROJECT_NOT_FOUND`): El proyecto con ese `id` no existe.
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): El nuevo `slug` colisiona con otro proyecto existente.
-  - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `409 Conflict` (`CONFLICT`): El `clientId` no corresponde a ningún cliente.
   - `413 Payload Too Large` (`PAYLOAD_TOO_LARGE`): El cuerpo supera los 100 kB.
   - `500 Internal Server Error` (`PROJECT_UPDATE_ERROR`): Error interno al actualizar.
