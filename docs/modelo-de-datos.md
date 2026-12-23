@@ -31,7 +31,7 @@ Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Pri
 
 | Relación | Cardinalidad | Al borrar el padre |
 |---|---|---|
-| `Client` → `Project` (`Project.clientId`, opcional) | uno a muchos | `SET NULL`: el proyecto queda sin cliente |
+| `Client` → `Project` (`Project.clientId`, opcional) | uno a muchos | `SET NULL` en la base; la API no deja borrar un cliente con proyectos (409 `CLIENT_HAS_PROJECTS`) |
 | `Client` → `Transaction` (`Transaction.clientId`, opcional) | uno a muchos | `SET NULL` |
 | `Project` → `Transaction` (`Transaction.projectId`, opcional) | uno a muchos | `SET NULL` |
 | `Client` → `Testimonial` (`Testimonial.clientId`, obligatorio) | uno a muchos | `RESTRICT`: no se puede borrar un cliente con testimonios; `DELETE /api/clients/:id` responde 409 `CLIENT_HAS_TESTIMONIALS` |
@@ -62,7 +62,6 @@ Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Pri
 
 Necesitan migración, así que quedan para la #186 o para issues propias:
 
-- **Borrar un cliente con testimonios** devuelve 409 (el `errorHandler` mapea `P2003`, #215), pero con el mensaje genérico de registros asociados: `DELETE /api/clients/:id` no lo contempla y falta uno específico (#185).
 - **Tablas de NextAuth sin uso** (`Account`, `Session`, `VerificationToken`, `User.emailVerified` y `User.image`): se pueden borrar si no se planea usar el adaptador de Prisma.
 - **Falta un índice en `Project.category`** (se filtra por categoría en el admin).
 - **`Testimonial` no se relaciona con `Project`**, aunque la sección pública muestra el nombre del proyecto.

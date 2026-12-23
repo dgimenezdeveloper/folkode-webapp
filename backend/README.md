@@ -84,6 +84,31 @@ La API requiere autenticación para todas las operaciones sobre `/api/projects`.
 
 ---
 
+## Errores
+
+Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId" }`. Las de validación suman `details`: una lista de `{ "field", "message" }`.
+
+| Estado | `code` | Cuándo |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Los datos no cumplen el esquema |
+| 400 | `INVALID_JSON` | El cuerpo no es un JSON válido |
+| 400 | `INVALID_REFERENCE` | Transacción con un `clientId` o `projectId` inexistente |
+| 400 | `BAD_REQUEST` | Petición mal formada (por ejemplo, la URL mal codificada) |
+| 401 | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS` | Falta la sesión, el token no sirve o las credenciales son incorrectas |
+| 403 | `FORBIDDEN` | El rol no alcanza |
+| 404 | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND` | La ruta o el registro no existe |
+| 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
+| 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
+| 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
+| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto |
+| 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
+| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
+| 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
+
+En producción, los errores 500 responden con el mensaje «Error interno del servidor».
+
+---
+
 ## Integración con Frontend
 
 En el proyecto **Frontend**, hemos preparado dos archivos vitales para poder consumir esta API sin repetir código en cada componente React:
