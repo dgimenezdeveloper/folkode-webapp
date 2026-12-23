@@ -194,7 +194,7 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
 Recupera la entidad completa por su CUID, resolviendo cliente, galería de imágenes (`order: asc`), secciones con subsecciones (`order: asc`) y transacciones contables (`date: desc`).
 
 - **Parámetros de ruta:**
-  - `id`: CUID del proyecto (string requerido, no vacío).
+  - `id`: CUID del proyecto. Un valor que no existe, incluso en blanco, responde `404`; sin `:id`, la ruta es la del listado.
 
 - **Ejemplo Request:**
   `GET /api/projects/cuid-proj-01`
@@ -252,8 +252,7 @@ Recupera la entidad completa por su CUID, resolviendo cliente, galería de imág
 ```
 
 - **Posibles errores:**
-  - `400 Bad Request` (`VALIDATION_ERROR`): ID ausente o en blanco.
-  - `401 Unauthorized` (`UNAUTHORIZED`): Token ausente o inválido.
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos suficientes.
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto inexistente para el ID dado.
   - `500 Internal Server Error` (`PROJECT_GET_ERROR`): Error interno.
@@ -363,7 +362,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Faltan campos requeridos o tipos incorrectos.
-  - `401 Unauthorized` (`UNAUTHORIZED`): No autenticado.
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Rol no autorizado.
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): Ya existe un proyecto con ese `slug`.
   - `500 Internal Server Error` (`PROJECT_CREATE_ERROR`): Error al persistir el proyecto.
@@ -454,7 +453,7 @@ Actualiza los atributos del proyecto. Si se envían `images` o `sections`, la co
 
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Datos inválidos en el cuerpo.
-  - `401 Unauthorized` (`UNAUTHORIZED`): Token ausente o inválido.
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos.
   - `404 Not Found` (`PROJECT_NOT_FOUND`): El proyecto con ese `id` no existe.
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): El nuevo `slug` colisiona con otro proyecto existente.
@@ -481,8 +480,7 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 ```
 
 - **Posibles errores:**
-  - `400 Bad Request` (`VALIDATION_ERROR`): `:id` inválido.
-  - `401 Unauthorized` (`UNAUTHORIZED`): No autenticado.
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`FORBIDDEN`): Permiso denegado.
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto no encontrado.
   - `500 Internal Server Error` (`PROJECT_DELETE_ERROR`): Error durante la eliminación.
