@@ -51,3 +51,24 @@ export const limiteDeLogin = rateLimit({
       ),
     ),
 });
+// Límite de peticiones a endpoints públicos de solo lectura (100 por minuto por IP) (#226).
+export const LIMITE_DE_PUBLICO = 100;
+export const VENTANA_DE_PUBLICO_MS = 60 * 1000;
+
+export const almacenDePublico = new MemoryStore();
+
+export const limiteDePublico = rateLimit({
+  store: almacenDePublico,
+  windowMs: VENTANA_DE_PUBLICO_MS,
+  limit: LIMITE_DE_PUBLICO,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (req, res, next) =>
+    next(
+      new AppError(
+        'Demasiadas peticiones. Probá de nuevo en un minuto.',
+        429,
+        'RATE_LIMIT',
+      ),
+    ),
+});
