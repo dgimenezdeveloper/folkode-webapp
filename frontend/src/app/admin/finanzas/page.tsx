@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
-import Link from 'next/link';
+import { Suspense } from 'react'
+import Link from 'next/link'
 import {
   FiPlus,
   FiSearch,
@@ -7,19 +7,19 @@ import {
   FiTrendingUp,
   FiTrendingDown,
   FiDollarSign,
-  FiCalendar,
-} from 'react-icons/fi';
-import { TransactionType, Transaction, Project, Client } from '@/lib/db/types';
-import DeleteTransactionButton from './DeleteTransactionButton';
-import { transactionService } from '@/services/transactions.service';
-import { auth } from '@/lib/auth/auth';
-import { API_URL } from '@/services/api';
+  FiCalendar
+} from 'react-icons/fi'
+import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
+import DeleteTransactionButton from './DeleteTransactionButton'
+import { transactionService } from '@/services/transactions.service'
+import { auth } from '@/lib/auth/auth'
+import { API_URL } from '@/services/api'
 
 interface SearchParams {
-  search?: string;
-  type?: TransactionType;
-  projectId?: string;
-  clientId?: string;
+  search?: string
+  type?: TransactionType
+  projectId?: string
+  clientId?: string
 }
 
 async function getFilterData(token?: string) {
@@ -27,27 +27,25 @@ async function getFilterData(token?: string) {
     const [projectsRes, clientsRes] = await Promise.all([
       fetch(`${API_URL}/api/projects?select=id,title&orderBy=title`, {
         cache: 'no-store',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
       }),
       fetch(`${API_URL}/api/clients?select=id,name&orderBy=name`, {
         cache: 'no-store',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }),
-    ]);
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      })
+    ])
 
-    const projectsData = await projectsRes.json();
-    const clientsData = await clientsRes.json();
+    const projectsData = await projectsRes.json()
+    const clientsData = await clientsRes.json()
 
-    const projects = Array.isArray(projectsData)
-      ? projectsData
-      : projectsData.data || [];
-    const clients = Array.isArray(clientsData)
-      ? clientsData
-      : clientsData.data || [];
+    // /api/projects returns { data: [...], pagination: {...} } or an array directly
+    // Also handling potential error objects if unauthorized
+    const projects = Array.isArray(projectsData) ? projectsData : (projectsData.data || [])
+    const clients = Array.isArray(clientsData) ? clientsData : (clientsData.data || [])
 
-    return { projects, clients };
+    return { projects, clients }
   } catch {
-    return { projects: [], clients: [] };
+    return { projects: [], clients: [] }
   }
 }
 
@@ -55,15 +53,15 @@ async function getSummary(token?: string) {
   try {
     const res = await fetch(`${API_URL}/api/stats`, {
       cache: 'no-store',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (!res.ok) return { income: 0, expenses: 0, balance: 0 };
-    const data = await res.json();
-    const income = data.totalIncome || 0;
-    const expenses = data.totalExpenses || 0;
-    return { income, expenses, balance: income - expenses };
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+    if (!res.ok) return { income: 0, expenses: 0, balance: 0 }
+    const data = await res.json()
+    const income = data.totalIncome || 0
+    const expenses = data.totalExpenses || 0
+    return { income, expenses, balance: income - expenses }
   } catch {
-    return { income: 0, expenses: 0, balance: 0 };
+    return { income: 0, expenses: 0, balance: 0 }
   }
 }
 
@@ -71,61 +69,47 @@ function formatCurrency(amount: number) {
   return new Intl.NumberFormat('es-AR', {
     style: 'currency',
     currency: 'ARS',
-    minimumFractionDigits: 0,
-  }).format(amount);
+    minimumFractionDigits: 0
+  }).format(amount)
 }
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat('es-AR', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
-  }).format(new Date(date));
+    year: 'numeric'
+  }).format(new Date(date))
 }
 
-type TransactionWithRelations = Transaction & {
-  project?: Project;
-  client?: Client;
-};
+type TransactionWithRelations = Transaction & { project?: Project; client?: Client };
 
-async function TransactionsTable({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const session = await auth();
-  const token = (session as { accessToken?: string })?.accessToken;
+async function TransactionsTable({ searchParams }: { searchParams: SearchParams }) {
+  const session = await auth()
+  const token = (session as { accessToken?: string })?.accessToken
 
-  let transactions: TransactionWithRelations[] = [];
+  let transactions: TransactionWithRelations[] = []
   try {
-    transactions = await transactionService.getTransactions(
-      token,
-      searchParams.clientId,
-      searchParams.projectId,
-    );
+    transactions = await transactionService.getTransactions(token, searchParams.clientId, searchParams.projectId)
 
     if (searchParams.type) {
-      transactions = transactions.filter((t) => t.type === searchParams.type);
+      transactions = transactions.filter(t => t.type === searchParams.type)
     }
     if (searchParams.search) {
-      const q = searchParams.search.toLowerCase();
-      transactions = transactions.filter(
-        (t) =>
-          t.description.toLowerCase().includes(q) ||
-          (t.category && t.category.toLowerCase().includes(q)),
-      );
+      const q = searchParams.search.toLowerCase()
+      transactions = transactions.filter(t =>
+        t.description.toLowerCase().includes(q) ||
+        (t.category && t.category.toLowerCase().includes(q))
+      )
     }
   } catch (error) {
-    console.error('Error fetching transactions:', error);
+    console.error("Error fetching transactions:", error)
   }
 
   if (transactions.length === 0) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
         <FiDollarSign className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          No hay transacciones
-        </h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">No hay transacciones</h3>
         <p className="text-gray-500 mb-4">
           {searchParams.search || searchParams.type
             ? 'No se encontraron transacciones con los filtros aplicados'
@@ -139,7 +123,7 @@ async function TransactionsTable({
           Nueva transacción
         </Link>
       </div>
-    );
+    )
   }
 
   return (
@@ -148,50 +132,28 @@ async function TransactionsTable({
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-100">
             <tr>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                Descripción
-              </th>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                Fecha
-              </th>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                Relacionado
-              </th>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">
-                Categoría
-              </th>
-              <th className="text-right px-6 py-4 text-sm font-semibold text-gray-600">
-                Monto
-              </th>
-              <th className="text-center px-6 py-4 text-sm font-semibold text-gray-600">
-                Acciones
-              </th>
+              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Descripción</th>
+              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Fecha</th>
+              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Relacionado</th>
+              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Categoría</th>
+              <th className="text-right px-6 py-4 text-sm font-semibold text-gray-600">Monto</th>
+              <th className="text-center px-6 py-4 text-sm font-semibold text-gray-600">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {transactions.map((transaction) => (
-              <tr
-                key={transaction.id}
-                className="hover:bg-gray-50 transition-colors"
-              >
+              <tr key={transaction.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <div
-                      className={`p-2 rounded-lg ${
-                        transaction.type === 'INCOME'
-                          ? 'bg-green-100'
-                          : 'bg-red-100'
-                      }`}
-                    >
+                    <div className={`p-2 rounded-lg ${transaction.type === 'INCOME' ? 'bg-green-100' : 'bg-red-100'
+                      }`}>
                       {transaction.type === 'INCOME' ? (
                         <FiTrendingUp className="w-5 h-5 text-green-600" />
                       ) : (
                         <FiTrendingDown className="w-5 h-5 text-red-600" />
                       )}
                     </div>
-                    <p className="font-medium text-gray-900">
-                      {transaction.description}
-                    </p>
+                    <p className="font-medium text-gray-900">{transaction.description}</p>
                   </div>
                 </td>
                 <td className="px-6 py-4">
@@ -211,7 +173,9 @@ async function TransactionsTable({
                       </Link>
                     )}
                     {transaction.clientId && (
-                      <span className="text-gray-700">Cliente</span>
+                      <span className="text-gray-700">
+                        Cliente
+                      </span>
                     )}
                     {!transaction.projectId && !transaction.clientId && (
                       <span className="text-gray-400">—</span>
@@ -228,15 +192,9 @@ async function TransactionsTable({
                   )}
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <span
-                    className={`font-semibold ${
-                      transaction.type === 'INCOME'
-                        ? 'text-green-600'
-                        : 'text-red-600'
-                    }`}
-                  >
-                    {transaction.type === 'INCOME' ? '+' : '-'}
-                    {formatCurrency(transaction.amount)}
+                  <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                    {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                   </span>
                 </td>
                 <td className="px-6 py-4">
@@ -260,7 +218,7 @@ async function TransactionsTable({
         </table>
       </div>
     </div>
-  );
+  )
 }
 
 function LoadingTable() {
@@ -269,10 +227,7 @@ function LoadingTable() {
       <div className="animate-pulse">
         <div className="h-14 bg-gray-50 border-b border-gray-100"></div>
         {[...Array(5)].map((_, i) => (
-          <div
-            key={i}
-            className="px-6 py-4 border-b border-gray-100 flex items-center gap-4"
-          >
+          <div key={i} className="px-6 py-4 border-b border-gray-100 flex items-center gap-4">
             <div className="w-10 h-10 bg-gray-200 rounded-lg"></div>
             <div className="flex-1 space-y-2">
               <div className="h-4 w-48 bg-gray-200 rounded"></div>
@@ -282,31 +237,29 @@ function LoadingTable() {
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 export default async function FinancesPage({
-  searchParams,
+  searchParams
 }: {
-  searchParams: Promise<SearchParams>;
+  searchParams: Promise<SearchParams>
 }) {
-  const params = await searchParams;
-  const session = await auth();
-  const token = (session as { accessToken?: string })?.accessToken;
+  const params = await searchParams
+  const session = await auth()
+  const token = (session as { accessToken?: string })?.accessToken
 
   const [filterData, summary] = await Promise.all([
     getFilterData(token),
-    getSummary(token),
-  ]);
+    getSummary(token)
+  ])
 
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Finanzas</h1>
-          <p className="text-gray-600 mt-1">
-            Gestiona los ingresos y gastos de Folkode
-          </p>
+          <p className="text-gray-600 mt-1">Gestiona los ingresos y gastos de Folkode</p>
         </div>
         <Link
           href="/admin/finanzas/nueva"
@@ -326,9 +279,7 @@ export default async function FinancesPage({
             </div>
             <div>
               <p className="text-sm text-gray-500">Ingresos</p>
-              <p className="text-xl font-bold text-green-600">
-                {formatCurrency(summary.income)}
-              </p>
+              <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
             </div>
           </div>
         </div>
@@ -339,26 +290,18 @@ export default async function FinancesPage({
             </div>
             <div>
               <p className="text-sm text-gray-500">Gastos</p>
-              <p className="text-xl font-bold text-red-600">
-                {formatCurrency(summary.expenses)}
-              </p>
+              <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
             </div>
           </div>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
           <div className="flex items-center gap-3">
-            <div
-              className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}
-            >
-              <FiDollarSign
-                className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}
-              />
+            <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
+              <FiDollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
             </div>
             <div>
               <p className="text-sm text-gray-500">Balance</p>
-              <p
-                className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}
-              >
+              <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
                 {formatCurrency(summary.balance)}
               </p>
             </div>
@@ -394,13 +337,9 @@ export default async function FinancesPage({
             className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
           >
             <option value="">Todos los proyectos</option>
-            {(filterData.projects as Array<{ id: string; title: string }>).map(
-              (project) => (
-                <option key={project.id} value={project.id}>
-                  {project.title}
-                </option>
-              ),
-            )}
+            {(filterData.projects as Array<{ id: string, title: string }>).map((project) => (
+              <option key={project.id} value={project.id}>{project.title}</option>
+            ))}
           </select>
           <select
             name="clientId"
@@ -408,13 +347,9 @@ export default async function FinancesPage({
             className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
           >
             <option value="">Todos los clientes</option>
-            {(filterData.clients as Array<{ id: string; name: string }>).map(
-              (client) => (
-                <option key={client.id} value={client.id}>
-                  {client.name}
-                </option>
-              ),
-            )}
+            {(filterData.clients as Array<{ id: string, name: string }>).map((client) => (
+              <option key={client.id} value={client.id}>{client.name}</option>
+            ))}
           </select>
           <button
             type="submit"
@@ -429,5 +364,5 @@ export default async function FinancesPage({
         <TransactionsTable searchParams={params} />
       </Suspense>
     </div>
-  );
+  )
 }

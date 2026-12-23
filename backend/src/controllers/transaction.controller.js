@@ -1,6 +1,7 @@
 import { logger } from '../lib/logger.js';
 import * as transactionService from '../services/transaction.service.js';
 import { AppError } from '../utils/AppError.js';
+import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
 const NO_ENCONTRADA = [
   'Transacción no encontrada',
@@ -8,8 +9,8 @@ const NO_ENCONTRADA = [
   'TRANSACTION_NOT_FOUND',
 ];
 
-// Deja pasar los AppError y convierte cualquier otro error en uno genérico, sin exponer detalles internos.
-// P2003 (clave foránea de Prisma): el clientId o el projectId no existe, es un error del pedido y no del servidor.
+// Deja pasar los AppError y los códigos de Prisma que errorHandler.js traduce.
+// P2003 (FK) en transacciones responde 400 INVALID_REFERENCE (referencia inválida).
 function fallar(next, error, mensaje, code) {
   if (error instanceof AppError) return next(error);
   if (error?.code === 'P2003') {
@@ -21,6 +22,7 @@ function fallar(next, error, mensaje, code) {
       ),
     );
   }
+  if (loResuelveErrorHandler(error)) return next(error);
   logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }
