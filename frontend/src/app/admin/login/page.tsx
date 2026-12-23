@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
+import { destinoSeguro } from '@/lib/destino'
 import {
   FiMail,
   FiLock,
@@ -18,7 +19,7 @@ import {
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/admin'
+  const callbackUrl = destinoSeguro(searchParams.get('callbackUrl'))
   const error = searchParams.get('error')
 
   const [email, setEmail] = useState('')

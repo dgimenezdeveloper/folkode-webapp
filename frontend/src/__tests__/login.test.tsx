@@ -160,6 +160,32 @@ describe('Pantalla de Login (/admin/login)', () => {
     })
   })
 
+  it.each([
+    ['https://sitio-externo.test', '/admin'],
+    ['//sitio-externo.test', '/admin'],
+    ['/\\sitio-externo.test', '/admin'],
+    ['http://localhost//sitio-externo.test', '/admin'],
+    ['javascript:alert(1)', '/admin'],
+    ['/administrador', '/admin'],
+    ['http://[', '/admin'],
+    // El proxy manda la URL completa: se conserva la ruta con su consulta.
+    ['http://localhost:3000/admin/proyectos?page=2#lista', '/admin/proyectos?page=2#lista'],
+  ])('con callbackUrl=%s redirige a %s', async (callbackUrl, destino) => {
+    mockSearchParamsString = new URLSearchParams({ callbackUrl }).toString()
+    ;(signIn as jest.Mock).mockResolvedValue({ ok: true, error: null })
+    render(<LoginPage />)
+
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), {
+      target: { value: 'admin@folkode.com.ar' },
+    })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), {
+      target: { value: 'password123' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }))
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(destino))
+  })
+
   it('muestra alerta si signIn devuelve error o si llega error=CredentialsSignin en la URL', async () => {
     mockSearchParamsString = 'error=CredentialsSignin'
     render(<LoginPage />)
