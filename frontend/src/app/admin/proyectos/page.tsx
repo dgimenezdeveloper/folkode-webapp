@@ -1,10 +1,8 @@
-
 import Link from 'next/link'
 import Image from 'next/image'
 import { Plus, MoreVertical, Edit2, ExternalLink, Eye, Folder } from 'lucide-react'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import DeleteProjectButton from './DeleteProjectButton'
-import type { ProjectCardData } from '@/types'
 import { projectService } from '@/services/project.service'
 import ProjectsFilters from './ProjectsFilters'
 import { auth } from '@/lib/auth/auth'
@@ -54,11 +52,9 @@ const statusColors: Record<ProjectStatus, string> = {
   PAUSED: 'bg-gray-800 text-gray-100'
 }
 
-
 const ITEMS_PER_PAGE = 8
 
 async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
-
   const parsedParams = {
     page: searchParams.page ? Number(searchParams.page) : undefined,
     limit: searchParams.limit ? Number(searchParams.limit) : undefined,
@@ -68,7 +64,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const session = await auth()
-
   const token = (session as { accessToken?: string })?.accessToken
 
   let projects: Project[] = []
@@ -128,8 +123,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     })
   }
 
-
-
   const createSortLink = (field: string) => {
     const isActive = searchParams.sort === field
     const nextOrder =
@@ -144,15 +137,12 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     }
   }
 
-
   const currentPage = Number(searchParams.page ?? 1)
   const totalItems = projects.length
   const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE)
 
   const start = (currentPage - 1) * ITEMS_PER_PAGE
   const end = start + ITEMS_PER_PAGE
-
-
 
   const paginatedProjects = projects.slice(start, end)
 
@@ -427,8 +417,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         />
                       </div>
                     </details>
-
-
                   </div>
                 </div>
               </div>
@@ -489,7 +477,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
   )
 }
 
-
 export default async function ProjectsPage({
   searchParams
 }: {
@@ -516,10 +503,9 @@ export default async function ProjectsPage({
       {/* Filters */}
       <div className="bg-[#0d1421] rounded-xl shadow-sm border border-white/5 !p-4 !mb-6 flex flex-col md:flex-row flex-wrap gap-5 2xl:gap-20">
         <ProjectsFilters />
-      </div >
-
+      </div>
 
       <ProjectsTable searchParams={params} />
-    </section >
+    </section>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams, } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import { useCallback, useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
@@ -30,31 +30,45 @@ export default function ProjectsFilters() {
     const from = searchParams.get('from') || ''
     const [search, setSearch] = useState('')
 
-
     const updateParams = useCallback((values: {
         search?: string
         category?: string
         status?: string
         from?: string
     }) => {
-
         const params = new URLSearchParams(window.location.search)
 
         if (values.search !== undefined) {
             const trimmed = values.search.trim()
-            trimmed ? params.set('search', trimmed) : params.delete('search')
+            if (trimmed) {
+                params.set('search', trimmed)
+            } else {
+                params.delete('search')
+            }
         }
 
         if (values.category !== undefined) {
-            values.category ? params.set('category', values.category) : params.delete('category')
+            if (values.category) {
+                params.set('category', values.category)
+            } else {
+                params.delete('category')
+            }
         }
 
         if (values.status !== undefined) {
-            values.status ? params.set('status', values.status) : params.delete('status')
+            if (values.status) {
+                params.set('status', values.status)
+            } else {
+                params.delete('status')
+            }
         }
 
         if (values.from !== undefined) {
-            values.from ? params.set('from', values.from) : params.delete('from')
+            if (values.from) {
+                params.set('from', values.from)
+            } else {
+                params.delete('from')
+            }
         }
 
         params.delete('page')
@@ -62,7 +76,6 @@ export default function ProjectsFilters() {
         router.replace(`?${params.toString()}`)
     }, [router])
 
-    // debounce SOLO para search
     useEffect(() => {
         const currentSearch = searchParams.get('search') || ''
 
@@ -73,9 +86,7 @@ export default function ProjectsFilters() {
         }, 400)
 
         return () => clearTimeout(timeout)
-
     }, [search, updateParams, searchParams])
-
 
     return (
         <>
@@ -117,7 +128,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({
                             category: value,
-                            status: status // mantiene el estado actual
+                            status: status
                         })
                     }}
                     className="!px-2 !py-2.5 border active:!outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
