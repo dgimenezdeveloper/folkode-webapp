@@ -42,6 +42,7 @@
   "overrides": {
     "glob": "^15.0.9",
     "minimatch": "^11.0.19",
-    "effect": "^3.22.6"
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
   }
 }
