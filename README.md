@@ -185,7 +185,7 @@ Runs automated quality gates on every Pull Request:
 | **Backend Framework** | Express | `4.18.2` | REST API routing and middleware pipeline |
 | **Database ORM** | Prisma | `7.10`| Multi-platform schema mapping and type-safe queries |
 | **Primary Database** | PostgreSQL | `16` | Relational data store for ERP transactions |
-| **Data Validation** | Zod | `v4.3.6` | Strict runtime validation for API requests |
+| **Data Validation** | Zod | `v4.3.6` (backend) · `v4.6.6` (frontend) | Strict runtime validation for API requests and forms |
 | **Password Hashing** | bcryptjs | `3.0.3` | Salted hashing for administrative passwords |
 | **Testing** | Jest + RTL | `30.2.0` | Unit test validation on frontend and backend |
 

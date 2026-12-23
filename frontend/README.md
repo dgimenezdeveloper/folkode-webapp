@@ -11,22 +11,23 @@ Aplicación web pública y panel de administración (`/admin`) de Folkode, desar
 
 ## Variables de entorno
 
-Copia el archivo de ejemplo para iniciar tu entorno local:
+Copiá el archivo de ejemplo para iniciar tu entorno local:
 
 ```bash
 cp .env.example .env.local
 ```
 
-### Configuración básica:
-NEXT_PUBLIC_API_URL: URL del servidor backend Express (por defecto http://localhost:4000).
-NEXT_PUBLIC_APP_URL: URL de la aplicación web (por defecto http://localhost:3000).
-NEXT_PUBLIC_SITE_URL: Dominio canónico para indexación y metadatos SEO (https://www.folkode.com.ar).
-AUTH_SECRET: Clave secreta compartida para las cookies de sesión (generada con openssl rand -base64 32).
+### Configuración básica
+
+- `NEXT_PUBLIC_API_URL`: URL del servidor backend Express (por defecto `http://localhost:4000`).
+- `NEXT_PUBLIC_APP_URL`: URL de la aplicación web (por defecto `http://localhost:3000`).
+- `NEXT_PUBLIC_SITE_URL`: dominio canónico para indexación y metadatos SEO (`https://www.folkode.com.ar`).
+- `AUTH_SECRET`: clave secreta para las cookies de sesión (generala con `openssl rand -base64 32`).
 
 ## Scripts disponibles
-Desde la carpeta frontend/:
+Desde la carpeta `frontend/`:
 
-```Bash
+```bash
 # Desarrollo
 npm run dev          # Inicia el servidor de desarrollo en http://localhost:3000
 
