@@ -6,7 +6,7 @@ import path from 'path'
 
 const pagina = readFileSync(path.resolve(__dirname, '../app/admin/proyectos/[id]/page.tsx'), 'utf8')
 
-// Tramo de la página entre dos comentarios, sin las líneas de íconos (van sobre fondo claro).
+// Tramo de la página entre dos comentarios, sin las líneas de íconos.
 function tramo(desde: string, hasta: string) {
   const inicio = pagina.indexOf(desde)
   const fin = pagina.indexOf(hasta)
@@ -15,7 +15,10 @@ function tramo(desde: string, hasta: string) {
   return pagina.slice(inicio, fin).split('\n').filter((linea) => !linea.includes('<Fi')).join('\n')
 }
 
-describe('Contraste del detalle de proyecto (#232)', () => {
+// `text-primary` no existe en el tema; `text-text-primary` sí.
+const SIN_DEFINIR = /(?<![\w-])text-primary/
+
+describe('Contraste del detalle de proyecto (#232, #240)', () => {
   it.each([
     ['encabezado, imágenes y descripción', '{/* Header */}', '{/* Technologies */}'],
     ['tarjeta de información', '{/* Project Info */}', '{/* Links */}'],
@@ -23,12 +26,17 @@ describe('Contraste del detalle de proyecto (#232)', () => {
     expect(tramo(desde, hasta)).not.toMatch(/text-gray-[4-9]00/)
   })
 
-  it('usa un color de texto definido en las tecnologías, que van sobre fondo blanco', () => {
-    expect(tramo('{/* Technologies */}', '{/* Sections */}')).not.toContain('text-primary')
+  it('no usa tarjetas con fondo blanco bg-white (#240)', () => {
+    expect(pagina).not.toContain('bg-white')
+    expect(pagina).not.toContain('text-gray-900')
   })
 
-  it('no usa un color sin definir en los enlaces y transacciones de las tarjetas blancas', () => {
-    expect(pagina.slice(pagina.indexOf('{/* Links */}'))).not.toContain('text-primary')
+  it('usa un color de texto definido en las tecnologías', () => {
+    expect(tramo('{/* Technologies */}', '{/* Sections */}')).not.toMatch(SIN_DEFINIR)
+  })
+
+  it('no usa un color sin definir en los enlaces y transacciones', () => {
+    expect(pagina.slice(pagina.indexOf('{/* Links */}'))).not.toMatch(SIN_DEFINIR)
   })
 
   it('deja crecer el rótulo del buscador para que el campo no lo tape', () => {
@@ -38,7 +46,7 @@ describe('Contraste del detalle de proyecto (#232)', () => {
   })
 })
 
-describe('Contraste de las pantallas oscuras cuyas clases cambió el PR (#232)', () => {
+describe('Contraste de las pantallas oscuras cuyas clases cambió el PR (#232, #240)', () => {
   it.each([
     'page.tsx',
     'proyectos/page.tsx',

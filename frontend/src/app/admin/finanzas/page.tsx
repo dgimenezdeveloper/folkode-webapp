@@ -149,7 +149,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
                   <TrendingDown className="w-5 h-5 text-status-error" aria-label="Gasto" />
                 )}
               </div>
-              <p className="font-medium text-text-primary">{transaction.description}</p>
+              <p className="font-medium text-text-primary m-0">{transaction.description}</p>
             </div>
           ),
         },
@@ -185,7 +185,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
           header: 'Categoría',
           render: (transaction) =>
             transaction.category ? (
-              <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-surface-elevated text-text-secondary">
+              <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-surface-elevated text-text-secondary border border-border-subtle">
                 {transaction.category}
               </span>
             ) : (
@@ -271,36 +271,36 @@ export default async function FinancesPage({
         <AvisoDeCarga que="las estadísticas" status={summary.error} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <TrendingUp className="w-5 h-5 text-green-600" />
+              <div className="p-2.5 bg-status-success/10 rounded-sm text-status-success">
+                <TrendingUp className="w-5 h-5 text-status-success" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Ingresos</p>
-                <p className="text-xl font-bold text-green-600">{formatCurrency(summary.income)}</p>
+                <p className="text-sm text-text-secondary m-0">Ingresos</p>
+                <p className="text-xl font-bold text-status-success m-0">{formatCurrency(summary.income)}</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-red-100 rounded-lg">
-                <TrendingDown className="w-5 h-5 text-red-600" />
+              <div className="p-2.5 bg-status-error/10 rounded-sm text-status-error">
+                <TrendingDown className="w-5 h-5 text-status-error" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Gastos</p>
-                <p className="text-xl font-bold text-red-600">{formatCurrency(summary.expenses)}</p>
+                <p className="text-sm text-text-secondary m-0">Gastos</p>
+                <p className="text-xl font-bold text-status-error m-0">{formatCurrency(summary.expenses)}</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${summary.balance >= 0 ? 'bg-blue-100' : 'bg-orange-100'}`}>
-                <DollarSign className={`w-5 h-5 ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
+              <div className={`p-2.5 rounded-sm ${summary.balance >= 0 ? 'bg-status-success/10 text-status-success' : 'bg-status-warning/10 text-status-warning'}`}>
+                <DollarSign className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Balance</p>
-                <p className={`text-xl font-bold ${summary.balance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
+                <p className="text-sm text-text-secondary m-0">Balance</p>
+                <p className={`text-xl font-bold m-0 ${summary.balance >= 0 ? 'text-status-success' : 'text-status-warning'}`}>
                   {formatCurrency(summary.balance)}
                 </p>
               </div>
@@ -309,50 +309,54 @@ export default async function FinancesPage({
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
         <form className="flex flex-col md:flex-row md:flex-wrap gap-4">
           <div className="flex-1 md:min-w-64 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
             <input
               type="text"
               name="search"
+              aria-label="Buscar transacciones"
               defaultValue={params.search}
               placeholder="Buscar transacciones..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
             />
           </div>
           <select
             name="type"
+            aria-label="Filtrar por tipo"
             defaultValue={params.type}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+            className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
           >
-            <option value="">Todos los tipos</option>
-            <option value="INCOME">Ingresos</option>
-            <option value="EXPENSE">Gastos</option>
+            <option value="" className="bg-surface-elevated text-text-primary">Todos los tipos</option>
+            <option value="INCOME" className="bg-surface-elevated text-text-primary">Ingresos</option>
+            <option value="EXPENSE" className="bg-surface-elevated text-text-primary">Gastos</option>
           </select>
           <select
             name="projectId"
+            aria-label="Filtrar por proyecto"
             defaultValue={params.projectId}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+            className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
           >
-            <option value="">Todos los proyectos</option>
+            <option value="" className="bg-surface-elevated text-text-primary">Todos los proyectos</option>
             {(filterData.projects as Array<{ id: string, title: string }>).map((project) => (
-              <option key={project.id} value={project.id}>{project.title}</option>
+              <option key={project.id} value={project.id} className="bg-surface-elevated text-text-primary">{project.title}</option>
             ))}
           </select>
           <select
             name="clientId"
+            aria-label="Filtrar por cliente"
             defaultValue={params.clientId}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+            className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
           >
-            <option value="">Todos los clientes</option>
+            <option value="" className="bg-surface-elevated text-text-primary">Todos los clientes</option>
             {(filterData.clients as Array<{ id: string, name: string }>).map((client) => (
-              <option key={client.id} value={client.id}>{client.name}</option>
+              <option key={client.id} value={client.id} className="bg-surface-elevated text-text-primary">{client.name}</option>
             ))}
           </select>
           <button
             type="submit"
-            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium cursor-pointer"
+            className="px-6 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
           >
             Filtrar
           </button>
