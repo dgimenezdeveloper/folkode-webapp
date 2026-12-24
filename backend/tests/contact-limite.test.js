@@ -3,6 +3,9 @@ import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
 import { LIMITE_DE_CONTACTO } from '../src/middlewares/rateLimit.js';
 
+// Sin clave no hay aviso por correo (#314): ninguna prueba sale a la red.
+delete process.env.BREVO_API_KEY;
+
 let server;
 let base;
 const create = jest.fn(async () => ({ id: 'm1' }));
