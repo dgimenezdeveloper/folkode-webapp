@@ -15,6 +15,7 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Fixed
+- Frontend: unificación del tema oscuro en todo el panel de administración (`/admin`); eliminación de `bg-white`, `text-gray-900` y `text-gray-500` sobre fondos oscuros en clientes, finanzas y detalle/edición de proyectos, adoptando los tokens de superficie, borde y texto del sistema visual. Creación de `loading.tsx` y `error.tsx` en clientes y finanzas (#240).
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
 - Frontend: la sesión del admin dura lo mismo que el token del backend y termina cuando este vence; ante un `401` se cierra la sesión y el login avisa que venció. Volver a ingresar desde una URL con `?error=` ya no muestra un error falso. `accessToken` queda tipado, con el helper `getAccessToken()`, y los listados de clientes avisan los errores de carga en vez de mostrarse vacíos (#219).
 - Frontend: en `/admin/clientes` se leen el encabezado, el buscador y las iniciales (#219).
