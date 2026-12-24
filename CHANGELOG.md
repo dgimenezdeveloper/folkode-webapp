@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Frontend: se actualizan las dependencias de desarrollo con alertas: se quita `sharp` de `devDependencies` (Next trae el suyo), `overrides` de `glob`, `minimatch` y `parse5`, y `brace-expansion` y `semver` actualizados; `npm audit` queda en 0 (#319).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
@@ -16,6 +17,7 @@
 
 ### Changed
 - Frontend: el sitio publica `contacto@folkode.com.ar` en lugar de la casilla de Gmail (contacto, pie, aviso de error del formulario y datos estructurados) (#314).
+- Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).
 
 ### Fixed
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
@@ -42,6 +44,7 @@
 
 ### Added
 - Backend: cada mensaje válido del formulario de contacto se avisa por correo (API de Brevo) con los datos, el enlace a `/admin/mensajes/:id` y `Reply-To` a quien escribió. Si el envío falla o no está configurado, el mensaje igual se guarda. Variables nuevas: `BREVO_API_KEY`, `CONTACT_NOTIFY_TO`, `PANEL_URL` y `CONTACT_NOTIFY_FROM` (#314).
+- Mensajes de contacto en el panel: `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) y las pantallas `/admin/mensajes`, con filtro por estado y detalle para marcar como leído, respondido o archivado (#227).
 - Componentes base del panel administrativo: creación de `DataTable`, `FormField`, `ConfirmDialog`, `Toast` (con `ToastProvider` y hook `useToast`), `EmptyState` y `PageHeader` siguiendo el sistema visual de #231 y los criterios de accesibilidad WCAG AA (#239).
 - Las tablas de clientes y finanzas pasan a `DataTable`, con los colores del tema oscuro, y las altas y ediciones del panel avisan el éxito con un toast (#239).
 - Centralización de la confirmación de borrado en `ConfirmDialog` accesible (foco atrapado, tecla Escape y `role="alertdialog"`) con notificaciones toast en `DeleteProjectButton`, `DeleteClientButton` y `DeleteTransactionButton` (#239).
