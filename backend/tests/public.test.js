@@ -112,6 +112,79 @@ describe('Endpoints Públicos para la Landing (#226)', () => {
     });
   });
 
+  describe('Proyección completa y respuesta 200 (#226)', () => {
+    const imagenes = {
+      select: { id: true, url: true, alt: true, order: true },
+      orderBy: { order: 'asc' },
+    };
+    const proyecto = {
+      id: true,
+      title: true,
+      slug: true,
+      description: true,
+      shortDesc: true,
+      category: true,
+      status: true,
+      featured: true,
+      demoUrl: true,
+      liveUrl: true,
+      githubUrl: true,
+      technologies: true,
+      createdAt: true,
+      updatedAt: true,
+      images: imagenes,
+    };
+
+    it('listado de proyectos', async () => {
+      const filas = [{ id: 'p1', slug: 'geomuseo' }];
+      projectMock.findMany.mockResolvedValueOnce(filas);
+      const res = await fetch(`${base}/projects`);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(filas);
+      expect(projectMock.findMany.mock.calls[0][0].select).toEqual(proyecto);
+    });
+
+    it('detalle de un proyecto', async () => {
+      const fila = { id: 'p1', slug: 'geomuseo' };
+      projectMock.findUnique.mockResolvedValueOnce(fila);
+      const res = await fetch(`${base}/projects/geomuseo`);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(fila);
+      expect(projectMock.findUnique.mock.calls[0][0].select).toEqual({
+        ...proyecto,
+        sections: expect.any(Object),
+      });
+    });
+
+    it('testimonios', async () => {
+      const filas = [{ id: 't1', client: { name: 'Ana' } }];
+      testimonialMock.findMany.mockResolvedValueOnce(filas);
+      const res = await fetch(`${base}/testimonials`);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(filas);
+      expect(testimonialMock.findMany.mock.calls[0][0].select).toEqual({
+        id: true,
+        content: true,
+        rating: true,
+        featured: true,
+        createdAt: true,
+        client: { select: { name: true, company: true, avatar: true } },
+      });
+    });
+
+    it('equipo', async () => {
+      const filas = [{ id: 'm1', name: 'Ana' }];
+      teamMemberMock.findMany.mockResolvedValueOnce(filas);
+      const res = await fetch(`${base}/team`);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(filas);
+    });
+  });
+
   describe('GET /api/public/projects [RV226-B1][RV226-I2][RV226-I3]', () => {
     it('verifica que Prisma recibe un select estricto sin include ni datos sensibles', async () => {
       await fetch(`${base}/projects`);
