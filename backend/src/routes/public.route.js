@@ -11,9 +11,10 @@ import {
 
 const router = Router();
 
-// Límite de consultas y caché público para la landing
-router.use(limiteDePublico);
+// Límite de consultas y caché público para la landing.
+// La caché va primero para que el 429 del límite salga con `no-store`.
 router.use(cacheControl(120));
+router.use(limiteDePublico);
 
 router.get(
   '/projects',
