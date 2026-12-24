@@ -50,7 +50,6 @@ export function ConfirmDialog({
   error = null,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
-  const previousActiveElement = useRef<HTMLElement | null>(null)
   const cancelBtnRef = useRef<HTMLButtonElement>(null)
 
   const { icon: IconComponent, iconContainer, confirmBtn } = variantStyles[variant]
