@@ -12,10 +12,8 @@ const montserrat = localFont({
 });
 
 const plusJakartaSans = localFont({
-  src: [
-    { path: "./fonts/plus-jakarta-sans-latin-variable.woff2", weight: "200 800", style: "normal" },
-    { path: "./fonts/plus-jakarta-sans-latin-italic-variable.woff2", weight: "200 800", style: "italic" },
-  ],
+  // Sin itálica: solo la usan dos textos del panel (el navegador la sintetiza) y se precargaba en todo el sitio.
+  src: [{ path: "./fonts/plus-jakarta-sans-latin-variable.woff2", weight: "200 800", style: "normal" }],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
 });
@@ -48,6 +46,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon-16x16.png",
+    apple: '/apple-touch-icon.png',
   },
   manifest: "/site.webmanifest",
 };
