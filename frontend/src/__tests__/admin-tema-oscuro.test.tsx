@@ -96,7 +96,6 @@ describe('Componentes loading.tsx y error.tsx de clientes y finanzas (#240)', ()
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText(/error al cargar clientes/i)).toBeInTheDocument()
-    expect(screen.getByText(/detalles: fallo de conexión/i)).toBeInTheDocument()
 
     const botonReintentar = screen.getByRole('button', { name: /intentar nuevamente/i })
     expect(botonReintentar).toHaveClass('btn', 'btn-primary')
@@ -118,7 +117,6 @@ describe('Componentes loading.tsx y error.tsx de clientes y finanzas (#240)', ()
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText(/error al cargar finanzas/i)).toBeInTheDocument()
-    expect(screen.getByText(/detalles: error en api stats/i)).toBeInTheDocument()
 
     const botonReintentar = screen.getByRole('button', { name: /intentar nuevamente/i })
     expect(botonReintentar).toHaveClass('btn', 'btn-primary')

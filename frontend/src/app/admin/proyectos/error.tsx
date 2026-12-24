@@ -1,62 +1,7 @@
 'use client'
 
-import { useEffect, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { AlertCircle, RefreshCw } from 'lucide-react'
+import { ErrorDeSeccion } from '@/components/admin/ErrorDeSeccion'
 
-export default function ProjectsError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
-  const router = useRouter()
-  const [isPending, startTransition] = useTransition()
-
-  useEffect(() => {
-    console.error('Projects Error:', error)
-  }, [error])
-
-  const handleRetry = () => {
-    startTransition(() => {
-      router.refresh()
-      reset()
-    })
-  }
-
-  return (
-    <div
-      role="alert"
-      aria-live="assertive"
-      className="flex flex-col items-center justify-center min-h-[400px] bg-surface rounded-md shadow-card border border-border-subtle p-8 text-center"
-    >
-      <div className="w-14 h-14 bg-status-error/10 text-status-error rounded-full flex items-center justify-center mb-4">
-        <AlertCircle className="w-7 h-7" aria-hidden="true" />
-      </div>
-
-      <h2 className="text-xl font-display font-bold text-text-primary mb-2">
-        Error al cargar proyectos
-      </h2>
-
-      <p className="text-text-secondary mb-6 max-w-md text-sm leading-relaxed">
-        {error.message
-          ? `Detalles: ${error.message}`
-          : 'No se pudieron cargar los datos de los proyectos. El servidor podría estar temporalmente fuera de servicio.'}
-      </p>
-
-      <button
-        type="button"
-        onClick={handleRetry}
-        disabled={isPending}
-        className="btn btn-primary text-sm inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
-      >
-        <RefreshCw
-          className={`w-4 h-4 transition-transform duration-300 ${isPending ? 'animate-spin' : ''}`}
-          aria-hidden="true"
-        />
-        <span>{isPending ? 'Reintentando...' : 'Intentar nuevamente'}</span>
-      </button>
-    </div>
-  )
+export default function ProjectsError(props: { error: Error & { digest?: string }; reset: () => void }) {
+  return <ErrorDeSeccion seccion="proyectos" {...props} />
 }
