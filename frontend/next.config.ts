@@ -1,18 +1,15 @@
-import type { NextConfig } from 'next';
-import path from 'path';
+import type { NextConfig } from "next";
+import path from "path";
 
 // En Vercel el builder fija outputFileTracingRoot en la raíz del repo, y turbopack.root tiene que coincidir.
 // En local y en Docker la raíz es frontend/: evita el aviso de lockfiles duplicados.
-const raiz = process.env.VERCEL
-  ? path.join(__dirname, '..')
-  : path.join(__dirname);
+const raiz = process.env.VERCEL ? path.join(__dirname, "..") : path.join(__dirname);
 
 const nextConfig: NextConfig = {
   // Genera .next/standalone para la imagen Docker (frontend/Dockerfile).
-  output: 'standalone',
+  output: "standalone",
   // Desde Next 16.5, `next dev` crea AGENTS.md en frontend/; las reglas del repo viven en la raíz.
   agentRules: false,
-  // @ts-expect-error agentUpgrade existe en runtime pero no en las definiciones de tipo de esta versión de Next
   experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [
@@ -38,8 +35,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/admin/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },
