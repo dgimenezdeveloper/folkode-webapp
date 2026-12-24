@@ -542,7 +542,7 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 
 ## 🌐 Módulo Público (`/api/public`)
 
-Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Todas las respuestas exitosas (2xx) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`; de los proyectos no se expone el cliente) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
+Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Las respuestas exitosas (2xx) y las revalidaciones (`304`) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`; de los proyectos no se expone el cliente) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
 
 ### Endpoints
 
@@ -622,7 +622,8 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 | 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
 | 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
 | 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
-| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, o 5 logins rechazados en 15 minutos para una IP y un email |
+| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
+| 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
 | 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
 | 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
 
