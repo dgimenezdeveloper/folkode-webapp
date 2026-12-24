@@ -5,21 +5,22 @@ import { useSession, SessionProvider } from 'next-auth/react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { 
-  FiHome, 
-  FiFolder, 
-  FiUsers, 
-  FiDollarSign, 
-  FiMessageSquare,
-  FiSettings,
-  FiLogOut,
-  FiMenu,
-  FiX,
-  FiChevronDown,
-  FiChevronRight,
-  FiExternalLink
-} from 'react-icons/fi'
+import {
+  Home,
+  Folder,
+  Users,
+  DollarSign,
+  MessageSquare,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ChevronDown,
+  ChevronRight,
+  ExternalLink
+} from 'lucide-react'
 import { signOut } from 'next-auth/react'
+import { ToastProvider } from '@/components/admin/Toast'
 
 interface NavItem {
   name: string
@@ -29,36 +30,36 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-  { name: 'Dashboard', href: '/admin', icon: FiHome },
-  { 
-    name: 'Proyectos', 
-    href: '/admin/proyectos', 
-    icon: FiFolder,
+  { name: 'Dashboard', href: '/admin', icon: Home },
+  {
+    name: 'Proyectos',
+    href: '/admin/proyectos',
+    icon: Folder,
     children: [
       { name: 'Todos los proyectos', href: '/admin/proyectos' },
       { name: 'Crear proyecto', href: '/admin/proyectos/nuevo' },
     ]
   },
-  { 
-    name: 'Clientes', 
-    href: '/admin/clientes', 
-    icon: FiUsers,
+  {
+    name: 'Clientes',
+    href: '/admin/clientes',
+    icon: Users,
     children: [
       { name: 'Todos los clientes', href: '/admin/clientes' },
       { name: 'Agregar cliente', href: '/admin/clientes/nuevo' },
     ]
   },
-  { 
-    name: 'Finanzas', 
-    href: '/admin/finanzas', 
-    icon: FiDollarSign,
+  {
+    name: 'Finanzas',
+    href: '/admin/finanzas',
+    icon: DollarSign,
     children: [
       { name: 'Transacciones', href: '/admin/finanzas' },
       { name: 'Nueva transacción', href: '/admin/finanzas/nueva' },
     ]
   },
-  { name: 'Mensajes', href: '/admin/mensajes', icon: FiMessageSquare },
-  { name: 'Configuración', href: '/admin/configuracion', icon: FiSettings },
+  { name: 'Mensajes', href: '/admin/mensajes', icon: MessageSquare },
+  { name: 'Configuración', href: '/admin/configuracion', icon: Settings },
 ]
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
@@ -77,7 +78,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   }, [status, router, pathname])
 
   const toggleExpanded = (name: string) => {
-    setExpandedItems(prev => 
+    setExpandedItems(prev =>
       prev.includes(name) ? prev.filter(item => item !== name) : [...prev, name]
     )
   }
@@ -122,7 +123,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             className="lg:hidden p-2 text-gray-300 hover:text-white bg-white/5 rounded-xl transition-colors"
             aria-label="Cerrar navegación lateral"
           >
-            <FiX size={18} />
+            <X size={18} />
           </button>
         </div>
 
@@ -135,15 +136,15 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                   {active && (
                     <div className="absolute -left-2 md:-left-3 lg:-left-4 top-1/2 -translate-y-1/2 w-1.5 lg:w-2 h-8 lg:h-10 bg-[#86A869] rounded-r-full blur-[1px] shadow-[4px_0_20px_rgba(134,168,105,0.7)]" />
                   )}
-                  
+
                   {item.children ? (
                     <div>
                       <button
                         onClick={() => toggleExpanded(item.name)}
                         className={`
                           w-full flex items-center justify-between px-3 md:px-4 lg:px-5 py-2.5 md:py-3 lg:py-4 rounded-xl lg:rounded-2xl transition-all duration-300
-                          ${active 
-                            ? 'bg-white/5 text-white ring-1 ring-white/10' 
+                          ${active
+                            ? 'bg-white/5 text-white ring-1 ring-white/10'
                             : 'text-gray-300 hover:text-white hover:bg-white/5'}
                         `}
                       >
@@ -151,9 +152,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                           <item.icon className={`w-4 h-4 lg:w-5 lg:h-5 transition-all ${active ? 'text-[#86A869] scale-110' : ''}`} />
                           <span className={`text-[13px] md:text-[14px] lg:text-[15px] tracking-wide ${active ? 'font-bold' : 'font-medium'}`}>{item.name}</span>
                         </div>
-                        <FiChevronDown className={`w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-500 ${expandedItems.includes(item.name) ? 'rotate-180 text-[#86A869]' : 'opacity-30'}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-500 ${expandedItems.includes(item.name) ? 'rotate-180 text-[#86A869]' : 'opacity-30'}`} />
                       </button>
-                      
+
                       {expandedItems.includes(item.name) && (
                         <ul className="mt-2 md:mt-3 ml-5 md:ml-6 lg:ml-7 space-y-1.5 md:space-y-2 border-l border-[#1e2a3a]">
                           {item.children.map((child) => {
@@ -165,8 +166,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                                   onClick={closeSidebar}
                                   className={`
                                     flex items-center gap-2.5 lg:gap-3 px-3 md:px-4 lg:px-5 py-2 md:py-2.5 lg:py-3 ml-2 md:ml-3 rounded-lg lg:rounded-xl text-[12px] lg:text-[13px] transition-all duration-300
-                                    ${childActive 
-                                      ? 'text-[#86A869] font-bold bg-[#86A869]/10' 
+                                    ${childActive
+                                      ? 'text-[#86A869] font-bold bg-[#86A869]/10'
                                       : 'text-gray-300 hover:text-white hover:bg-white/5 hover:translate-x-1'}
                                   `}
                                 >
@@ -187,8 +188,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                       onClick={closeSidebar}
                       className={`
                         flex items-center gap-3 md:gap-4 lg:gap-5 px-3 md:px-4 lg:px-5 py-2.5 md:py-3 lg:py-4 rounded-xl lg:rounded-2xl transition-all duration-300
-                        ${active 
-                          ? 'bg-white/5 text-white ring-1 ring-white/10' 
+                        ${active
+                          ? 'bg-white/5 text-white ring-1 ring-white/10'
                           : 'text-gray-300 hover:text-white hover:bg-white/5'}
                       `}
                     >
@@ -218,7 +219,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               onClick={() => signOut({ callbackUrl: '/admin/login' })}
               className="flex items-center justify-center gap-2.5 lg:gap-3 w-full py-2.5 lg:py-3 rounded-xl lg:rounded-2xl bg-white/5 hover:bg-red-500/10 border border-white/5 hover:border-red-500/20 text-gray-300 hover:text-red-400 transition-all duration-300 font-bold text-[10px] lg:text-[11px]"
             >
-              <FiLogOut size={14} />
+              <LogOut size={14} />
               Cerrar sesión
             </button>
           </div>
@@ -230,14 +231,14 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         <header className="h-16 md:h-18 lg:h-20 px-4 md:px-6 lg:px-8 flex items-center justify-between bg-[#0f1520]/90 backdrop-blur-2xl border-b border-[#1e2a3a] sticky top-0 z-30">
           <div className="flex items-center gap-3 md:gap-4 lg:gap-6">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2.5 md:p-3 text-gray-300 hover:text-white bg-white/5 rounded-xl md:rounded-2xl transition-colors" aria-label="Abrir navegación lateral">
-              <FiMenu size={20} />
+              <Menu size={20} />
             </button>
-            
+
             <nav className="hidden sm:flex items-center gap-2 md:gap-3 text-xs md:text-sm">
               <span className="text-gray-300 font-medium">Panel</span>
               {pathSegments.slice(1).map((segment, i) => (
                 <div key={segment} className="flex items-center gap-2 md:gap-3">
-                  <FiChevronRight className="text-gray-400" size={14} />
+                  <ChevronRight className="text-gray-400" size={14} />
                   <span className={`capitalize font-bold tracking-tight ${i === pathSegments.length - 2 ? 'text-[#86A869]' : 'text-gray-300'}`}>
                     {segment.replace(/-/g, ' ')}
                   </span>
@@ -246,14 +247,13 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          {/* BOTÓN "VER SITIO" REPARADO - CENTRADO PIXEL PERFECT */}
-          <Link 
-            href="/" 
-            target="_blank" 
+          <Link
+            href="/"
+            target="_blank"
             className="group flex items-center justify-center gap-2 md:gap-3 px-4 md:px-5 lg:px-6 h-9 md:h-10 rounded-full bg-gradient-to-r from-[#86A869] to-[#3383B7] text-[#060912] font-black text-[10px] md:text-[11px] tracking-[0.18em] shadow-lg shadow-[#86A869]/20 hover:scale-[1.05] transition-all duration-300 whitespace-nowrap"
           >
             <span className="inline-flex items-center justify-center h-full pt-[0.5px]">VER SITIO</span>
-            <FiExternalLink size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <ExternalLink size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Link>
         </header>
 
@@ -270,7 +270,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
+      <ToastProvider>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
+      </ToastProvider>
     </SessionProvider>
   )
 }

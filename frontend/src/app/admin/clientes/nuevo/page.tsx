@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { FiArrowLeft, FiSave, FiLoader, FiUser, FiMail, FiPhone, FiGlobe, FiBriefcase } from 'react-icons/fi'
+import { ArrowLeft, Save, Loader2, User, Mail, Phone, Globe, Briefcase } from 'lucide-react'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 export default function NewClientPage() {
   const router = useRouter()
+  const { success } = useToast()
   const { data: session } = useSession()
   const token = getAccessToken(session)
 
@@ -35,6 +37,7 @@ export default function NewClientPage() {
 
     try {
       const client = await clientService.createClient(data, token)
+      success('Cliente creado correctamente')
       router.push(`/admin/clientes/${client.id}/editar`)
     } catch (error) {
       console.error('Error creating client:', error)
@@ -50,8 +53,9 @@ export default function NewClientPage() {
         <Link
           href="/admin/clientes"
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+          aria-label="Volver a clientes"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Nuevo Cliente</h1>
@@ -61,6 +65,7 @@ export default function NewClientPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <FormErrorAlert message={errores.message} details={errores.details} />
+
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Información básica</h2>
@@ -70,14 +75,14 @@ export default function NewClientPage() {
                 Nombre completo *
               </label>
               <div className="relative">
-                <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
                   id="name"
                   name="name"
                   {...errores.fieldProps('name')}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors truncate"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors truncate"
                   placeholder="Juan Pérez"
                 />
               </div>
@@ -88,13 +93,13 @@ export default function NewClientPage() {
                 Empresa
               </label>
               <div className="relative">
-                <FiBriefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
                   id="company"
                   name="company"
                   {...errores.fieldProps('company')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="Empresa S.A."
                 />
               </div>
@@ -112,13 +117,13 @@ export default function NewClientPage() {
                 Correo electrónico
               </label>
               <div className="relative">
-                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="email"
                   id="email"
                   name="email"
                   {...errores.fieldProps('email')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="cliente@ejemplo.com"
                 />
               </div>
@@ -129,13 +134,13 @@ export default function NewClientPage() {
                 Teléfono
               </label>
               <div className="relative">
-                <FiPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="tel"
                   id="phone"
                   name="phone"
                   {...errores.fieldProps('phone')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="+54 9 11 1234-5678"
                 />
               </div>
@@ -146,13 +151,13 @@ export default function NewClientPage() {
                 Sitio web
               </label>
               <div className="relative">
-                <FiGlobe className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="url"
                   id="website"
                   name="website"
                   {...errores.fieldProps('website')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="https://ejemplo.com"
                 />
               </div>
@@ -163,13 +168,13 @@ export default function NewClientPage() {
                 URL de avatar
               </label>
               <div className="relative">
-                <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="url"
                   id="avatar"
                   name="avatar"
                   {...errores.fieldProps('avatar')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="https://ejemplo.com/avatar.jpg"
                 />
               </div>
@@ -186,7 +191,7 @@ export default function NewClientPage() {
             name="notes"
             {...errores.fieldProps('notes')}
             rows={4}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none"
             placeholder="Cualquier información adicional sobre el cliente..."
           />
           <FieldError name="notes" errors={errores.fieldErrors} />
@@ -203,16 +208,16 @@ export default function NewClientPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 Crear cliente
               </>
             )}

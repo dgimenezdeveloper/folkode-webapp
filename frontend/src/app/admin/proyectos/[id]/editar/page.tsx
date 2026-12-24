@@ -2,16 +2,17 @@
 
 import { useState, useEffect, use, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/admin/Toast";
 import Link from "next/link";
 import {
-  FiArrowLeft,
-  FiSave,
-  FiLoader,
-  FiPlus,
-  FiX,
-  FiImage,
-  FiAlignLeft,
-} from "react-icons/fi";
+  ArrowLeft,
+  Save,
+  Loader2,
+  Plus,
+  X,
+  Image as ImageIcon,
+  AlignLeft,
+} from "lucide-react";
 import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
 import { useSession } from "next-auth/react";
 import { clientService } from "@/services/client.service";
@@ -110,6 +111,7 @@ export default function EditProjectPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const { success } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [clients, setClients] = useState<Client[]>([]);
@@ -315,6 +317,7 @@ export default function EditProjectPage({
         token,
       );
 
+      success("Proyecto actualizado correctamente");
       router.push(`/admin/proyectos/${id}`);
       router.refresh();
     } catch (error) {
@@ -339,7 +342,7 @@ export default function EditProjectPage({
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <FiLoader className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" />
       </div>
     );
   }
@@ -350,7 +353,7 @@ export default function EditProjectPage({
         <p className="text-gray-500">Proyecto no encontrado</p>
         <Link
           href="/admin/proyectos"
-          className="text-primary hover:underline mt-2 inline-block"
+          className="text-brand-moss hover:underline mt-2 inline-block"
         >
           Volver a proyectos
         </Link>
@@ -365,7 +368,7 @@ export default function EditProjectPage({
           href={`/admin/proyectos/${id}`}
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Editar Proyecto</h1>
@@ -379,6 +382,7 @@ export default function EditProjectPage({
           message={submitError}
           details={submitDetails}
         />
+
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
@@ -399,7 +403,7 @@ export default function EditProjectPage({
                 {...fieldProps("title")}
                 required
                 defaultValue={project.title}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="title" errors={errors} />
             </div>
@@ -417,7 +421,7 @@ export default function EditProjectPage({
                 {...fieldProps("slug")}
                 required
                 defaultValue={project.slug}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="slug" errors={errors} />
             </div>
@@ -435,7 +439,7 @@ export default function EditProjectPage({
                 {...fieldProps("shortDesc")}
                 maxLength={160}
                 defaultValue={project.shortDesc || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="shortDesc" errors={errors} />
             </div>
@@ -453,7 +457,7 @@ export default function EditProjectPage({
                 required
                 rows={4}
                 defaultValue={project.description}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none"
               />
               <FieldError name="description" errors={errors} />
             </div>
@@ -479,7 +483,7 @@ export default function EditProjectPage({
                 {...fieldProps("category")}
                 required
                 defaultValue={project.category}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 {categoryOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -502,7 +506,7 @@ export default function EditProjectPage({
                 {...fieldProps("status")}
                 required
                 defaultValue={project.status}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 {statusOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -524,7 +528,7 @@ export default function EditProjectPage({
                 name="clientId"
                 {...fieldProps("clientId")}
                 defaultValue={project.clientId || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin cliente asignado</option>
                 {clients.map((client) => (
@@ -541,7 +545,7 @@ export default function EditProjectPage({
                 id="featured"
                 name="featured"
                 defaultChecked={project.featured}
-                className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                className="w-4 h-4 text-brand-petrol border-gray-300 rounded focus:ring-brand-petrol"
               />
               <label
                 htmlFor="featured"
@@ -570,7 +574,7 @@ export default function EditProjectPage({
                 name="liveUrl"
                 {...fieldProps("liveUrl")}
                 defaultValue={project.liveUrl || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="liveUrl" errors={errors} />
             </div>
@@ -587,7 +591,7 @@ export default function EditProjectPage({
                 name="demoUrl"
                 {...fieldProps("demoUrl")}
                 defaultValue={project.demoUrl || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="demoUrl" errors={errors} />
             </div>
@@ -604,7 +608,7 @@ export default function EditProjectPage({
                 name="githubUrl"
                 {...fieldProps("githubUrl")}
                 defaultValue={project.githubUrl || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="githubUrl" errors={errors} />
             </div>
@@ -622,7 +626,7 @@ export default function EditProjectPage({
               {technologies.map((tech) => (
                 <span
                   key={tech}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-brand-petrol/10 text-brand-petrol rounded-full text-sm"
                 >
                   {tech}
                   <button
@@ -630,7 +634,7 @@ export default function EditProjectPage({
                     onClick={() => removeTechnology(tech)}
                     className="hover:text-red-600 transition-colors"
                   >
-                    <FiX className="w-4 h-4" />
+                    <X className="w-4 h-4" />
                   </button>
                 </span>
               ))}
@@ -648,7 +652,7 @@ export default function EditProjectPage({
                   addTechnology(newTech);
                 }
               }}
-              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               placeholder="Agregar tecnología..."
             />
             <button
@@ -656,7 +660,7 @@ export default function EditProjectPage({
               onClick={() => addTechnology(newTech)}
               className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
             >
-              <FiPlus className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
             </button>
           </div>
 
@@ -685,12 +689,12 @@ export default function EditProjectPage({
             {imageUrls.map((url, index) => (
               <div key={index} className="flex gap-2">
                 <div className="flex-1 relative">
-                  <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <input
                     type="url"
                     value={url}
                     onChange={(e) => updateImageUrl(index, e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                     placeholder="https://ejemplo.com/imagen.jpg"
                   />
                 </div>
@@ -700,7 +704,7 @@ export default function EditProjectPage({
                     onClick={() => removeImageUrl(index)}
                     className="p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   >
-                    <FiX className="w-5 h-5" />
+                    <X className="w-5 h-5" />
                   </button>
                 )}
               </div>
@@ -708,9 +712,9 @@ export default function EditProjectPage({
             <button
               type="button"
               onClick={addImageUrl}
-              className="w-full py-2.5 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-brand-petrol hover:text-brand-petrol transition-colors flex items-center justify-center gap-2"
             >
-              <FiPlus className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
               Agregar otra imagen
             </button>
           </div>
@@ -738,12 +742,12 @@ export default function EditProjectPage({
                     onClick={() => removeSection(sIndex)}
                     className="absolute top-4 right-4 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   >
-                    <FiX className="w-5 h-5" />
+                    <X className="w-5 h-5" />
                   </button>
                 )}
 
                 <h3 className="font-medium text-gray-700 mb-4 flex items-center gap-2">
-                  <FiAlignLeft className="w-4 h-4" />
+                  <AlignLeft className="w-4 h-4" />
                   Sección {sIndex + 1}
                 </h3>
 
@@ -758,7 +762,7 @@ export default function EditProjectPage({
                       onChange={(e) =>
                         updateSection(sIndex, "title", e.target.value)
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors bg-white"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors bg-white"
                       placeholder="Ej. El Desafío Principal"
                     />
                   </div>
@@ -772,14 +776,14 @@ export default function EditProjectPage({
                       onChange={(e) =>
                         updateSection(sIndex, "description", e.target.value)
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none bg-white"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none bg-white"
                       placeholder="Explica este apartado del proyecto..."
                     />
                   </div>
 
                   {/* Section Images */}
                   <div className="mt-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2 text-primary">
+                    <label className="block text-sm font-medium text-gray-700 mb-2 text-brand-petrol">
                       Imágenes de esta sección
                     </label>
                     <div className="space-y-2">
@@ -795,7 +799,7 @@ export default function EditProjectPage({
                                 e.target.value,
                               )
                             }
-                            className="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary bg-white"
+                            className="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol bg-white"
                             placeholder="Link de imagen"
                           />
                           <button
@@ -803,16 +807,16 @@ export default function EditProjectPage({
                             onClick={() => removeSectionImage(sIndex, imgIndex)}
                             className="p-2 text-gray-400 hover:text-red-500 rounded transition-colors"
                           >
-                            <FiX className="w-4 h-4" />
+                            <X className="w-4 h-4" />
                           </button>
                         </div>
                       ))}
                       <button
                         type="button"
                         onClick={() => addSectionImage(sIndex)}
-                        className="text-sm font-medium text-primary hover:text-primary-600 transition-colors flex items-center gap-1"
+                        className="text-sm font-medium text-brand-petrol hover:text-brand-petrol-hover transition-colors flex items-center gap-1"
                       >
-                        <FiPlus className="w-4 h-4" /> Agregar imagen a la
+                        <Plus className="w-4 h-4" /> Agregar imagen a la
                         sección
                       </button>
                     </div>
@@ -824,9 +828,9 @@ export default function EditProjectPage({
             <button
               type="button"
               onClick={addSection}
-              className="w-full py-3 border-2 border-dashed border-primary/30 text-primary bg-primary/5 rounded-lg hover:border-primary hover:bg-primary/10 transition-all flex items-center justify-center gap-2 font-medium"
+              className="w-full py-3 border-2 border-dashed border-brand-petrol/30 text-brand-petrol bg-brand-petrol/5 rounded-lg hover:border-brand-petrol hover:bg-brand-petrol/10 transition-all flex items-center justify-center gap-2 font-medium"
             >
-              <FiPlus className="w-5 h-5" />
+              <Plus className="w-5 h-5" />
               Añadir bloque de sección
             </button>
           </div>
@@ -843,16 +847,16 @@ export default function EditProjectPage({
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 Guardar cambios
               </>
             )}
