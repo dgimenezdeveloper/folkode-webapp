@@ -115,26 +115,28 @@ function ToastContainer({
       className="fixed bottom-4 inset-x-4 sm:left-auto z-50 flex flex-col gap-2 ml-auto max-w-sm sm:w-full pointer-events-none"
     >
       {toasts.map((t) => (
-        <ToastCard key={t.id} item={t} onDismiss={() => onDismiss(t.id)} />
+        <ToastCard key={t.id} item={t} onDismiss={onDismiss} />
       ))}
     </div>
   )
 }
 
-function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
+function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: string) => void }) {
   const Icon = toastIcons[item.type]
   const borderStyle = toastBorderStyles[item.type]
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const startTimer = useCallback(() => {
-    if (item.duration && item.duration > 0) {
-      timerRef.current = setTimeout(onDismiss, item.duration)
-    }
-  }, [item.duration, onDismiss])
-
   const clearTimer = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current)
   }, [])
+
+  // `onDismiss` es estable: agregar o cerrar otro toast no reinicia este tiempo.
+  const startTimer = useCallback(() => {
+    clearTimer()
+    if (item.duration && item.duration > 0) {
+      timerRef.current = setTimeout(() => onDismiss(item.id), item.duration)
+    }
+  }, [item.id, item.duration, onDismiss, clearTimer])
 
   useEffect(() => {
     startTimer()
@@ -149,7 +151,13 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       role={role}
       aria-live={ariaLive}
       onMouseEnter={clearTimer}
-      onMouseLeave={startTimer}
+      onMouseLeave={(e) => {
+        if (!e.currentTarget.contains(document.activeElement)) startTimer()
+      }}
+      onFocus={clearTimer}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) startTimer()
+      }}
       className={`pointer-events-auto flex items-start gap-3 p-4 rounded-md border shadow-elevated bg-surface-elevated text-text-primary transition-all duration-200 ${borderStyle}`}
     >
       <Icon className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -165,7 +173,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       </div>
       <button
         type="button"
-        onClick={onDismiss}
+        onClick={() => onDismiss(item.id)}
         className="p-1 text-text-muted hover:text-text-primary rounded-sm transition-colors cursor-pointer shrink-0"
         aria-label="Cerrar notificación"
       >
