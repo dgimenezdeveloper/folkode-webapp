@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Frontend: se actualizan las dependencias de desarrollo con alertas: se quita `sharp` de `devDependencies` (Next trae el suyo), `overrides` de `glob`, `minimatch` y `parse5`, y `brace-expansion` y `semver` actualizados; `npm audit` queda en 0 (#319).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
@@ -13,6 +14,9 @@
 - Frontend: se eliminaron dependencias no utilizadas y fuentes de vulnerabilidades (`prisma`, `@prisma/*`, `@auth/prisma-adapter`, `better-sqlite3`, `pg`, `bcryptjs`, `date-fns`, `swiper`); actualización de `next` y `eslint-config-next` a `16.5.1`, `next-auth` a `5.0.0-beta.32` y `zod` a `^4.6.6` (#220). Se fija `source-map-js` en `^1.2.2` con `overrides` (GHSA-68fv-2mgg-jv7q) y el aviso de error de los formularios del admin pasa a enfocarse desde el propio componente, sin leer referencias durante el render.
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
+
+### Changed
+- Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).
 
 ### Fixed
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
