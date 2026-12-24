@@ -8,6 +8,7 @@ import {
   beforeEach,
   afterEach,
 } from '@jest/globals';
+import http from 'node:http';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
 import { almacenDePublico } from '../src/middlewares/rateLimit.js';
@@ -85,6 +86,29 @@ describe('Endpoints Públicos para la Landing (#226)', () => {
       const res = await fetch(`${base}/projects`, { method: 'HEAD' });
       expect(res.status).toBe(200);
       expect(res.headers.get('cache-control')).toContain('public');
+    });
+  });
+
+  // Sin `node:http`, `fetch` agrega `Cache-Control: no-cache` y Express no responde 304.
+  describe('Revalidación (#226)', () => {
+    const pedir = (headers = {}) =>
+      new Promise((resolve, reject) => {
+        http
+          .get(`${base}/team`, { headers }, (res) => {
+            res.resume();
+            res.on('end', () => resolve(res));
+          })
+          .on('error', reject);
+      });
+
+    it('mantiene el Cache-Control público en el 304', async () => {
+      const primera = await pedir();
+      const segunda = await pedir({ 'If-None-Match': primera.headers.etag });
+
+      expect(segunda.statusCode).toBe(304);
+      expect(segunda.headers['cache-control']).toBe(
+        'public, max-age=120, stale-while-revalidate=240',
+      );
     });
   });
 
