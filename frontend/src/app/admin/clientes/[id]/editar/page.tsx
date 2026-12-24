@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react'
 import { ArrowLeft, Save, Loader2, User, Mail, Phone, Globe, Briefcase } from 'lucide-react'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Client {
@@ -23,6 +24,7 @@ interface Client {
 export default function EditClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const { success } = useToast()
   const { data: session } = useSession()
   const token = getAccessToken(session)
 
@@ -65,6 +67,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
     try {
       await clientService.updateClient(id, data, token)
 
+      success('Cliente actualizado correctamente')
       router.push('/admin/clientes')
       router.refresh()
     } catch (error) {

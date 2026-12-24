@@ -6,10 +6,12 @@ import { useSession } from 'next-auth/react'
 import { ArrowLeft, Save, Loader2, User, Mail, Phone, Globe, Briefcase } from 'lucide-react'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 export default function NewClientPage() {
   const router = useRouter()
+  const { success } = useToast()
   const { data: session } = useSession()
   const token = getAccessToken(session)
 
@@ -35,6 +37,7 @@ export default function NewClientPage() {
 
     try {
       const client = await clientService.createClient(data, token)
+      success('Cliente creado correctamente')
       router.push(`/admin/clientes/${client.id}/editar`)
     } catch (error) {
       console.error('Error creating client:', error)

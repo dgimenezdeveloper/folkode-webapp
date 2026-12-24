@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/admin/Toast";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -111,6 +112,7 @@ function reubicarErrores(
 export default function NewProjectPage() {
   const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([]);
   const router = useRouter();
+  const { success } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [clients, setClients] = useState<Client[]>([]);
   const [technologies, setTechnologies] = useState<string[]>([]);
@@ -321,6 +323,7 @@ export default function NewProjectPage() {
         token,
       );
 
+      success("Proyecto creado correctamente");
       router.push(`/admin/proyectos/${project.id}`);
     } catch (error) {
       console.error("Error creating project:", error);

@@ -10,6 +10,7 @@ import { transactionService } from '@/services/transactions.service'
 import { projectService } from '@/services/project.service'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Project {
@@ -41,6 +42,7 @@ const commonCategories = [
 export default function EditTransactionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const { success } = useToast()
   const { data: session } = useSession()
   const token = getAccessToken(session)
 
@@ -92,6 +94,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
     try {
       await transactionService.updateTransaction(id, data, token)
 
+      success('Transacción actualizada correctamente')
       router.push('/admin/finanzas')
       router.refresh()
     } catch (error) {

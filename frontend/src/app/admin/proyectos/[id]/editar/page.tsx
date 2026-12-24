@@ -2,6 +2,7 @@
 
 import { useState, useEffect, use, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/admin/Toast";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -110,6 +111,7 @@ export default function EditProjectPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const { success } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [clients, setClients] = useState<Client[]>([]);
@@ -315,6 +317,7 @@ export default function EditProjectPage({
         token,
       );
 
+      success("Proyecto actualizado correctamente");
       router.push(`/admin/proyectos/${id}`);
       router.refresh();
     } catch (error) {
