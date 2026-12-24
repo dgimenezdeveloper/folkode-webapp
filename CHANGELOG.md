@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Frontend: se actualizan las dependencias de desarrollo con alertas: se quita `sharp` de `devDependencies` (Next trae el suyo), `overrides` de `glob` y `minimatch`, y `brace-expansion` y `semver` actualizados. `npm audit --omit=dev` sigue en 0; queda `parse5`, que solo usa el entorno de pruebas (#319).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
