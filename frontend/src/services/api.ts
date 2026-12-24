@@ -1,3 +1,5 @@
+import { cerrarSesionVencida } from '@/lib/auth/cerrarSesionVencida'
+
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 
@@ -59,6 +61,10 @@ export async function fetchApi<T>(
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
+    // Un 401 con token significa que la sesión ya no sirve.
+    if (response.status === 401 && headers.has('Authorization') && typeof window !== 'undefined') {
+      void cerrarSesionVencida()
+    }
     const message =
       data?.error || data?.message || `Error HTTP ${response.status}`
     const details = Array.isArray(data?.details) ? data.details : undefined

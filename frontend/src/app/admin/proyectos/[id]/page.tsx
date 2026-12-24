@@ -15,6 +15,9 @@ import { ProjectStatus, ProjectCategory } from '@/lib/db/types'
 import { auth } from '@/lib/auth/auth'
 import { projectService } from '@/services/project.service'
 import DeleteProjectButton from '../DeleteProjectButton'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -46,7 +49,7 @@ const statusColors: Record<ProjectStatus, string> = {
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let project: any = null
@@ -54,6 +57,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     project = await projectService.getProject(id, token)
   } catch (error) {
     console.error('Error fetching project:', error)
+    if (error instanceof ApiError && error.status === 401) {
+      return <AvisoDeCarga que="el proyecto" status={401} />
+    }
   }
 
   if (!project) {
