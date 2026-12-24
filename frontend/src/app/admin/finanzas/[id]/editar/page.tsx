@@ -63,11 +63,10 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
     if (!token) return
 
     Promise.all([
-      projectService.getProjects({}, token),
+      projectService.getProjectOptions(token),
       clientService.getClients(token),
       transactionService.getTransactionById(id, token)
-    ]).then(([projectsRes, clientsData, transactionData]) => {
-      const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data
+    ]).then(([projectsData, clientsData, transactionData]) => {
       setProjects(projectsData)
       setClients(clientsData)
       setTransaction(transactionData)

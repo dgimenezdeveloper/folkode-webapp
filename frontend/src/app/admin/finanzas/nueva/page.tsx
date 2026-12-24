@@ -56,10 +56,9 @@ export default function NewTransactionPage() {
     if (!token) return
 
     Promise.all([
-      projectService.getProjects({}, token),
+      projectService.getProjectOptions(token),
       clientService.getClients(token)
-    ]).then(([projectsRes, clientsData]) => {
-      const projectsData = Array.isArray(projectsRes) ? projectsRes : projectsRes.data
+    ]).then(([projectsData, clientsData]) => {
       setProjects(projectsData)
       setClients(clientsData)
     }).catch(console.error)
