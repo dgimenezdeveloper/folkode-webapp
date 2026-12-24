@@ -14,6 +14,9 @@
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
+### Changed
+- Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js` y la itálica sin uso, y solo la imagen LCP se carga con prioridad (#237).
+
 ### Fixed
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
 - Frontend: la sesión del admin dura lo mismo que el token del backend y termina cuando este vence; ante un `401` se cierra la sesión y el login avisa que venció. Volver a ingresar desde una URL con `?error=` ya no muestra un error falso. `accessToken` queda tipado, con el helper `getAccessToken()`, y los listados de clientes avisan los errores de carga en vez de mostrarse vacíos (#219).
