@@ -13,6 +13,10 @@ const opcionalVacio = (schema) =>
     schema.optional(),
   );
 
+// Solo AAAA-MM-DD y de un día que exista: Date aceptaría «1» o correría el 31 de febrero a marzo.
+const fechaDeFiltro = (campo) =>
+  z.iso.date({ error: `${campo} debe ser una fecha válida` }).transform((fecha) => new Date(fecha));
+
 export const transactionsQuerySchema = z.object({
   clientId: opcionalVacio(texto('clientId').trim()),
   projectId: opcionalVacio(texto('projectId').trim()),
@@ -22,10 +26,8 @@ export const transactionsQuerySchema = z.object({
     }),
   ),
   search: opcionalVacio(texto('search').trim()),
-  from: opcionalVacio(
-    z.coerce.date({ error: 'from debe ser una fecha válida' }),
-  ),
-  to: opcionalVacio(z.coerce.date({ error: 'to debe ser una fecha válida' })),
+  from: opcionalVacio(fechaDeFiltro('from')),
+  to: opcionalVacio(fechaDeFiltro('to')),
   page: opcionalVacio(
     z.coerce
       .number({ error: 'page debe ser número' })

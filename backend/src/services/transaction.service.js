@@ -30,20 +30,8 @@ export async function list({
   if (from || to) {
     where.date = {};
     if (from) where.date.gte = from;
-    if (to) {
-      const toDate = new Date(to);
-      // Si la fecha cae a medianoche UTC (ej. formateada en YYYY-MM-DD),
-      // se extiende al final del día para que incluya todas las del día especificado.
-      if (
-        toDate.getUTCHours() === 0 &&
-        toDate.getUTCMinutes() === 0 &&
-        toDate.getUTCSeconds() === 0 &&
-        toDate.getUTCMilliseconds() === 0
-      ) {
-        toDate.setUTCHours(23, 59, 59, 999);
-      }
-      where.date.lte = toDate;
-    }
+    // `to` es un día: entra completo.
+    if (to) where.date.lte = new Date(new Date(to).setUTCHours(23, 59, 59, 999));
   }
 
   if (search) {
