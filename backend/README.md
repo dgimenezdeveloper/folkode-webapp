@@ -540,6 +540,12 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
+## ✉️ Mensajes de contacto (`src/routes/contact.route.js`)
+- **`POST /api/contact`**: Público. Guarda un envío del formulario de contacto, con límite de envíos por IP.
+- **`GET /api/contact`**: Lista los mensajes, del más nuevo al más viejo. Sin parámetros devuelve la bandeja (todo menos `ARCHIVED`); `?status=PENDING|READ|REPLIED|ARCHIVED` filtra por estado. Requiere Bearer Token (Admin).
+- **`GET /api/contact/:id`**: Detalle de un mensaje. Requiere Bearer Token (Admin).
+- **`PATCH /api/contact/:id`**: Cambia el estado con `{ "status": "READ" }`; archivar es pasar a `ARCHIVED`. Requiere Bearer Token (Admin).
+
 ## 🌐 Módulo Público (`/api/public`)
 
 Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Las respuestas exitosas (2xx) y las revalidaciones (`304`) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`; de los proyectos no se expone el cliente) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
@@ -618,13 +624,13 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 | 401 | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS` | Falta la sesión, el token no sirve o las credenciales son incorrectas |
 | 403 | `FORBIDDEN` | El rol no alcanza |
 | 403 | `CORS_ERROR` | El origen no está en `CORS_ORIGINS` |
-| 404 | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND` | La ruta o el registro no existe |
+| 404 | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `MESSAGE_NOT_FOUND` | La ruta o el registro no existe |
 | 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
 | 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
 | 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
 | 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
 | 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
-| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
+| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR`, `MESSAGE_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
 | 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
 
 En producción, los errores 500 responden con el mensaje «Error interno del servidor».
@@ -658,6 +664,10 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 - `POST /api/clients` — Crear cliente
 - `PUT /api/clients/:id` — Actualizar cliente
 - `DELETE /api/clients/:id` — Eliminar cliente
+- `POST /api/contact` — Enviar el formulario de contacto (público)
+- `GET /api/contact` — Lista los mensajes (filtro opcional `?status=`)
+- `GET /api/contact/:id` — Detalle de un mensaje
+- `PATCH /api/contact/:id` — Cambiar el estado de un mensaje
 - `GET /api/health` — Endpoint de salud
 - `GET /api/public/projects` — Lista proyectos públicos (filtro opcional `?featured=true`)
 - `GET /api/public/projects/:slug` — Detalle público de un proyecto por slug
