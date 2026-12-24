@@ -125,13 +125,8 @@ describe('Endpoints Públicos para la Landing (#226)', () => {
       expect(queryArgs.select.clientId).toBeUndefined();
       expect(queryArgs.select.transactions).toBeUndefined();
 
-      // Proyección anidada de cliente: solo name y company
-      expect(queryArgs.select.client).toEqual({
-        select: {
-          name: true,
-          company: true,
-        },
-      });
+      // La API pública no expone datos del cliente de un proyecto
+      expect(queryArgs.select.client).toBeUndefined();
 
       // Proyección anidada de imágenes: solo id, url, alt, order
       expect(queryArgs.select.images).toEqual({
@@ -207,9 +202,7 @@ describe('Endpoints Públicos para la Landing (#226)', () => {
       expect(queryArgs.include).toBeUndefined();
       expect(queryArgs.select.clientId).toBeUndefined();
       expect(queryArgs.select.transactions).toBeUndefined();
-      expect(queryArgs.select.client).toEqual({
-        select: { name: true, company: true },
-      });
+      expect(queryArgs.select.client).toBeUndefined();
       expect(queryArgs.select.sections).toEqual({
         select: {
           id: true,

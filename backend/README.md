@@ -542,12 +542,12 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 
 ## 🌐 Módulo Público (`/api/public`)
 
-Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Todas las respuestas exitosas (2xx) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
+Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Todas las respuestas exitosas (2xx) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`; de los proyectos no se expone el cliente) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
 
 ### Endpoints
 
 #### 1. GET `/api/public/projects` — Proyectos públicos
-Obtiene la lista de proyectos con imágenes y datos institucionales del cliente (`name`, `company`).
+Obtiene la lista de proyectos con sus imágenes. No incluye datos del cliente.
 
 - **Query Parameters (opcional):**
   - `featured`: Booleano (`true`, `false`, `1`, `0`). Filtra por proyectos destacados.

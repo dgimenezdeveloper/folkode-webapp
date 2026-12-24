@@ -1,13 +1,6 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
 
-const publicClientSelect = {
-  select: {
-    name: true,
-    company: true,
-  },
-};
-
 const publicImageSelect = {
   select: {
     id: true,
@@ -43,7 +36,6 @@ export async function listProjects({ featured } = {}) {
       createdAt: true,
       updatedAt: true,
       images: publicImageSelect,
-      client: publicClientSelect,
     },
   });
 }
@@ -67,7 +59,6 @@ export async function getProjectBySlug(slug) {
       createdAt: true,
       updatedAt: true,
       images: publicImageSelect,
-      client: publicClientSelect,
       sections: {
         select: {
           id: true,
