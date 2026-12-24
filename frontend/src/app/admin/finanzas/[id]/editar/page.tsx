@@ -149,7 +149,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label
-              className={`relative flex flex-col items-center p-4 border-2 rounded-md cursor-pointer transition-colors ${
+              className={`relative flex flex-col items-center p-4 border-2 rounded-md cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-brand-moss ${
                 transactionType === 'INCOME'
                   ? 'border-status-success bg-status-success/10'
                   : 'border-border-subtle bg-surface-elevated hover:border-border-default'
@@ -182,7 +182,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
             </label>
 
             <label
-              className={`relative flex flex-col items-center p-4 border-2 rounded-md cursor-pointer transition-colors ${
+              className={`relative flex flex-col items-center p-4 border-2 rounded-md cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-brand-moss ${
                 transactionType === 'EXPENSE'
                   ? 'border-status-error bg-status-error/10'
                   : 'border-border-subtle bg-surface-elevated hover:border-border-default'
