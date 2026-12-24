@@ -17,7 +17,7 @@ export function avisarSiFaltaConfiguracion() {
   }
 }
 
-// Para lo que va en cabeceras: sin saltos de línea ni otros caracteres de control.
+// Para las cabeceras y los datos de una línea: sin saltos de línea ni otros caracteres de control.
 const enUnaLinea = (valor) => valor.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').trim();
 
 const ENTIDADES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -31,10 +31,10 @@ function armarCorreo({ id, name, email, phone, company, message }) {
   const nombreDeRespuesta = Array.from(nombre.replaceAll(',', ' ')).slice(0, LARGO_DE_NOMBRE).join('').trim();
   const enlace = `${process.env.PANEL_URL.trim().replace(/\/+$/, '')}/admin/mensajes/${encodeURIComponent(id)}`;
   const campos = [
-    ['Nombre', name],
+    ['Nombre', nombre],
     ['Email', email],
-    ['Teléfono', phone || 'No informado'],
-    ['Empresa', company || 'No informada'],
+    ['Teléfono', enUnaLinea(phone || 'No informado')],
+    ['Empresa', enUnaLinea(company || 'No informada')],
     ['Mensaje', message],
   ];
 
