@@ -111,8 +111,9 @@ export default function ProjectsFilters() {
                             }}
                             className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition"
                             type="button"
+                            aria-label="Limpiar búsqueda"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="w-5 h-5" aria-hidden="true" />
                         </button>
                     )}
                 </div>

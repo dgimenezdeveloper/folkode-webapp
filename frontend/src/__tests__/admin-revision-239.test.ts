@@ -24,3 +24,23 @@ describe('clases definidas en el admin (#239)', () => {
     expect(leer(archivo)).not.toMatch(/[\s:"'`](bg|text|border|ring)-primary\b|\banimate-in\b/)
   })
 })
+
+describe('componentes compartidos en las pantallas (#239)', () => {
+  it.each(['app/admin/clientes/page.tsx', 'app/admin/finanzas/page.tsx'])('%s usa DataTable', (archivo) => {
+    expect(leer(archivo)).toContain('<DataTable')
+    expect(leer(archivo)).not.toContain('<table')
+  })
+
+  // La usan páginas del servidor y recibe funciones `render`: no puede ser de cliente.
+  it('DataTable no es un componente de cliente', () => {
+    expect(leer('components/admin/DataTable.tsx')).not.toContain("'use client'")
+  })
+
+  it('el formulario de proyecto usa FormField', () => {
+    expect(leer('app/admin/proyectos/nuevo/page.tsx')).toContain('<FormField')
+  })
+
+  it('el botón de limpiar la búsqueda tiene nombre accesible', () => {
+    expect(leer('app/admin/proyectos/ProjectsFilters.tsx')).toContain('aria-label="Limpiar búsqueda"')
+  })
+})

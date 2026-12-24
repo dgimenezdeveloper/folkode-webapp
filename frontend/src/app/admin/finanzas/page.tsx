@@ -15,6 +15,7 @@ import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL, ApiError } from '@/services/api'
+import { DataTable } from '@/components/admin/DataTable'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
@@ -131,117 +132,104 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-100">
-            <tr>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Descripción</th>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Fecha</th>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Relacionado</th>
-              <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Categoría</th>
-              <th className="text-right px-6 py-4 text-sm font-semibold text-gray-600">Monto</th>
-              <th className="text-center px-6 py-4 text-sm font-semibold text-gray-600">Acciones</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {transactions.map((transaction) => (
-              <tr key={transaction.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${transaction.type === 'INCOME' ? 'bg-green-100' : 'bg-red-100'
-                      }`}>
-                      {transaction.type === 'INCOME' ? (
-                        <TrendingUp className="w-5 h-5 text-green-600" />
-                      ) : (
-                        <TrendingDown className="w-5 h-5 text-red-600" />
-                      )}
-                    </div>
-                    <p className="font-medium text-gray-900">{transaction.description}</p>
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Calendar className="w-4 h-4 text-gray-400" />
-                    {formatDate(transaction.date)}
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="text-sm">
-                    {transaction.projectId && (
-                      <Link
-                        href={`/admin/proyectos/${transaction.projectId}`}
-                        className="text-brand-petrol hover:underline"
-                      >
-                        Proyecto
-                      </Link>
-                    )}
-                    {transaction.clientId && (
-                      <span className="text-gray-700">
-                        Cliente
-                      </span>
-                    )}
-                    {!transaction.projectId && !transaction.clientId && (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  {transaction.category ? (
-                    <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
-                      {transaction.category}
-                    </span>
-                  ) : (
-                    <span className="text-gray-400">—</span>
-                  )}
-                </td>
-                <td className="px-6 py-4 text-right">
-                  <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                    {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
-                  </span>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center justify-center gap-2">
-                    <Link
-                      href={`/admin/finanzas/${transaction.id}/editar`}
-                      className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      title="Editar"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </Link>
-                    <DeleteTransactionButton
-                      transactionId={transaction.id}
-                      transactionDescription={transaction.description}
-                    />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <DataTable<TransactionWithRelations>
+      caption="Transacciones"
+      data={transactions}
+      keyExtractor={(transaction) => transaction.id}
+      columns={[
+        {
+          key: 'description',
+          header: 'Descripción',
+          render: (transaction) => (
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-sm ${transaction.type === 'INCOME' ? 'bg-status-success/10' : 'bg-status-error/10'}`}>
+                {transaction.type === 'INCOME' ? (
+                  <TrendingUp className="w-5 h-5 text-status-success" aria-label="Ingreso" />
+                ) : (
+                  <TrendingDown className="w-5 h-5 text-status-error" aria-label="Gasto" />
+                )}
+              </div>
+              <p className="font-medium text-text-primary">{transaction.description}</p>
+            </div>
+          ),
+        },
+        {
+          key: 'date',
+          header: 'Fecha',
+          render: (transaction) => (
+            <div className="flex items-center gap-2 text-text-secondary">
+              <Calendar className="w-4 h-4 text-text-muted" aria-hidden="true" />
+              {formatDate(transaction.date)}
+            </div>
+          ),
+        },
+        {
+          key: 'related',
+          header: 'Relacionado',
+          render: (transaction) => (
+            <div className="text-sm">
+              {transaction.projectId && (
+                <Link href={`/admin/proyectos/${transaction.projectId}`} className="text-brand-moss hover:underline">
+                  Proyecto
+                </Link>
+              )}
+              {transaction.clientId && <span className="text-text-secondary">Cliente</span>}
+              {!transaction.projectId && !transaction.clientId && (
+                <span className="text-text-muted">—</span>
+              )}
+            </div>
+          ),
+        },
+        {
+          key: 'category',
+          header: 'Categoría',
+          render: (transaction) =>
+            transaction.category ? (
+              <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-surface-elevated text-text-secondary">
+                {transaction.category}
+              </span>
+            ) : (
+              <span className="text-text-muted">—</span>
+            ),
+        },
+        {
+          key: 'amount',
+          header: 'Monto',
+          align: 'right',
+          render: (transaction) => (
+            <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>
+              {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
+            </span>
+          ),
+        },
+        {
+          key: 'actions',
+          header: 'Acciones',
+          align: 'center',
+          render: (transaction) => (
+            <div className="flex items-center justify-center gap-2">
+              <Link
+                href={`/admin/finanzas/${transaction.id}/editar`}
+                className="p-2 text-text-secondary hover:text-status-info hover:bg-surface-elevated rounded-sm transition-colors"
+                title="Editar"
+                aria-label={`Editar transacción ${transaction.description}`}
+              >
+                <Edit2 className="w-4 h-4" aria-hidden="true" />
+              </Link>
+              <DeleteTransactionButton
+                transactionId={transaction.id}
+                transactionDescription={transaction.description}
+              />
+            </div>
+          ),
+        },
+      ]}
+    />
   )
 }
 
 function LoadingTable() {
-  return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="animate-pulse">
-        <div className="h-14 bg-gray-50 border-b border-gray-100"></div>
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="px-6 py-4 border-b border-gray-100 flex items-center gap-4">
-            <div className="w-10 h-10 bg-gray-200 rounded-lg"></div>
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-48 bg-gray-200 rounded"></div>
-              <div className="h-3 w-32 bg-gray-200 rounded"></div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+  return <DataTable columns={[]} data={[]} keyExtractor={() => ''} isLoading />
 }
 
 export default async function FinancesPage({

@@ -47,6 +47,6 @@ describe('contraste del listado de clientes (#219)', () => {
     const tabla = buscarTabla(await ClientsPage({ searchParams }))!
     const html = renderToStaticMarkup(await (tabla.type as (p: unknown) => Promise<React.ReactElement>)(tabla.props))
 
-    expect(clase(html, /<span class="([^"]*)">Z<\/span>/)).toContain('text-gray-800')
+    expect(clase(html, /<span class="([^"]*)">Z<\/span>/)).toContain('text-text-primary')
   })
 })

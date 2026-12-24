@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/admin/Toast";
+import { FormField } from "@/components/admin/FormField";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -493,13 +494,7 @@ export default function NewProjectPage() {
               Información básica
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label
-                  htmlFor="title"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Título del proyecto <span aria-hidden="true">*</span>
-                </label>
+              <FormField id="title" label="Título del proyecto" required error={errors.title}>
                 <input
                   type="text"
                   id="title"
@@ -523,23 +518,8 @@ export default function NewProjectPage() {
                     }
                   }}
                 />
-                {errors.title && (
-                  <p
-                    id="title-error"
-                    role="alert"
-                    className="text-sm text-status-error mt-1"
-                  >
-                    {errors.title}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label
-                  htmlFor="slug"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Slug (URL) *
-                </label>
+              </FormField>
+              <FormField id="slug" label="Slug (URL)" required error={errors.slug}>
                 <input
                   type="text"
                   id="slug"
@@ -554,23 +534,8 @@ export default function NewProjectPage() {
                     e.target.dataset.modified = "true";
                   }}
                 />
-                {errors.slug && (
-                  <p
-                    id="slug-error"
-                    role="alert"
-                    className="text-sm text-status-error mt-1"
-                  >
-                    {errors.slug}
-                  </p>
-                )}
-              </div>
-              <div className="md:col-span-2">
-                <label
-                  htmlFor="shortDesc"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Descripción corta
-                </label>
+              </FormField>
+              <FormField id="shortDesc" label="Descripción corta" error={errors.shortDesc} className="md:col-span-2">
                 <input
                   type="text"
                   id="shortDesc"
@@ -584,16 +549,7 @@ export default function NewProjectPage() {
                   className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="Una breve descripción para mostrar en la lista"
                 />
-                {errors.shortDesc && (
-                  <p
-                    id="shortDesc-error"
-                    role="alert"
-                    className="text-sm text-status-error mt-1"
-                  >
-                    {errors.shortDesc}
-                  </p>
-                )}
-              </div>
+              </FormField>
               <div className="md:col-span-2">
                 <label
                   htmlFor="description"
