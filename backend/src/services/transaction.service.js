@@ -44,11 +44,9 @@ export async function list({
   }
 
   if (page !== undefined || limit !== undefined) {
-    const safePage = Number(page) < 1 || isNaN(Number(page)) ? 1 : Number(page);
-    const safeLimit =
-      Number(limit) < 1 || isNaN(Number(limit))
-        ? 10
-        : Math.min(Number(limit), 100);
+    // El esquema ya validó que sean enteros positivos y que limit no pase de 100.
+    const safePage = page ?? 1;
+    const safeLimit = limit ?? 10;
     const skip = (safePage - 1) * safeLimit;
 
     const [total, data] = await Promise.all([
