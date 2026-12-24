@@ -112,7 +112,7 @@ function ToastContainer({
   return (
     <div
       aria-label="Notificaciones"
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+      className="fixed bottom-4 inset-x-4 sm:left-auto z-50 flex flex-col gap-2 ml-auto max-w-sm sm:w-full pointer-events-none"
     >
       {toasts.map((t) => (
         <ToastCard key={t.id} item={t} onDismiss={() => onDismiss(t.id)} />
