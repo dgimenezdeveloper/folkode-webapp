@@ -139,6 +139,7 @@ export default function EditProjectPage({
     });
   };
 
+  // Atributos de accesibilidad para el input del campo `name`.
   const fieldProps = (name: string) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
@@ -175,6 +176,7 @@ export default function EditProjectPage({
             ),
           );
         } else {
+          // Estado vacío por defecto si no hay
           setSections([{ title: "", description: "", images: [""] }]);
         }
         setIsFetching(false);
@@ -185,6 +187,7 @@ export default function EditProjectPage({
       });
   }, [id, token]);
 
+  // --- Manejo de Secciones ---
   const addSection = () => {
     setSections([...sections, { title: "", description: "", images: [""] }]);
   };

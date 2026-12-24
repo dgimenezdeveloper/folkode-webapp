@@ -13,6 +13,7 @@ jest.mock('@/app/admin/finanzas/DeleteTransactionButton', () => () => null)
 
 type Componente = (props: unknown) => Promise<React.ReactElement>
 
+// Busca en el árbol un componente asíncrono por nombre para renderizarlo aparte.
 function buscar(nodo: React.ReactNode, nombre: string): React.ReactElement | undefined {
   for (const hijo of React.Children.toArray(nodo)) {
     if (!React.isValidElement<{ children?: React.ReactNode }>(hijo)) continue

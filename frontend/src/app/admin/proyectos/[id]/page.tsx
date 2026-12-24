@@ -178,7 +178,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {technologies.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
               <div className="px-6 py-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-white m-0">Tecnologías</h2>
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Tecnologías</h2>
               </div>
               <div className="px-6 py-5">
                 <div className="flex flex-wrap gap-2">
@@ -199,14 +199,14 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {project.sections.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
               <div className="px-6 py-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-white m-0">Secciones del proyecto</h2>
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Secciones del proyecto</h2>
               </div>
               <div className="p-6 space-y-6">
                 {project.sections.map((section: { key?: string, title: string, description: string, images?: string[] }, idx: number) => {
                   const parsedImages = section.images ?? []
                   return (
                     <div key={section.key || idx} className="border border-border-subtle rounded-sm p-5 bg-surface-elevated">
-                      <h3 className="font-medium text-white m-0">{section.title}</h3>
+                      <h3 className="font-medium text-text-primary m-0">{section.title}</h3>
                       <p className="text-text-secondary mt-2 whitespace-pre-wrap leading-relaxed m-0">{section.description}</p>
 
                       {parsedImages.length > 0 && (
@@ -292,7 +292,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {(project.liveUrl || project.demoUrl || project.githubUrl) && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
               <div className="p-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-white m-0">Enlaces</h2>
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Enlaces</h2>
               </div>
               <div className="p-5 space-y-3">
                 {project.liveUrl && (
@@ -339,13 +339,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {project.transactions.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
               <div className="p-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-white m-0">Transacciones</h2>
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
               </div>
               <div className="divide-y divide-border-subtle">
                 {project.transactions.map((transaction: import('@/types').TransactionData) => (
                   <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
                     <div>
-                      <p className="text-sm font-medium text-white m-0">{transaction.description}</p>
+                      <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
                       <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>
                     </div>
                     <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>

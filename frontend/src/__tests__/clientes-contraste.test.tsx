@@ -23,6 +23,7 @@ function buscarTabla(nodo: React.ReactNode): React.ReactElement | undefined {
 }
 
 describe('contraste del listado de clientes (#219, #240)', () => {
+  // La tabla se resuelve aparte: sin datos simulados, escribiría errores al terminar la prueba.
   beforeEach(() => {
     ;(auth as jest.Mock).mockResolvedValue({ accessToken: 'token' })
     global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] })
