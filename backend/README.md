@@ -212,6 +212,24 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
 
 ---
 
+#### 1.1. GET `/api/projects/options` — Listar opciones de proyectos para selectores
+Obtiene la lista liviana sin paginar de todos los proyectos (`id` y `title`), ordenados alfabéticamente por título (`title: asc`). Diseñado para selectores y combos de búsqueda. Requiere rol `ADMIN`.
+
+- **Ejemplo Request:** `GET /api/projects/options`
+- **Ejemplo Response (200 OK):**
+```json
+[
+  { "id": "cuid-proj-01", "title": "Andet" },
+  { "id": "cuid-proj-02", "title": "Geomuseo" }
+]
+```
+- **Posibles errores:**
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
+  - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
+  - `500 Internal Server Error` (`PROJECT_OPTIONS_ERROR`): Falla en la base de datos.
+
+---
+
 #### 2. GET `/api/projects/:id` — Obtener detalle de un proyecto
 Recupera la entidad completa por su CUID, resolviendo cliente, galería de imágenes (`order: asc`), secciones con subsecciones (`order: asc`) y transacciones contables (`date: desc`).
 
@@ -649,6 +667,7 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 ## API Endpoints
 
 - `GET /api/projects` — Lista todos los proyectos
+- `GET /api/projects/options` — Lista liviana de proyectos (id, title) para selectores
 - `GET /api/projects/:id` — Detalle de proyecto
 - `POST /api/projects` — Crear proyecto
 - `PUT /api/projects/:id` — Actualizar proyecto
