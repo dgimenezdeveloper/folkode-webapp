@@ -70,4 +70,12 @@ describe('carga inicial (#237)', () => {
   it('la primera captura de /proyectos, que es el LCP, carga con prioridad', () => {
     expect(leer('app/proyectos/page.tsx')).toContain('priority={indice === 0}')
   })
+
+  // El titular (Montserrat) es lo primero que se pinta; precargar también el cuerpo retrasa el LCP.
+  it('precarga solo la fuente de los titulares', () => {
+    const [titulares, cuerpo] = leer('app/layout.tsx').split('const plusJakartaSans')
+
+    expect(titulares).not.toContain('preload: false')
+    expect(cuerpo.split('export const metadata')[0]).toContain('preload: false')
+  })
 })

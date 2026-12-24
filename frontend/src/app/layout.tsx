@@ -17,6 +17,8 @@ const plusJakartaSans = localFont({
     { path: "./fonts/plus-jakarta-sans-latin-italic-variable.woff2", weight: "200 800", style: "italic" },
   ],
   variable: "--font-plus-jakarta-sans",
+  // Sin precarga: competía con la de los titulares y retrasaba el LCP en celular.
+  preload: false,
   display: "swap",
 });
 
