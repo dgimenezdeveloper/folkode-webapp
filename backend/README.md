@@ -93,12 +93,12 @@ Sin `SEED_ROLES_PASSWORD` no se crean `EDITOR` ni `VIEWER`.
 | Proyecto con imágenes y secciones | `congreso` | Abrir el detalle o editarlo |
 | Proyecto sin datos opcionales | `proyecto-minimo` | Abrir el detalle o editarlo |
 | Buscar proyecto por cliente | `luminova` | Buscar "María" |
-| Borrar un cliente | `seed-cliente-borrable` | Se borra |
-| Cliente con proyectos | `seed-cliente-juan` | No se borra (`CLIENT_HAS_PROJECTS`) |
-| Cliente con testimonio y sin proyectos | `seed-cliente-testimonio` | No se borra (`CLIENT_HAS_TESTIMONIALS`) |
+| Borrar un cliente | «Cliente sin relaciones» (`seed-cliente-borrable`) | Se borra |
+| Cliente con proyectos | «Juan Pérez» (`seed-cliente-juan`) | No se borra (`CLIENT_HAS_PROJECTS`) |
+| Cliente con testimonio y sin proyectos | «Laura Fernández» (`seed-cliente-testimonio`) | No se borra (`CLIENT_HAS_TESTIMONIALS`) |
 | Transacciones por proyecto | las que nombran un proyecto | Filtrar por `congreso` |
 | Transacción sin categoría ni relaciones, con decimales | `seed-transaccion-8` | Aparece en finanzas |
-| Mensajes de contacto | uno por estado (`seed-mensaje-*`) | El panel cuenta 1 pendiente |
+| Mensajes de contacto | `PENDING` «Ana Ruiz», `READ` «Bruno Sosa», `REPLIED` «Carla Méndez», `ARCHIVED` «Diego Paz» (`seed-mensaje-*`) | El panel cuenta 1 pendiente (solo `PENDING`) |
 
 ---
 
