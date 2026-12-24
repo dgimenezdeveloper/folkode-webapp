@@ -573,6 +573,20 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
+#### Filtros de `GET /api/transactions`
+
+Requiere rol `ADMIN`. Todos los parámetros son opcionales y uno vacío se ignora.
+
+| Parámetro | Valor |
+|---|---|
+| `type` | `INCOME` o `EXPENSE` |
+| `search` | Texto en la descripción o la categoría, sin distinguir mayúsculas |
+| `from`, `to` | Fecha `AAAA-MM-DD`; los dos días entran completos |
+| `clientId`, `projectId` | Id del cliente o del proyecto |
+| `page`, `limit` | Página (desde 1) y cantidad por página (hasta 100) |
+
+Sin `page` ni `limit` responde un array; con alguno, `{ data, pagination: { total, page, limit, totalPages } }`.
+
 ## ✉️ Mensajes de contacto (`src/routes/contact.route.js`)
 - **`POST /api/contact`**: Público. Guarda un envío del formulario de contacto, con límite de envíos por IP.
 - **`GET /api/contact`**: Lista los mensajes, del más nuevo al más viejo. Sin parámetros devuelve la bandeja (todo menos `ARCHIVED`); `?status=PENDING|READ|REPLIED|ARCHIVED` filtra por estado. Requiere Bearer Token (Admin).
