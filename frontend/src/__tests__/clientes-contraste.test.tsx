@@ -32,8 +32,8 @@ describe('contraste del listado de clientes (#219)', () => {
   it('usa texto claro en el encabezado y oscuro dentro del buscador', async () => {
     const html = renderToStaticMarkup(await ClientsPage({ searchParams }))
 
-    expect(clase(html, /<h1 class="([^"]*)"/)).toContain('text-white')
-    expect(clase(html, /<p class="([^"]*)">Gestiona/)).toContain('text-gray-300')
+    expect(clase(html, /<h1 class="([^"]*)"/)).toContain('text-text-primary')
+    expect(clase(html, /<p class="([^"]*)">Gestiona/)).toContain('text-text-secondary')
     const buscador = html.match(/<input[^>]*>/g)?.find((campo) => campo.includes('name="search"')) ?? ''
     expect(clase(buscador, /class="([^"]*)"/)).toContain('text-gray-900 placeholder:text-gray-500')
   })
@@ -47,6 +47,6 @@ describe('contraste del listado de clientes (#219)', () => {
     const tabla = buscarTabla(await ClientsPage({ searchParams }))!
     const html = renderToStaticMarkup(await (tabla.type as (p: unknown) => Promise<React.ReactElement>)(tabla.props))
 
-    expect(clase(html, /<span class="([^"]*)">Z<\/span>/)).toContain('text-gray-800')
+    expect(clase(html, /<span class="([^"]*)">Z<\/span>/)).toContain('text-text-primary')
   })
 })

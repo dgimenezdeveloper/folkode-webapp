@@ -2,16 +2,18 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/admin/Toast";
+import { FormField } from "@/components/admin/FormField";
 import Link from "next/link";
 import {
-  FiArrowLeft,
-  FiSave,
-  FiLoader,
-  FiPlus,
-  FiX,
-  FiImage,
-  FiAlignLeft,
-} from "react-icons/fi";
+  ArrowLeft,
+  Save,
+  Loader2,
+  Plus,
+  X,
+  Image as ImageIcon,
+  AlignLeft,
+} from "lucide-react";
 import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
 import { useSession } from "next-auth/react";
 import { clientService } from "@/services/client.service";
@@ -114,6 +116,7 @@ function reubicarErrores(
 export default function NewProjectPage() {
   const [submitDetails, setSubmitDetails] = useState<ApiErrorDetail[]>([]);
   const router = useRouter();
+  const { success } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [clients, setClients] = useState<Client[]>([]);
   const [technologies, setTechnologies] = useState<string[]>([]);
@@ -201,7 +204,6 @@ export default function NewProjectPage() {
     setServerErrors((prev) => quitarErroresDe(prev, "images."));
   };
 
-  // --- Manejo de Secciones ---
   const addSection = () => {
     setSections([...sections, { title: "", description: "", images: [""] }]);
   };
@@ -326,6 +328,7 @@ export default function NewProjectPage() {
         token,
       );
 
+      success("Proyecto creado correctamente");
       router.push(`/admin/proyectos/${project.id}`);
     } catch (error) {
       console.error("Error creating project:", error);
@@ -466,7 +469,7 @@ export default function NewProjectPage() {
           aria-label="Volver a proyectos"
           className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface rounded-sm transition-colors inline-flex items-center border border-border-subtle mb-2 gap-2 font-medium"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-4xl font-display font-extrabold text-text-primary">Nuevo Proyecto</h1>
@@ -491,13 +494,7 @@ export default function NewProjectPage() {
               Información básica
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label
-                  htmlFor="title"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Título del proyecto <span aria-hidden="true">*</span>
-                </label>
+              <FormField id="title" label="Título del proyecto" required error={errors.title}>
                 <input
                   type="text"
                   id="title"
@@ -521,23 +518,8 @@ export default function NewProjectPage() {
                     }
                   }}
                 />
-                {errors.title && (
-                  <p
-                    id="title-error"
-                    role="alert"
-                    className="text-sm text-status-error mt-1"
-                  >
-                    {errors.title}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label
-                  htmlFor="slug"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Slug (URL) *
-                </label>
+              </FormField>
+              <FormField id="slug" label="Slug (URL)" required error={errors.slug}>
                 <input
                   type="text"
                   id="slug"
@@ -552,23 +534,8 @@ export default function NewProjectPage() {
                     e.target.dataset.modified = "true";
                   }}
                 />
-                {errors.slug && (
-                  <p
-                    id="slug-error"
-                    role="alert"
-                    className="text-sm text-status-error mt-1"
-                  >
-                    {errors.slug}
-                  </p>
-                )}
-              </div>
-              <div className="md:col-span-2">
-                <label
-                  htmlFor="shortDesc"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Descripción corta
-                </label>
+              </FormField>
+              <FormField id="shortDesc" label="Descripción corta" error={errors.shortDesc} className="md:col-span-2">
                 <input
                   type="text"
                   id="shortDesc"
@@ -582,16 +549,7 @@ export default function NewProjectPage() {
                   className="bg-canvas text-text-primary placeholder:text-text-muted w-full px-4 py-2.5 border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   placeholder="Una breve descripción para mostrar en la lista"
                 />
-                {errors.shortDesc && (
-                  <p
-                    id="shortDesc-error"
-                    role="alert"
-                    className="text-sm text-status-error mt-1"
-                  >
-                    {errors.shortDesc}
-                  </p>
-                )}
-              </div>
+              </FormField>
               <div className="md:col-span-2">
                 <label
                   htmlFor="description"
@@ -650,7 +608,6 @@ export default function NewProjectPage() {
                   <option value="">
                     Selecciona una categoría
                   </option>
-
                   {categoryOptions.map((option) => (
                     <option
                       key={option.value}
@@ -684,7 +641,6 @@ export default function NewProjectPage() {
                   <option value="">
                     Selecciona un estado
                   </option>
-
                   {statusOptions.map((option) => (
                     <option
                       key={option.value}
@@ -852,7 +808,6 @@ export default function NewProjectPage() {
               Tecnologías
             </h2>
 
-            {/* Selected technologies */}
             {technologies.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {technologies.map((tech) => (
@@ -867,7 +822,7 @@ export default function NewProjectPage() {
                       aria-label={`Quitar la tecnología ${tech}`}
                       className="hover:text-status-error transition-colors cursor-pointer"
                     >
-                      <FiX className="w-4 h-4" />
+                      <X className="w-4 h-4" />
                     </button>
                   </span>
                 ))}
@@ -884,7 +839,6 @@ export default function NewProjectPage() {
               </p>
             )}
 
-            {/* Add technology */}
             <div ref={techDropdownRef} className="relative flex flex-wrap gap-2 mb-4">
               <input
                 type="text"
@@ -911,7 +865,7 @@ export default function NewProjectPage() {
                 aria-label="Agregar la tecnología escrita"
                 className="px-4 py-2.5 bg-surface-elevated text-text-primary hover:text-brand-moss cursor-pointer rounded-sm hover:bg-surface-hover transition-colors"
               >
-                <FiPlus className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
               </button>
               {newTech && techSuggestions.length > 0 && (
                 <div
@@ -935,7 +889,6 @@ export default function NewProjectPage() {
               )}
             </div>
 
-            {/* Common technologies */}
             <div className="flex flex-wrap gap-2">
               {commonTechnologies
                 .filter((t) => !technologies.includes(t))
@@ -962,7 +915,7 @@ export default function NewProjectPage() {
                 <div key={index} className="mb-4">
                   <div className="flex gap-2 items-center">
                     <div className="flex-1 relative">
-                      <FiImage className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary w-5 h-5" />
+                      <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary w-5 h-5" />
                       <input
                         type="url"
                         value={url}
@@ -980,7 +933,7 @@ export default function NewProjectPage() {
                         aria-label={`Quitar la imagen ${index + 1}`}
                         className="p-2.5 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
                       >
-                        <FiX className="w-5 h-5" />
+                        <X className="w-5 h-5" />
                       </button>
                     )}
                   </div>
@@ -996,7 +949,7 @@ export default function NewProjectPage() {
                 onClick={addImageUrl}
                 className="w-full py-2.5 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-border-default text-text-secondary rounded-sm hover:border-brand-moss hover:text-brand-moss transition-colors flex items-center justify-center gap-2"
               >
-                <FiPlus className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
                 Agregar otra imagen
               </button>
             </div>
@@ -1025,12 +978,12 @@ export default function NewProjectPage() {
                       aria-label={`Quitar la sección ${sIndex + 1}`}
                       className="absolute top-4 cursor-pointer right-4 p-2 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors"
                     >
-                      <FiX className="w-5 h-5" />
+                      <X className="w-5 h-5" />
                     </button>
                   )}
 
                   <h3 className="font-medium text-2xl text-text-secondary mt-0 mb-4 mx-0 flex items-center gap-2">
-                    <FiAlignLeft className="w-5 h-5" />
+                    <AlignLeft className="w-5 h-5" />
                     Sección {sIndex + 1}
                   </h3>
 
@@ -1113,7 +1066,7 @@ export default function NewProjectPage() {
                               aria-label={`Quitar la imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
                               className="p-2 px-3 text-text-secondary hover:text-status-error cursor-pointer bg-surface-elevated hover:bg-surface-hover rounded-sm transition-colors"
                             >
-                              <FiX className="w-4 h-4" />
+                              <X className="w-4 h-4" />
                             </button>
                           </div>
                         ))}
@@ -1122,7 +1075,7 @@ export default function NewProjectPage() {
                           onClick={() => addSectionImage(sIndex)}
                           className="text-sm border-2 border-dashed border-border-subtle rounded-sm font-medium text-brand-moss mt-3 cursor-pointer hover:text-text-primary transition-colors flex items-center text-left p-2 gap-2"
                         >
-                          <FiPlus className="w-4 h-4" /> Agregar imagen a la
+                          <Plus className="w-4 h-4" /> Agregar imagen a la
                           sección
                         </button>
                       </div>
@@ -1136,7 +1089,7 @@ export default function NewProjectPage() {
                 onClick={addSection}
                 className="w-full py-3 mt-4 cursor-pointer hover:bg-surface-hover border-2 border-dashed border-brand-moss/30 text-brand-moss bg-brand-moss/5 rounded-sm hover:border-brand-moss hover:bg-brand-moss/10 transition-all flex items-center justify-center gap-2 font-medium"
               >
-                <FiPlus className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
                 Añadir sección
               </button>
             </div>
@@ -1160,12 +1113,12 @@ export default function NewProjectPage() {
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                 <span>Guardando proyecto...</span>
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 <span className="font-medium mb-0 w-fit h-fit">
                   Crear Proyecto
                 </span>
