@@ -191,7 +191,7 @@ async function DashboardContent() {
                   </div>
                   <div className="flex-1 min-w-0 w-full">
                     <p className="font-semibold text-text-primary truncate mb-1 text-sm sm:text-base w-full m-0">{project.title}</p>
-                    <p className="text-xs sm:text-sm text-text-muted w-fit truncate m-0">
+                    <p className="text-xs sm:text-sm text-text-muted w-full truncate m-0">
                       {project.client?.name || 'Sin cliente'} • {formatDate(typeof project.updatedAt === 'string' ? new Date(project.updatedAt) : project.updatedAt)}
                     </p>
                   </div>
@@ -265,7 +265,7 @@ async function DashboardContent() {
                   </div>
                   <div className="flex-1 min-w-0 w-full">
                     <p className="font-semibold text-text-primary truncate text-sm sm:text-base mb-1 w-full m-0">{transaction.description}</p>
-                    <p className="text-xs sm:text-sm text-text-muted w-fit truncate m-0">
+                    <p className="text-xs sm:text-sm text-text-muted w-full truncate m-0">
                       {transaction.client?.name || transaction.project?.title || 'General'} • {formatDate(typeof transaction.date === 'string' ? new Date(transaction.date) : transaction.date)}
                     </p>
                   </div>
