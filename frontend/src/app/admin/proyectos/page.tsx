@@ -172,7 +172,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
   }
 
   return (
-    <div className="bg-surface rounded-md shadow-card border border-border-subtle overflow-hidden">
+    <div className="bg-surface rounded-md shadow-card border border-border-subtle">
       <div className="overflow-x-auto">
         <table
           className="w-full hidden md:table"
