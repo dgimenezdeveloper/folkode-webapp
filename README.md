@@ -246,7 +246,7 @@ chmod +x start-backend.sh start-frontend.sh
 3. **Default Admin Credentials (from Database Seed):**
    - **Email:** `admin@folkode.com.ar`
    - **Password:** la definida en `SEED_ADMIN_PASSWORD` (`backend/.env`)
-- Other test users and sample data: see [`backend/README.md`](backend/README.md#-datos-de-prueba)
+   - Other test users and sample data: see [`backend/README.md`](backend/README.md#-datos-de-prueba)
 
 ---
 
