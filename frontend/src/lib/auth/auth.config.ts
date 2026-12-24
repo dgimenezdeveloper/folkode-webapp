@@ -44,8 +44,14 @@ export default {
           return true
         }
         return false // Redirect to login
-      } else if (isLoginPage && isLoggedIn && nextUrl.searchParams.get('error') !== 'SesionVencida') {
+      } else if (
+        isLoginPage &&
+        isLoggedIn &&
+        auth?.user?.role !== 'VIEWER' &&
+        nextUrl.searchParams.get('error') !== 'SesionVencida'
+      ) {
         // Si el cierre falló, redirigir desde el aviso haría un bucle.
+        // A VIEWER no se lo redirige: /admin lo saca a "/" y no podría cambiar de usuario.
         // Redirect logged in users away from login page
         return Response.redirect(new URL('/admin', nextUrl))
       }
