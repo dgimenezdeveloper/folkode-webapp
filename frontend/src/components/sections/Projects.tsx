@@ -10,7 +10,7 @@ const featuredProjects = [
     description:
       'Plataforma institucional para museo geológico con catálogo interactivo de piezas, agenda de actividades y diseño responsivo.',
     technologies: ['Next.js', 'Tailwind CSS', 'TypeScript'],
-    image: '/images/proyectos/geomuseo/geomuseo-01.png',
+    image: '/images/proyectos/geomuseo/geomuseo-01.webp',
     liveUrl: 'https://geo-museo.vercel.app/',
   },
   {
