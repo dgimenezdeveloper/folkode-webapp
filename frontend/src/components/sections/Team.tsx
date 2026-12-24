@@ -12,7 +12,7 @@ const coreTeam = [
   {
     name: 'Laura Giménez',
     role: 'Frontend Developer',
-    image: '/laura-gimenez.png',
+    image: '/laura-gimenez.webp',
     github: 'https://github.com/Laura-gim',
   },
   {
