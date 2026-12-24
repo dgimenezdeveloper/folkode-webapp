@@ -38,6 +38,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Endpoints públicos de solo lectura para la landing en `/api/public`: proyectos (listado con filtro `featured` y detalle por `slug`), testimonios y miembros de equipo activos ordenados, con cabeceras de caché HTTP y proyección estricta que no expone datos sensibles ni privados (sin transacciones, notas, emails ni teléfonos, y sin el cliente de cada proyecto) (#226).
 - Backend: el seed cubre los casos de uso del admin (todos los estados y categorías, más de una página de proyectos, clientes que se pueden y no se pueden borrar, transacciones por proyecto, mensajes, imágenes y secciones) y crea usuarios `EDITOR` y `VIEWER` si se define `SEED_ROLES_PASSWORD`; los datos están documentados en `backend/README.md` (#188).
 - Documentación técnica exhaustiva de los endpoints de Proyectos (`/api/projects`) en `backend/README.md`: especificación de autenticación JWT y roles RBAC, estructura uniforme de errores (`AppError`), enums de categoría y estado, listas de parámetros de consulta y campos del cuerpo, ejemplos completos de Request y Response JSON, y catálogo de códigos de estado HTTP (#134).
 - Acciones rápidas del panel: foco visible, feedback en hover, foco y pulsado, bordes e íconos con contraste mínimo de 3:1 e íconos decorativos ocultos a lectores de pantalla; el bloque pasa a `components/admin/QuickActions` con pruebas (#125).

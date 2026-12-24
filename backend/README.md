@@ -540,6 +540,54 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
+## 🌐 Módulo Público (`/api/public`)
+
+Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Las respuestas exitosas (2xx) y las revalidaciones (`304`) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`; de los proyectos no se expone el cliente) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
+
+### Endpoints
+
+#### 1. GET `/api/public/projects` — Proyectos públicos
+Obtiene la lista de proyectos con sus imágenes. No incluye datos del cliente.
+
+- **Query Parameters (opcional):**
+  - `featured`: Booleano (`true`, `false`, `1`, `0`). Filtra por proyectos destacados.
+- **Ejemplo Request:** `GET /api/public/projects?featured=true`
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): Parámetro `featured` inválido.
+  - `429 Too Many Requests` (`RATE_LIMIT`): Excedido el límite de consultas por IP.
+  - `500 Internal Server Error` (`PUBLIC_PROJECTS_ERROR`): Error al consultar la base de datos.
+
+#### 2. GET `/api/public/projects/:slug` — Detalle de proyecto por slug
+Obtiene el detalle completo de un proyecto por su slug, incluyendo imágenes, secciones y subsecciones ordenadas.
+
+- **Parámetros de ruta:**
+  - `slug`: Identificador amigable único del proyecto.
+- **Ejemplo Request:** `GET /api/public/projects/portal-web-institucional`
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): Slug compuesto solo por espacios.
+  - `404 Not Found` (`PROJECT_NOT_FOUND`): Si el proyecto no existe.
+  - `429 Too Many Requests` (`RATE_LIMIT`): Excedido el límite de consultas por IP.
+  - `500 Internal Server Error` (`PUBLIC_PROJECT_GET_ERROR`): Error interno.
+
+#### 3. GET `/api/public/testimonials` — Testimonios de clientes
+Obtiene los testimonios institucionales con datos públicos del cliente (`name`, `company`, `avatar`).
+
+- **Query Parameters (opcional):**
+  - `featured`: Booleano (`true`, `false`, `1`, `0`).
+- **Ejemplo Request:** `GET /api/public/testimonials`
+- **Posibles errores:**
+  - `400 Bad Request` (`VALIDATION_ERROR`): Parámetro `featured` inválido.
+  - `429 Too Many Requests` (`RATE_LIMIT`): Excedido el límite de consultas por IP.
+  - `500 Internal Server Error` (`PUBLIC_TESTIMONIALS_ERROR`): Error interno.
+
+#### 4. GET `/api/public/team` — Miembros del equipo
+Obtiene únicamente los miembros activos (`active: true`) ordenados de forma ascendente por el campo `order`.
+
+- **Ejemplo Request:** `GET /api/public/team`
+- **Posibles errores:**
+  - `429 Too Many Requests` (`RATE_LIMIT`): Excedido el límite de consultas por IP.
+  - `500 Internal Server Error` (`PUBLIC_TEAM_ERROR`): Error interno.
+
 ---
 
 ## Errores
@@ -574,9 +622,9 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 | 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
 | 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
 | 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
-| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, o 5 logins rechazados en 15 minutos para una IP y un email |
+| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
 | 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
-| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
+| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
 | 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
 
 En producción, los errores 500 responden con el mensaje «Error interno del servidor».
@@ -611,3 +659,7 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 - `PUT /api/clients/:id` — Actualizar cliente
 - `DELETE /api/clients/:id` — Eliminar cliente
 - `GET /api/health` — Endpoint de salud
+- `GET /api/public/projects` — Lista proyectos públicos (filtro opcional `?featured=true`)
+- `GET /api/public/projects/:slug` — Detalle público de un proyecto por slug
+- `GET /api/public/testimonials` — Lista testimonios públicos
+- `GET /api/public/team` — Lista miembros de equipo activos ordenados
