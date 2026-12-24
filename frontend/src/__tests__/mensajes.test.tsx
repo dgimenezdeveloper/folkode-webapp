@@ -120,6 +120,14 @@ describe('/admin/mensajes/[id] (#227)', () => {
   it('avisa si no se pudo cargar', async () => {
     global.fetch = jest.fn().mockResolvedValue(responder(500))
 
-    expect(await detalle()).toContain('No se pudieron cargar el mensaje')
+    expect(await detalle()).toContain('No se pudieron cargar los datos del mensaje')
   })
+})
+
+it('el texto secundario no usa el gris atenuado sobre fondo oscuro', async () => {
+  global.fetch = jest.fn().mockResolvedValue(responder(200, [mensaje]))
+  const listado = await lista()
+  global.fetch = jest.fn().mockResolvedValue(responder(200, mensaje))
+
+  expect(listado + (await detalle())).not.toContain('text-text-muted')
 })

@@ -30,7 +30,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
         {status === 404 ? (
           <EmptyState icon={MessageSquare} title="No encontramos ese mensaje" />
         ) : (
-          <AvisoDeCarga que="el mensaje" status={status} />
+          <AvisoDeCarga que="los datos del mensaje" status={status} />
         )}
       </div>
     )
@@ -46,14 +46,14 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
         </div>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
           <div>
-            <dt className="text-text-muted">Correo</dt>
+            <dt className="text-text-secondary">Correo</dt>
             <dd>
               <a href={`mailto:${message.email}`} className={enlace}>{message.email}</a>
             </dd>
           </div>
           {message.phone && (
             <div>
-              <dt className="text-text-muted">Teléfono</dt>
+              <dt className="text-text-secondary">Teléfono</dt>
               <dd>
                 <a href={`tel:${message.phone.replace(/[^\d+]/g, '')}`} className={enlace}>{message.phone}</a>
               </dd>
@@ -61,12 +61,12 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
           )}
           {message.company && (
             <div>
-              <dt className="text-text-muted">Empresa</dt>
+              <dt className="text-text-secondary">Empresa</dt>
               <dd className="text-text-primary break-words">{message.company}</dd>
             </div>
           )}
           <div>
-            <dt className="text-text-muted">Recibido</dt>
+            <dt className="text-text-secondary">Recibido</dt>
             <dd className="text-text-primary">{formatDate(message.createdAt)}</dd>
           </div>
         </dl>

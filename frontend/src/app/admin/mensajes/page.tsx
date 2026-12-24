@@ -59,7 +59,7 @@ async function MessagesList({ status }: { status?: MessageStatus }) {
               <EstadoDeMensaje status={message.status} />
             </div>
             <p className="mt-2 text-sm text-text-secondary line-clamp-2 break-words">{message.message}</p>
-            <p className="mt-2 text-xs text-text-muted">{formatDate(message.createdAt)}</p>
+            <p className="mt-2 text-xs text-text-secondary">{formatDate(message.createdAt)}</p>
           </Link>
         </li>
       ))}
