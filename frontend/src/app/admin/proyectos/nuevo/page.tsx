@@ -71,6 +71,7 @@ const commonTechnologies = [
   "Firebase",
 ];
 
+// Acepta cualquier URL http(s) que el backend también acepte, incluido localhost.
 function esUrlHttp(valor: string): boolean {
   try {
     const url = new URL(valor);
@@ -86,10 +87,12 @@ function quitarErroresDe(errores: Record<string, string>, prefijo: string) {
   );
 }
 
+// Posición en el formulario de cada entrada que se envía (las vacías se descartan).
 function posicionesCompletas<T>(entradas: T[], texto: (entrada: T) => string) {
   return entradas.flatMap((entrada, i) => (texto(entrada).trim() !== "" ? [i] : []));
 }
 
+// Traduce `images.N.*` y `sections.N.*` del backend a la posición real en el formulario.
 function reubicarErrores(
   errores: Record<string, string>,
   posicionesDeImagenes: number[],
@@ -128,6 +131,7 @@ export default function NewProjectPage() {
     { title: "", description: "", images: [""] },
   ]);
   const [clientErrors, setErrors] = useState<Record<string, string>>({});
+  // Errores que devolvió el backend: se muestran junto a su campo, pero no bloquean el reenvío.
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const errors = { ...serverErrors, ...clientErrors };
   const hasErrors = Object.keys(clientErrors).length > 0;
