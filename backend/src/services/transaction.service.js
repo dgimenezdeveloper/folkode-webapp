@@ -57,7 +57,8 @@ export async function list({
         where,
         skip,
         take: safeLimit,
-        orderBy: { date: 'desc' },
+        // Con fechas repetidas, sin desempate las páginas pueden duplicar u omitir filas.
+        orderBy: [{ date: 'desc' }, { id: 'desc' }],
         include: {
           client: true,
           project: true,
