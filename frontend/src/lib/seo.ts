@@ -1,6 +1,7 @@
-import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
 // Datos de SEO compartidos: URL canónica del sitio y datos estructurados (JSON-LD).
 // La URL sale de NEXT_PUBLIC_SITE_URL para poder probar en previews; por defecto es la de producción.
+
+import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
 
 const URL_POR_DEFECTO = 'https://www.folkode.com.ar'
 
