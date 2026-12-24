@@ -113,6 +113,19 @@ describe('GET /api/contact/:id (#227)', () => {
     expect(res.status).toBe(404);
     expect((await res.json()).code).toBe('MESSAGE_NOT_FOUND');
   });
+
+  it('rechaza un id en blanco', async () => {
+    const res = await pedir('/%20');
+    expect(res.status).toBe(400);
+    expect(contactMessage.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('responde 500 uniforme si falla la base', async () => {
+    contactMessage.findUnique.mockRejectedValueOnce(new Error('caída'));
+    const res = await pedir('/m1');
+    expect(res.status).toBe(500);
+    expect((await res.json()).code).toBe('MESSAGE_GET_ERROR');
+  });
 });
 
 describe('PATCH /api/contact/:id (#227)', () => {
