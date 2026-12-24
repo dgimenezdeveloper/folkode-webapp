@@ -22,20 +22,21 @@ function buscarTabla(nodo: React.ReactNode): React.ReactElement | undefined {
   }
 }
 
-describe('contraste del listado de clientes (#219)', () => {
-  // La tabla se resuelve aparte: sin datos simulados, escribiría errores al terminar la prueba.
+describe('contraste del listado de clientes (#219, #240)', () => {
   beforeEach(() => {
     ;(auth as jest.Mock).mockResolvedValue({ accessToken: 'token' })
     global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] })
   })
 
-  it('usa texto claro en el encabezado y oscuro dentro del buscador', async () => {
+  it('usa texto claro en el encabezado y tokens del sistema visual en el buscador', async () => {
     const html = renderToStaticMarkup(await ClientsPage({ searchParams }))
 
     expect(clase(html, /<h1 class="([^"]*)"/)).toContain('text-text-primary')
     expect(clase(html, /<p class="([^"]*)">Gestiona/)).toContain('text-text-secondary')
     const buscador = html.match(/<input[^>]*>/g)?.find((campo) => campo.includes('name="search"')) ?? ''
-    expect(clase(buscador, /class="([^"]*)"/)).toContain('text-gray-900 placeholder:text-gray-500')
+    expect(clase(buscador, /class="([^"]*)"/)).toContain('text-text-primary placeholder:text-text-muted')
+    expect(html).not.toContain('bg-white')
+    expect(html).not.toContain('text-gray-900')
   })
 
   it('las iniciales se leen sobre el fondo de la tabla', async () => {
