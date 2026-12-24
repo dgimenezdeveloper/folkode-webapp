@@ -21,7 +21,7 @@ const variantStyles = {
     icon: AlertTriangle,
     iconContainer: 'bg-status-error/10 text-status-error',
     confirmBtn:
-      'bg-status-error text-white hover:bg-status-error/90 focus-visible:ring-status-error',
+      'bg-status-error text-text-inverse hover:bg-status-error/90 focus-visible:ring-status-error',
   },
   warning: {
     icon: AlertTriangle,
@@ -137,7 +137,7 @@ export function ConfirmDialog({
           type="button"
           onClick={onClose}
           disabled={isLoading}
-          className="absolute top-4 right-4 p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-elevated rounded-sm transition-colors cursor-pointer disabled:opacity-50"
+          className="absolute top-4 right-4 p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-elevated rounded-sm transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-brand-moss"
           aria-label="Cerrar diálogo"
         >
           <X className="w-5 h-5" aria-hidden="true" />
@@ -189,7 +189,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50 ${confirmBtn}`}
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${confirmBtn}`}
           >
             {isLoading ? (
               <>
