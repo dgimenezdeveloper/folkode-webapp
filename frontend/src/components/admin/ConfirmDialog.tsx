@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useCallback } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { AlertTriangle, AlertCircle, Info, X, Loader2 } from 'lucide-react'
 
 export interface ConfirmDialogProps {
@@ -55,64 +55,67 @@ export function ConfirmDialog({
 
   const { icon: IconComponent, iconContainer, confirmBtn } = variantStyles[variant]
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (!isOpen) return
+  // En refs para que el listener no dependa de funciones que cambian en cada render del padre.
+  const onCloseRef = useRef(onClose)
+  const isLoadingRef = useRef(isLoading)
+  useEffect(() => {
+    onCloseRef.current = onClose
+    isLoadingRef.current = isLoading
+  })
 
+  // Solo depende de `isOpen`: guarda el disparador al abrir y le devuelve el foco al cerrar.
+  useEffect(() => {
+    if (!isOpen) return
+
+    const disparador = document.activeElement as HTMLElement | null
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (!isLoading) {
+        if (!isLoadingRef.current) {
           e.preventDefault()
-          onClose()
+          onCloseRef.current()
         }
         return
       }
 
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+      if (e.key !== 'Tab' || !dialogRef.current) return
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        )
-        if (focusable.length === 0) return
-
-        const firstElement = focusable[0]
-        const lastElement = focusable[focusable.length - 1]
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            e.preventDefault()
-            lastElement.focus()
-          }
-        } else {
-          if (document.activeElement === lastElement) {
-            e.preventDefault()
-            firstElement.focus()
-          }
-        }
+        ),
+      )
+      // Sin nada enfocable (mientras carga), el foco se queda en el diálogo.
+      if (focusable.length === 0) {
+        e.preventDefault()
+        return
       }
-    },
-    [isOpen, isLoading, onClose],
-  )
 
-  useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = document.activeElement as HTMLElement | null
-      document.addEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = 'hidden'
+      const primero = focusable[0]
+      const ultimo = focusable[focusable.length - 1]
+      const actual = document.activeElement as HTMLElement
+      const afuera = !focusable.includes(actual)
 
-      setTimeout(() => {
-        cancelBtnRef.current?.focus()
-      }, 0)
-    } else {
-      document.body.style.overflow = ''
-      if (previousActiveElement.current) {
-        previousActiveElement.current.focus()
+      if (e.shiftKey ? afuera || actual === primero : afuera || actual === ultimo) {
+        e.preventDefault()
+        ;(e.shiftKey ? ultimo : primero).focus()
       }
     }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.body.style.overflow = 'hidden'
+    cancelBtnRef.current?.focus()
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = ''
+      if (disparador?.isConnected) disparador.focus()
     }
-  }, [isOpen, handleKeyDown])
+  }, [isOpen])
+
+  // Al cargar se deshabilitan los botones: el foco pasa al diálogo para no perderse.
+  useEffect(() => {
+    if (isOpen && isLoading) dialogRef.current?.focus()
+  }, [isOpen, isLoading])
 
   if (!isOpen) return null
 
@@ -127,6 +130,7 @@ export function ConfirmDialog({
     >
       <div
         ref={dialogRef}
+        tabIndex={-1}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
