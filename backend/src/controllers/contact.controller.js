@@ -7,7 +7,7 @@ const NO_ENCONTRADO = ['Mensaje no encontrado', 404, 'MESSAGE_NOT_FOUND'];
 
 // Deja pasar los AppError y los códigos de Prisma que errorHandler.js traduce.
 function fallar(next, error, mensaje, code) {
-  if (error instanceof AppError || loResuelveErrorHandler(error)) return next(error);
+  if (loResuelveErrorHandler(error)) return next(error);
   logger.error({ err: error }, mensaje);
   return next(new AppError(mensaje, 500, code));
 }
