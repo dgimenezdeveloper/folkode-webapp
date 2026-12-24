@@ -81,7 +81,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-petrol" />
       </div>
     )
   }
@@ -90,7 +90,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Cliente no encontrado</p>
-        <Link href="/admin/clientes" className="text-primary hover:underline mt-2 inline-block">
+        <Link href="/admin/clientes" className="text-brand-petrol hover:underline mt-2 inline-block">
           Volver a clientes
         </Link>
       </div>
@@ -133,7 +133,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   {...errores.fieldProps('name')}
                   required
                   defaultValue={client.name}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors truncate"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors truncate"
                 />
               </div>
               <FieldError name="name" errors={errores.fieldErrors} />
@@ -150,7 +150,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   name="company"
                   {...errores.fieldProps('company')}
                   defaultValue={client.company || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="company" errors={errores.fieldErrors} />
@@ -174,7 +174,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   name="email"
                   {...errores.fieldProps('email')}
                   defaultValue={client.email || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="email" errors={errores.fieldErrors} />
@@ -191,7 +191,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   name="phone"
                   {...errores.fieldProps('phone')}
                   defaultValue={client.phone || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="phone" errors={errores.fieldErrors} />
@@ -208,7 +208,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   name="website"
                   {...errores.fieldProps('website')}
                   defaultValue={client.website || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="website" errors={errores.fieldErrors} />
@@ -225,7 +225,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   name="avatar"
                   {...errores.fieldProps('avatar')}
                   defaultValue={client.avatar || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="avatar" errors={errores.fieldErrors} />
@@ -242,7 +242,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
             {...errores.fieldProps('notes')}
             rows={4}
             defaultValue={client.notes || ''}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none"
           />
           <FieldError name="notes" errors={errores.fieldErrors} />
         </div>
@@ -258,7 +258,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>

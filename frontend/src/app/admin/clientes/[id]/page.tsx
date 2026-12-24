@@ -74,7 +74,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <div className="w-16 h-16 rounded-full bg-brand-petrol/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
                             {client.avatar ? (
                                 <Image
                                     src={client.avatar}
@@ -84,7 +84,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     className="w-full h-full object-cover"
                                 />
                             ) : (
-                                <span className="text-primary font-semibold text-2xl">
+                                <span className="text-brand-petrol font-semibold text-2xl">
                                     {client.name.charAt(0).toUpperCase()}
                                 </span>
                             )}
@@ -149,7 +149,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                         </div>
                                         <Link
                                             href={`/admin/proyectos/${project.id}`}
-                                            className="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors"
+                                            className="px-3 py-1.5 text-sm font-medium text-brand-petrol bg-brand-petrol/10 rounded-lg hover:bg-brand-petrol/20 transition-colors"
                                         >
                                             Ver proyecto
                                         </Link>
@@ -175,7 +175,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Email</p>
-                                        <a href={`mailto:${client.email}`} className="text-sm font-medium text-primary hover:underline">
+                                        <a href={`mailto:${client.email}`} className="text-sm font-medium text-brand-petrol hover:underline">
                                             {client.email}
                                         </a>
                                     </div>
@@ -188,7 +188,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Teléfono</p>
-                                        <a href={`tel:${client.phone}`} className="text-sm font-medium text-primary hover:underline">
+                                        <a href={`tel:${client.phone}`} className="text-sm font-medium text-brand-petrol hover:underline">
                                             {client.phone}
                                         </a>
                                     </div>
@@ -201,7 +201,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Sitio web</p>
-                                        <a href={client.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline">
+                                        <a href={client.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-brand-petrol hover:underline">
                                             {client.website}
                                         </a>
                                     </div>
@@ -257,7 +257,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                 <div className="p-3 border-t border-gray-100">
                                     <Link
                                         href={`/admin/finanzas?clientId=${client.id}`}
-                                        className="block text-center text-sm text-primary font-medium hover:underline"
+                                        className="block text-center text-sm text-brand-petrol font-medium hover:underline"
                                     >
                                         Ver todo
                                     </Link>

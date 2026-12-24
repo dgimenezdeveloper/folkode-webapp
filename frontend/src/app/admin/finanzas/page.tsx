@@ -171,7 +171,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
                     {transaction.projectId && (
                       <Link
                         href={`/admin/proyectos/${transaction.projectId}`}
-                        className="text-primary hover:underline"
+                        className="text-brand-petrol hover:underline"
                       >
                         Proyecto
                       </Link>
@@ -271,7 +271,7 @@ export default async function FinancesPage({
       >
         <Link
           href="/admin/finanzas/nueva"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
+          className="btn btn-primary text-sm"
         >
           <Plus className="w-5 h-5" />
           Nueva Transacción
@@ -330,13 +330,13 @@ export default async function FinancesPage({
               name="search"
               defaultValue={params.search}
               placeholder="Buscar transacciones..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
             />
           </div>
           <select
             name="type"
             defaultValue={params.type}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
           >
             <option value="">Todos los tipos</option>
             <option value="INCOME">Ingresos</option>
@@ -345,7 +345,7 @@ export default async function FinancesPage({
           <select
             name="projectId"
             defaultValue={params.projectId}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
           >
             <option value="">Todos los proyectos</option>
             {(filterData.projects as Array<{ id: string, title: string }>).map((project) => (
@@ -355,7 +355,7 @@ export default async function FinancesPage({
           <select
             name="clientId"
             defaultValue={params.clientId}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
           >
             <option value="">Todos los clientes</option>
             {(filterData.clients as Array<{ id: string, name: string }>).map((client) => (

@@ -65,7 +65,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
               <tr key={client.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-brand-petrol/10 flex items-center justify-center flex-shrink-0">
                       {client.avatar ? (
                         <Image
                           src={client.avatar}
@@ -93,7 +93,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                     {client.email && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Mail className="w-4 h-4 text-gray-400" />
-                        <a href={`mailto:${client.email}`} className="hover:text-primary">
+                        <a href={`mailto:${client.email}`} className="hover:text-brand-petrol">
                           {client.email}
                         </a>
                       </div>
@@ -101,7 +101,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                     {client.phone && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Phone className="w-4 h-4 text-gray-400" />
-                        <a href={`tel:${client.phone}`} className="hover:text-primary">
+                        <a href={`tel:${client.phone}`} className="hover:text-brand-petrol">
                           {client.phone}
                         </a>
                       </div>
@@ -125,7 +125,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                         href={client.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-gray-500 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                        className="p-2 text-gray-500 hover:text-brand-petrol hover:bg-brand-petrol/10 rounded-lg transition-colors"
                         title="Sitio web"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -184,7 +184,7 @@ export default async function ClientsPage({
       >
         <Link
           href="/admin/clientes/nuevo"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 transition-colors font-medium"
+          className="btn btn-primary text-sm"
         >
           <Plus className="w-5 h-5" />
           Nuevo Cliente
@@ -201,7 +201,7 @@ export default async function ClientsPage({
               name="search"
               defaultValue={params.search}
               placeholder="Buscar clientes por nombre, email o empresa..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
             />
           </div>
           <button

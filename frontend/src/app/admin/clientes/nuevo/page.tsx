@@ -82,7 +82,7 @@ export default function NewClientPage() {
                   name="name"
                   {...errores.fieldProps('name')}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors truncate"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors truncate"
                   placeholder="Juan Pérez"
                 />
               </div>
@@ -99,7 +99,7 @@ export default function NewClientPage() {
                   id="company"
                   name="company"
                   {...errores.fieldProps('company')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="Empresa S.A."
                 />
               </div>
@@ -123,7 +123,7 @@ export default function NewClientPage() {
                   id="email"
                   name="email"
                   {...errores.fieldProps('email')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="cliente@ejemplo.com"
                 />
               </div>
@@ -140,7 +140,7 @@ export default function NewClientPage() {
                   id="phone"
                   name="phone"
                   {...errores.fieldProps('phone')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="+54 9 11 1234-5678"
                 />
               </div>
@@ -157,7 +157,7 @@ export default function NewClientPage() {
                   id="website"
                   name="website"
                   {...errores.fieldProps('website')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="https://ejemplo.com"
                 />
               </div>
@@ -174,7 +174,7 @@ export default function NewClientPage() {
                   id="avatar"
                   name="avatar"
                   {...errores.fieldProps('avatar')}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="https://ejemplo.com/avatar.jpg"
                 />
               </div>
@@ -191,7 +191,7 @@ export default function NewClientPage() {
             name="notes"
             {...errores.fieldProps('notes')}
             rows={4}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none"
             placeholder="Cualquier información adicional sobre el cliente..."
           />
           <FieldError name="notes" errors={errores.fieldErrors} />
@@ -208,7 +208,7 @@ export default function NewClientPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>

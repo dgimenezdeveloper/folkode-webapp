@@ -108,7 +108,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-petrol" />
       </div>
     )
   }
@@ -117,7 +117,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Transacción no encontrada</p>
-        <Link href="/admin/finanzas" className="text-primary hover:underline mt-2 inline-block">
+        <Link href="/admin/finanzas" className="text-brand-petrol hover:underline mt-2 inline-block">
           Volver a finanzas
         </Link>
       </div>
@@ -211,7 +211,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 {...errores.fieldProps('description')}
                 required
                 defaultValue={transaction.description}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="description" errors={errores.fieldErrors} />
             </div>
@@ -230,7 +230,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   min="0"
                   step="0.01"
                   defaultValue={transaction.amount}
-                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="amount" errors={errores.fieldErrors} />
@@ -248,7 +248,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   {...errores.fieldProps('date')}
                   required
                   defaultValue={formatDateForInput(transaction.date)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="date" errors={errores.fieldErrors} />
@@ -262,7 +262,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 name="category"
                 {...errores.fieldProps('category')}
                 defaultValue={transaction.category || ''}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Seleccionar categoría</option>
                 {commonCategories.map(cat => (
@@ -287,7 +287,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 name="projectId"
                 {...errores.fieldProps('projectId')}
                 defaultValue={transaction.projectId || ''}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin proyecto</option>
                 {projects.map(project => (
@@ -305,7 +305,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 name="clientId"
                 {...errores.fieldProps('clientId')}
                 defaultValue={transaction.clientId || ''}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin cliente</option>
                 {clients.map(client => (
@@ -328,7 +328,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>

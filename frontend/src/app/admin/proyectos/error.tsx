@@ -43,7 +43,7 @@ export default function ProjectsError({
             <button
                 onClick={handleRetry}
                 disabled={isPending}
-                className="group inline-flex items-center gap-2 px-6 py-2.5 bg-primary cursor-pointer text-white border-2 border-white/5 hover:border-white/10 rounded-lg hover:bg-primary-600 disabled:bg-gray-500 transition-colors font-medium shadow-sm hover:shadow"
+                className="group btn btn-primary text-sm cursor-pointer disabled:opacity-50"
             >
                 <RefreshCw className={`w-4 h-4 group-hover:rotate-180 transition-transform duration-300 ${isPending ? 'animate-spin' : ''}`} />
                 {isPending ? 'Reintentando...' : 'Intentar nuevamente'}

@@ -178,7 +178,7 @@ export default function NewTransactionPage() {
                 name="description"
                 {...errores.fieldProps('description')}
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 placeholder="Ej: Pago por desarrollo de landing page"
               />
               <FieldError name="description" errors={errores.fieldErrors} />
@@ -197,7 +197,7 @@ export default function NewTransactionPage() {
                   required
                   min="0"
                   step="0.01"
-                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                   placeholder="0.00"
                 />
               </div>
@@ -216,7 +216,7 @@ export default function NewTransactionPage() {
                   {...errores.fieldProps('date')}
                   required
                   defaultValue={new Date().toISOString().split('T')[0]}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="date" errors={errores.fieldErrors} />
@@ -229,7 +229,7 @@ export default function NewTransactionPage() {
                 id="category"
                 name="category"
                 {...errores.fieldProps('category')}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Seleccionar categoría</option>
                 {commonCategories.map(cat => (
@@ -253,7 +253,7 @@ export default function NewTransactionPage() {
                 id="projectId"
                 name="projectId"
                 {...errores.fieldProps('projectId')}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin proyecto</option>
                 {projects.map(project => (
@@ -270,7 +270,7 @@ export default function NewTransactionPage() {
                 id="clientId"
                 name="clientId"
                 {...errores.fieldProps('clientId')}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin cliente</option>
                 {clients.map(client => (
@@ -293,7 +293,7 @@ export default function NewTransactionPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2 cursor-pointer"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>

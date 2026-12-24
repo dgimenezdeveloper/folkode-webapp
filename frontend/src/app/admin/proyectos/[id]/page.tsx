@@ -292,7 +292,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-brand-moss hover:bg-brand-moss/5 transition-colors"
                   >
                     <Globe className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Sitio en vivo</span>
@@ -304,7 +304,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-brand-moss hover:bg-brand-moss/5 transition-colors"
                   >
                     <ExternalLink className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Demo</span>
@@ -316,7 +316,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-brand-moss hover:bg-brand-moss/5 transition-colors"
                   >
                     <Github className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Repositorio</span>
