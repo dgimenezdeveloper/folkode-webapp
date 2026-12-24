@@ -115,6 +115,17 @@ describe('aviso por correo del formulario de contacto (#314)', () => {
     expect(correo.htmlContent).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
   });
 
+  it('ajusta el nombre del Reply-To a lo que acepta Brevo y deja el completo en el cuerpo', async () => {
+    const name = `Peña, José ${'a'.repeat(80)}`;
+    await enviar({ ...valido, name });
+    await esperar();
+
+    const correo = correoEnviado();
+    expect(correo.replyTo.name).toHaveLength(70);
+    expect(correo.replyTo.name).not.toContain(',');
+    expect(correo.textContent).toContain(name);
+  });
+
   it('no espera al proveedor para responder', async () => {
     brevo.mockImplementation(() => new Promise(() => {}));
     const res = await enviar(valido);

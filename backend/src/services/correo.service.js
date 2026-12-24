@@ -5,6 +5,7 @@ import { logger } from '../lib/logger.js';
 const URL_DE_BREVO = 'https://api.brevo.com/v3/smtp/email';
 const REMITENTE_POR_DEFECTO = 'contacto@folkode.com.ar';
 const ESPERA_MS = 10_000;
+const LARGO_DE_NOMBRE = 70; // tope de Brevo para el nombre del Reply-To
 const OBLIGATORIAS = ['BREVO_API_KEY', 'CONTACT_NOTIFY_TO', 'PANEL_URL'];
 
 const faltantes = () => OBLIGATORIAS.filter((variable) => !process.env[variable]?.trim());
@@ -37,7 +38,8 @@ function armarCorreo({ id, name, email, phone, company, message }) {
   return {
     sender: { email: process.env.CONTACT_NOTIFY_FROM?.trim() || REMITENTE_POR_DEFECTO, name: 'Folkode' },
     to: [{ email: process.env.CONTACT_NOTIFY_TO.trim() }],
-    replyTo: { email, name: nombre },
+    // Brevo además interpreta mal las comas junto a letras con tilde.
+    replyTo: { email, name: nombre.replaceAll(',', ' ').slice(0, LARGO_DE_NOMBRE) },
     subject: `Nueva consulta de ${nombre}`,
     textContent: `${campos.map(([rotulo, valor]) => `${rotulo}: ${valor}`).join('\n')}\n\nVer en el panel: ${enlace}`,
     htmlContent: `${campos
