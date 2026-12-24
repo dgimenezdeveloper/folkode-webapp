@@ -106,13 +106,14 @@ export default function ProyectosPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allProjects.map((project) => (
+            {allProjects.map((project, indice) => (
               <article key={project.id} className="card-clean p-0 overflow-hidden flex flex-col justify-between">
                 <div className="relative aspect-[16/10] bg-[var(--color-bg-elevated)] w-full border-b border-[var(--color-border-subtle)]">
                   <Image
                     src={project.image}
                     alt={project.title}
                     fill
+                    priority={indice === 0}
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover"
                   />
