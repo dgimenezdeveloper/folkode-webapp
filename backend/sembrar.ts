@@ -131,17 +131,15 @@ export async function sembrar(
 
   // Create sample projects
   const projects = [
+    // El orden importa: el panel lista por última modificación y muestra 8 por página.
+    // El primero que se siembra queda fuera de la primera página.
     {
-      title: 'Congreso de Tecnología',
-      slug: 'congreso',
-      description: 'Sitio web completo para un congreso de tecnología con sistema de registro, información de disertantes, programa del evento y más.',
-      shortDesc: 'Plataforma web para congreso de tecnología',
-      category: ProjectCategory.WEB,
+      title: 'Feria Barrial',
+      slug: 'feria-barrial',
+      description: 'Landing page de ejemplo para una feria de emprendedores.',
+      category: ProjectCategory.LANDING_PAGE,
       status: ProjectStatus.COMPLETED,
-      featured: true,
-      technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Prisma', 'PostgreSQL'],
-      liveUrl: 'https://congreso.folkode.com.ar',
-      clientId: createdClients[0].id,
+      technologies: ['Astro'],
     },
     {
       title: 'Luminova - Sistema de Gestión',
@@ -205,7 +203,6 @@ export async function sembrar(
       category: ProjectCategory.WEB,
       status: ProjectStatus.IN_DEVELOPMENT,
     },
-    // Con estos dos son 9: el listado del panel muestra 8 por página.
     {
       title: 'Turnos Salud',
       slug: 'turnos-salud',
@@ -214,13 +211,18 @@ export async function sembrar(
       status: ProjectStatus.COMPLETED,
       technologies: ['React', 'Node.js'],
     },
+    // Va al final para que quede primero en el listado: es el que tiene imágenes y secciones.
     {
-      title: 'Feria Barrial',
-      slug: 'feria-barrial',
-      description: 'Landing page de ejemplo para una feria de emprendedores.',
-      category: ProjectCategory.LANDING_PAGE,
+      title: 'Congreso de Tecnología',
+      slug: 'congreso',
+      description: 'Sitio web completo para un congreso de tecnología con sistema de registro, información de disertantes, programa del evento y más.',
+      shortDesc: 'Plataforma web para congreso de tecnología',
+      category: ProjectCategory.WEB,
       status: ProjectStatus.COMPLETED,
-      technologies: ['Astro'],
+      featured: true,
+      technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Prisma', 'PostgreSQL'],
+      liveUrl: 'https://congreso.folkode.com.ar',
+      clientId: createdClients[0].id,
     },
   ]
 

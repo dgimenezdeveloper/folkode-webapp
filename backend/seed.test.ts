@@ -20,6 +20,7 @@ const UNICAS: Record<string, string[]> = {
 function baseEnMemoria() {
   const tablas: Record<string, Registro[]> = {};
   let siguienteId = 0;
+  let reloj = 0;
 
   const modelo = (nombre: string) => {
     const filas = (tablas[nombre] ??= []);
@@ -48,8 +49,9 @@ function baseEnMemoria() {
       create: async ({ data }: { data: Registro }) => insertar(data),
       upsert: async ({ where, update, create }: { where: Registro; update: Registro; create: Registro }) => {
         const existente = buscar(where);
-        if (existente) return Object.assign(existente, update);
-        return insertar(create);
+        // updatedAt como en Prisma: cambia en cada escritura y ordena el listado.
+        if (existente) return Object.assign(existente, update, { updatedAt: ++reloj });
+        return Object.assign(insertar(create), { updatedAt: ++reloj });
       },
       deleteMany: async ({ where }: { where: { projectId: { in: unknown[] } } }) => {
         const quedan = filas.filter((fila) => !where.projectId.in.includes(fila.projectId));
@@ -206,6 +208,17 @@ describe("cobertura de casos del admin (#188)", () => {
     for (const imagen of await prisma.projectImage.findMany()) {
       expect(imagen.url).toMatch(/^https:\/\/placehold\.co\/.+\/png/);
     }
+  });
+
+  // El panel ordena por updatedAt descendente y muestra 8 por página.
+  it("deja el proyecto con imágenes en la primera página del listado, también al volver a correr", async () => {
+    const { prisma } = await sembrado();
+    await sembrar(prisma as never, entorno, silenciar);
+    const listado = [...(await prisma.project.findMany())].sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
+    const [imagen] = await prisma.projectImage.findMany();
+
+    expect(listado[0].id).toBe(imagen.projectId);
+    expect(listado.slice(8).map((p) => p.slug)).toEqual(["feria-barrial"]);
   });
 
   it("sin SEED_ROLES_PASSWORD crea solo el admin", async () => {
