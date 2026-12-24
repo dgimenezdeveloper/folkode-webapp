@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Frontend: se actualizan las dependencias de desarrollo con alertas: se quita `sharp` de `devDependencies` (Next trae el suyo), `overrides` de `glob`, `minimatch` y `parse5`, y `brace-expansion` y `semver` actualizados; `npm audit` queda en 0 (#319).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).
@@ -14,8 +15,14 @@
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
+### Changed
+- Frontend: el sitio publica `contacto@folkode.com.ar` en lugar de la casilla de Gmail (contacto, pie, aviso de error del formulario y datos estructurados) (#314).
+- Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).
+
 ### Fixed
 - Frontend: la pantalla de finanzas (`/admin/finanzas`) delega los filtros de búsqueda y tipo a la API de transacciones eliminando el filtrado en memoria, y el selector de proyectos carga todas las opciones disponibles mediante `/api/projects/options` (#229).
+- Frontend: unificación del tema oscuro en todo el panel de administración (`/admin`); eliminación de `bg-white`, `text-gray-900` y `text-gray-500` sobre fondos oscuros en clientes, finanzas y detalle/edición de proyectos, adoptando los tokens de superficie, borde y texto del sistema visual. Creación de `loading.tsx` y `error.tsx` en clientes y finanzas (#240).
+- Frontend: los errores de formulario y el ícono del calendario se ven sobre el fondo oscuro, los tipos de transacción muestran el foco, los filtros tienen nombre accesible, los errores de sección salen en español y el detalle de clientes y proyectos y las pantallas de edición ya no dicen «no encontrado» cuando falla la carga (#240).
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
 - Frontend: la sesión del admin dura lo mismo que el token del backend y termina cuando este vence; ante un `401` se cierra la sesión y el login avisa que venció. Volver a ingresar desde una URL con `?error=` ya no muestra un error falso. `accessToken` queda tipado, con el helper `getAccessToken()`, y los listados de clientes avisan los errores de carga en vez de mostrarse vacíos (#219).
 - Frontend: en `/admin/clientes` se leen el encabezado, el buscador y las iniciales (#219).
@@ -40,6 +47,8 @@
 
 ### Added
 - Backend: endpoint liviano protegido `GET /api/projects/options` para selectores del admin (`id` y `title` ordenados por título sin paginar) y soporte completo de filtros (`type`, `search`, `from`, `to`, `page`, `limit`) validados con Zod en `GET /api/transactions` (#229).
+- Backend: cada mensaje válido del formulario de contacto se avisa por correo (API de Brevo) con los datos, el enlace a `/admin/mensajes/:id` y `Reply-To` a quien escribió. Si el envío falla o no está configurado, el mensaje igual se guarda. Variables nuevas: `BREVO_API_KEY`, `CONTACT_NOTIFY_TO`, `PANEL_URL` y `CONTACT_NOTIFY_FROM` (#314).
+- Mensajes de contacto en el panel: `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) y las pantallas `/admin/mensajes`, con filtro por estado y detalle para marcar como leído, respondido o archivado (#227).
 - Componentes base del panel administrativo: creación de `DataTable`, `FormField`, `ConfirmDialog`, `Toast` (con `ToastProvider` y hook `useToast`), `EmptyState` y `PageHeader` siguiendo el sistema visual de #231 y los criterios de accesibilidad WCAG AA (#239).
 - Las tablas de clientes y finanzas pasan a `DataTable`, con los colores del tema oscuro, y las altas y ediciones del panel avisan el éxito con un toast (#239).
 - Centralización de la confirmación de borrado en `ConfirmDialog` accesible (foco atrapado, tecla Escape y `role="alertdialog"`) con notificaciones toast en `DeleteProjectButton`, `DeleteClientButton` y `DeleteTransactionButton` (#239).

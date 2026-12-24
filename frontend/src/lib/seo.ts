@@ -1,6 +1,8 @@
 // Datos de SEO compartidos: URL canónica del sitio y datos estructurados (JSON-LD).
 // La URL sale de NEXT_PUBLIC_SITE_URL para poder probar en previews; por defecto es la de producción.
 
+import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
+
 const URL_POR_DEFECTO = 'https://www.folkode.com.ar'
 
 // Acepta solo un origen https (sin ruta, query, hash ni credenciales); si no, usa la URL de producción.
@@ -80,7 +82,7 @@ export function organizationJsonLd() {
     url: SITE_URL,
     logo: `${SITE_URL}${OG_IMAGE.url}`,
     description: SITE_DESCRIPTION,
-    email: 'contactofolkode@gmail.com',
+    email: EMAIL_DE_CONTACTO,
     areaServed: 'AR',
     knowsLanguage: 'es-AR',
     sameAs: PERFILES,

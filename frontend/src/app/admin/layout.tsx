@@ -240,7 +240,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 <div key={segment} className="flex items-center gap-2 md:gap-3">
                   <ChevronRight className="text-gray-400" size={14} />
                   <span className={`capitalize font-bold tracking-tight ${i === pathSegments.length - 2 ? 'text-[#86A869]' : 'text-gray-300'}`}>
-                    {segment.replace(/-/g, ' ')}
+                    {/* El detalle de un mensaje no muestra su identificador interno. */}
+                    {pathSegments[i] === 'mensajes' ? 'Detalle' : segment.replace(/-/g, ' ')}
                   </span>
                 </div>
               ))}

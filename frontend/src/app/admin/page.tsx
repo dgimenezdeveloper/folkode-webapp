@@ -13,7 +13,6 @@ import {
 import { auth } from '@/lib/auth/auth'
 import { QuickActions } from '@/components/admin/QuickActions'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
-
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL } from '@/services/api'
 
@@ -49,24 +48,27 @@ function StatCard({
   href?: string
 }) {
   const content = (
-    <div className="bg-[#0f1520] rounded-2xl p-4 sm:p-5 md:p-6 pb-0 border-2 border-[#1e2a3a] h-full hover:border-[#86A869]/30 transition-all duration-300 group">
+    <div className="bg-surface rounded-md p-4 sm:p-5 md:p-6 border border-border-subtle h-full shadow-card hover:border-brand-moss/40 transition-all duration-300 group">
       <div className="flex flex-col sm:flex-row items-start sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div className="w-full sm:flex-1">
-          <p className="text-xs sm:text-sm md:text-sm font-medium text-gray-300 truncate">{title}</p>
-          <p className="text-xl sm:text-2xl md:text-3xl font-bold text-white mt-1 sm:mt-2 break-words">{value}</p>
+          <p className="text-xs sm:text-sm font-medium text-text-secondary truncate m-0">{title}</p>
+          <p className="text-xl sm:text-2xl md:text-3xl font-display font-bold text-text-primary mt-1 sm:mt-2 break-words m-0">{value}</p>
           {change && (
-            <div className={`flex items-center gap-1 sm:gap-1.5 mt-2 sm:mt-3 text-xs sm:text-sm font-medium ${changeType === 'positive' ? 'text-green-400' :
-              changeType === 'negative' ? 'text-red-400' :
-                'text-gray-300'
-              }`}>
-              {changeType === 'positive' && <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />}
-              {changeType === 'negative' && <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />}
+            <div className={`flex items-center gap-1 sm:gap-1.5 mt-2 sm:mt-3 text-xs sm:text-sm font-medium ${
+              changeType === 'positive'
+                ? 'text-status-success'
+                : changeType === 'negative'
+                  ? 'text-status-error'
+                  : 'text-text-muted'
+            }`}>
+              {changeType === 'positive' && <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />}
+              {changeType === 'negative' && <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />}
               <span className="flex items-center line-clamp-2">{change}</span>
             </div>
           )}
         </div>
-        <div className="p-2.5 sm:p-3 md:p-4 bg-gradient-to-br from-[#86A869]/20 to-[#3383B7]/20 rounded-xl group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
-          <Icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-[#86A869]" />
+        <div className="p-2.5 sm:p-3 md:p-3.5 bg-surface-elevated border border-border-subtle rounded-sm text-brand-moss group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+          <Icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
         </div>
       </div>
     </div>
@@ -148,65 +150,76 @@ async function DashboardContent() {
       {/* Recent Activity */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10">
         {/* Recent Projects */}
-        <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl overflow-hidden">
-          <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-[#1e2a3a] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 className="font-bold text-lg sm:text-2xl md:text-3xl text-start text-white">Proyectos Recientes</h3>
-            <Link href="/admin/proyectos" className="min-w-fit text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-[--color-border-subtle] text-[#86A869] hover:text-[#9BC277] font-medium transition-colors">
+        <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
+          <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h3 className="font-bold text-lg sm:text-xl text-text-primary font-display m-0">Proyectos Recientes</h3>
+            <Link
+              href="/admin/proyectos"
+              className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
+            >
               Ver todos
             </Link>
           </div>
-          <div className="divide-y divide-[#1e2a3a]">
+          <div className="divide-y divide-border-subtle">
             {stats.recentProjects.length > 0 ? (
               stats.recentProjects.map((project: {
-                id: string;
-                title: string;
-                status: string;
-                client?: { name?: string };
-                updatedAt: string | Date;
+                id: string
+                title: string
+                status: string
+                client?: { name?: string }
+                updatedAt: string | Date
               }) => (
                 <Link
                   key={project.id}
                   href={`/admin/proyectos/${project.id}`}
-                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 gap-x-3 sm:gap-x-5 lg:gap-4 px-4 sm:px-6 md:px-8 py-6 sm:py-8 hover:bg-[#1e2a3a]/60 transition-colors"
+                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 gap-x-3 sm:gap-x-5 lg:gap-4 px-4 sm:px-6 md:px-8 py-5 hover:bg-surface-hover/50 transition-colors"
                 >
-                  <div className={`p-2 sm:p-3 rounded-full flex-shrink-0 ${project.status === 'COMPLETED' ? 'bg-green-500/15' :
-                    project.status === 'IN_DEVELOPMENT' ? 'bg-blue-500/15' :
-                      project.status === 'MAINTENANCE' ? 'bg-yellow-500/15' :
-                        'bg-gray-500/15'
-                    }`}>
+                  <div className={`p-2 sm:p-2.5 rounded-full flex-shrink-0 ${
+                    project.status === 'COMPLETED'
+                      ? 'bg-status-success/15 text-status-success'
+                      : project.status === 'IN_DEVELOPMENT'
+                        ? 'bg-status-info/15 text-status-info'
+                        : project.status === 'MAINTENANCE'
+                          ? 'bg-status-warning/15 text-status-warning'
+                          : 'bg-surface-elevated text-text-muted'
+                  }`}>
                     {project.status === 'COMPLETED' ? (
-                      <CheckCircle2 className={`w-4 h-4 sm:w-6 sm:h-6 ${project.status === 'COMPLETED' ? 'text-green-400' :
-                        project.status === 'IN_DEVELOPMENT' ? 'text-blue-400' :
-                          project.status === 'MAINTENANCE' ? 'text-yellow-500' :
-                            'text-gray-300'
-                        }`} />
-                    ) : (<Clock className={`w-4 h-4 sm:w-6 sm:h-6 ${project.status === 'MAINTENANCE' ? 'text-yellow-500' : 'text-blue-400'}`} />)
-                    }
+                      <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    ) : (
+                      <Clock className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    )}
                   </div>
                   <div className="flex-1 min-w-0 w-full">
-                    <p className="font-semibold text-white truncate mb-1 text-sm sm:text-lg w-full">{project.title}</p>
-                    <p className="text-xs sm:text-sm text-gray-300 w-fit truncate">
+                    <p className="font-semibold text-text-primary truncate mb-1 text-sm sm:text-base w-full m-0">{project.title}</p>
+                    <p className="text-xs sm:text-sm text-text-muted w-full truncate m-0">
                       {project.client?.name || 'Sin cliente'} • {formatDate(typeof project.updatedAt === 'string' ? new Date(project.updatedAt) : project.updatedAt)}
                     </p>
                   </div>
-                  <span className={`text-xs font-semibold border px-2 sm:px-3 py-1 sm:py-1.5 flex items-center justify-center rounded-lg flex-shrink-0 ${project.status === 'COMPLETED' ? 'bg-green-500/15 text-green-400 border-green-400/15' :
-                    project.status === 'IN_DEVELOPMENT' ? 'bg-blue-500/15 text-blue-400 border-blue-400/15' :
-                      project.status === 'MAINTENANCE' ? 'bg-yellow-500/15 text-yellow-400 border-yellow-500/15' :
-                        'bg-gray-500/15 text-gray-300 border-gray-400/15'
-                    }`}>
-                    {project.status === 'COMPLETED' ? 'Completado' :
-                      project.status === 'IN_DEVELOPMENT' ? 'En desarrollo' :
-                        project.status === 'MAINTENANCE' ? 'Mantenimiento' :
-                          'Pausado'}
+                  <span className={`text-xs font-semibold border px-2.5 py-1 flex items-center justify-center rounded-sm flex-shrink-0 ${
+                    project.status === 'COMPLETED'
+                      ? 'bg-status-success/10 text-status-success border-status-success/30'
+                      : project.status === 'IN_DEVELOPMENT'
+                        ? 'bg-status-info/10 text-status-info border-status-info/30'
+                        : project.status === 'MAINTENANCE'
+                          ? 'bg-status-warning/10 text-status-warning border-status-warning/30'
+                          : 'bg-surface-elevated text-text-secondary border-border-subtle'
+                  }`}>
+                    {project.status === 'COMPLETED'
+                      ? 'Completado'
+                      : project.status === 'IN_DEVELOPMENT'
+                        ? 'En desarrollo'
+                        : project.status === 'MAINTENANCE'
+                          ? 'Mantenimiento'
+                          : 'Pausado'}
                   </span>
                 </Link>
               ))
             ) : (
               <div className="px-8 py-12 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
-                  <Folder className="w-8 h-8 text-text-muted" />
+                <div className="w-14 h-14 mx-auto mb-4 rounded-md bg-surface-elevated border border-border-subtle flex items-center justify-center">
+                  <Folder className="w-7 h-7 text-text-muted" aria-hidden="true" />
                 </div>
-                <p className="text-text-secondary mb-2">No hay proyectos todavía</p>
+                <p className="text-text-secondary mb-2 m-0 text-sm">No hay proyectos todavía</p>
                 <Link href="/admin/proyectos/nuevo" className="text-brand-moss hover:text-brand-moss-hover font-medium text-sm transition-colors">
                   Crear primer proyecto →
                 </Link>
@@ -216,54 +229,59 @@ async function DashboardContent() {
         </div>
 
         {/* Recent Transactions */}
-        <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl overflow-hidden">
-          <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-[#1e2a3a] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 className="font-bold text-lg sm:text-2xl md:text-3xl text-start text-white">Transacciones Recientes</h3>
-            <Link href="/admin/finanzas" className="min-w-fit text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-[--color-border-subtle] text-[#86A869] hover:text-[#9BC277] font-medium transition-colors">
+        <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
+          <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h3 className="font-bold text-lg sm:text-xl text-text-primary font-display m-0">Transacciones Recientes</h3>
+            <Link
+              href="/admin/finanzas"
+              className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
+            >
               Ver todas
             </Link>
           </div>
-          <div className="divide-y divide-[#1e2a3a] w-full">
+          <div className="divide-y divide-border-subtle w-full">
             {stats.recentTransactions.length > 0 ? (
               stats.recentTransactions.map((transaction: {
-                id: string;
-                type: string;
-                description: string;
-                amount: number;
-                date: string | Date;
-                client?: { name?: string };
-                project?: { title?: string };
+                id: string
+                type: string
+                description: string
+                amount: number
+                date: string | Date
+                client?: { name?: string }
+                project?: { title?: string }
               }) => (
                 <div
                   key={transaction.id}
-                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 md:flex-row gap-x-3 sm:gap-x-5 lg:gap-4 px-4 sm:px-6 md:px-8 py-6 sm:py-8"
+                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 md:flex-row gap-x-3 sm:gap-x-5 lg:gap-4 px-4 sm:px-6 md:px-8 py-5"
                 >
-                  <div className={`p-2 sm:p-3 rounded-xl flex-shrink-0 ${transaction.type === 'INCOME' ? 'bg-green-500/15' : 'bg-red-500/15'
-                    }`}>
+                  <div className={`p-2 sm:p-2.5 rounded-sm flex-shrink-0 ${
+                    transaction.type === 'INCOME' ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'
+                  }`}>
                     {transaction.type === 'INCOME' ? (
-                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                     ) : (
-                      <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
+                      <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0 w-full">
-                    <p className="font-semibold text-white truncate text-sm sm:text-lg mb-1 w-full">{transaction.description}</p>
-                    <p className="text-xs sm:text-sm text-gray-300 w-fit truncate">
+                    <p className="font-semibold text-text-primary truncate text-sm sm:text-base mb-1 w-full m-0">{transaction.description}</p>
+                    <p className="text-xs sm:text-sm text-text-muted w-full truncate m-0">
                       {transaction.client?.name || transaction.project?.title || 'General'} • {formatDate(typeof transaction.date === 'string' ? new Date(transaction.date) : transaction.date)}
                     </p>
                   </div>
-                  <span className={`font-bold w-fit self-end md:self-auto text-sm sm:text-base flex-shrink-0 ${transaction.type === 'INCOME' ? 'text-green-400' : 'text-red-400'
-                    }`}>
+                  <span className={`font-bold w-fit self-end md:self-auto text-sm sm:text-base flex-shrink-0 ${
+                    transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'
+                  }`}>
                     {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                   </span>
                 </div>
               ))
             ) : (
               <div className="px-8 py-12 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
-                  <DollarSign className="w-8 h-8 text-text-muted" />
+                <div className="w-14 h-14 mx-auto mb-4 rounded-md bg-surface-elevated border border-border-subtle flex items-center justify-center">
+                  <DollarSign className="w-7 h-7 text-text-muted" aria-hidden="true" />
                 </div>
-                <p className="text-text-secondary mb-2">No hay transacciones todavía</p>
+                <p className="text-text-secondary mb-2 m-0 text-sm">No hay transacciones todavía</p>
                 <Link href="/admin/finanzas/nueva" className="text-brand-moss hover:text-brand-moss-hover font-medium text-sm transition-colors">
                   Registrar primera transacción →
                 </Link>
@@ -283,14 +301,14 @@ function LoadingState() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-[#0f1520] rounded-2xl p-6 border-2 border-[#1e2a3a] animate-pulse">
+          <div key={i} className="bg-surface rounded-md p-6 border border-border-subtle animate-pulse">
             <div className="flex items-start justify-between">
               <div className="space-y-3">
-                <div className="h-4 w-24 bg-[#1e2a3a] rounded-lg"></div>
-                <div className="h-8 w-16 bg-[#1e2a3a] rounded-lg"></div>
+                <div className="h-4 w-24 bg-surface-elevated rounded-sm" />
+                <div className="h-8 w-16 bg-surface-elevated rounded-sm" />
               </div>
-              <div className="p-4 bg-[#1e2a3a] rounded-xl">
-                <div className="w-6 h-6 bg-[#2a3a4a] rounded"></div>
+              <div className="p-4 bg-surface-elevated rounded-sm">
+                <div className="w-6 h-6 bg-surface-hover rounded-sm" />
               </div>
             </div>
           </div>
@@ -304,7 +322,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="mb-6">
-        <p className="text-gray-300 mt-1">Bienvenido al panel de administración de Folkode</p>
+        <p className="text-text-secondary mt-1 m-0">Bienvenido al panel de administración de Folkode</p>
       </div>
 
       <Suspense fallback={<LoadingState />}>

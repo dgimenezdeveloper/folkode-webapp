@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { Mail, Phone, CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-react'
 import { contactService } from '@/services/contact.service'
 import { ApiError } from '@/services/api'
+import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100, 'El nombre es demasiado largo'),
@@ -23,7 +24,7 @@ type Campo = 'name' | 'email' | 'phone' | 'company' | 'message'
 
 const CAMPOS: Campo[] = ['name', 'email', 'phone', 'company', 'message']
 const ERROR_GENERICO =
-  'Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a contactofolkode@gmail.com'
+  `Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a ${EMAIL_DE_CONTACTO}`
 
 const claseDeCampo = (conError: boolean, extra = '') =>
   `w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-surface)] transition-colors ${extra} ${
@@ -108,7 +109,7 @@ export default function Contact() {
 
               <div className="space-y-4">
                 <a
-                  href="mailto:contactofolkode@gmail.com"
+                  href={`mailto:${EMAIL_DE_CONTACTO}`}
                   className="card-clean p-4 flex items-center gap-4 hover:border-[var(--color-brand-green)] transition-colors"
                 >
                   <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-brand-green)]">
@@ -116,7 +117,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <span className="text-xs text-[var(--color-text-muted)] font-medium block">Correo electrónico</span>
-                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">contactofolkode@gmail.com</span>
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)]">{EMAIL_DE_CONTACTO}</span>
                   </div>
                 </a>
 
