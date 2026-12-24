@@ -30,7 +30,11 @@ function LoginForm() {
   const [passwordError, setPasswordError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [loginError, setLoginError] = useState<string | null>(
-    error === 'CredentialsSignin' ? 'Credenciales inválidas' : null
+    error === 'CredentialsSignin'
+      ? 'Credenciales inválidas'
+      : error === 'SesionVencida'
+        ? 'Tu sesión venció. Volvé a iniciar sesión.'
+        : null
   )
 
   const validateEmail = (value: string) => {
@@ -77,6 +81,8 @@ function LoginForm() {
         email,
         password,
         redirect: false,
+        // Sin esto signIn usa la URL actual y un `?error=` en ella se informa como fallo.
+        redirectTo: callbackUrl,
       })
 
       if (result?.error) {
@@ -89,7 +95,8 @@ function LoginForm() {
         return
       }
 
-      router.push(callbackUrl)
+      // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
+      router.replace(callbackUrl)
       router.refresh()
     } catch {
       setLoginError('Ocurrió un error. Intenta de nuevo.')

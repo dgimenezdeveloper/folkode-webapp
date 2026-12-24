@@ -7,6 +7,7 @@ import { Trash2 } from 'lucide-react'
 import { transactionService } from '@/services/transactions.service'
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
 import { useToast } from '@/components/admin/Toast'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface DeleteTransactionButtonProps {
   transactionId: string
@@ -19,7 +20,7 @@ export default function DeleteTransactionButton({
 }: DeleteTransactionButtonProps) {
   const router = useRouter()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
   const { success, error: toastError } = useToast()
 
   const [isOpen, setIsOpen] = useState(false)

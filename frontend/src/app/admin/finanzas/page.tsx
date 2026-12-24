@@ -13,6 +13,7 @@ import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL, ApiError } from '@/services/api'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'
@@ -89,7 +90,7 @@ type TransactionWithRelations = Transaction & { project?: Project; client?: Clie
 
 async function TransactionsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = session?.accessToken
+  const token = getAccessToken(session)
 
   let transactions: TransactionWithRelations[] = []
   try {
@@ -250,12 +251,17 @@ export default async function FinancesPage({
 }) {
   const params = await searchParams
   const session = await auth()
-  const token = session?.accessToken
+  const token = getAccessToken(session)
 
   const [filterData, summary] = await Promise.all([
     getFilterData(token),
     getSummary(token)
   ])
+
+  // Con la sesión vencida falla todo: alcanza con un aviso.
+  if (filterData.error === 401 || summary.error === 401) {
+    return <AvisoDeCarga que="las finanzas" status={401} />
+  }
 
   return (
     <div>
@@ -316,8 +322,8 @@ export default async function FinancesPage({
       )}
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
-        <form className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1 relative">
+        <form className="flex flex-col md:flex-row md:flex-wrap gap-4">
+          <div className="flex-1 md:min-w-64 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"

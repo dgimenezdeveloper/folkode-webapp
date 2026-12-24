@@ -10,6 +10,7 @@ import { transactionService } from '@/services/transactions.service'
 import { projectService } from '@/services/project.service'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Project {
   id: string
@@ -40,7 +41,7 @@ const commonCategories = [
 export default function NewTransactionPage() {
   const router = useRouter()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()

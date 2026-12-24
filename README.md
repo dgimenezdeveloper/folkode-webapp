@@ -225,6 +225,7 @@ chmod +x start-backend.sh start-frontend.sh
    # DATABASE_URL="postgresql://user:password@localhost:5432/folkode_db"
    # AUTH_SECRET="<generalo con: openssl rand -base64 32>"
    # SEED_ADMIN_PASSWORD="<elegí una>"
+   # SEED_ROLES_PASSWORD="<otra, opcional: crea usuarios EDITOR y VIEWER>"
 
    npm install
    npm run prisma:migrate
@@ -245,6 +246,7 @@ chmod +x start-backend.sh start-frontend.sh
 3. **Default Admin Credentials (from Database Seed):**
    - **Email:** `admin@folkode.com.ar`
    - **Password:** la definida en `SEED_ADMIN_PASSWORD` (`backend/.env`)
+   - Other test users and sample data: see [`backend/README.md`](backend/README.md#-datos-de-prueba)
 
 ---
 
@@ -312,6 +314,7 @@ Gestionado a través de Prisma ORM sobre PostgreSQL 16:
 #### Credenciales Administrativas por Defecto (Seed):
 - **Email:** `admin@folkode.com.ar`
 - **Contraseña:** la definida en `SEED_ADMIN_PASSWORD` (`backend/.env`)
+- Otros usuarios y datos de prueba: ver [`backend/README.md`](backend/README.md#-datos-de-prueba)
 
 ---
 

@@ -14,6 +14,7 @@ import { auth } from '@/lib/auth/auth'
 import { QuickActions } from '@/components/admin/QuickActions'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL } from '@/services/api'
 
 async function getStats(token?: string) {
@@ -96,7 +97,7 @@ function formatDate(date: Date) {
 
 async function DashboardContent() {
   const session = await auth()
-  const { data: stats, error } = await getStats(session?.accessToken)
+  const { data: stats, error } = await getStats(getAccessToken(session))
 
   if (!stats) {
     return (

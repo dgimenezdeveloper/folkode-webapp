@@ -8,6 +8,9 @@ import ProjectsFilters from './ProjectsFilters'
 import { auth } from '@/lib/auth/auth'
 import type { Project } from '@/types'
 import { EmptyState } from '@/components/admin/EmptyState'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 type SortableProjectFields =
   | 'title'
@@ -64,7 +67,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   let projects: Project[] = []
 
@@ -73,6 +76,9 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     projects = 'data' in response ? response.data : response
   } catch (error) {
     console.error('Error fetching projects:', error)
+    if (error instanceof ApiError && error.status === 401) {
+      return <AvisoDeCarga que="los proyectos" status={401} />
+    }
     return (
       <div
         role="alert"

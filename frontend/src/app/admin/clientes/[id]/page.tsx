@@ -15,6 +15,9 @@ import { auth } from '@/lib/auth/auth'
 import { clientService } from '@/services/client.service'
 import DeleteClientButton from '../DeleteClientButton'
 import { Client } from '@/lib/db/types'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface PageProps {
     params: Promise<{ id: string }>
@@ -23,7 +26,7 @@ interface PageProps {
 export default async function ClientDetailPage({ params }: PageProps) {
     const { id } = await params
     const session = await auth()
-    const token = (session as { accessToken?: string })?.accessToken
+    const token = getAccessToken(session)
 
     let client: Client & {
         projects?: { id: string; title: string; category: string }[];
@@ -33,6 +36,9 @@ export default async function ClientDetailPage({ params }: PageProps) {
         client = await clientService.getClientById(id, token)
     } catch (error) {
         console.error('Error fetching client:', error)
+        if (error instanceof ApiError && error.status === 401) {
+          return <AvisoDeCarga que="el cliente" status={401} />
+        }
     }
 
     if (!client) {

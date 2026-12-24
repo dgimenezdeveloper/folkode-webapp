@@ -18,6 +18,7 @@ import { clientService } from "@/services/client.service";
 import { projectService } from "@/services/project.service";
 import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Client {
   id: string;
@@ -133,7 +134,7 @@ export default function NewProjectPage() {
   const [activeTechIndex, setActiveTechIndex] = useState(-1);
 
   const { data: session } = useSession();
-  const token = (session as { accessToken?: string })?.accessToken;
+  const token = getAccessToken(session);
 
   useEffect(() => {
     if (token) {

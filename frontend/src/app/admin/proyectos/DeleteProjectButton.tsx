@@ -7,6 +7,7 @@ import { Trash2 } from 'lucide-react'
 import { projectService } from '@/services/project.service'
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
 import { useToast } from '@/components/admin/Toast'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface DeleteProjectButtonProps {
   projectId: string
@@ -25,7 +26,7 @@ export default function DeleteProjectButton({
 }: DeleteProjectButtonProps) {
   const router = useRouter()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
   const { success, error: toastError } = useToast()
 
   const [isOpen, setIsOpen] = useState(false)

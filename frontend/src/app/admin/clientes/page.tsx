@@ -8,6 +8,9 @@ import { auth } from '@/lib/auth/auth'
 import { Client, Project } from '@/lib/db/types'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface SearchParams {
   search?: string
@@ -15,13 +18,14 @@ interface SearchParams {
 
 async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   let clients: Client[] = []
   try {
     clients = await clientService.getClients(token, searchParams.search)
   } catch (error) {
     console.error("Error fetching clients:", error)
+    return <AvisoDeCarga que="los clientes" status={error instanceof ApiError ? error.status : undefined} />
   }
 
   if (clients.length === 0) {
@@ -71,7 +75,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                           className="w-full h-full rounded-full object-cover"
                         />
                       ) : (
-                        <span className="text-primary font-semibold">
+                        <span className="text-gray-800 font-semibold">
                           {client.name.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -197,7 +201,7 @@ export default async function ClientsPage({
               name="search"
               defaultValue={params.search}
               placeholder="Buscar clientes por nombre, email o empresa..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
             />
           </div>
           <button
