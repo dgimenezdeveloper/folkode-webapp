@@ -67,8 +67,8 @@ export default function DeleteClientButton({
         description={
           <>
             ¿Estás seguro de que deseas eliminar al cliente{' '}
-            <strong>&quot;{clientName}&quot;</strong>? Esto no eliminará los
-            proyectos asociados, pero se desvinculará la relación.
+            <strong>&quot;{clientName}&quot;</strong>? Si tiene proyectos asociados,
+            no se podrá eliminar hasta que los desvincules o los elimines.
           </>
         }
         confirmText="Eliminar"
