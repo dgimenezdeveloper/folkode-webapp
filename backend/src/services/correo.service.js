@@ -26,6 +26,9 @@ const escaparHtml = (valor) =>
 
 function armarCorreo({ id, name, email, phone, company, message }) {
   const nombre = enUnaLinea(name);
+  // Brevo además interpreta mal las comas junto a letras con tilde. Se recorta por caracteres
+  // para no partir un emoji.
+  const nombreDeRespuesta = Array.from(nombre.replaceAll(',', ' ')).slice(0, LARGO_DE_NOMBRE).join('').trim();
   const enlace = `${process.env.PANEL_URL.trim().replace(/\/+$/, '')}/admin/mensajes/${encodeURIComponent(id)}`;
   const campos = [
     ['Nombre', name],
@@ -38,8 +41,7 @@ function armarCorreo({ id, name, email, phone, company, message }) {
   return {
     sender: { email: process.env.CONTACT_NOTIFY_FROM?.trim() || REMITENTE_POR_DEFECTO, name: 'Folkode' },
     to: [{ email: process.env.CONTACT_NOTIFY_TO.trim() }],
-    // Brevo además interpreta mal las comas junto a letras con tilde.
-    replyTo: { email, name: nombre.replaceAll(',', ' ').slice(0, LARGO_DE_NOMBRE) },
+    replyTo: { email, ...(nombreDeRespuesta && { name: nombreDeRespuesta }) },
     subject: `Nueva consulta de ${nombre}`,
     textContent: `${campos.map(([rotulo, valor]) => `${rotulo}: ${valor}`).join('\n')}\n\nVer en el panel: ${enlace}`,
     htmlContent: `${campos
