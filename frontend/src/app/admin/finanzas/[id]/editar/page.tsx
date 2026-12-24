@@ -268,7 +268,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   {...errores.fieldProps('date')}
                   required
                   defaultValue={formatDateForInput(transaction.date)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="[color-scheme:dark] w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                 />
               </div>
               <FieldError name="date" errors={errores.fieldErrors} />
