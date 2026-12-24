@@ -13,6 +13,8 @@ import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/Fo
 import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface Project {
   id: string
@@ -50,6 +52,8 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()
   const [isFetching, setIsFetching] = useState(true)
+  // Solo un 404 es «no existe»; cualquier otra falla de carga se avisa como error.
+  const [falla, setFalla] = useState<{ status?: number } | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [transaction, setTransaction] = useState<Transaction | null>(null)
@@ -71,6 +75,8 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
       setIsFetching(false)
     }).catch((error) => {
       console.error('Error fetching data:', error)
+      const status = error instanceof ApiError ? error.status : undefined
+      if (status !== 404) setFalla({ status })
       setIsFetching(false)
     })
   }, [id, token])
@@ -112,6 +118,10 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
         <Loader2 className="w-8 h-8 animate-spin text-brand-moss" aria-hidden="true" />
       </div>
     )
+  }
+
+  if (falla && !transaction) {
+    return <AvisoDeCarga que="los datos de la transacción" status={falla.status} />
   }
 
   if (!transaction) {

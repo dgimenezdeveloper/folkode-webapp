@@ -21,6 +21,8 @@ import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { FieldError, FormErrorAlert } from "@/components/admin/FormErrors";
 import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface Client {
   id: string;
@@ -114,6 +116,8 @@ export default function EditProjectPage({
   const { success } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  // Solo un 404 es «no existe»; cualquier otra falla de carga se avisa como error.
+  const [falla, setFalla] = useState<{ status?: number } | null>(null)
   const [clients, setClients] = useState<Client[]>([]);
   const [project, setProject] = useState<Project | null>(null);
   const [technologies, setTechnologies] = useState<string[]>([]);
@@ -183,6 +187,8 @@ export default function EditProjectPage({
       })
       .catch((error) => {
         console.error("Error fetching data:", error);
+        const status = error instanceof ApiError ? error.status : undefined
+        if (status !== 404) setFalla({ status })
         setIsFetching(false);
       });
   }, [id, token]);
@@ -345,6 +351,10 @@ export default function EditProjectPage({
         <Loader2 className="w-8 h-8 animate-spin text-brand-moss" aria-hidden="true" />
       </div>
     );
+  }
+
+  if (falla && !project) {
+    return <AvisoDeCarga que="los datos del proyecto" status={falla.status} />
   }
 
   if (!project) {

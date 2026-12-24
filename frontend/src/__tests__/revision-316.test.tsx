@@ -2,8 +2,11 @@
 import React from 'react'
 import { readFileSync } from 'fs'
 import path from 'path'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import EditClientPage from '@/app/admin/clientes/[id]/editar/page'
+import EditTransactionPage from '@/app/admin/finanzas/[id]/editar/page'
+import EditProjectPage from '@/app/admin/proyectos/[id]/editar/page'
 import { FieldError, FormErrorAlert } from '@/components/admin/FormErrors'
 import ClientsError from '@/app/admin/clientes/error'
 import FinancesError from '@/app/admin/finanzas/error'
@@ -16,7 +19,8 @@ import FinancesPage from '@/app/admin/finanzas/page'
 import { auth } from '@/lib/auth/auth'
 
 jest.mock('@/lib/auth/auth', () => ({ auth: jest.fn() }))
-jest.mock('next-auth/react', () => ({ useSession: () => ({ data: null }) }))
+let mockSesion: { accessToken: string } | null = null
+jest.mock('next-auth/react', () => ({ useSession: () => ({ data: mockSesion }) }))
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn(), refresh: jest.fn() }),
   notFound: () => {
@@ -95,6 +99,41 @@ it('[RV316-I4] el detalle de proyecto tampoco dice que no existe si el backend f
   const pagina = await ProjectDetailPage({ params: Promise.resolve({ id: 'p1' }) })
 
   expect(renderToStaticMarkup(pagina)).toContain('No se pudieron cargar los datos del proyecto')
+})
+
+describe.each([
+  ['cliente', EditClientPage, 'del cliente', 'Cliente no encontrado'],
+  ['transacción', EditTransactionPage, 'de la transacción', 'Transacción no encontrada'],
+  ['proyecto', EditProjectPage, 'del proyecto', 'Proyecto no encontrado'],
+])('[RV316-I4] edición de %s', (_, Pagina, que, noEncontrado) => {
+  const abrir = async (status: number) => {
+    mockSesion = { accessToken: 'token' }
+    global.fetch = jest.fn().mockResolvedValue(responder(status))
+    const params = Promise.resolve({ id: 'x1' })
+    await act(async () => {
+      render(
+        <React.Suspense fallback={null}>
+          <Pagina params={params} />
+        </React.Suspense>,
+      )
+    })
+  }
+  afterEach(() => {
+    mockSesion = null
+  })
+
+  it('si el backend falla avisa el error', async () => {
+    await abrir(500)
+
+    expect((await screen.findByRole('alert')).textContent).toContain(`No se pudieron cargar los datos ${que}`)
+    expect(screen.queryByText(noEncontrado)).toBeNull()
+  })
+
+  it('con un 404 responde que no existe', async () => {
+    await abrir(404)
+
+    expect(await screen.findByText(noEncontrado)).toBeTruthy()
+  })
 })
 
 it('[RV316-I5] el selector de fecha usa el esquema oscuro', () => {

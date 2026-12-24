@@ -10,6 +10,8 @@ import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/Fo
 import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface Client {
   id: string
@@ -32,6 +34,8 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()
   const [isFetching, setIsFetching] = useState(true)
+  // Solo un 404 es «no existe»; cualquier otra falla de carga se avisa como error.
+  const [falla, setFalla] = useState<{ status?: number } | null>(null)
   const [client, setClient] = useState<Client | null>(null)
 
   useEffect(() => {
@@ -44,6 +48,8 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
       })
       .catch((error) => {
         console.error('Error fetching client:', error)
+        const status = error instanceof ApiError ? error.status : undefined
+        if (status !== 404) setFalla({ status })
         setIsFetching(false)
       })
   }, [id, token])
@@ -85,6 +91,10 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
         <Loader2 className="w-8 h-8 animate-spin text-brand-moss" aria-hidden="true" />
       </div>
     )
+  }
+
+  if (falla && !client) {
+    return <AvisoDeCarga que="los datos del cliente" status={falla.status} />
   }
 
   if (!client) {
