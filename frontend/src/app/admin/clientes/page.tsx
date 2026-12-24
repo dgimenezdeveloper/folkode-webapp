@@ -80,9 +80,9 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                 )}
               </div>
               <div>
-                <p className="font-medium text-text-primary">{client.name}</p>
+                <p className="font-medium text-text-primary m-0">{client.name}</p>
                 {client.company && (
-                  <p className="text-sm text-text-muted">{client.company}</p>
+                  <p className="text-sm text-text-muted m-0">{client.company}</p>
                 )}
               </div>
             </div>
@@ -96,7 +96,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
               {client.email && (
                 <div className="flex items-center gap-2 text-sm text-text-secondary">
                   <Mail className="w-4 h-4 text-text-muted" aria-hidden="true" />
-                  <a href={`mailto:${client.email}`} className="hover:text-brand-moss">
+                  <a href={`mailto:${client.email}`} className="hover:text-brand-moss transition-colors">
                     {client.email}
                   </a>
                 </div>
@@ -104,7 +104,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
               {client.phone && (
                 <div className="flex items-center gap-2 text-sm text-text-secondary">
                   <Phone className="w-4 h-4 text-text-muted" aria-hidden="true" />
-                  <a href={`tel:${client.phone}`} className="hover:text-brand-moss">
+                  <a href={`tel:${client.phone}`} className="hover:text-brand-moss transition-colors">
                     {client.phone}
                   </a>
                 </div>
@@ -194,21 +194,21 @@ export default async function ClientsPage({
       </PageHeader>
 
       {/* Search */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
         <form className="flex gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
             <input
               type="text"
               name="search"
               defaultValue={params.search}
               placeholder="Buscar clientes por nombre, email o empresa..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium cursor-pointer"
+            className="px-6 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
           >
             Buscar
           </button>
