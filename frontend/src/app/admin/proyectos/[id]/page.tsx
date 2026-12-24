@@ -57,8 +57,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     project = await projectService.getProject(id, token)
   } catch (error) {
     console.error('Error fetching project:', error)
-    if (error instanceof ApiError && error.status === 401) {
-      return <AvisoDeCarga que="el proyecto" status={401} />
+    // Solo un 404 es «no existe»; cualquier otra falla se avisa como error.
+    const status = error instanceof ApiError ? error.status : undefined
+    if (status !== 404) {
+      return <AvisoDeCarga que="los datos del proyecto" status={status} />
     }
   }
 

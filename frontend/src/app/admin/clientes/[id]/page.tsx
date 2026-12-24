@@ -37,8 +37,10 @@ export default async function ClientDetailPage({ params }: PageProps) {
     client = await clientService.getClientById(id, token)
   } catch (error) {
     console.error('Error fetching client:', error)
-    if (error instanceof ApiError && error.status === 401) {
-      return <AvisoDeCarga que="el cliente" status={401} />
+    // Solo un 404 es «no existe»; cualquier otra falla se avisa como error.
+    const status = error instanceof ApiError ? error.status : undefined
+    if (status !== 404) {
+      return <AvisoDeCarga que="los datos del cliente" status={status} />
     }
   }
 
