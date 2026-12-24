@@ -39,6 +39,7 @@
 
 ### Added
 - Componentes base del panel administrativo: creación de `DataTable`, `FormField`, `ConfirmDialog`, `Toast` (con `ToastProvider` y hook `useToast`), `EmptyState` y `PageHeader` siguiendo el sistema visual de #231 y los criterios de accesibilidad WCAG AA (#239).
+- Las tablas de clientes y finanzas pasan a `DataTable`, con los colores del tema oscuro, y las altas y ediciones del panel avisan el éxito con un toast (#239).
 - Centralización de la confirmación de borrado en `ConfirmDialog` accesible (foco atrapado, tecla Escape y `role="alertdialog"`) con notificaciones toast en `DeleteProjectButton`, `DeleteClientButton` y `DeleteTransactionButton` (#239).
 - Unificación total de la librería de íconos en el panel de administración a `lucide-react`, eliminando la convivencia de `react-icons` en el admin (#239).
 - Endpoints públicos de solo lectura para la landing en `/api/public`: proyectos (listado con filtro `featured` y detalle por `slug`), testimonios y miembros de equipo activos ordenados, con cabeceras de caché HTTP y proyección estricta que no expone datos sensibles ni privados (sin transacciones, notas, emails ni teléfonos, y sin el cliente de cada proyecto) (#226).
