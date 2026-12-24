@@ -47,9 +47,11 @@ export async function list({
   }
 
   if (search) {
+    // Prisma no escapa los comodines de LIKE: sin esto, «%» y «_» encuentran cualquier cosa.
+    const texto = search.replace(/[\\%_]/g, '\\$&');
     where.OR = [
-      { description: { contains: search, mode: 'insensitive' } },
-      { category: { contains: search, mode: 'insensitive' } },
+      { description: { contains: texto, mode: 'insensitive' } },
+      { category: { contains: texto, mode: 'insensitive' } },
     ];
   }
 
