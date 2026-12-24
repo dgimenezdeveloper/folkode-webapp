@@ -38,6 +38,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Mensajes de contacto en el panel: `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) y las pantallas `/admin/mensajes`, con filtro por estado y detalle para marcar como leído, respondido o archivado (#227).
 - Componentes base del panel administrativo: creación de `DataTable`, `FormField`, `ConfirmDialog`, `Toast` (con `ToastProvider` y hook `useToast`), `EmptyState` y `PageHeader` siguiendo el sistema visual de #231 y los criterios de accesibilidad WCAG AA (#239).
 - Las tablas de clientes y finanzas pasan a `DataTable`, con los colores del tema oscuro, y las altas y ediciones del panel avisan el éxito con un toast (#239).
 - Centralización de la confirmación de borrado en `ConfirmDialog` accesible (foco atrapado, tecla Escape y `role="alertdialog"`) con notificaciones toast en `DeleteProjectButton`, `DeleteClientButton` y `DeleteTransactionButton` (#239).
