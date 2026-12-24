@@ -19,6 +19,7 @@ import { projectService } from "@/services/project.service";
 import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { FieldError, FormErrorAlert } from "@/components/admin/FormErrors";
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Client {
   id: string;
@@ -125,7 +126,7 @@ export default function EditProjectPage({
   const submitErrorRef = useRef<HTMLDivElement | null>(null);
 
   const { data: session } = useSession();
-  const token = (session as { accessToken?: string })?.accessToken;
+  const token = getAccessToken(session);
 
   const clearFieldError = (field: string) => {
     setErrors((prev) => {

@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react'
 import { FiArrowLeft, FiSave, FiLoader, FiUser, FiMail, FiPhone, FiGlobe, FiBriefcase } from 'react-icons/fi'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Client {
   id: string
@@ -23,7 +24,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   const { id } = use(params)
   const router = useRouter()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()

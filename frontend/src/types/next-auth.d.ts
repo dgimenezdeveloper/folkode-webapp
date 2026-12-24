@@ -4,6 +4,7 @@ import { Role } from '@/lib/db/types'
 declare module 'next-auth' {
   interface User {
     role?: Role
+    accessToken?: string
   }
 
   interface Session {
