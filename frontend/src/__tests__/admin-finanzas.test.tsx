@@ -71,6 +71,7 @@ describe('Página de Finanzas del Admin (#212, #229)', () => {
       searchParams: Promise.resolve({}),
     });
 
+    // Validamos que se envíe el token Y que no se cachee la respuesta
     expect(global.fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/stats'),
       expect.objectContaining({

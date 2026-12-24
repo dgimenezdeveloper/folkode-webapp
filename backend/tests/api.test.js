@@ -867,32 +867,19 @@ describe('pedidos sin cuerpo [RV278-M2]', () => {
 describe('hallazgos de la revisión del #300 (#215)', () => {
   it('un código de Prisma sin traducción no llega a la respuesta [RV300-I3]', async () => {
     client.findMany.mockRejectedValue(
-      Object.assign(new Error('The table `public.Client` does not exist'), {
-        code: 'P2021',
-      }),
+      Object.assign(new Error('The table `public.Client` does not exist'), { code: 'P2021' }),
     );
 
     const res = await req('/clients');
 
-    expect(await res.json()).toMatchObject({
-      error: 'Error al obtener clientes',
-      code: 'CLIENT_LIST_ERROR',
-      status: 500,
-    });
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener clientes', code: 'CLIENT_LIST_ERROR', status: 500 });
   });
 
   it('la falta de AUTH_SECRET responde AUTH_CONFIG_ERROR [RV300-M5]', async () => {
     const secreto = process.env.AUTH_SECRET;
     const bcrypt = (await import('bcryptjs')).default;
     const password = await bcrypt.hash('clave-de-prueba', 4);
-    stub('user', {
-      findUnique: async () => ({
-        id: 'u1',
-        email: 'a@folkode.com.ar',
-        role: 'ADMIN',
-        password,
-      }),
-    });
+    stub('user', { findUnique: async () => ({ id: 'u1', email: 'a@folkode.com.ar', role: 'ADMIN', password }) });
     delete process.env.AUTH_SECRET;
     try {
       const res = await req('/auth/login', {
@@ -909,17 +896,11 @@ describe('hallazgos de la revisión del #300 (#215)', () => {
   it('para borrar un cliente pide como mucho un proyecto [RV300-M6]', async () => {
     await req('/clients/c1', { method: 'DELETE' });
 
-    expect(client.findUnique.mock.calls[0][0].include).toEqual({
-      projects: { select: { id: true }, take: 1 },
-    });
+    expect(client.findUnique.mock.calls[0][0].include).toEqual({ projects: { select: { id: true }, take: 1 } });
   });
 
   it('si la base falla al autenticar responde 500 y no 401 [RV300-M8]', async () => {
-    stub('user', {
-      findUnique: async () => {
-        throw new Error('connect ECONNREFUSED');
-      },
-    });
+    stub('user', { findUnique: async () => { throw new Error('connect ECONNREFUSED'); } });
 
     const res = await req('/clients');
 
@@ -933,9 +914,7 @@ describe('token ilegible (#215)', () => {
     const parte = (texto) => Buffer.from(texto).toString('base64url');
     const token = `${parte('{"alg":"HS256","typ":"JWT"}')}.${parte('no-json')}.firma`;
 
-    const res = await fetch(`${base}/clients`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(`${base}/clients`, { headers: { Authorization: `Bearer ${token}` } });
 
     expect(res.status).toBe(401);
     expect((await res.json()).code).toBe('INVALID_TOKEN');
@@ -952,17 +931,12 @@ describe('GET /stats: errores y totales (#212)', () => {
 
   it('un error de Prisma sin traducción responde STATS_FETCH_ERROR [RV301-I1]', async () => {
     bases(async () => {
-      throw Object.assign(new Error('The table does not exist'), {
-        code: 'P2021',
-      });
+      throw Object.assign(new Error('The table does not exist'), { code: 'P2021' });
     });
 
     const res = await req('/stats');
 
-    expect(await res.json()).toMatchObject({
-      error: 'Error al obtener estadísticas',
-      code: 'STATS_FETCH_ERROR',
-    });
+    expect(await res.json()).toMatchObject({ error: 'Error al obtener estadísticas', code: 'STATS_FETCH_ERROR' });
   });
 
   it('pide ingresos y egresos en paralelo y no los cruza [RV301-M4]', async () => {
@@ -970,17 +944,10 @@ describe('GET /stats: errores y totales (#212)', () => {
     const egresosPedidosDespues = [];
     bases(
       async ({ where }) => {
-        if (where.type === 'EXPENSE')
-          egresosPedidosDespues.push(primeraTandaTerminada);
+        if (where.type === 'EXPENSE') egresosPedidosDespues.push(primeraTandaTerminada);
         return { _sum: { amount: where.type === 'INCOME' ? 300 : 100 } };
       },
-      () =>
-        new Promise((listo) =>
-          setImmediate(() => {
-            primeraTandaTerminada = true;
-            listo(0);
-          }),
-        ),
+      () => new Promise((listo) => setImmediate(() => { primeraTandaTerminada = true; listo(0); })),
     );
 
     const data = await (await req('/stats')).json();
