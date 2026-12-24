@@ -15,6 +15,9 @@ function tramo(desde: string, hasta: string) {
   return pagina.slice(inicio, fin).split('\n').filter((linea) => !linea.includes('<Fi')).join('\n')
 }
 
+// `text-primary` no existe en el tema; `text-text-primary` sí.
+const SIN_DEFINIR = /(?<![\w-])text-primary/
+
 describe('Contraste del detalle de proyecto (#232, #240)', () => {
   it.each([
     ['encabezado, imágenes y descripción', '{/* Header */}', '{/* Technologies */}'],
@@ -29,11 +32,11 @@ describe('Contraste del detalle de proyecto (#232, #240)', () => {
   })
 
   it('usa un color de texto definido en las tecnologías', () => {
-    expect(tramo('{/* Technologies */}', '{/* Sections */}')).not.toContain('text-primary')
+    expect(tramo('{/* Technologies */}', '{/* Sections */}')).not.toMatch(SIN_DEFINIR)
   })
 
   it('no usa un color sin definir en los enlaces y transacciones', () => {
-    expect(pagina.slice(pagina.indexOf('{/* Links */}'))).not.toContain('text-primary')
+    expect(pagina.slice(pagina.indexOf('{/* Links */}'))).not.toMatch(SIN_DEFINIR)
   })
 
   it('deja crecer el rótulo del buscador para que el campo no lo tape', () => {
