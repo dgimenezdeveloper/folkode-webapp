@@ -573,6 +573,8 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
+## 💰 Transacciones (`src/routes/transaction.route.js`)
+
 #### Filtros de `GET /api/transactions`
 
 Requiere rol `ADMIN`. Todos los parámetros son opcionales y uno vacío se ignora.
