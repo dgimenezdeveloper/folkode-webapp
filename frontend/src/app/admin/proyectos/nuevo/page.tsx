@@ -87,7 +87,9 @@ function quitarErroresDe(errores: Record<string, string>, prefijo: string) {
 
 // Posición en el formulario de cada entrada que se envía (las vacías se descartan).
 function posicionesCompletas<T>(entradas: T[], texto: (entrada: T) => string) {
-  return entradas.flatMap((entrada, i) => (texto(entrada).trim() !== "" ? [i] : []));
+  return entradas.flatMap((entrada, i) =>
+    texto(entrada).trim() !== "" ? [i] : [],
+  );
 }
 
 // Traduce `images.N.*` y `sections.N.*` del backend a la posición real en el formulario.
@@ -104,8 +106,10 @@ function reubicarErrores(
       continue;
     }
     const [, grupo, indice, resto = ""] = coincidencia;
-    const posiciones = grupo === "images" ? posicionesDeImagenes : posicionesDeSecciones;
-    resultado[`${grupo}.${posiciones[Number(indice)] ?? indice}${resto}`] = mensaje;
+    const posiciones =
+      grupo === "images" ? posicionesDeImagenes : posicionesDeSecciones;
+    resultado[`${grupo}.${posiciones[Number(indice)] ?? indice}${resto}`] =
+      mensaje;
   }
   return resultado;
 }
@@ -138,9 +142,10 @@ export default function NewProjectPage() {
 
   const { data: session } = useSession();
   const token = (session as { accessToken?: string })?.accessToken;
+  const esEditor = session?.user?.role === "EDITOR";
 
   useEffect(() => {
-    if (token) {
+    if (token && !esEditor) {
       clientService
         .getClients(token)
         .then((data) => {
@@ -148,7 +153,7 @@ export default function NewProjectPage() {
         })
         .catch(console.error);
     }
-  }, [token]);
+  }, [token, esEditor]);
 
   const clearServerError = (field: string) => {
     setServerErrors((prev) => {
@@ -287,7 +292,10 @@ export default function NewProjectPage() {
     // El backend numera lo que recibe, ya sin las entradas vacías: guardamos a qué
     // posición del formulario corresponde cada una para mostrar el error en su campo.
     const posicionesDeImagenes = posicionesCompletas(imageUrls, (url) => url);
-    const posicionesDeSecciones = posicionesCompletas(sections, (sec) => sec.title);
+    const posicionesDeSecciones = posicionesCompletas(
+      sections,
+      (sec) => sec.title,
+    );
 
     const data = {
       title: formData.get("title") as string,
@@ -333,7 +341,11 @@ export default function NewProjectPage() {
       setSubmitDetails(parsed.details);
 
       setServerErrors(
-        reubicarErrores(parsed.fieldErrors, posicionesDeImagenes, posicionesDeSecciones),
+        reubicarErrores(
+          parsed.fieldErrors,
+          posicionesDeImagenes,
+          posicionesDeSecciones,
+        ),
       );
 
       setTimeout(() => {
@@ -468,18 +480,16 @@ export default function NewProjectPage() {
           <FiArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="text-4xl font-display font-extrabold text-text-primary">Nuevo Proyecto</h1>
+          <h1 className="text-4xl font-display font-extrabold text-text-primary">
+            Nuevo Proyecto
+          </h1>
           <p className="text-text-secondary mt-1">
             Completa la información del proyecto
           </p>
         </div>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6"
-        aria-busy={isLoading}
-      >
+      <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isLoading}>
         <fieldset
           disabled={isLoading}
           className={`${isLoading ? "opacity-70 pointer-events-none" : "flex flex-col gap-4"}`}
@@ -646,21 +656,19 @@ export default function NewProjectPage() {
                   className="w-full px-4 py-3 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   onChange={(e) => validateField("category", e.target.value)}
                 >
-                  <option value="">
-                    Selecciona una categoría
-                  </option>
+                  <option value="">Selecciona una categoría</option>
 
                   {categoryOptions.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                    >
+                    <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </select>
                 {errors.category && (
-                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
+                  <p
+                    role="alert"
+                    className="text-sm text-status-error mt-1 mb-0"
+                  >
                     {errors.category}
                   </p>
                 )}
@@ -680,57 +688,55 @@ export default function NewProjectPage() {
                   className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                   onChange={(e) => validateField("status", e.target.value)}
                 >
-                  <option value="">
-                    Selecciona un estado
-                  </option>
+                  <option value="">Selecciona un estado</option>
 
                   {statusOptions.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                    >
+                    <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </select>
                 {errors.status && (
-                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
+                  <p
+                    role="alert"
+                    className="text-sm text-status-error mt-1 mb-0"
+                  >
                     {errors.status}
                   </p>
                 )}
               </div>
-              <div>
-                <label
-                  htmlFor="clientId"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Cliente
-                </label>
-                <select
-                  id="clientId"
-                  name="clientId"
-                  aria-invalid={!!errors.clientId}
-                  className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
-                  onChange={(e) => validateField("clientId", e.target.value)}
-                >
-                  <option value="">
-                    Sin cliente asignado
-                  </option>
-                  {clients.map((client) => (
-                    <option
-                      key={client.id}
-                      value={client.id}
+              {!esEditor && (
+                <div>
+                  <label
+                    htmlFor="clientId"
+                    className="block text-sm font-medium text-text-secondary mb-2"
+                  >
+                    Cliente
+                  </label>
+                  <select
+                    id="clientId"
+                    name="clientId"
+                    aria-invalid={!!errors.clientId}
+                    className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                    onChange={(e) => validateField("clientId", e.target.value)}
+                  >
+                    <option value="">Sin cliente asignado</option>
+                    {clients.map((client) => (
+                      <option key={client.id} value={client.id}>
+                        {client.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.clientId && (
+                    <p
+                      role="alert"
+                      className="text-sm text-status-error mt-1 mb-0"
                     >
-                      {client.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.clientId && (
-                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
-                    {errors.clientId}
-                  </p>
-                )}
-              </div>
+                      {errors.clientId}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="flex items-center">
                 <input
                   type="checkbox"
@@ -884,7 +890,10 @@ export default function NewProjectPage() {
             )}
 
             {/* Add technology */}
-            <div ref={techDropdownRef} className="relative flex flex-wrap gap-2 mb-4">
+            <div
+              ref={techDropdownRef}
+              className="relative flex flex-wrap gap-2 mb-4"
+            >
               <input
                 type="text"
                 role="combobox"
@@ -1053,7 +1062,10 @@ export default function NewProjectPage() {
                         placeholder="Ej. El Desafío Principal"
                       />
                       {errors[`sections.${sIndex}.title`] && (
-                        <p role="alert" className="text-sm text-status-error mt-1">
+                        <p
+                          role="alert"
+                          className="text-sm text-status-error mt-1"
+                        >
                           {errors[`sections.${sIndex}.title`]}
                         </p>
                       )}
@@ -1083,7 +1095,10 @@ export default function NewProjectPage() {
                         Imágenes de esta sección
                       </label>
                       {errors[`sections.${sIndex}.images`] && (
-                        <p role="alert" className="text-sm text-status-error mb-2">
+                        <p
+                          role="alert"
+                          className="text-sm text-status-error mb-2"
+                        >
                           {errors[`sections.${sIndex}.images`]}
                         </p>
                       )}
@@ -1144,10 +1159,7 @@ export default function NewProjectPage() {
 
         {/* Submit */}
         <div className="flex flex-col md:flex-row justify-end gap-4">
-          <Link
-            href="/admin/proyectos"
-            className="btn btn-outline text-center"
-          >
+          <Link href="/admin/proyectos" className="btn btn-outline text-center">
             Cancelar
           </Link>
           <button

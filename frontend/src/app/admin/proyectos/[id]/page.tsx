@@ -1,6 +1,6 @@
-import { notFound } from 'next/navigation'
-import Link from 'next/link'
-import Image from 'next/image'
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import {
   FiArrowLeft,
   FiEdit2,
@@ -9,74 +9,75 @@ import {
   FiCalendar,
   FiUser,
   FiFolder,
-  FiGlobe
-} from 'react-icons/fi'
-import { ProjectStatus, ProjectCategory } from '@/lib/db/types'
-import { auth } from '@/lib/auth/auth'
-import { projectService } from '@/services/project.service'
-import DeleteProjectButton from '../DeleteProjectButton'
+  FiGlobe,
+} from "react-icons/fi";
+import { ProjectStatus, ProjectCategory } from "@/lib/db/types";
+import { auth } from "@/lib/auth/auth";
+import { projectService } from "@/services/project.service";
+import DeleteProjectButton from "../DeleteProjectButton";
 
 interface PageProps {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }
 
 const statusLabels: Record<ProjectStatus, string> = {
-  [ProjectStatus.IN_DEVELOPMENT]: 'En desarrollo',
-  [ProjectStatus.COMPLETED]: 'Completado',
-  [ProjectStatus.MAINTENANCE]: 'Mantenimiento',
-  [ProjectStatus.PAUSED]: 'Pausado'
-}
+  [ProjectStatus.IN_DEVELOPMENT]: "En desarrollo",
+  [ProjectStatus.COMPLETED]: "Completado",
+  [ProjectStatus.MAINTENANCE]: "Mantenimiento",
+  [ProjectStatus.PAUSED]: "Pausado",
+};
 
 const categoryLabels: Record<ProjectCategory, string> = {
-  [ProjectCategory.ECOMMERCE]: 'E-commerce',
-  [ProjectCategory.LANDING_PAGE]: 'Landing Page',
-  [ProjectCategory.CORPORATIVO]: 'Corporativo',
-  [ProjectCategory.MULTIMEDIA]: 'Multimedia',
-  [ProjectCategory.WEB]: 'Web',
-  [ProjectCategory.SOFTWARE]: 'Software'
-}
+  [ProjectCategory.ECOMMERCE]: "E-commerce",
+  [ProjectCategory.LANDING_PAGE]: "Landing Page",
+  [ProjectCategory.CORPORATIVO]: "Corporativo",
+  [ProjectCategory.MULTIMEDIA]: "Multimedia",
+  [ProjectCategory.WEB]: "Web",
+  [ProjectCategory.SOFTWARE]: "Software",
+};
 
 const statusColors: Record<ProjectStatus, string> = {
-  [ProjectStatus.IN_DEVELOPMENT]: 'bg-blue-100 text-blue-700',
-  [ProjectStatus.COMPLETED]: 'bg-green-100 text-green-700',
-  [ProjectStatus.MAINTENANCE]: 'bg-yellow-100 text-yellow-700',
-  [ProjectStatus.PAUSED]: 'bg-gray-100 text-gray-700'
-}
+  [ProjectStatus.IN_DEVELOPMENT]: "bg-blue-100 text-blue-700",
+  [ProjectStatus.COMPLETED]: "bg-green-100 text-green-700",
+  [ProjectStatus.MAINTENANCE]: "bg-yellow-100 text-yellow-700",
+  [ProjectStatus.PAUSED]: "bg-gray-100 text-gray-700",
+};
 
 export default async function ProjectDetailPage({ params }: PageProps) {
-  const { id } = await params
-  const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const { id } = await params;
+  const session = await auth();
+  const token = (session as { accessToken?: string })?.accessToken;
+  const puedeVerClientesYFinanzas = session?.user?.role !== "EDITOR";
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let project: any = null
+  let project: any = null;
   try {
-    project = await projectService.getProject(id, token)
+    project = await projectService.getProject(id, token);
   } catch (error) {
-    console.error('Error fetching project:', error)
+    console.error("Error fetching project:", error);
   }
 
   if (!project) {
-    notFound()
+    notFound();
   }
 
-  const technologies: string[] = project.technologies ?? []
+  const technologies: string[] = project.technologies ?? [];
 
   const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('es-AR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(new Date(date))
-  }
+    return new Intl.DateTimeFormat("es-AR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(date));
+  };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      minimumFractionDigits: 0
-    }).format(amount)
-  }
+    return new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: "ARS",
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
 
   return (
     <section className="p-5">
@@ -92,7 +93,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           <div>
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-7xl font-bold text-white">{project.title}</h1>
-              <span className={`px-2.5 py-1 text-xs font-medium rounded-full flex justify-center items-center ${statusColors[project.status as ProjectStatus]}`}>
+              <span
+                className={`px-2.5 py-1 text-xs font-medium rounded-full flex justify-center items-center ${statusColors[project.status as ProjectStatus]}`}
+              >
                 {statusLabels[project.status as ProjectStatus]}
               </span>
               {project.featured && (
@@ -101,7 +104,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 </span>
               )}
             </div>
-            <p className="text-gray-300 mt-1">{project.shortDesc || project.description.substring(0, 100)}...</p>
+            <p className="text-gray-300 mt-1">
+              {project.shortDesc || project.description.substring(0, 100)}...
+            </p>
           </div>
         </div>
         <div className="flex gap-2 ml-auto sm:ml-0">
@@ -112,7 +117,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <FiEdit2 className="w-4 h-4" />
             Editar
           </Link>
-          <DeleteProjectButton projectId={project.id} projectTitle={project.title} redirectTo="/admin/proyectos" styles="px-4 border border-gray-700" />
+          <DeleteProjectButton
+            projectId={project.id}
+            projectTitle={project.title}
+            redirectTo="/admin/proyectos"
+            styles="px-4 border border-gray-700"
+          />
         </div>
       </div>
 
@@ -132,18 +142,32 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               </div>
               {project.images.length > 1 && (
                 <div className="p-5 border-t border-gray-100">
-                  <p className="text-sm font-medium text-gray-300 mb-3">Más imágenes</p>
+                  <p className="text-sm font-medium text-gray-300 mb-3">
+                    Más imágenes
+                  </p>
                   <div className="grid grid-cols-4 gap-3">
-                    {project.images.slice(1).map((image: { id: string; url: string; alt?: string }, index: number) => (
-                      <div key={image.id} className="aspect-video rounded-lg overflow-hidden border border-gray-200 relative">
-                        <Image
-                          src={image.url}
-                          alt={image.alt || `${project.title} - ${index + 2}`}
-                          fill
-                          className="object-cover hover:scale-105 transition-transform"
-                        />
-                      </div>
-                    ))}
+                    {project.images
+                      .slice(1)
+                      .map(
+                        (
+                          image: { id: string; url: string; alt?: string },
+                          index: number,
+                        ) => (
+                          <div
+                            key={image.id}
+                            className="aspect-video rounded-lg overflow-hidden border border-gray-200 relative"
+                          >
+                            <Image
+                              src={image.url}
+                              alt={
+                                image.alt || `${project.title} - ${index + 2}`
+                              }
+                              fill
+                              className="object-cover hover:scale-105 transition-transform"
+                            />
+                          </div>
+                        ),
+                      )}
                   </div>
                 </div>
               )}
@@ -156,7 +180,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               <h2 className="text-lg font-semibold text-white">Descripción</h2>
             </div>
             <div className="px-6 py-5">
-              <p className="text-gray-300 whitespace-pre-wrap leading-relaxed">{project.description}</p>
+              <p className="text-gray-300 whitespace-pre-wrap leading-relaxed">
+                {project.description}
+              </p>
             </div>
           </div>
 
@@ -164,7 +190,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {technologies.length > 0 && (
             <div className="bg-white rounded-xl shadow-sm border border-gray-100">
               <div className="px-6 py-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Tecnologías</h2>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Tecnologías
+                </h2>
               </div>
               <div className="px-6 py-5">
                 <div className="flex flex-wrap gap-2">
@@ -185,34 +213,58 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {project.sections.length > 0 && (
             <div className="bg-white rounded-xl shadow-sm border border-gray-100">
               <div className="px-6 py-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Secciones del proyecto</h2>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Secciones del proyecto
+                </h2>
               </div>
               <div className="p-6 space-y-6">
-                {project.sections.map((section: { key?: string, title: string, description: string, images?: string[] }, idx: number) => {
-                  const parsedImages = section.images ?? []
-                  return (
-                    <div key={section.key || idx} className="border border-gray-200 rounded-lg p-5">
-                      <h3 className="font-medium text-gray-900">{section.title}</h3>
-                      <p className="text-gray-700 mt-2 whitespace-pre-wrap leading-relaxed">{section.description}</p>
+                {project.sections.map(
+                  (
+                    section: {
+                      key?: string;
+                      title: string;
+                      description: string;
+                      images?: string[];
+                    },
+                    idx: number,
+                  ) => {
+                    const parsedImages = section.images ?? [];
+                    return (
+                      <div
+                        key={section.key || idx}
+                        className="border border-gray-200 rounded-lg p-5"
+                      >
+                        <h3 className="font-medium text-gray-900">
+                          {section.title}
+                        </h3>
+                        <p className="text-gray-700 mt-2 whitespace-pre-wrap leading-relaxed">
+                          {section.description}
+                        </p>
 
-                      {/* Section Images Gallery */}
-                      {parsedImages.length > 0 && (
-                        <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
-                          {parsedImages.map((imgUrl: string, imgIdx: number) => (
-                            <div key={imgIdx} className="aspect-video rounded-lg overflow-hidden border border-gray-200 relative">
-                              <Image
-                                src={imgUrl}
-                                alt={`${section.title} imagen ${imgIdx + 1}`}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
+                        {/* Section Images Gallery */}
+                        {parsedImages.length > 0 && (
+                          <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {parsedImages.map(
+                              (imgUrl: string, imgIdx: number) => (
+                                <div
+                                  key={imgIdx}
+                                  className="aspect-video rounded-lg overflow-hidden border border-gray-200 relative"
+                                >
+                                  <Image
+                                    src={imgUrl}
+                                    alt={`${section.title} imagen ${imgIdx + 1}`}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                </div>
+                              ),
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  },
+                )}
               </div>
             </div>
           )}
@@ -232,7 +284,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 </div>
                 <div>
                   <p className="text-sm mb-0 text-gray-300">Categoría</p>
-                  <p className="font-medium text-white mt-0.5">{categoryLabels[project.category as ProjectCategory]}</p>
+                  <p className="font-medium text-white mt-0.5">
+                    {categoryLabels[project.category as ProjectCategory]}
+                  </p>
                 </div>
               </div>
 
@@ -243,12 +297,18 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   </div>
                   <div>
                     <p className="text-sm mb-0 text-gray-300">Cliente</p>
-                    <Link
-                      href={`/admin/clientes/${project.client.id}`}
-                      className="font-medium text-primary hover:underline mt-0.5 block"
-                    >
-                      {project.client.name}
-                    </Link>
+                    {puedeVerClientesYFinanzas ? (
+                      <Link
+                        href={`/admin/clientes/${project.client.id}`}
+                        className="font-medium text-primary hover:underline mt-0.5 block"
+                      >
+                        {project.client.name}
+                      </Link>
+                    ) : (
+                      <p className="font-medium text-white mt-0.5">
+                        {project.client.name}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -259,7 +319,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 </div>
                 <div>
                   <p className="text-sm mb-0 text-gray-300">Creado</p>
-                  <p className="font-medium text-white mt-0.5">{formatDate(project.createdAt)}</p>
+                  <p className="font-medium text-white mt-0.5">
+                    {formatDate(project.createdAt)}
+                  </p>
                 </div>
               </div>
 
@@ -269,7 +331,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 </div>
                 <div>
                   <p className="text-sm mb-0 text-gray-300">Actualizado</p>
-                  <p className="font-medium text-white mt-0.5">{formatDate(project.updatedAt)}</p>
+                  <p className="font-medium text-white mt-0.5">
+                    {formatDate(project.updatedAt)}
+                  </p>
                 </div>
               </div>
             </div>
@@ -290,7 +354,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
                     <FiGlobe className="w-5 h-5 text-gray-600" />
-                    <span className="text-gray-700 font-medium">Sitio en vivo</span>
+                    <span className="text-gray-700 font-medium">
+                      Sitio en vivo
+                    </span>
                     <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
@@ -314,7 +380,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
                   >
                     <FiGithub className="w-5 h-5 text-gray-600" />
-                    <span className="text-gray-700 font-medium">Repositorio</span>
+                    <span className="text-gray-700 font-medium">
+                      Repositorio
+                    </span>
                     <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
@@ -323,37 +391,56 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
 
           {/* Transactions */}
-          {project.transactions.length > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-              <div className="p-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Transacciones</h2>
+          {puedeVerClientesYFinanzas &&
+            Array.isArray(project.transactions) &&
+            project.transactions.length > 0 && (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100">
+                <div className="p-5 border-b border-gray-100">
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    Transacciones
+                  </h2>
+                </div>
+                <div className="divide-y divide-gray-100">
+                  {project.transactions.map(
+                    (transaction: import("@/types").TransactionData) => (
+                      <div
+                        key={transaction.id}
+                        className="flex items-center justify-between px-5 py-4"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">
+                            {transaction.description}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {formatDate(transaction.date)}
+                          </p>
+                        </div>
+                        <span
+                          className={`font-semibold ${
+                            transaction.type === "INCOME"
+                              ? "text-green-600"
+                              : "text-red-600"
+                          }`}
+                        >
+                          {transaction.type === "INCOME" ? "+" : "-"}
+                          {formatCurrency(transaction.amount)}
+                        </span>
+                      </div>
+                    ),
+                  )}
+                </div>
+                <div className="p-4 border-t border-gray-100">
+                  <Link
+                    href={`/admin/finanzas?projectId=${project.id}`}
+                    className="block text-center text-sm text-gray-700 hover:underline"
+                  >
+                    Ver todas las transacciones
+                  </Link>
+                </div>
               </div>
-              <div className="divide-y divide-gray-100">
-                {project.transactions.map((transaction: import('@/types').TransactionData) => (
-                  <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{transaction.description}</p>
-                      <p className="text-xs text-gray-500 mt-1">{formatDate(transaction.date)}</p>
-                    </div>
-                    <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
-                      }`}>
-                      {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="p-4 border-t border-gray-100">
-                <Link
-                  href={`/admin/finanzas?projectId=${project.id}`}
-                  className="block text-center text-sm text-gray-700 hover:underline"
-                >
-                  Ver todas las transacciones
-                </Link>
-              </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
     </section>
-  )
+  );
 }

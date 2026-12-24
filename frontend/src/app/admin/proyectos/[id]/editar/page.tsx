@@ -126,6 +126,7 @@ export default function EditProjectPage({
 
   const { data: session } = useSession();
   const token = (session as { accessToken?: string })?.accessToken;
+  const esEditor = session?.user?.role === "EDITOR";
 
   const clearFieldError = (field: string) => {
     setErrors((prev) => {
@@ -145,7 +146,7 @@ export default function EditProjectPage({
   useEffect(() => {
     if (!token) return;
     Promise.all([
-      clientService.getClients(token),
+      esEditor ? Promise.resolve([]) : clientService.getClients(token),
       projectService.getProject(id, token),
     ])
       .then(([clientsData, projectData]) => {
@@ -182,7 +183,7 @@ export default function EditProjectPage({
         console.error("Error fetching data:", error);
         setIsFetching(false);
       });
-  }, [id, token]);
+  }, [id, token, esEditor]);
 
   // --- Manejo de Secciones ---
   const addSection = () => {
@@ -511,29 +512,37 @@ export default function EditProjectPage({
               </select>
               <FieldError name="status" errors={errors} />
             </div>
-            <div>
-              <label
-                htmlFor="clientId"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Cliente
-              </label>
-              <select
-                id="clientId"
+            {esEditor ? (
+              <input
+                type="hidden"
                 name="clientId"
-                {...fieldProps("clientId")}
-                defaultValue={project.clientId || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
-              >
-                <option value="">Sin cliente asignado</option>
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.name}
-                  </option>
-                ))}
-              </select>
-              <FieldError name="clientId" errors={errors} />
-            </div>
+                value={project.clientId || ""}
+              />
+            ) : (
+              <div>
+                <label
+                  htmlFor="clientId"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Cliente
+                </label>
+                <select
+                  id="clientId"
+                  name="clientId"
+                  {...fieldProps("clientId")}
+                  defaultValue={project.clientId || ""}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                >
+                  <option value="">Sin cliente asignado</option>
+                  {clients.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      {client.name}
+                    </option>
+                  ))}
+                </select>
+                <FieldError name="clientId" errors={errors} />
+              </div>
+            )}
             <div className="flex items-center">
               <input
                 type="checkbox"
