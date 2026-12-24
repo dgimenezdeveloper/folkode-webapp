@@ -5,49 +5,58 @@ import { useRouter } from 'next/navigation'
 import { AlertCircle, RefreshCw } from 'lucide-react'
 
 export default function ProjectsError({
-    error,
-    reset,
+  error,
+  reset,
 }: {
-    error: Error & { digest?: string }
-    reset: () => void
+  error: Error & { digest?: string }
+  reset: () => void
 }) {
-    const router = useRouter()
-    const [isPending, startTransition] = useTransition()
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
 
-    useEffect(() => {
-        console.error('Projects Error:', error)
-    }, [error])
+  useEffect(() => {
+    console.error('Projects Error:', error)
+  }, [error])
 
-    const handleRetry = () => {
-        startTransition(() => {
-            router.refresh()
-            reset()
-        })
-    }
+  const handleRetry = () => {
+    startTransition(() => {
+      router.refresh()
+      reset()
+    })
+  }
 
-    return (
-        <div className="flex flex-col items-center justify-center min-h-[400px] bg-[#0d1421] rounded-xl shadow-sm border border-white/5 p-8 text-center">
-            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-6">
-                <AlertCircle className="w-8 h-8 text-red-500" />
-            </div>
+  return (
+    <div
+      role="alert"
+      aria-live="assertive"
+      className="flex flex-col items-center justify-center min-h-[400px] bg-surface rounded-md shadow-card border border-border-subtle p-8 text-center"
+    >
+      <div className="w-14 h-14 bg-status-error/10 text-status-error rounded-full flex items-center justify-center mb-4">
+        <AlertCircle className="w-7 h-7" aria-hidden="true" />
+      </div>
 
-            <h2 className="text-xl font-bold text-white mb-4">
-                ¡Ups! Algo salió mal
-            </h2>
+      <h2 className="text-xl font-display font-bold text-text-primary mb-2">
+        Error al cargar proyectos
+      </h2>
 
-            <p className="text-gray-300 mb-8 max-w-md">
-                No pudimos cargar la información de los proyectos.
-                {error.message ? ` Detalles: ${error.message}` : ' El servidor podría estar temporalmente fuera de servicio.'}
-            </p>
+      <p className="text-text-secondary mb-6 max-w-md text-sm leading-relaxed">
+        {error.message
+          ? `Detalles: ${error.message}`
+          : 'No se pudieron cargar los datos de los proyectos. El servidor podría estar temporalmente fuera de servicio.'}
+      </p>
 
-            <button
-                onClick={handleRetry}
-                disabled={isPending}
-                className="group btn btn-primary text-sm cursor-pointer disabled:opacity-50"
-            >
-                <RefreshCw className={`w-4 h-4 group-hover:rotate-180 transition-transform duration-300 ${isPending ? 'animate-spin' : ''}`} />
-                {isPending ? 'Reintentando...' : 'Intentar nuevamente'}
-            </button>
-        </div>
-    )
+      <button
+        type="button"
+        onClick={handleRetry}
+        disabled={isPending}
+        className="btn btn-primary text-sm inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+      >
+        <RefreshCw
+          className={`w-4 h-4 transition-transform duration-300 ${isPending ? 'animate-spin' : ''}`}
+          aria-hidden="true"
+        />
+        <span>{isPending ? 'Reintentando...' : 'Intentar nuevamente'}</span>
+      </button>
+    </div>
+  )
 }
