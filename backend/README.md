@@ -61,6 +61,21 @@
 - `SEED_ADMIN_PASSWORD`: contraseña del usuario admin; obligatoria para `npm run seed`.
 - `SEED_ROLES_PASSWORD`: opcional; si está, el seed crea los usuarios `EDITOR` y `VIEWER` (ver [Datos de prueba](#-datos-de-prueba)).
 
+### Aviso por correo de los mensajes de contacto
+
+Al guardar un mensaje del formulario, el backend avisa por correo con la [API de Brevo](https://developers.brevo.com/reference/send-transac-email). El correo trae los datos de la consulta y el enlace al panel, y al responderlo se le responde a quien escribió.
+
+| Variable | Obligatoria | Qué es |
+|---|---|---|
+| `BREVO_API_KEY` | Sí | Clave de **API** de Brevo (no es la clave SMTP). |
+| `CONTACT_NOTIFY_TO` | Sí | Casilla que recibe el aviso. |
+| `PANEL_URL` | Sí | URL pública del sitio, para el enlace a `/admin/mensajes/:id`. |
+| `CONTACT_NOTIFY_FROM` | No | Remitente; por defecto `contacto@folkode.com.ar`. |
+
+Si falta alguna obligatoria, el backend arranca, guarda los mensajes y lo avisa en el log. Si el envío falla, queda en el log con el id del mensaje y sin datos personales; no se reintenta.
+
+En Brevo hay que tener el dominio autenticado y el remitente verificado, y revisar que la restricción por IP autorizada no bloquee al servidor.
+
 ## Despliegue
 - Subir `/backend` como servicio independiente en Render (Node.js)
 - Configurar variables de entorno en Render
