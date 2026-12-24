@@ -120,7 +120,7 @@ function LoginForm() {
               width={112}
               height={64}
               className="h-16 w-auto object-contain"
-              priority
+              loading="eager"
             />
           </Link>
 

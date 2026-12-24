@@ -3,7 +3,7 @@
 Las reglas completas están en [`CONTRIBUTING.md`](../CONTRIBUTING.md). Esto es el camino del primer día.
 
 ## 1. Preparar el entorno
-Necesitás Node 22, Git y PostgreSQL (o abrí el repo en el devcontainer, que ya trae los tres).
+Necesitás Node 22.12 o superior, Git y PostgreSQL (o abrí el repo en el devcontainer, que ya trae los tres).
 
 ```bash
 git clone https://github.com/dgimenezdeveloper/folkode-webapp.git

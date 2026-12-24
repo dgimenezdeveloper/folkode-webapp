@@ -12,3 +12,13 @@ export const contactCreateSchema = z.object({
   // Campo trampa: oculto para las personas. Si llega con valor, el envío es de un bot.
   website: z.string().optional(),
 });
+
+const estado = z.enum(['PENDING', 'READ', 'REPLIED', 'ARCHIVED'], { error: 'Estado inválido' });
+
+export const contactIdParamSchema = z.object({
+  id: z.string().trim().min(1, 'El id es requerido'),
+});
+
+export const contactQuerySchema = z.object({ status: estado.optional() });
+
+export const contactStatusSchema = z.object({ status: estado });
