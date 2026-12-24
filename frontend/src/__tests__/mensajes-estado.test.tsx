@@ -58,4 +58,35 @@ describe('cambiar el estado de un mensaje (#227)', () => {
       expect((screen.getByRole('button', { name: 'Archivar' }) as HTMLButtonElement).disabled).toBe(false),
     )
   })
+
+  it('mientras guarda marca el grupo como ocupado y lo dice en pantalla', async () => {
+    let terminar: (valor: unknown) => void = () => {}
+    guardar.mockReturnValueOnce(new Promise((resolve) => { terminar = resolve }))
+    montar(MessageStatus.PENDING)
+    const grupo = screen.getByRole('group', { name: 'Cambiar estado' })
+    fireEvent.click(screen.getByRole('button', { name: 'Archivar' }))
+
+    expect(grupo.getAttribute('aria-busy')).toBe('true')
+    expect(grupo.textContent).toContain('Guardando…')
+
+    terminar({})
+    await waitFor(() => expect(grupo.getAttribute('aria-busy')).toBe('false'))
+    expect(grupo.textContent).not.toContain('Guardando…')
+  })
+
+  it('el foco no se pierde cuando desaparece el botón usado', async () => {
+    const { rerender } = montar(MessageStatus.PENDING)
+    const boton = screen.getByRole('button', { name: 'Archivar' })
+    boton.focus()
+    fireEvent.click(boton)
+    await screen.findByRole('status')
+
+    rerender(
+      <ToastProvider>
+        <CambiarEstado id="m1" status={MessageStatus.ARCHIVED} />
+      </ToastProvider>,
+    )
+
+    expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Cambiar estado' }))
+  })
 })

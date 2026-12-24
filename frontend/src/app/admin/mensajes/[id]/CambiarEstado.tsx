@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useToast } from '@/components/admin/Toast'
@@ -20,8 +20,11 @@ export default function CambiarEstado({ id, status }: { id: string; status: Mess
   const { data: session } = useSession()
   const { success, error: avisarError } = useToast()
   const [guardando, setGuardando] = useState(false)
+  const grupo = useRef<HTMLDivElement>(null)
 
   const cambiar = async (nuevo: MessageStatus) => {
+    // El botón usado se deshabilita y después desaparece: el foco pasa al grupo para no perderse.
+    grupo.current?.focus()
     setGuardando(true)
     try {
       const token = getAccessToken(session)
@@ -38,7 +41,14 @@ export default function CambiarEstado({ id, status }: { id: string; status: Mess
   }
 
   return (
-    <div className="mt-4 flex flex-wrap gap-2">
+    <div
+      ref={grupo}
+      role="group"
+      aria-label="Cambiar estado"
+      aria-busy={guardando}
+      tabIndex={-1}
+      className="mt-4 flex flex-wrap gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-brand-moss"
+    >
       {ACCIONES.filter((accion) => accion.status !== status).map((accion) => (
         <button
           key={accion.status}
@@ -50,6 +60,7 @@ export default function CambiarEstado({ id, status }: { id: string; status: Mess
           {accion.texto}
         </button>
       ))}
+      {guardando && <span className="self-center text-sm text-text-secondary">Guardando…</span>}
     </div>
   )
 }
