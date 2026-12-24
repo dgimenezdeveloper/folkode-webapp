@@ -21,7 +21,7 @@ export default function DeleteTransactionButton({
   const router = useRouter()
   const { data: session } = useSession()
   const token = getAccessToken(session)
-  const { success, error: toastError } = useToast()
+  const { success } = useToast()
 
   const [isOpen, setIsOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -44,7 +44,6 @@ export default function DeleteTransactionButton({
           ? error.message
           : 'Error al eliminar la transacción'
       setErrorMessage(msg)
-      toastError(msg)
     } finally {
       setIsDeleting(false)
     }

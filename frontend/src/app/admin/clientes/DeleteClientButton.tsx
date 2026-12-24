@@ -21,7 +21,7 @@ export default function DeleteClientButton({
   const router = useRouter()
   const { data: session } = useSession()
   const token = getAccessToken(session)
-  const { success, error: toastError } = useToast()
+  const { success } = useToast()
 
   const [isOpen, setIsOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -40,7 +40,6 @@ export default function DeleteClientButton({
       const msg =
         error instanceof Error ? error.message : 'Error al eliminar el cliente'
       setErrorMessage(msg)
-      toastError(msg)
     } finally {
       setIsDeleting(false)
     }
