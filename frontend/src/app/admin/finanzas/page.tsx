@@ -315,6 +315,7 @@ export default async function FinancesPage({
             <input
               type="text"
               name="search"
+              aria-label="Buscar transacciones"
               defaultValue={params.search}
               placeholder="Buscar transacciones..."
               className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
@@ -322,6 +323,7 @@ export default async function FinancesPage({
           </div>
           <select
             name="type"
+            aria-label="Filtrar por tipo"
             defaultValue={params.type}
             className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
           >
@@ -331,6 +333,7 @@ export default async function FinancesPage({
           </select>
           <select
             name="projectId"
+            aria-label="Filtrar por proyecto"
             defaultValue={params.projectId}
             className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
           >
@@ -341,6 +344,7 @@ export default async function FinancesPage({
           </select>
           <select
             name="clientId"
+            aria-label="Filtrar por cliente"
             defaultValue={params.clientId}
             className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
           >

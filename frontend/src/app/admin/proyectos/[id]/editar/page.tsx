@@ -756,10 +756,11 @@ export default function EditProjectPage({
 
                 <div className="grid grid-cols-1 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-2">
+                    <label htmlFor={`section-title-${sIndex}`} className="block text-sm font-medium text-text-secondary mb-2">
                       Título de la sección
                     </label>
                     <input
+                      id={`section-title-${sIndex}`}
                       type="text"
                       value={section.title}
                       onChange={(e) =>
@@ -770,10 +771,11 @@ export default function EditProjectPage({
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-2">
+                    <label htmlFor={`section-description-${sIndex}`} className="block text-sm font-medium text-text-secondary mb-2">
                       Descripción
                     </label>
                     <textarea
+                      id={`section-description-${sIndex}`}
                       rows={3}
                       value={section.description}
                       onChange={(e) =>
@@ -804,11 +806,12 @@ export default function EditProjectPage({
                             }
                             className="flex-1 px-4 py-2 text-sm bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss"
                             placeholder="Link de imagen"
+                            aria-label={`URL de imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
                           />
                           <button
                             type="button"
                             onClick={() => removeSectionImage(sIndex, imgIndex)}
-                            aria-label={`Eliminar imagen ${imgIndex + 1} de la sección`}
+                            aria-label={`Eliminar imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
                             className="p-2 text-text-secondary hover:text-status-error rounded-sm transition-colors cursor-pointer"
                           >
                             <X className="w-4 h-4" aria-hidden="true" />

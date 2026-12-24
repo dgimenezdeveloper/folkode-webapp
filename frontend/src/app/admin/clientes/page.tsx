@@ -201,6 +201,7 @@ export default async function ClientsPage({
             <input
               type="text"
               name="search"
+              aria-label="Buscar clientes"
               defaultValue={params.search}
               placeholder="Buscar clientes por nombre, email o empresa..."
               className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
