@@ -58,6 +58,8 @@
 - Crear `.env` dentro de `/backend` con la variable `DATABASE_URL`
 - `CORS_ORIGINS`: orígenes del frontend que puede usar el navegador, separados por coma (por defecto `http://localhost:3000`). En producción hay que poner el dominio real: sin él se rechazan el formulario de contacto y las acciones del admin.
 - `TRUST_PROXY`: cantidad de proxies delante del backend, para leer la IP real en los límites de envío.
+- `SEED_ADMIN_PASSWORD`: contraseña del usuario admin; obligatoria para `npm run seed`.
+- `SEED_ROLES_PASSWORD`: opcional; si está, el seed crea los usuarios `EDITOR` y `VIEWER` (ver [Datos de prueba](#-datos-de-prueba)).
 
 ## Despliegue
 - Subir `/backend` como servicio independiente en Render (Node.js)
