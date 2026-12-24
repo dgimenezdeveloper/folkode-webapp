@@ -1,0 +1,78 @@
+import { MessageSquare } from 'lucide-react'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
+import { EmptyState } from '@/components/admin/EmptyState'
+import { PageHeader } from '@/components/admin/PageHeader'
+import { auth } from '@/lib/auth/auth'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ContactMessage } from '@/lib/db/types'
+import { formatDate } from '@/lib/utils'
+import { ApiError } from '@/services/api'
+import { messageService } from '@/services/messages.service'
+import { EstadoDeMensaje } from '../EstadoDeMensaje'
+import CambiarEstado from './CambiarEstado'
+
+const enlace = 'text-brand-moss hover:underline break-all'
+
+export default async function MessagePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const token = getAccessToken(await auth())
+  const encabezado = <PageHeader title="Mensaje" backHref="/admin/mensajes" backLabel="Volver a los mensajes" />
+
+  let message: ContactMessage
+  try {
+    message = await messageService.getMessage(id, token)
+  } catch (error) {
+    console.error('Error fetching message:', error)
+    const status = error instanceof ApiError ? error.status : undefined
+    return (
+      <div>
+        {encabezado}
+        {status === 404 ? (
+          <EmptyState icon={MessageSquare} title="No encontramos ese mensaje" />
+        ) : (
+          <AvisoDeCarga que="el mensaje" status={status} />
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-3xl">
+      {encabezado}
+      <article className="rounded-md border border-border-subtle bg-surface p-4 sm:p-6 shadow-card">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg font-display font-bold text-text-primary break-words min-w-0">{message.name}</h2>
+          <EstadoDeMensaje status={message.status} />
+        </div>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+          <div>
+            <dt className="text-text-muted">Correo</dt>
+            <dd>
+              <a href={`mailto:${message.email}`} className={enlace}>{message.email}</a>
+            </dd>
+          </div>
+          {message.phone && (
+            <div>
+              <dt className="text-text-muted">Teléfono</dt>
+              <dd>
+                <a href={`tel:${message.phone.replace(/[^\d+]/g, '')}`} className={enlace}>{message.phone}</a>
+              </dd>
+            </div>
+          )}
+          {message.company && (
+            <div>
+              <dt className="text-text-muted">Empresa</dt>
+              <dd className="text-text-primary break-words">{message.company}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="text-text-muted">Recibido</dt>
+            <dd className="text-text-primary">{formatDate(message.createdAt)}</dd>
+          </div>
+        </dl>
+        <p className="mt-6 whitespace-pre-wrap break-words text-text-primary">{message.message}</p>
+      </article>
+      <CambiarEstado id={message.id} status={message.status} />
+    </div>
+  )
+}
