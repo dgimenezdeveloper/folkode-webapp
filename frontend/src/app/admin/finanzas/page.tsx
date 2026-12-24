@@ -312,7 +312,8 @@ export default async function FinancesPage({
       )}
 
       <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
-        <form className="flex flex-col md:flex-row md:flex-wrap gap-4">
+        {/* La clave recrea los campos al cambiar los filtros: «Limpiar filtros» navega sin recargar. */}
+        <form key={JSON.stringify(params)} className="flex flex-col md:flex-row md:flex-wrap gap-4">
           <div className="flex-1 md:min-w-64 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
             <input
