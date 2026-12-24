@@ -14,6 +14,9 @@
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
+### Changed
+- Frontend: el sitio publica `contacto@folkode.com.ar` en lugar de la casilla de Gmail (contacto, pie, aviso de error del formulario y datos estructurados) (#314).
+
 ### Fixed
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
 - Frontend: la sesión del admin dura lo mismo que el token del backend y termina cuando este vence; ante un `401` se cierra la sesión y el login avisa que venció. Volver a ingresar desde una URL con `?error=` ya no muestra un error falso. `accessToken` queda tipado, con el helper `getAccessToken()`, y los listados de clientes avisan los errores de carga en vez de mostrarse vacíos (#219).
@@ -38,6 +41,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Backend: cada mensaje válido del formulario de contacto se avisa por correo (API de Brevo) con los datos, el enlace a `/admin/mensajes/:id` y `Reply-To` a quien escribió. Si el envío falla o no está configurado, el mensaje igual se guarda. Variables nuevas: `BREVO_API_KEY`, `CONTACT_NOTIFY_TO`, `PANEL_URL` y `CONTACT_NOTIFY_FROM` (#314).
 - Componentes base del panel administrativo: creación de `DataTable`, `FormField`, `ConfirmDialog`, `Toast` (con `ToastProvider` y hook `useToast`), `EmptyState` y `PageHeader` siguiendo el sistema visual de #231 y los criterios de accesibilidad WCAG AA (#239).
 - Las tablas de clientes y finanzas pasan a `DataTable`, con los colores del tema oscuro, y las altas y ediciones del panel avisan el éxito con un toast (#239).
 - Centralización de la confirmación de borrado en `ConfirmDialog` accesible (foco atrapado, tecla Escape y `role="alertdialog"`) con notificaciones toast en `DeleteProjectButton`, `DeleteClientButton` y `DeleteTransactionButton` (#239).
