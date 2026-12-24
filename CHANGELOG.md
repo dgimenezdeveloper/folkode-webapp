@@ -15,6 +15,10 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Fixed
+- Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
+- Frontend: la sesión del admin dura lo mismo que el token del backend y termina cuando este vence; ante un `401` se cierra la sesión y el login avisa que venció. Volver a ingresar desde una URL con `?error=` ya no muestra un error falso. `accessToken` queda tipado, con el helper `getAccessToken()`, y los listados de clientes avisan los errores de carga en vez de mostrarse vacíos (#219).
+- Frontend: en `/admin/clientes` se leen el encabezado, el buscador y las iniciales (#219).
+- Frontend: el buscador de `/admin/finanzas` ya no queda reducido a unas pocas letras en escritorio (#219).
 - Frontend: después del login solo se redirige a rutas del panel; un `callbackUrl` hacia otro sitio ya no saca a quien ingresa de la aplicación (#160).
 - Frontend: la pantalla de login (`/admin/login`) adopta los tokens del sistema visual (paleta oficial sin hex sueltos, tipografía `Montserrat` y `Plus Jakarta Sans`, logotipo actualizado, botón `btn-primary` con contraste AAA, foco visible y autofill oscuro en sus campos), sin la casilla «Recordar usuario», que no hacía nada (#244), y con pruebas unitarias (#160).
 - Frontend: el panel y finanzas avisan cuando no pueden cargar los datos (antes mostraban $ 0 o «No hay transacciones»), el filtro por proyecto de finanzas trae hasta 100 y no 10, y su encabezado y sus filtros se leen (#212).
@@ -35,6 +39,7 @@
 
 ### Added
 - Endpoints públicos de solo lectura para la landing en `/api/public`: proyectos (listado con filtro `featured` y detalle por `slug`), testimonios y miembros de equipo activos ordenados, con cabeceras de caché HTTP y proyección estricta que no expone datos sensibles ni privados (sin transacciones, notas, emails ni teléfonos) (#226).
+- Backend: el seed cubre los casos de uso del admin (todos los estados y categorías, más de una página de proyectos, clientes que se pueden y no se pueden borrar, transacciones por proyecto, mensajes, imágenes y secciones) y crea usuarios `EDITOR` y `VIEWER` si se define `SEED_ROLES_PASSWORD`; los datos están documentados en `backend/README.md` (#188).
 - Documentación técnica exhaustiva de los endpoints de Proyectos (`/api/projects`) en `backend/README.md`: especificación de autenticación JWT y roles RBAC, estructura uniforme de errores (`AppError`), enums de categoría y estado, listas de parámetros de consulta y campos del cuerpo, ejemplos completos de Request y Response JSON, y catálogo de códigos de estado HTTP (#134).
 - Acciones rápidas del panel: foco visible, feedback en hover, foco y pulsado, bordes e íconos con contraste mínimo de 3:1 e íconos decorativos ocultos a lectores de pantalla; el bloque pasa a `components/admin/QuickActions` con pruebas (#125).
 - SEO técnico del frontend: `sitemap.xml` y `robots.txt` generados (el admin y `/api` quedan bloqueados, y el admin sale con `X-Robots-Tag: noindex`), JSON-LD de `Organization` y `WebSite` en la home, y título, descripción, canonical y Open Graph propios en cada página pública; los títulos de `/nosotros` y `/proyectos` ya no repiten la marca. La URL del sitio sale de `NEXT_PUBLIC_SITE_URL` (por defecto `https://www.folkode.com.ar`) (#248).

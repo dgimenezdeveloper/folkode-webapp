@@ -6,6 +6,9 @@ import DeleteClientButton from './DeleteClientButton'
 import { clientService } from '@/services/client.service'
 import { auth } from '@/lib/auth/auth'
 import { Client, Project } from '@/lib/db/types'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface SearchParams {
   search?: string
@@ -13,14 +16,14 @@ interface SearchParams {
 
 async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   let clients: Client[] = []
   try {
     clients = await clientService.getClients(token, searchParams.search)
   } catch (error) {
     console.error("Error fetching clients:", error)
-    // Could display an error state here, but for now fallback to empty array
+    return <AvisoDeCarga que="los clientes" status={error instanceof ApiError ? error.status : undefined} />
   }
 
   if (clients.length === 0) {
@@ -72,7 +75,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
                           className="w-full h-full rounded-full object-cover"
                         />
                       ) : (
-                        <span className="text-primary font-semibold">
+                        <span className="text-gray-800 font-semibold">
                           {client.name.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -177,8 +180,8 @@ export default async function ClientsPage({
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Clientes</h1>
-          <p className="text-gray-600 mt-1">Gestiona todos los clientes de Folkode</p>
+          <h1 className="text-2xl font-bold text-white">Clientes</h1>
+          <p className="text-gray-300 mt-1">Gestiona todos los clientes de Folkode</p>
         </div>
         <Link
           href="/admin/clientes/nuevo"
@@ -199,7 +202,7 @@ export default async function ClientsPage({
               name="search"
               defaultValue={params.search}
               placeholder="Buscar clientes por nombre, email o empresa..."
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
             />
           </div>
           <button

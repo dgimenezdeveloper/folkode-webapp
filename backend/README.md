@@ -58,6 +58,8 @@
 - Crear `.env` dentro de `/backend` con la variable `DATABASE_URL`
 - `CORS_ORIGINS`: orígenes del frontend que puede usar el navegador, separados por coma (por defecto `http://localhost:3000`). En producción hay que poner el dominio real: sin él se rechazan el formulario de contacto y las acciones del admin.
 - `TRUST_PROXY`: cantidad de proxies delante del backend, para leer la IP real en los límites de envío.
+- `SEED_ADMIN_PASSWORD`: contraseña del usuario admin; obligatoria para `npm run seed`.
+- `SEED_ROLES_PASSWORD`: opcional; si está, el seed crea los usuarios `EDITOR` y `VIEWER` (ver [Datos de prueba](#-datos-de-prueba)).
 
 ## Despliegue
 - Subir `/backend` como servicio independiente en Render (Node.js)
@@ -68,6 +70,35 @@
 # Folkode Backend API
 
 - `/api/health` — Endpoint de verificación de salud del servidor y la base de datos (público).
+
+---
+
+## 🧪 Datos de prueba
+
+`npm run seed` carga estos datos. Se puede correr varias veces: no duplica registros y restaura los campos que el seed define; lo que cargues en campos que deja vacíos se conserva. Las imágenes y secciones del Congreso se reemplazan y no toca las contraseñas de usuarios que ya existen. **Es para desarrollo y pruebas: no lo corras sobre datos reales.**
+
+| Usuario | Rol | Contraseña |
+|---------|-----|------------|
+| `admin@folkode.com.ar` | `ADMIN` | `SEED_ADMIN_PASSWORD` |
+| `editor@example.com` | `EDITOR` | `SEED_ROLES_PASSWORD` |
+| `viewer@example.com` | `VIEWER` | `SEED_ROLES_PASSWORD` |
+
+Sin `SEED_ROLES_PASSWORD` no se crean `EDITOR` ni `VIEWER`.
+
+| Caso de uso | Registro | Cómo probarlo |
+|-------------|----------|---------------|
+| Paginación de proyectos | 9 proyectos | El listado muestra 8 por página. La segunda página hoy sale vacía: es un bug del frontend, no del seed |
+| Filtro por estado | `estudio-contable-rio` | `status=PAUSED` |
+| Filtro por categoría | `estudio-contable-rio` | `category=CORPORATIVO` |
+| Proyecto con imágenes y secciones | `congreso` | Abrir el detalle o editarlo |
+| Proyecto sin datos opcionales | `proyecto-minimo` | Abrir el detalle o editarlo |
+| Buscar proyecto por cliente | `luminova` | Buscar "María" |
+| Borrar un cliente | «Cliente sin relaciones» (`seed-cliente-borrable`) | Se borra |
+| Cliente con proyectos | «Juan Pérez» (`seed-cliente-juan`) | No se borra (`CLIENT_HAS_PROJECTS`) |
+| Cliente con testimonio y sin proyectos | «Laura Fernández» (`seed-cliente-testimonio`) | No se borra (`CLIENT_HAS_TESTIMONIALS`) |
+| Transacciones por proyecto | las que nombran un proyecto | Filtrar por `congreso` |
+| Transacción sin categoría ni relaciones, con decimales | `seed-transaccion-8` | Aparece en finanzas |
+| Mensajes de contacto | `PENDING` «Ana Ruiz», `READ` «Bruno Sosa», `REPLIED` «Carla Méndez», `ARCHIVED` «Diego Paz» (`seed-mensaje-*`) | El panel cuenta 1 pendiente (solo `PENDING`) |
 
 ---
 

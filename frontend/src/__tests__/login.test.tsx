@@ -5,13 +5,13 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { signIn } from 'next-auth/react'
 import LoginPage from '@/app/admin/login/page'
 
-const mockPush = jest.fn()
+const mockReplace = jest.fn()
 const mockRefresh = jest.fn()
 let mockSearchParamsString = ''
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
-    push: mockPush,
+    replace: mockReplace,
     refresh: mockRefresh,
   }),
   useSearchParams: () => new URLSearchParams(mockSearchParamsString),
@@ -184,8 +184,9 @@ describe('Pantalla de Login (/admin/login)', () => {
         email: 'admin@folkode.com.ar',
         password: 'password123',
         redirect: false,
+        redirectTo: '/admin/proyectos',
       })
-      expect(mockPush).toHaveBeenCalledWith('/admin/proyectos')
+      expect(mockReplace).toHaveBeenCalledWith('/admin/proyectos')
       expect(mockRefresh).toHaveBeenCalled()
     })
   })
@@ -213,7 +214,7 @@ describe('Pantalla de Login (/admin/login)', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }))
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(destino))
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(destino))
   })
 
   it('muestra alerta si signIn devuelve error o si llega error=CredentialsSignin en la URL', async () => {
@@ -236,6 +237,6 @@ describe('Pantalla de Login (/admin/login)', () => {
         'Email o contraseña incorrectos',
       )
     })
-    expect(mockPush).not.toHaveBeenCalled()
+    expect(mockReplace).not.toHaveBeenCalled()
   })
 })

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { FiTrash2, FiAlertTriangle, FiX, FiLoader } from 'react-icons/fi'
 import { transactionService } from '@/services/transactions.service'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface DeleteTransactionButtonProps {
   transactionId: string
@@ -14,7 +15,7 @@ interface DeleteTransactionButtonProps {
 export default function DeleteTransactionButton({ transactionId, transactionDescription }: DeleteTransactionButtonProps) {
   const router = useRouter()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   const [isOpen, setIsOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
