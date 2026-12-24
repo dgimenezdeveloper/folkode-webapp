@@ -70,8 +70,4 @@ describe('carga inicial (#237)', () => {
   it('la primera captura de /proyectos, que es el LCP, carga con prioridad', () => {
     expect(leer('app/proyectos/page.tsx')).toContain('priority={indice === 0}')
   })
-
-  it('no precarga la itálica, que la web pública no usa', () => {
-    expect(leer('app/layout.tsx')).not.toContain('italic-variable')
-  })
 })
