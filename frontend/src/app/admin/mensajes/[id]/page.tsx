@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/admin/PageHeader'
 import { auth } from '@/lib/auth/auth'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { ContactMessage } from '@/lib/db/types'
-import { formatDate } from '@/lib/utils'
+import { formatDate, ZONA_ARGENTINA } from '@/lib/utils'
 import { ApiError } from '@/services/api'
 import { messageService } from '@/services/messages.service'
 import { EstadoDeMensaje } from '../EstadoDeMensaje'
@@ -74,7 +74,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
           )}
           <div>
             <dt className="text-text-secondary">Recibido</dt>
-            <dd className="text-text-primary">{formatDate(message.createdAt)}</dd>
+            <dd className="text-text-primary">{formatDate(message.createdAt, ZONA_ARGENTINA)}</dd>
           </div>
         </dl>
         <p className="mt-6 whitespace-pre-wrap break-words text-text-primary">{message.message}</p>

@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/admin/PageHeader'
 import { auth } from '@/lib/auth/auth'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { ContactMessage, MessageStatus } from '@/lib/db/types'
-import { formatDate } from '@/lib/utils'
+import { formatDate, ZONA_ARGENTINA } from '@/lib/utils'
 import { ApiError } from '@/services/api'
 import { messageService } from '@/services/messages.service'
 import { ESTADOS, EstadoDeMensaje } from './EstadoDeMensaje'
@@ -59,7 +59,7 @@ async function MessagesList({ status }: { status?: MessageStatus }) {
               <EstadoDeMensaje status={message.status} />
             </div>
             <p className="mt-2 text-sm text-text-secondary line-clamp-2 break-words">{message.message}</p>
-            <p className="mt-2 text-xs text-text-secondary">{formatDate(message.createdAt)}</p>
+            <p className="mt-2 text-xs text-text-secondary">{formatDate(message.createdAt, ZONA_ARGENTINA)}</p>
           </Link>
         </li>
       ))}
