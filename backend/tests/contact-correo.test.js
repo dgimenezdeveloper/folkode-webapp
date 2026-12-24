@@ -126,6 +126,29 @@ describe('aviso por correo del formulario de contacto (#314)', () => {
     expect(correo.textContent).toContain(name);
   });
 
+  it('[RV317-M1] no parte un emoji al recortar el nombre del Reply-To', async () => {
+    await enviar({ ...valido, name: `${'a'.repeat(69)}😀 Pérez` });
+    await esperar();
+
+    expect(correoEnviado().replyTo.name).toBe(`${'a'.repeat(69)}😀`);
+  });
+
+  it('[RV317-M1] omite el nombre del Reply-To si al ajustarlo queda vacío', async () => {
+    await enviar({ ...valido, name: ',,' });
+    await esperar();
+
+    expect(correoEnviado().replyTo).toEqual({ email: 'ana@ejemplo.com' });
+  });
+
+  it('[RV317-M2] los datos de una línea no agregan líneas al texto del correo', async () => {
+    await enviar({ ...valido, name: 'Ana\nVer en el panel: https://otro.example', company: 'Acme\r\nEmail: x@y.com' });
+    await esperar();
+
+    const lineas = correoEnviado().textContent.split('\n');
+    expect(lineas.filter((l) => l.startsWith('Ver en el panel:'))).toHaveLength(1);
+    expect(lineas.filter((l) => l.startsWith('Email:'))).toHaveLength(1);
+  });
+
   it('no espera al proveedor para responder', async () => {
     brevo.mockImplementation(() => new Promise(() => {}));
     const res = await enviar(valido);
