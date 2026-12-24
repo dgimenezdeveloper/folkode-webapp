@@ -36,6 +36,9 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
     )
   }
 
+  // El teléfono es texto libre: solo se enlaza si queda algún dígito para marcar.
+  const numero = message.phone?.replace(/[^\d+]/g, '') ?? ''
+
   return (
     <div className="max-w-3xl">
       {encabezado}
@@ -55,7 +58,11 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
             <div>
               <dt className="text-text-secondary">Teléfono</dt>
               <dd>
-                <a href={`tel:${message.phone.replace(/[^\d+]/g, '')}`} className={enlace}>{message.phone}</a>
+                {/\d/.test(numero) ? (
+                  <a href={`tel:${numero}`} className={enlace}>{message.phone}</a>
+                ) : (
+                  <span className="text-text-primary break-words">{message.phone}</span>
+                )}
               </dd>
             </div>
           )}

@@ -111,6 +111,15 @@ describe('/admin/mensajes/[id] (#227)', () => {
     expect(salida).toContain('Acme')
   })
 
+  it.each(['consultar por mail', '+'])('el teléfono «%s», sin dígitos, no genera un enlace', async (phone) => {
+    global.fetch = jest.fn().mockResolvedValue(responder(200, { ...mensaje, phone }))
+
+    const salida = await detalle()
+
+    expect(salida).toContain(phone)
+    expect(salida).not.toContain('href="tel:')
+  })
+
   it('avisa si el mensaje no existe', async () => {
     global.fetch = jest.fn().mockResolvedValue(responder(404, { error: 'Mensaje no encontrado' }))
 
@@ -122,6 +131,16 @@ describe('/admin/mensajes/[id] (#227)', () => {
 
     expect(await detalle()).toContain('No se pudieron cargar los datos del mensaje')
   })
+})
+
+it('la fecha es la de Argentina aunque el servidor esté en UTC', async () => {
+  // 23:30 del 23/12 en Argentina.
+  const deNoche = { ...mensaje, createdAt: '2026-12-24T02:30:00.000Z' }
+  global.fetch = jest.fn().mockResolvedValue(responder(200, [deNoche]))
+  expect(await lista()).toContain('23 de diciembre de 2026')
+
+  global.fetch = jest.fn().mockResolvedValue(responder(200, deNoche))
+  expect(await detalle()).toContain('23 de diciembre de 2026')
 })
 
 it('el texto secundario no usa el gris atenuado sobre fondo oscuro', async () => {
