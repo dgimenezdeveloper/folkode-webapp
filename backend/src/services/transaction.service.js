@@ -12,10 +12,79 @@ function formatTransactionData(data) {
   };
 }
 
-export function list({ clientId, projectId }) {
+export async function list({
+  clientId,
+  projectId,
+  type,
+  search,
+  from,
+  to,
+  page,
+  limit,
+} = {}) {
   const where = {};
   if (clientId) where.clientId = clientId;
   if (projectId) where.projectId = projectId;
+  if (type) where.type = type;
+
+  if (from || to) {
+    where.date = {};
+    if (from) where.date.gte = from;
+    if (to) {
+      const toDate = new Date(to);
+      // Si la fecha cae a medianoche UTC (ej. formateada en YYYY-MM-DD),
+      // se extiende al final del día para que incluya todas las del día especificado.
+      if (
+        toDate.getUTCHours() === 0 &&
+        toDate.getUTCMinutes() === 0 &&
+        toDate.getUTCSeconds() === 0 &&
+        toDate.getUTCMilliseconds() === 0
+      ) {
+        toDate.setUTCHours(23, 59, 59, 999);
+      }
+      where.date.lte = toDate;
+    }
+  }
+
+  if (search) {
+    where.OR = [
+      { description: { contains: search, mode: 'insensitive' } },
+      { category: { contains: search, mode: 'insensitive' } },
+    ];
+  }
+
+  if (page !== undefined || limit !== undefined) {
+    const safePage = Number(page) < 1 || isNaN(Number(page)) ? 1 : Number(page);
+    const safeLimit =
+      Number(limit) < 1 || isNaN(Number(limit))
+        ? 10
+        : Math.min(Number(limit), 100);
+    const skip = (safePage - 1) * safeLimit;
+
+    const [total, data] = await Promise.all([
+      prisma.transaction.count({ where }),
+      prisma.transaction.findMany({
+        where,
+        skip,
+        take: safeLimit,
+        orderBy: { date: 'desc' },
+        include: {
+          client: true,
+          project: true,
+        },
+      }),
+    ]);
+
+    return {
+      data,
+      pagination: {
+        total,
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.ceil(total / safeLimit),
+      },
+    };
+  }
 
   return prisma.transaction.findMany({
     where,

@@ -29,8 +29,7 @@ function fallar(next, error, mensaje, code) {
 
 export async function list(req, res, next) {
   try {
-    const { clientId, projectId } = req.validated ?? {};
-    const transactions = await transactionService.list({ clientId, projectId });
+    const transactions = await transactionService.list(req.validated ?? {});
     return res.json(transactions);
   } catch (error) {
     return fallar(

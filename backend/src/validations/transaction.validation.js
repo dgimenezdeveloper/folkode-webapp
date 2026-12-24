@@ -7,9 +7,38 @@ export const transactionIdParamSchema = z.object({
   id: z.string().trim().min(1, 'El id es requerido'),
 });
 
+const opcionalVacio = (schema) =>
+  z.preprocess(
+    (val) => (typeof val === 'string' && val.trim() === '' ? undefined : val),
+    schema.optional(),
+  );
+
 export const transactionsQuerySchema = z.object({
-  clientId: texto('clientId').trim().optional(),
-  projectId: texto('projectId').trim().optional(),
+  clientId: opcionalVacio(texto('clientId').trim()),
+  projectId: opcionalVacio(texto('projectId').trim()),
+  type: opcionalVacio(
+    z.enum(allowedTransactionTypes, {
+      error: 'type inválido (debe ser INCOME o EXPENSE)',
+    }),
+  ),
+  search: opcionalVacio(texto('search').trim()),
+  from: opcionalVacio(
+    z.coerce.date({ error: 'from debe ser una fecha válida' }),
+  ),
+  to: opcionalVacio(z.coerce.date({ error: 'to debe ser una fecha válida' })),
+  page: opcionalVacio(
+    z.coerce
+      .number({ error: 'page debe ser número' })
+      .int('page debe ser un número entero positivo')
+      .positive('page debe ser un número entero positivo'),
+  ),
+  limit: opcionalVacio(
+    z.coerce
+      .number({ error: 'limit debe ser número' })
+      .int('limit debe ser un número entero positivo')
+      .positive('limit debe ser un número entero positivo')
+      .max(100, 'limit no puede superar 100'),
+  ),
 });
 
 // Tope de Transaction.amount en la base: Decimal(12,2) (#225).
