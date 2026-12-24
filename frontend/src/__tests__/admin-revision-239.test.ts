@@ -44,3 +44,19 @@ describe('componentes compartidos en las pantallas (#239)', () => {
     expect(leer('app/admin/proyectos/ProjectsFilters.tsx')).toContain('aria-label="Limpiar búsqueda"')
   })
 })
+
+// `brand-petrol` (#003d5b) solo se lee sobre las tarjetas blancas.
+describe('color sobre el fondo oscuro (#239)', () => {
+  it.each(['app/admin/clientes/[id]/editar/page.tsx', 'app/admin/finanzas/[id]/editar/page.tsx'])(
+    '%s: la carga y el aviso de no encontrado no usan petróleo',
+    (archivo) => {
+      expect(leer(archivo)).not.toMatch(/animate-spin text-brand-petrol|className="text-brand-petrol hover:underline mt-2/)
+    },
+  )
+
+  it('el avatar de la cabecera del cliente no usa petróleo', () => {
+    const cabecera = leer('app/admin/clientes/[id]/page.tsx').split('bg-white')[0]
+
+    expect(cabecera).not.toContain('brand-petrol')
+  })
+})

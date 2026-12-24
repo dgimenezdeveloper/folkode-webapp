@@ -74,7 +74,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 rounded-full bg-brand-petrol/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <div className="w-16 h-16 rounded-full bg-brand-moss/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
                             {client.avatar ? (
                                 <Image
                                     src={client.avatar}
@@ -84,7 +84,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     className="w-full h-full object-cover"
                                 />
                             ) : (
-                                <span className="text-brand-petrol font-semibold text-2xl">
+                                <span className="text-brand-moss font-semibold text-2xl">
                                     {client.name.charAt(0).toUpperCase()}
                                 </span>
                             )}

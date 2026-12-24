@@ -108,7 +108,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-petrol" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" />
       </div>
     )
   }
@@ -117,7 +117,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Transacción no encontrada</p>
-        <Link href="/admin/finanzas" className="text-brand-petrol hover:underline mt-2 inline-block">
+        <Link href="/admin/finanzas" className="text-brand-moss hover:underline mt-2 inline-block">
           Volver a finanzas
         </Link>
       </div>

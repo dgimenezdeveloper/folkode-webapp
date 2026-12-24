@@ -81,7 +81,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-petrol" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" />
       </div>
     )
   }
@@ -90,7 +90,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Cliente no encontrado</p>
-        <Link href="/admin/clientes" className="text-brand-petrol hover:underline mt-2 inline-block">
+        <Link href="/admin/clientes" className="text-brand-moss hover:underline mt-2 inline-block">
           Volver a clientes
         </Link>
       </div>
