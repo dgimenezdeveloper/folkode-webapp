@@ -664,6 +664,10 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 - `POST /api/clients` — Crear cliente
 - `PUT /api/clients/:id` — Actualizar cliente
 - `DELETE /api/clients/:id` — Eliminar cliente
+- `POST /api/contact` — Enviar el formulario de contacto (público)
+- `GET /api/contact` — Lista los mensajes (filtro opcional `?status=`)
+- `GET /api/contact/:id` — Detalle de un mensaje
+- `PATCH /api/contact/:id` — Cambiar el estado de un mensaje
 - `GET /api/health` — Endpoint de salud
 - `GET /api/public/projects` — Lista proyectos públicos (filtro opcional `?featured=true`)
 - `GET /api/public/projects/:slug` — Detalle público de un proyecto por slug
