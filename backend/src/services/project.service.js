@@ -67,6 +67,16 @@ export async function list({ page, limit, status, search, category }) {
   };
 }
 
+export async function listOptions() {
+  return prisma.project.findMany({
+    select: {
+      id: true,
+      title: true,
+    },
+    orderBy: { title: 'asc' },
+  });
+}
+
 export async function getById(id) {
   const project = await prisma.project.findUnique({
     where: { id },

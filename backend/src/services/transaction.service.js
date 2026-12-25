@@ -12,10 +12,68 @@ function formatTransactionData(data) {
   };
 }
 
-export function list({ clientId, projectId }) {
+export async function list({
+  clientId,
+  projectId,
+  type,
+  search,
+  from,
+  to,
+  page,
+  limit,
+} = {}) {
   const where = {};
   if (clientId) where.clientId = clientId;
   if (projectId) where.projectId = projectId;
+  if (type) where.type = type;
+
+  if (from || to) {
+    where.date = {};
+    if (from) where.date.gte = from;
+    // `to` es un día: entra completo.
+    if (to) where.date.lte = new Date(new Date(to).setUTCHours(23, 59, 59, 999));
+  }
+
+  if (search) {
+    // Prisma no escapa los comodines de LIKE: sin esto, «%» y «_» encuentran cualquier cosa.
+    const texto = search.replace(/[\\%_]/g, '\\$&');
+    where.OR = [
+      { description: { contains: texto, mode: 'insensitive' } },
+      { category: { contains: texto, mode: 'insensitive' } },
+    ];
+  }
+
+  if (page !== undefined || limit !== undefined) {
+    // El esquema ya validó que sean enteros positivos y que limit no pase de 100.
+    const safePage = page ?? 1;
+    const safeLimit = limit ?? 10;
+    const skip = (safePage - 1) * safeLimit;
+
+    const [total, data] = await Promise.all([
+      prisma.transaction.count({ where }),
+      prisma.transaction.findMany({
+        where,
+        skip,
+        take: safeLimit,
+        // Con fechas repetidas, sin desempate las páginas pueden duplicar u omitir filas.
+        orderBy: [{ date: 'desc' }, { id: 'desc' }],
+        include: {
+          client: true,
+          project: true,
+        },
+      }),
+    ]);
+
+    return {
+      data,
+      pagination: {
+        total,
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.ceil(total / safeLimit),
+      },
+    };
+  }
 
   return prisma.transaction.findMany({
     where,

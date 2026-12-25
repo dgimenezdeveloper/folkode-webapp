@@ -28,6 +28,8 @@ router.post(
   controller.create,
 );
 
+router.get('/options', admin, controller.listOptions);
+
 router.get('/:id', admin, validarId, controller.getById);
 
 router.put(

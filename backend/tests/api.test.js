@@ -59,6 +59,7 @@ beforeEach(() => {
     create: jest.fn(async ({ data }) => data),
     update: jest.fn(async ({ data }) => data),
     delete: jest.fn(async () => ({ id: 't1' })),
+    count: jest.fn(async () => 0),
   };
   stub('transaction', transaction);
 });
@@ -412,6 +413,53 @@ describe('transacciones (#214 / #215)', () => {
       requestId: expect.any(String),
     });
   });
+
+  it('filtra transacciones por type, search y rango de fechas en Prisma (#229)', async () => {
+    await req(
+      '/transactions?type=INCOME&search=hosting&from=2026-01-01&to=2026-03-31',
+    );
+    expect(transaction.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          type: 'INCOME',
+          OR: [
+            { description: { contains: 'hosting', mode: 'insensitive' } },
+            { category: { contains: 'hosting', mode: 'insensitive' } },
+          ],
+          date: {
+            gte: expect.any(Date),
+            lte: expect.any(Date),
+          },
+        },
+      }),
+    );
+  });
+
+  it('devuelve estructura paginada con total y metadatos cuando se solicita page o limit (#229)', async () => {
+    transaction.count.mockResolvedValueOnce(25);
+    transaction.findMany.mockResolvedValueOnce([
+      { id: 'tx-1', amount: 500, description: 'Pago' },
+    ]);
+
+    const res = await req('/transactions?page=2&limit=10');
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json).toEqual({
+      data: [{ id: 'tx-1', amount: 500, description: 'Pago' }],
+      pagination: {
+        total: 25,
+        page: 2,
+        limit: 10,
+        totalPages: 3,
+      },
+    });
+    expect(transaction.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skip: 10,
+        take: 10,
+      }),
+    );
+  });
 });
 
 describe('errores uniformes y casos de borde de clientes y transacciones [RV284-M2][RV284-M3]', () => {
@@ -625,6 +673,62 @@ describe('proyectos', () => {
       code: 'PROJECT_NOT_FOUND',
       status: 404,
       requestId: expect.any(String),
+    });
+  });
+
+  describe('GET /api/projects/options (#229)', () => {
+    it('obtiene únicamente id y title de todos los proyectos ordenados por título', async () => {
+      project.findMany = jest.fn(async () => [
+        { id: 'p-1', title: 'Andet' },
+        { id: 'p-2', title: 'Geomuseo' },
+      ]);
+
+      const res = await req('/projects/options');
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual([
+        { id: 'p-1', title: 'Andet' },
+        { id: 'p-2', title: 'Geomuseo' },
+      ]);
+      expect(project.findMany).toHaveBeenCalledWith({
+        select: { id: true, title: true },
+        orderBy: { title: 'asc' },
+      });
+    });
+
+    it('no es interceptado por la ruta /:id con id="options"', async () => {
+      project.findMany = jest.fn(async () => [{ id: 'p-1', title: 'Andet' }]);
+      project.findUnique = jest.fn();
+
+      const res = await req('/projects/options');
+      expect(res.status).toBe(200);
+      expect(project.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('requiere autenticación y responde 401 si falta el token', async () => {
+      const res = await req('/projects/options', { auth: false });
+      expect(res.status).toBe(401);
+      expect((await res.json()).code).toBe('UNAUTHORIZED');
+    });
+
+    it('rechaza a usuarios con rol VIEWER con 403 FORBIDDEN', async () => {
+      stub('user', {
+        findUnique: async () => ({ id: 'u_viewer', role: 'VIEWER' }),
+      });
+      const res = await req('/projects/options');
+      expect(res.status).toBe(403);
+      expect((await res.json()).code).toBe('FORBIDDEN');
+    });
+
+    it('responde 500 PROJECT_OPTIONS_ERROR si falla la base', async () => {
+      project.findMany = jest
+        .fn()
+        .mockRejectedValue(new Error('Fallo de conexión'));
+      const res = await req('/projects/options');
+      expect(res.status).toBe(500);
+      expect(await res.json()).toMatchObject({
+        code: 'PROJECT_OPTIONS_ERROR',
+        status: 500,
+      });
     });
   });
 });

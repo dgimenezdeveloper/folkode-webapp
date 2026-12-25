@@ -30,6 +30,25 @@ export async function list(req, res, next) {
   }
 }
 
+export async function listOptions(req, res, next) {
+  try {
+    const options = await projectService.listOptions();
+    return res.json(options);
+  } catch (error) {
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
+    logger.error({ err: error }, 'Error al obtener opciones de proyectos');
+    return next(
+      new AppError(
+        'Error al obtener opciones de proyectos',
+        500,
+        'PROJECT_OPTIONS_ERROR',
+      ),
+    );
+  }
+}
+
 export async function getById(req, res, next) {
   try {
     const project = await projectService.getById(req.params.id);

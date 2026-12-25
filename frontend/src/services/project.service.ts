@@ -52,6 +52,15 @@ export const projectService = {
     },
 
     /**
+     * Obtiene el listado liviano de proyectos (id, title) sin paginar para selectores
+     */
+    async getProjectOptions(token?: string): Promise<{ id: string; title: string }[]> {
+        return fetchApi<{ id: string; title: string }[]>('/api/projects/options', {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        })
+    },
+
+    /**
      * Crea un nuevo proyecto.
      * Acepta FormData si envías archivos (imágenes) o CreateProjectDTO si solo envías JSON.
      */

@@ -25,12 +25,14 @@ interface SearchParams {
   type?: TransactionType
   projectId?: string
   clientId?: string
+  from?: string
+  to?: string
 }
 
 async function getFilterData(token?: string) {
   try {
     const [projectsRes, clientsRes] = await Promise.all([
-      fetch(`${API_URL}/api/projects?limit=100`, {
+      fetch(`${API_URL}/api/projects/options`, {
         cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       }),
@@ -95,18 +97,15 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
 
   let transactions: TransactionWithRelations[] = []
   try {
-    transactions = await transactionService.getTransactions(token, searchParams.clientId, searchParams.projectId)
-
-    if (searchParams.type) {
-      transactions = transactions.filter(t => t.type === searchParams.type)
-    }
-    if (searchParams.search) {
-      const q = searchParams.search.toLowerCase()
-      transactions = transactions.filter(t =>
-        t.description.toLowerCase().includes(q) ||
-        (t.category && t.category.toLowerCase().includes(q))
-      )
-    }
+    const res = await transactionService.getTransactions(token, {
+      clientId: searchParams.clientId,
+      projectId: searchParams.projectId,
+      type: searchParams.type,
+      search: searchParams.search,
+      from: searchParams.from,
+      to: searchParams.to,
+    })
+    transactions = (Array.isArray(res) ? res : res.data) as TransactionWithRelations[]
   } catch (error) {
     console.error("Error fetching transactions:", error)
     return <AvisoDeCarga que="las transacciones" status={error instanceof ApiError ? error.status : undefined} />
@@ -118,7 +117,8 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
         icon={DollarSign}
         title="No hay transacciones"
         description={
-          searchParams.search || searchParams.type
+          searchParams.search || searchParams.type || searchParams.clientId || searchParams.projectId ||
+          searchParams.from || searchParams.to
             ? 'No se encontraron transacciones con los filtros aplicados'
             : 'Comienza registrando tu primera transacción'
         }
@@ -251,6 +251,10 @@ export default async function FinancesPage({
     return <AvisoDeCarga que="las finanzas" status={401} />
   }
 
+  const hasActiveFilters = Boolean(
+    params.search || params.type || params.projectId || params.clientId || params.from || params.to
+  )
+
   return (
     <div>
       <PageHeader
@@ -310,7 +314,11 @@ export default async function FinancesPage({
       )}
 
       <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
-        <form className="flex flex-col md:flex-row md:flex-wrap gap-4">
+        {/* La clave recrea los campos al cambiar los filtros: «Limpiar filtros» navega sin recargar. */}
+        <form key={JSON.stringify(params)} className="flex flex-col md:flex-row md:flex-wrap gap-4">
+          {/* El rango de fechas todavía no tiene campos: se conserva el de la URL. */}
+          {params.from && <input type="hidden" name="from" value={params.from} />}
+          {params.to && <input type="hidden" name="to" value={params.to} />}
           <div className="flex-1 md:min-w-64 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
             <input
@@ -360,6 +368,14 @@ export default async function FinancesPage({
           >
             Filtrar
           </button>
+          {hasActiveFilters && (
+            <Link
+              href="/admin/finanzas"
+              className="px-6 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border-subtle rounded-sm transition-colors font-medium inline-flex items-center justify-center text-center"
+            >
+              Limpiar filtros
+            </Link>
+          )}
         </form>
       </div>
 

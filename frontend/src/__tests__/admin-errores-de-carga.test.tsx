@@ -89,13 +89,13 @@ describe('avisos de error en panel y finanzas (#212)', () => {
     expect(renderToStaticMarkup(await finanzas())).toContain('No tenés permisos para ver los filtros')
   })
 
-  it('los filtros piden con token, sin caché y hasta 100 proyectos', async () => {
+  it('los filtros piden con token, sin caché y los proyectos livianos sin paginar (#229)', async () => {
     global.fetch = jest.fn().mockResolvedValue(responder(200, []))
 
     await finanzas()
 
     const conSesion = { cache: 'no-store', headers: { Authorization: 'Bearer token' } }
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/projects\?limit=100$/), conSesion)
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/projects\/options$/), conSesion)
     expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/clients$/), conSesion)
   })
 

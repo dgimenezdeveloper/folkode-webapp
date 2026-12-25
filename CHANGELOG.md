@@ -20,6 +20,7 @@
 - Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).
 
 ### Fixed
+- Frontend: la pantalla de finanzas (`/admin/finanzas`) delega los filtros de búsqueda y tipo a la API de transacciones eliminando el filtrado en memoria, y el selector de proyectos carga todas las opciones disponibles mediante `/api/projects/options`, también en el alta y la edición de transacciones, que mostraban solo 10. «Limpiar filtros» vacía los campos, la búsqueda trata `%` y `_` como texto y las fechas inexistentes se rechazan (#229).
 - Frontend: unificación del tema oscuro en todo el panel de administración (`/admin`); eliminación de `bg-white`, `text-gray-900` y `text-gray-500` sobre fondos oscuros en clientes, finanzas y detalle/edición de proyectos, adoptando los tokens de superficie, borde y texto del sistema visual. Creación de `loading.tsx` y `error.tsx` en clientes y finanzas (#240).
 - Frontend: los errores de formulario y el ícono del calendario se ven sobre el fondo oscuro, los tipos de transacción muestran el foco, los filtros tienen nombre accesible, los errores de sección salen en español y el detalle de clientes y proyectos y las pantallas de edición ya no dicen «no encontrado» cuando falla la carga (#240).
 - Frontend: una cuenta `VIEWER` con sesión iniciada puede volver a `/admin/login` para ingresar con otro usuario; antes la rebotaba a `/` (#188).
@@ -45,6 +46,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Backend: endpoint liviano protegido `GET /api/projects/options` para selectores del admin (`id` y `title` ordenados por título sin paginar) y soporte completo de filtros (`type`, `search`, `from`, `to`, `page`, `limit`) validados con Zod en `GET /api/transactions` (#229).
 - Backend: cada mensaje válido del formulario de contacto se avisa por correo (API de Brevo) con los datos, el enlace a `/admin/mensajes/:id` y `Reply-To` a quien escribió. Si el envío falla o no está configurado, el mensaje igual se guarda. Variables nuevas: `BREVO_API_KEY`, `CONTACT_NOTIFY_TO`, `PANEL_URL` y `CONTACT_NOTIFY_FROM` (#314).
 - Mensajes de contacto en el panel: `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) y las pantallas `/admin/mensajes`, con filtro por estado y detalle para marcar como leído, respondido o archivado (#227).
 - Componentes base del panel administrativo: creación de `DataTable`, `FormField`, `ConfirmDialog`, `Toast` (con `ToastProvider` y hook `useToast`), `EmptyState` y `PageHeader` siguiendo el sistema visual de #231 y los criterios de accesibilidad WCAG AA (#239).

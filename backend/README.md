@@ -227,6 +227,24 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
 
 ---
 
+#### 1.1. GET `/api/projects/options` — Listar opciones de proyectos para selectores
+Obtiene la lista liviana sin paginar de todos los proyectos (`id` y `title`), ordenados alfabéticamente por título (`title: asc`). Diseñado para selectores y combos de búsqueda. Requiere rol `ADMIN`.
+
+- **Ejemplo Request:** `GET /api/projects/options`
+- **Ejemplo Response (200 OK):**
+```json
+[
+  { "id": "cuid-proj-01", "title": "Andet" },
+  { "id": "cuid-proj-02", "title": "Geomuseo" }
+]
+```
+- **Posibles errores:**
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
+  - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
+  - `500 Internal Server Error` (`PROJECT_OPTIONS_ERROR`): Falla en la base de datos.
+
+---
+
 #### 2. GET `/api/projects/:id` — Obtener detalle de un proyecto
 Recupera la entidad completa por su CUID, resolviendo cliente, galería de imágenes (`order: asc`), secciones con subsecciones (`order: asc`) y transacciones contables (`date: desc`).
 
@@ -555,6 +573,22 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
+## 💰 Transacciones (`src/routes/transaction.route.js`)
+
+#### Filtros de `GET /api/transactions`
+
+Requiere rol `ADMIN`. Todos los parámetros son opcionales y uno vacío se ignora.
+
+| Parámetro | Valor |
+|---|---|
+| `type` | `INCOME` o `EXPENSE` |
+| `search` | Texto en la descripción o la categoría, sin distinguir mayúsculas |
+| `from`, `to` | Fecha `AAAA-MM-DD`; los dos días entran completos |
+| `clientId`, `projectId` | Id del cliente o del proyecto |
+| `page`, `limit` | Página (desde 1) y cantidad por página (hasta 100) |
+
+Sin `page` ni `limit` responde un array; con alguno, `{ data, pagination: { total, page, limit, totalPages } }`.
+
 ## ✉️ Mensajes de contacto (`src/routes/contact.route.js`)
 - **`POST /api/contact`**: Público. Guarda un envío del formulario de contacto, con límite de envíos por IP.
 - **`GET /api/contact`**: Lista los mensajes, del más nuevo al más viejo. Sin parámetros devuelve la bandeja (todo menos `ARCHIVED`); `?status=PENDING|READ|REPLIED|ARCHIVED` filtra por estado. Requiere Bearer Token (Admin).
@@ -670,6 +704,7 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 ## API Endpoints
 
 - `GET /api/projects` — Lista todos los proyectos
+- `GET /api/projects/options` — Lista liviana de proyectos (id, title) para selectores
 - `GET /api/projects/:id` — Detalle de proyecto
 - `POST /api/projects` — Crear proyecto
 - `PUT /api/projects/:id` — Actualizar proyecto
