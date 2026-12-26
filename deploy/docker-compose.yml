@@ -1,0 +1,51 @@
+# Un archivo para los dos entornos: cada uno es un proyecto de Compose con su carpeta, su .env,
+# sus puertos y su base. Ver docs/despliegue.md.
+name: folkode-${ENTORNO:?falta ENTORNO en .env}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: folkode
+      POSTGRES_DB: folkode
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U folkode -d folkode"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    image: ghcr.io/dgimenezdeveloper/folkode-backend:${IMAGEN_TAG:?falta IMAGEN_TAG}
+    container_name: folkode_backend_${ENTORNO}
+    restart: unless-stopped
+    env_file: backend.env
+    environment:
+      DATABASE_URL: postgresql://folkode:${POSTGRES_PASSWORD}@db:5432/folkode
+      TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:${PUERTO_API:?falta PUERTO_API en .env}:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    image: ghcr.io/dgimenezdeveloper/folkode-frontend:${IMAGEN_TAG}
+    container_name: folkode_frontend_${ENTORNO}
+    restart: unless-stopped
+    env_file: frontend.env
+    ports:
+      - "127.0.0.1:${PUERTO_WEB:?falta PUERTO_WEB en .env}:3000"
+    depends_on:
+      - backend
+
+volumes:
+  datos:

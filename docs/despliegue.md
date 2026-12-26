@@ -1,0 +1,143 @@
+# Despliegue en la VPS
+
+El frontend y el backend corren en Docker detrás del nginx de la VPS, que es compartido con otros proyectos:
+no toques sitios, contenedores ni puertos ajenos.
+
+| Entorno | Rama | Sitio | API | Carpeta | Puertos locales (web / API) |
+|---|---|---|---|---|---|
+| Pruebas | `develop` | `dev.folkode.com.ar` | `api-dev.folkode.com.ar` | `/opt/folkode/dev` | 3050 / 3051 |
+| Producción | `main` | `www.folkode.com.ar` | `api.folkode.com.ar` | `/opt/folkode/prod` | 3060 / 3061 |
+
+Con `DEPLOY_ENABLED=true`, **cada push a `develop` o `main` despliega** (`.github/workflows/deploy.yml`):
+construye las imágenes, las publica en GHCR y ejecuta `/opt/folkode/desplegar.sh` por SSH, que baja las
+imágenes, hace backup (solo producción), aplica las migraciones y levanta los contenedores.
+
+## A. Preparar la VPS (una sola vez)
+
+### 1. Revisar lo que ya hay
+```bash
+ls -la /opt/folkode
+docker compose ls
+ss -tlnp | grep -E ':(3050|3051|3060|3061)\b'   # no tiene que mostrar nada
+```
+Si `/opt/folkode` tiene archivos, no los pises sin saber de qué son.
+
+### 2. Usuario `deploy`
+Como `root`:
+```bash
+id deploy
+passwd deploy                 # pide la contraseña nueva por teclado; no la compartas
+usermod -aG docker deploy
+ls -l ~deploy/.ssh/authorized_keys
+```
+El despliegue usa una clave SSH, no la contraseña. En tu computadora creá una **exclusiva** para esto y
+agregala (sin reemplazar el archivo: puede tener claves de otros proyectos):
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/folkode_deploy -C folkode-deploy -N ''
+# en la VPS, como root: pegar el contenido de folkode_deploy.pub
+install -d -m 700 -o deploy -g deploy ~deploy/.ssh
+echo 'CLAVE_PUBLICA' >> ~deploy/.ssh/authorized_keys
+chown deploy:deploy ~deploy/.ssh/authorized_keys && chmod 600 ~deploy/.ssh/authorized_keys
+```
+Estar en el grupo `docker` equivale en la práctica a ser `root`: cuidá esa clave.
+
+### 3. Archivos
+```bash
+# en la VPS, como root
+install -d -o deploy -g deploy /opt/folkode /opt/folkode/dev /opt/folkode/prod
+# en tu computadora, desde la raíz del repo (PUERTO_SSH es el del servidor)
+scp -P PUERTO_SSH -i ~/.ssh/folkode_deploy deploy/docker-compose.yml deploy/desplegar.sh deploy/backup.sh deploy/*.example deploy@IP:/opt/folkode/
+```
+Como `deploy`, en cada entorno:
+```bash
+cd /opt/folkode/dev           # después, lo mismo en prod con sus valores
+umask 077
+cp ../env.example .env
+cp ../backend.env.example backend.env
+cp ../frontend.env.example frontend.env
+nano .env backend.env frontend.env
+```
+Cada entorno lleva contraseña y secretos propios. Los `.env` no se copian al repo.
+Si cambiás algo en `deploy/`, volvé a copiarlo: el workflow no lo hace.
+
+### 4. DNS, nginx y certificados
+En Cloudflare, registros `A` hacia la VPS para `dev`, `api-dev` y `api`. **`www` y el dominio raíz siguen
+apuntando a Vercel** hasta la sección C.
+
+```bash
+# copiar deploy/nginx/ a la VPS; como root:
+cp folkode-cloudflare.conf /etc/nginx/snippets/
+cp folkode-dev.conf /etc/nginx/sites-available/
+ln -s /etc/nginx/sites-available/folkode-dev.conf /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx      # reload, nunca restart
+certbot --nginx -d dev.folkode.com.ar -d api-dev.folkode.com.ar
+```
+Con `folkode.conf` (producción) hay un detalle: Certbot por HTTP no puede validar `www` ni el dominio raíz
+mientras apunten a Vercel. Usá un **Origin Certificate de Cloudflare** (con SSL en *Full (strict)* y el proxy
+activado) o `certbot` con validación por DNS. Para `api.folkode.com.ar` alcanza con `certbot --nginx`.
+Antes de cambiar el modo SSL de Cloudflare, comprobá que los demás subdominios lo soporten.
+
+### 5. GitHub
+- *Settings → Environments*: crear `development`. `Production` ya existe; conviene exigirle una aprobación.
+- En cada entorno, secretos `VPS_HOST`, `VPS_PORT`, `VPS_USER` (`deploy`) y `VPS_SSH_KEY` (la clave privada).
+- *Variables* del repositorio: `API_URL_DEV=https://api-dev.folkode.com.ar`,
+  `API_URL_PRODUCTION=https://api.folkode.com.ar` y, al final, `DEPLOY_ENABLED=true`.
+- Si al bajar las imágenes aparece `denied`, hacé públicos los paquetes en GHCR o corré
+  `docker login ghcr.io` **como `deploy`** con un token de solo `read:packages`.
+
+### 6. Primer despliegue de pruebas
+Con `DEPLOY_ENABLED=true`, el siguiente push a `develop` despliega. Después, como `deploy`:
+```bash
+read -r -p 'Email: ' ADMIN_EMAIL; read -r -s -p 'Contraseña (12 o más): ' ADMIN_PASSWORD; echo
+export ADMIN_EMAIL ADMIN_PASSWORD
+docker exec -e ADMIN_EMAIL -e ADMIN_PASSWORD folkode_backend_dev node scripts/crear-admin.js
+unset ADMIN_EMAIL ADMIN_PASSWORD
+```
+Backup diario de producción (`crontab -e` como `deploy`):
+```
+30 3 * * * bash /opt/folkode/backup.sh prod >> /opt/folkode/prod/backup.log 2>&1
+```
+Los backups quedan en la misma VPS: copialos cada tanto a otro lugar.
+
+## B. Antes de cada merge a `main`
+
+- [ ] Lo que entra está desplegado en pruebas y QA lo aprobó.
+- [ ] Variables nuevas en los `.env.example`: cargadas en `/opt/folkode/prod`.
+- [ ] Cambios en `deploy/`: copiados a la VPS.
+- [ ] Migraciones nuevas (`backend/prisma/migrations`): probadas en pruebas; si borran o transforman datos,
+  probadas también sobre una copia de producción.
+- [ ] `CHANGELOG.md` al día.
+- [ ] Después del merge: el workflow en verde, `https://api.folkode.com.ar/api/health` responde, y login y
+  formulario de contacto funcionan. Etiquetar `vX.Y.Z`.
+
+## C. Primer merge a `main` (mudanza desde Vercel)
+
+1. Sección A completa y pruebas aprobadas en `dev`.
+2. `/opt/folkode/prod` con sus `.env`, DNS y certificado de `api`, y sitio `folkode.conf` activo.
+3. En Vercel, entorno *Production*: `NEXT_PUBLIC_API_URL=https://api.folkode.com.ar`. El merge también publica
+   en Vercel; sin esa variable, el formulario de contacto de la web actual dejaría de funcionar. En
+   `CORS_ORIGINS` de producción tiene que estar `https://www.folkode.com.ar`.
+4. Merge a `main` y esperar el despliegue.
+5. Crear el admin en `folkode_backend_prod` (comando de A.6, cambiando `dev` por `prod`).
+6. Probar la VPS antes de mover el dominio:
+   `curl -k --resolve www.folkode.com.ar:443:IP https://www.folkode.com.ar -o /dev/null -w '%{http_code}\n'`
+7. Apuntar `www` y el dominio raíz a la VPS en Cloudflare y repetir la lista de B.
+8. Unos días después, sin problemas, dar de baja Vercel. Mientras tanto, volver atrás es restaurar el DNS.
+
+## Volver a una versión anterior
+
+Como `deploy`, con el SHA completo de un commit ya desplegado:
+```bash
+bash /opt/folkode/desplegar.sh prod SHA
+```
+Las migraciones no se deshacen. Si la versión anterior no funciona con el esquema nuevo, hay que restaurar
+el backup previo. **Se pierde lo cargado desde ese backup**:
+```bash
+cd /opt/folkode/prod
+compose() { docker compose -f ../docker-compose.yml --project-directory . "$@"; }
+compose stop frontend backend
+compose exec -T db dropdb -U folkode folkode
+compose exec -T db createdb -U folkode folkode
+compose exec -T db pg_restore -U folkode -d folkode < backups/ARCHIVO.dump
+bash ../desplegar.sh prod SHA
+```
