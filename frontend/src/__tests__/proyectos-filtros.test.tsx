@@ -108,4 +108,14 @@ describe('búsqueda del listado de proyectos (#307)', () => {
     esperar()
     expect(replace).toHaveBeenLastCalledWith('?search=web')
   })
+
+  it('cada filtro tiene nombre accesible y el buscador muestra el foco', () => {
+    ir('')
+    render(<ProjectsFilters />)
+    expect(screen.getByLabelText('Buscar proyectos / clientes:')).toBe(campo())
+    expect(screen.getByLabelText('Filtrar por categoría:')).toBe(categoria())
+    expect(screen.getByLabelText('Filtrar por estado:')).toBe(estado())
+    expect(screen.getByLabelText('Fecha desde:')).toHaveAttribute('type', 'date')
+    expect(campo().className).toContain('focus-visible:ring-2')
+  })
 })

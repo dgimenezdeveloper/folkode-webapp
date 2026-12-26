@@ -108,17 +108,18 @@ export default function ProjectsFilters() {
     return (
         <>
             <div className="w-full lg:w-[25%] flex flex-col items-start flex-1 md:flex-initial">
-                <span className="w-fit min-h-7 text-gray-300">
+                <label htmlFor="buscar-proyectos" className="w-fit min-h-7 text-gray-300">
                     Buscar proyectos / clientes:
-                </span>
+                </label>
                 <div className="relative w-full">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" />
                     <input
+                        id="buscar-proyectos"
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar proyectos o clientes..."
-                        className="w-full bg-surface-elevated rounded-sm border border-border-subtle pl-10 pr-10 py-2.5 text-text-primary rounded-lg focus:outline-none transition-colors placeholder:text-text-muted"
+                        className="w-full bg-surface-elevated rounded-sm border border-border-subtle pl-10 pr-10 py-2.5 text-text-primary rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-moss transition-colors placeholder:text-text-muted"
                     />
                     {search && (
                         <button
@@ -136,11 +137,12 @@ export default function ProjectsFilters() {
                 </div>
             </div>
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-text-secondary">
+                <label htmlFor="filtro-categoria" className="w-fit h-7 text-text-secondary">
                     Filtrar por categoría:
-                </span>
+                </label>
 
                 <select
+                    id="filtro-categoria"
                     value={category}
                     onChange={(e) => {
                         const value = e.target.value
@@ -157,11 +159,12 @@ export default function ProjectsFilters() {
             </div>
 
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-text-secondary">
+                <label htmlFor="filtro-estado" className="w-fit h-7 text-text-secondary">
                     Filtrar por estado:
-                </span>
+                </label>
 
                 <select
+                    id="filtro-estado"
                     value={status}
                     onChange={(e) => {
                         const value = e.target.value
@@ -178,11 +181,12 @@ export default function ProjectsFilters() {
             </div>
 
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-text-secondary">
+                <label htmlFor="filtro-desde" className="w-fit h-7 text-text-secondary">
                     Fecha desde:
-                </span>
+                </label>
 
                 <input
+                    id="filtro-desde"
                     type="date"
                     value={from}
                     onChange={(e) => {
