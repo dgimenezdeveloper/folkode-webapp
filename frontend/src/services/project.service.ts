@@ -66,7 +66,7 @@ export const projectService = {
     },
 
     /**
-     * Obtiene el listado liviano de proyectos (id, title) sin paginar para selectores
+     * Obtiene el listado liviano de proyectos (id, title, clientId) sin paginar para selectores
      */
     async getProjectOptions(token?: string): Promise<ProjectOption[]> {
         return fetchApi<ProjectOption[]>('/api/projects/options', {

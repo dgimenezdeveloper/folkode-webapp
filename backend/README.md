@@ -672,6 +672,7 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 | 400 | `VALIDATION_ERROR` | Los datos no cumplen el esquema |
 | 400 | `INVALID_JSON` | El cuerpo no es un JSON válido |
 | 400 | `INVALID_REFERENCE` | Transacción con un `clientId` o `projectId` inexistente |
+| 400 | `CLIENT_PROJECT_MISMATCH` | El cliente de la transacción no es el de su proyecto |
 | 400 | `BAD_REQUEST` | Petición mal formada (por ejemplo, la URL mal codificada) |
 | 401 | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS` | Falta la sesión, el token no sirve o las credenciales son incorrectas |
 | 403 | `FORBIDDEN` | El rol no alcanza |
