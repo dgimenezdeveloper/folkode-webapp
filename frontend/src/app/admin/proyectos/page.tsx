@@ -459,9 +459,12 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 export default async function ProjectsPage({
   searchParams
 }: {
-  searchParams: Promise<SearchParams>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const params = await searchParams
+  // Un parámetro repetido en la URL llega como lista: vale el primero, igual que en los filtros.
+  const params: SearchParams = Object.fromEntries(
+    Object.entries(await searchParams).map(([clave, valor]) => [clave, [valor].flat()[0]]),
+  )
 
   return (
     <section className="p-5">

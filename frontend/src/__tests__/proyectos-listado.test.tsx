@@ -48,7 +48,7 @@ function buscar(nodo: React.ReactNode, nombre: string): React.ReactElement | und
   }
 }
 
-const listado = async (params: Record<string, string> = {}) => {
+const listado = async (params: Record<string, string | string[]> = {}) => {
   const pagina = await ProjectsPage({ searchParams: Promise.resolve(params) })
   const tabla = buscar(pagina, 'ProjectsTable')!
   return renderToStaticMarkup(await (tabla.type as Componente)(tabla.props))
@@ -98,5 +98,10 @@ describe('paginado del listado de proyectos (#307)', () => {
   it('sin resultados por fecha avisa que es por los filtros', async () => {
     api([])
     expect(await listado({ from: '2030-01-01' })).toContain('con los filtros aplicados')
+  })
+
+  it('con un parámetro repetido usa el primero', async () => {
+    await listado({ search: ['congreso', 'otra'] })
+    expect(pedidos[0].get('search')).toBe('congreso')
   })
 })
