@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect, use, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { Save, Loader2, DollarSign, Calendar } from 'lucide-react'
 import { TransactionType, Transaction } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
-import { projectService } from '@/services/project.service'
+import { projectService, type ProjectOption } from '@/services/project.service'
+import { completarCliente } from '../../completarCliente'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
 import { useToast } from '@/components/admin/Toast'
@@ -15,11 +16,6 @@ import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { ApiError } from '@/services/api'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
-
-interface Project {
-  id: string
-  title: string
-}
 
 interface Client {
   id: string
@@ -51,10 +47,11 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()
+  const clienteCompletado = useRef('')
   const [isFetching, setIsFetching] = useState(true)
   // Solo un 404 es «no existe»; cualquier otra falla de carga se avisa como error.
   const [falla, setFalla] = useState<{ status?: number } | null>(null)
-  const [projects, setProjects] = useState<Project[]>([])
+  const [projects, setProjects] = useState<ProjectOption[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [transaction, setTransaction] = useState<Transaction | null>(null)
   const [transactionType, setTransactionType] = useState<TransactionType>(TransactionType.INCOME)
@@ -317,6 +314,9 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 id="projectId"
                 name="projectId"
                 {...errores.fieldProps('projectId')}
+                onChange={(e) => {
+                  clienteCompletado.current = completarCliente(e.target, projects, clienteCompletado.current)
+                }}
                 defaultValue={transaction.projectId || ''}
                 className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               >

@@ -1,23 +1,19 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { Save, Loader2, DollarSign, Calendar } from 'lucide-react'
 import { TransactionType } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
-import { projectService } from '@/services/project.service'
+import { projectService, type ProjectOption } from '@/services/project.service'
+import { completarCliente } from '../completarCliente'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
 import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { PageHeader } from '@/components/admin/PageHeader'
-
-interface Project {
-  id: string
-  title: string
-}
 
 interface Client {
   id: string
@@ -48,7 +44,8 @@ export default function NewTransactionPage() {
 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()
-  const [projects, setProjects] = useState<Project[]>([])
+  const clienteCompletado = useRef('')
+  const [projects, setProjects] = useState<ProjectOption[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [transactionType, setTransactionType] = useState<TransactionType>(TransactionType.INCOME)
 
@@ -274,6 +271,9 @@ export default function NewTransactionPage() {
                 id="projectId"
                 name="projectId"
                 {...errores.fieldProps('projectId')}
+                onChange={(e) => {
+                  clienteCompletado.current = completarCliente(e.target, projects, clienteCompletado.current)
+                }}
                 className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               >
                 <option value="" className="bg-surface-elevated text-text-primary">Sin proyecto</option>

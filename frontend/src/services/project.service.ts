@@ -11,6 +11,12 @@ export interface PaginatedProjects {
     }
 }
 
+export interface ProjectOption {
+    id: string
+    title: string
+    clientId: string | null
+}
+
 export interface GetProjectsParams {
     page?: number
     limit?: number
@@ -62,8 +68,8 @@ export const projectService = {
     /**
      * Obtiene el listado liviano de proyectos (id, title) sin paginar para selectores
      */
-    async getProjectOptions(token?: string): Promise<{ id: string; title: string }[]> {
-        return fetchApi<{ id: string; title: string }[]>('/api/projects/options', {
+    async getProjectOptions(token?: string): Promise<ProjectOption[]> {
+        return fetchApi<ProjectOption[]>('/api/projects/options', {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
     },
