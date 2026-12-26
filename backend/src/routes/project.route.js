@@ -12,6 +12,7 @@ import {
 
 const router = Router();
 const gestionProyectos = [authMiddleware, requireRole("ADMIN", "EDITOR")];
+const soloAdmin = [authMiddleware, requireRole("ADMIN")];
 const validarId = validate(projectIdParamSchema, (req) => req.params);
 
 router.get(
@@ -38,6 +39,6 @@ router.put(
   controller.update,
 );
 
-router.delete("/:id", gestionProyectos, validarId, controller.remove);
+router.delete("/:id", soloAdmin, validarId, controller.remove);
 
 export default router;

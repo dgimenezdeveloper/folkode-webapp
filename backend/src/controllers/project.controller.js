@@ -1,7 +1,7 @@
-import { logger } from '../lib/logger.js';
-import * as projectService from '../services/project.service.js';
-import { AppError } from '../utils/AppError.js';
-import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
+import { logger } from "../lib/logger.js";
+import * as projectService from "../services/project.service.js";
+import { AppError } from "../utils/AppError.js";
+import { loResuelveErrorHandler } from "../utils/erroresConocidos.js";
 
 export async function list(req, res, next) {
   try {
@@ -13,18 +13,19 @@ export async function list(req, res, next) {
       status,
       search,
       category,
+      role: req.user?.role,
     });
     return res.json(result);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
       return next(error);
     }
-    logger.error({ err: error }, 'Error interno al obtener proyectos');
+    logger.error({ err: error }, "Error interno al obtener proyectos");
     return next(
       new AppError(
-        'Error interno al obtener proyectos',
+        "Error interno al obtener proyectos",
         500,
-        'PROJECT_FETCH_ERROR',
+        "PROJECT_FETCH_ERROR",
       ),
     );
   }
@@ -32,48 +33,54 @@ export async function list(req, res, next) {
 
 export async function getById(req, res, next) {
   try {
-    const project = await projectService.getById(req.params.id);
+    const project = await projectService.getById(req.params.id, {
+      role: req.user?.role,
+    });
     return res.json(project);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
       return next(error);
     }
-    logger.error({ err: error }, 'Error al obtener el proyecto');
+    logger.error({ err: error }, "Error al obtener el proyecto");
     return next(
-      new AppError('Error al obtener el proyecto', 500, 'PROJECT_GET_ERROR'),
+      new AppError("Error al obtener el proyecto", 500, "PROJECT_GET_ERROR"),
     );
   }
 }
 
 export async function create(req, res, next) {
   try {
-    const created = await projectService.create(req.validated);
+    const created = await projectService.create(req.validated, {
+      role: req.user?.role,
+    });
     return res.status(201).json(created);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
       return next(error);
     }
-    logger.error({ err: error }, 'Error al crear el proyecto');
+    logger.error({ err: error }, "Error al crear el proyecto");
     return next(
-      new AppError('Error al crear el proyecto', 500, 'PROJECT_CREATE_ERROR'),
+      new AppError("Error al crear el proyecto", 500, "PROJECT_CREATE_ERROR"),
     );
   }
 }
 
 export async function update(req, res, next) {
   try {
-    const updated = await projectService.update(req.params.id, req.validated);
+    const updated = await projectService.update(req.params.id, req.validated, {
+      role: req.user?.role,
+    });
     return res.json(updated);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
       return next(error);
     }
-    logger.error({ err: error }, 'Error al actualizar el proyecto');
+    logger.error({ err: error }, "Error al actualizar el proyecto");
     return next(
       new AppError(
-        'Error al actualizar el proyecto',
+        "Error al actualizar el proyecto",
         500,
-        'PROJECT_UPDATE_ERROR',
+        "PROJECT_UPDATE_ERROR",
       ),
     );
   }
@@ -83,19 +90,19 @@ export async function remove(req, res, next) {
   try {
     const id = await projectService.remove(req.params.id);
     return res.json({
-      message: 'Proyecto eliminado correctamente',
+      message: "Proyecto eliminado correctamente",
       id,
     });
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
       return next(error);
     }
-    logger.error({ err: error }, 'Error al eliminar el proyecto');
+    logger.error({ err: error }, "Error al eliminar el proyecto");
     return next(
       new AppError(
-        'Error al eliminar el proyecto',
+        "Error al eliminar el proyecto",
         500,
-        'PROJECT_DELETE_ERROR',
+        "PROJECT_DELETE_ERROR",
       ),
     );
   }

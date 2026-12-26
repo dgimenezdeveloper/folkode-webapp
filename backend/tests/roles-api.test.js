@@ -100,26 +100,110 @@ beforeEach(() => {
 
 describe("Matriz de permisos por rol (#222)", () => {
   describe("/api/projects (ADMIN y EDITOR)", () => {
-    it.each(["ADMIN", "EDITOR"])(
-      "%s puede listar, consultar, crear, actualizar y eliminar proyectos",
-      async (role) => {
-        conRol(role);
+    it("ADMIN puede listar, consultar, crear, actualizar y eliminar proyectos", async () => {
+      conRol("ADMIN");
 
-        expect((await req("/projects")).status).toBe(200);
-        expect((await req("/projects/p1")).status).toBe(200);
-        expect(
-          (await req("/projects", { method: "POST", body: proyectoValido }))
-            .status,
-        ).toBe(201);
-        expect(
-          (await req("/projects/p1", { method: "PUT", body: proyectoValido }))
-            .status,
-        ).toBe(200);
-        expect((await req("/projects/p1", { method: "DELETE" })).status).toBe(
-          200,
-        );
-      },
-    );
+      expect((await req("/projects")).status).toBe(200);
+      expect((await req("/projects/p1")).status).toBe(200);
+      expect(
+        (await req("/projects", { method: "POST", body: proyectoValido }))
+          .status,
+      ).toBe(201);
+      expect(
+        (await req("/projects/p1", { method: "PUT", body: proyectoValido }))
+          .status,
+      ).toBe(200);
+      expect((await req("/projects/p1", { method: "DELETE" })).status).toBe(
+        200,
+      );
+    });
+
+    it("EDITOR puede listar, consultar, crear y actualizar proyectos, pero recibe 403 al eliminar", async () => {
+      conRol("EDITOR");
+
+      expect((await req("/projects")).status).toBe(200);
+      expect((await req("/projects/p1")).status).toBe(200);
+      expect(
+        (await req("/projects", { method: "POST", body: proyectoValido }))
+          .status,
+      ).toBe(201);
+      expect(
+        (await req("/projects/p1", { method: "PUT", body: proyectoValido }))
+          .status,
+      ).toBe(200);
+
+      const resDelete = await req("/projects/p1", { method: "DELETE" });
+      expect(resDelete.status).toBe(403);
+      expect(await resDelete.json()).toMatchObject({
+        code: "FORBIDDEN",
+        status: 403,
+      });
+      expect(project.delete).not.toHaveBeenCalled();
+    });
+
+    it("para EDITOR, GET /api/projects y GET /api/projects/:id omiten transactions, reducen client a id/name/company y no buscan por email", async () => {
+      conRol("EDITOR");
+
+      await req("/projects?search=acme");
+      const listArgs = project.findMany.mock.calls[0][0];
+      expect(listArgs.include.client).toEqual({
+        select: { id: true, name: true, company: true },
+      });
+      expect(JSON.stringify(listArgs.where)).not.toContain("email");
+
+      await req("/projects/p1");
+      const detailArgs = project.findUnique.mock.calls[0][0];
+      expect(detailArgs.include.client).toEqual({
+        select: { id: true, name: true, company: true },
+      });
+      expect(detailArgs.include).not.toHaveProperty("transactions");
+    });
+
+    it("para ADMIN, GET /api/projects busca por email y GET /api/projects/:id incluye client completo y transactions", async () => {
+      conRol("ADMIN");
+
+      await req("/projects?search=acme");
+      const listArgs = project.findMany.mock.calls[0][0];
+      expect(listArgs.include.client).toBe(true);
+      expect(JSON.stringify(listArgs.where)).toContain("email");
+
+      await req("/projects/p1");
+      const detailArgs = project.findUnique.mock.calls[0][0];
+      expect(detailArgs.include.client).toBe(true);
+      expect(detailArgs.include).toHaveProperty("transactions");
+    });
+
+    it("PUT /api/projects/:id sin clientId o como EDITOR no modifica el clientId existente", async () => {
+      conRol("ADMIN");
+      await req("/projects/p1", { method: "PUT", body: proyectoValido });
+      expect(project.update.mock.calls[0][0].data).not.toHaveProperty(
+        "clientId",
+      );
+
+      await req("/projects/p1", {
+        method: "PUT",
+        body: { ...proyectoValido, clientId: null },
+      });
+      expect(project.update.mock.calls[1][0].data.clientId).toBeNull();
+
+      conRol("EDITOR");
+      await req("/projects/p1", {
+        method: "PUT",
+        body: { ...proyectoValido, clientId: "c1" },
+      });
+      expect(project.update.mock.calls[2][0].data).not.toHaveProperty(
+        "clientId",
+      );
+    });
+
+    it("POST /api/projects como EDITOR ignora clientId y lo guarda en null", async () => {
+      conRol("EDITOR");
+      await req("/projects", {
+        method: "POST",
+        body: { ...proyectoValido, clientId: "c1" },
+      });
+      expect(project.create.mock.calls[0][0].data.clientId).toBeNull();
+    });
 
     it("VIEWER recibe 403 FORBIDDEN en todas las rutas de proyectos y no toca la base", async () => {
       conRol("VIEWER");
