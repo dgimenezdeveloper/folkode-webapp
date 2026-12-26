@@ -104,4 +104,16 @@ describe('paginado del listado de proyectos (#307)', () => {
     await listado({ search: ['congreso', 'otra'] })
     expect(pedidos[0].get('search')).toBe('congreso')
   })
+
+  it('con «sort» sin «order» anuncia orden ascendente y ofrece el inverso', async () => {
+    const salida = await listado({ sort: 'title' })
+    expect(salida).toContain('aria-sort="ascending"')
+    expect(salida).not.toContain('aria-sort="descending"')
+    expect(salida).toContain('href="?sort=title&amp;order=desc"')
+  })
+
+  it('reordenar vuelve a la primera página', async () => {
+    const salida = await listado({ page: '2' })
+    expect(salida).toContain('href="?sort=title&amp;order=asc"')
+  })
 })

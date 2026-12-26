@@ -111,18 +111,22 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     )
   }
 
-  const createSortLink = (field: string) => {
-    const isActive = searchParams.sort === field
-    const nextOrder =
-      isActive && searchParams.order === 'asc' ? 'desc' : 'asc'
+  // Sin «order», la API ordena en forma ascendente.
+  const ascendente = searchParams.order !== 'desc'
 
-    return {
-      query: {
-        ...searchParams,
-        sort: field,
-        order: nextOrder
-      }
+  const ariaSort = (field: SortableProjectFields) =>
+    searchParams.sort !== field ? 'none' : ascendente ? 'ascending' : 'descending'
+
+  const createSortLink = (field: SortableProjectFields) => {
+    const query = {
+      ...searchParams,
+      sort: field,
+      order: searchParams.sort === field && ascendente ? 'desc' : 'asc',
     }
+    // Otro orden es otro listado: se empieza por la primera página.
+    delete query.page
+
+    return { query }
   }
 
   if (projects.length === 0) {
@@ -157,52 +161,28 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             <tr className="border-b border-border-subtle bg-surface-elevated">
               <th className="flex-1 px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'title'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('title')}>
                 <Link href={createSortLink('title')} className="text-text-secondary hover:text-text-primary">
                   Proyecto
                 </Link>
               </th>
               <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'clientName'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('clientName')}>
                 <Link href={createSortLink('clientName')} className="text-text-secondary hover:text-text-primary">
                   Cliente
                 </Link>
               </th>
               <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem] md:hidden lg:table-cell"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'category'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('category')}>
                 <Link href={createSortLink('category')} className="text-text-secondary hover:text-text-primary">
                   Categoría
                 </Link>
               </th>
               <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'status'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('status')}>
                 <Link href={createSortLink('status')} className="text-text-secondary hover:text-text-primary">
                   Estado
                 </Link>
