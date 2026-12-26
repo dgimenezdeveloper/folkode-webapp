@@ -153,7 +153,7 @@ Además de los errores de cada endpoint, todos pueden responder `500 Internal Se
 ### Endpoints
 
 #### 1. GET `/api/projects` — Listar proyectos paginados y filtrados
-Obtiene el listado paginado de proyectos ordenados por fecha de actualización descendente (`updatedAt: desc`), incluyendo cliente e imágenes ordenadas.
+Obtiene el listado paginado de proyectos, incluyendo cliente e imágenes ordenadas. Sin `sort`, por fecha de actualización descendente (`updatedAt: desc`).
 
 - **Query Parameters (opcionales):**
   - `page`: Número de página (entero positivo, por defecto `1`).
@@ -161,6 +161,9 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
   - `status`: Filtro exacto por valor de `ProjectStatus`.
   - `category`: Filtro exacto por valor de `ProjectCategory`.
   - `search`: Búsqueda insensible a mayúsculas en el título del proyecto o en el nombre/email del cliente asociado.
+  - `from` / `to`: Rango de fecha de creación (`AAAA-MM-DD`); `to` incluye el día completo (en UTC).
+  - `sort`: `title`, `category`, `status`, `createdAt` o `clientName`. `category` y `status` siguen el orden en que están definidos sus valores.
+  - `order`: `asc` (por defecto) o `desc`. Solo se aplica junto con `sort`.
 
 - **Ejemplo Request:**
   `GET /api/projects?page=1&limit=2&status=COMPLETED&category=WEB`

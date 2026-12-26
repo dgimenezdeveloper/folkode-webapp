@@ -1,7 +1,13 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
 
-export async function list({ page, limit, status, search, category }) {
+function ordenar(sort, order = 'asc') {
+  if (!sort) return { updatedAt: 'desc' };
+  if (sort === 'clientName') return { client: { name: order } };
+  return { [sort]: order };
+}
+
+export async function list({ page, limit, status, search, category, from, to, sort, order }) {
   const safePage = page < 1 ? 1 : page;
   const safeLimit = limit < 1 ? 10 : Math.min(limit, 100);
   const skip = (safePage - 1) * safeLimit;
@@ -10,6 +16,13 @@ export async function list({ page, limit, status, search, category }) {
 
   if (status) where.status = status;
   if (category) where.category = category;
+
+  if (from || to) {
+    where.createdAt = {};
+    if (from) where.createdAt.gte = from;
+    // `to` es un día: entra completo.
+    if (to) where.createdAt.lte = new Date(new Date(to).setUTCHours(23, 59, 59, 999));
+  }
 
   if (search) {
     where.OR = [
@@ -52,7 +65,8 @@ export async function list({ page, limit, status, search, category }) {
         client: true,
         images: { orderBy: { order: 'asc' } },
       },
-      orderBy: { updatedAt: 'desc' },
+      // El desempate por id evita que un proyecto se repita o falte entre páginas.
+      orderBy: [ordenar(sort, order), { id: 'asc' }],
     }),
   ]);
 
