@@ -24,6 +24,7 @@ const simularOpciones = () => {
   ;(projectService.getProjectOptions as jest.Mock).mockResolvedValue([
     { id: 'p1', title: 'Uno', clientId: 'a' },
     { id: 'p2', title: 'Dos', clientId: null },
+    { id: 'p3', title: 'Tres', clientId: 'a' },
   ])
   ;(clientService.getClients as jest.Mock).mockResolvedValue([{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }])
 }
@@ -36,14 +37,14 @@ const rechazar = (servicio: unknown) => {
   )
 }
 
-// Guarda con un cliente ajeno, el backend lo rechaza y se vuelve a elegir el proyecto.
+// Guarda con un cliente ajeno, el backend lo rechaza y se elige otro proyecto.
 const corregirTrasElRechazo = async () => {
   elegir(/Proyecto relacionado/, 'p1')
   elegir(/Cliente relacionado/, 'b')
   fireEvent.submit(screen.getByLabelText(/Cliente relacionado/).closest('form')!)
   const campo = screen.getByLabelText(/Cliente relacionado/)
   await waitFor(() => expect(campo.getAttribute('aria-invalid')).toBe('true'))
-  elegir(/Proyecto relacionado/, 'p1')
+  elegir(/Proyecto relacionado/, 'p3')
   expect(cliente()).toBe('a')
   expect(campo.getAttribute('aria-invalid')).toBeNull()
 }
