@@ -18,7 +18,7 @@ sáb 26/12/2026, 11:51 (hora de Argentina), sobre `develop` c46940a.
 
 | Paso | Issues | Responsable | Motivo |
 |---|---|---|---|
-| 0 | Publicar `develop` en `main` | Tech Lead | Entregar F1 |
+| 0 | #327: desplegar en la VPS y recién después publicar `develop` en `main` | dgimenezdeveloper | Sin backend desplegado, publicar no entrega F1 |
 | 1 | #222 (P1) | agustin-ovejero | Destraba #228 y #243 |
 | En paralelo | #223 (P1), #236 (P2), #321 (P3) | agustin-ovejero, CelinaJP, sin asignar | No dependen de #222 |
 | En paralelo | #310 (P2) | dgimenezdeveloper | PR #323 abierto, espera revisión |
@@ -37,13 +37,15 @@ sáb 26/12/2026, 11:51 (hora de Argentina), sobre `develop` c46940a.
 - #222: la rama está atrasada respecto de `develop` y tiene conflictos; faltan los ajustes pedidos el 26/12.
 - #236: en IN PROGRESS y la rama no tiene commits propios.
 - #186 está cerrada y figura en TO-DO en el tablero.
+- El backend no está desplegado y el formulario de contacto de `main` responde "enviado" sin guardar el mensaje (#327).
 
 ## 4. Decisiones pendientes
 
-- Cuándo publicar `develop` en `main`.
+- Fecha del pase a la VPS y de la publicación en `main` (#327).
 - #324, a analizar después de la refactorización: cobros por proyecto (por sprint o en 3 pagos, más mantenimiento mensual) y aviso mensual de cada vencimiento por correo o WhatsApp, sin costo para Folkode. WhatsApp por la API de Meta cobra los avisos iniciados por la empresa (según fuentes de terceros, sin confirmar en la documentación de Meta).
 
 ### Decisiones tomadas
+- 26/12, #327: el frontend y el backend van a la VPS antes de publicar en `main`.
 - 26/12, #222: definiciones de la matriz de roles publicadas en la issue.
 - 26/12, #310: paga el cliente del proyecto. Con proyecto con cliente, la transacción sin cliente toma el suyo y una distinta se rechaza. Sin cliente en el proyecto, o sin proyecto, se permite.
 - 26/12, #233: el Tech Lead da por autorizados los testimonios.
