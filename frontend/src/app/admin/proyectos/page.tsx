@@ -19,17 +19,17 @@ type SortableProjectFields =
   | 'createdAt'
   | 'clientName'
 
+const SORTABLE_FIELDS: SortableProjectFields[] = ['title', 'category', 'status', 'createdAt', 'clientName']
+
 interface SearchParams {
   search?: string
   category?: ProjectCategory
   status?: ProjectStatus
-  client?: string
   from?: string
   to?: string
   sort?: SortableProjectFields
   order?: 'asc' | 'desc'
   page?: string
-  limit?: string
 }
 
 const statusLabels: Record<ProjectStatus, string> = {
@@ -57,23 +57,46 @@ const statusColors: Record<ProjectStatus, string> = {
 
 const ITEMS_PER_PAGE = 8
 
+// Un filtro inválido en la URL se ignora: la API lo rechazaría y no habría listado.
+const esFecha = (valor = '') =>
+  /^\d{4}-\d{2}-\d{2}$/.test(valor) && new Date(`${valor}T00:00:00Z`).toJSON()?.startsWith(valor) === true
+
 async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
-  const parsedParams = {
-    page: searchParams.page ? Number(searchParams.page) : undefined,
-    limit: searchParams.limit ? Number(searchParams.limit) : undefined,
-    search: searchParams.search,
-    category: searchParams.category,
-    status: searchParams.status,
+  const { sort, order } = searchParams
+  const pedida = Number(searchParams.page ?? 1)
+  let currentPage = Number.isInteger(pedida) && pedida > 0 ? pedida : 1
+
+  const query = {
+    limit: ITEMS_PER_PAGE,
+    search: searchParams.search?.trim() || undefined,
+    category: Object.hasOwn(categoryLabels, searchParams.category ?? '') ? searchParams.category : undefined,
+    status: Object.hasOwn(statusLabels, searchParams.status ?? '') ? searchParams.status : undefined,
+    from: esFecha(searchParams.from) ? searchParams.from : undefined,
+    to: esFecha(searchParams.to) ? searchParams.to : undefined,
+    sort: sort && SORTABLE_FIELDS.includes(sort) ? sort : undefined,
+    order: order === 'desc' ? 'desc' : order === 'asc' ? 'asc' : undefined,
   }
 
   const session = await auth()
   const token = getAccessToken(session)
 
+  const pedir = async (page: number) => {
+    const response = await projectService.getProjects({ ...query, page }, token)
+    return 'data' in response
+      ? { projects: response.data, totalPages: response.pagination.totalPages }
+      : { projects: response, totalPages: 1 }
+  }
+
   let projects: Project[] = []
+  let totalPages = 0
 
   try {
-    const response = await projectService.getProjects(parsedParams, token)
-    projects = 'data' in response ? response.data : response
+    ;({ projects, totalPages } = await pedir(currentPage))
+    // La página pedida ya no existe (p. ej., se borró su único proyecto): va la última.
+    if (totalPages > 0 && currentPage > totalPages) {
+      currentPage = totalPages
+      ;({ projects, totalPages } = await pedir(currentPage))
+    }
   } catch (error) {
     console.error('Error fetching projects:', error)
     if (error instanceof ApiError && error.status === 401) {
@@ -90,75 +113,31 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     )
   }
 
-  const {
-    from,
-    to,
-    sort,
-    order = 'asc'
-  } = searchParams
+  // Sin «order», la API ordena en forma ascendente.
+  const ascendente = searchParams.order !== 'desc'
 
-  if (from) {
-    projects = projects.filter(p => new Date(p.createdAt) >= new Date(from))
-  }
+  const ariaSort = (field: SortableProjectFields) =>
+    searchParams.sort !== field ? 'none' : ascendente ? 'ascending' : 'descending'
 
-  if (to) {
-    projects = projects.filter(p => new Date(p.createdAt) <= new Date(to))
-  }
-
-  if (sort) {
-    projects.sort((a, b) => {
-      const getValue = (project: Project) => {
-        if (sort === 'clientName') {
-          return project.client?.name ?? ''
-        }
-
-        if (sort === 'createdAt') {
-          return new Date(project.createdAt).getTime()
-        }
-
-        return project[sort]
-      }
-
-      const valueA = getValue(a)
-      const valueB = getValue(b)
-
-      if (valueA === valueB) return 0
-
-      const comparison = valueA > valueB ? 1 : -1
-      return order === 'asc' ? comparison : -comparison
-    })
-  }
-
-  const createSortLink = (field: string) => {
-    const isActive = searchParams.sort === field
-    const nextOrder =
-      isActive && searchParams.order === 'asc' ? 'desc' : 'asc'
-
-    return {
-      query: {
-        ...searchParams,
-        sort: field,
-        order: nextOrder
-      }
+  const createSortLink = (field: SortableProjectFields) => {
+    const query = {
+      ...searchParams,
+      sort: field,
+      order: searchParams.sort === field && ascendente ? 'desc' : 'asc',
     }
+    // Otro orden es otro listado: se empieza por la primera página.
+    delete query.page
+
+    return { query }
   }
 
-  const currentPage = Number(searchParams.page ?? 1)
-  const totalItems = projects.length
-  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE)
-
-  const start = (currentPage - 1) * ITEMS_PER_PAGE
-  const end = start + ITEMS_PER_PAGE
-
-  const paginatedProjects = projects.slice(start, end)
-
-  if (paginatedProjects.length === 0) {
+  if (projects.length === 0) {
     return (
       <EmptyState
         icon={Folder}
         title="No hay proyectos"
         description={
-          searchParams.search || searchParams.category || searchParams.status
+          query.search || query.category || query.status || query.from || query.to
             ? 'No se encontraron proyectos con los filtros aplicados'
             : 'Comienza creando tu primer proyecto'
         }
@@ -184,52 +163,28 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             <tr className="border-b border-border-subtle bg-surface-elevated">
               <th className="flex-1 px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'title'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('title')}>
                 <Link href={createSortLink('title')} className="text-text-secondary hover:text-text-primary">
                   Proyecto
                 </Link>
               </th>
               <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'clientName'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('clientName')}>
                 <Link href={createSortLink('clientName')} className="text-text-secondary hover:text-text-primary">
                   Cliente
                 </Link>
               </th>
               <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem] md:hidden lg:table-cell"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'category'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('category')}>
                 <Link href={createSortLink('category')} className="text-text-secondary hover:text-text-primary">
                   Categoría
                 </Link>
               </th>
               <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
-                aria-sort={
-                  searchParams.sort === 'status'
-                    ? searchParams.order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }>
+                aria-sort={ariaSort('status')}>
                 <Link href={createSortLink('status')} className="text-text-secondary hover:text-text-primary">
                   Estado
                 </Link>
@@ -238,7 +193,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
-            {paginatedProjects.map((project) => (
+            {projects.map((project) => (
               <tr key={project.id} className="hover:bg-surface-hover/50 transition-colors border-border-subtle flex flex-wrap sm:table-row">
                 <td className="px-2.5 md:px-3 lg:px-6 py-8 w-full sm:w-auto lg:w-fit">
                   <div className="flex items-center gap-3 w-fit">
@@ -353,7 +308,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
         {/* Mobile cards */}
         <div className="flex flex-col gap-5 md:hidden p-4 space-y-4">
-          {paginatedProjects.map((project) => (
+          {projects.map((project) => (
             <div key={project.id} className="bg-surface-elevated rounded-md py-4 px-3 pt-8 border border-border-subtle">
               <div className="flex gap-3 mb-0">
                 <div className="w-12 h-12 rounded-sm mt-0 overflow-hidden flex-shrink-0 bg-surface border border-border-subtle">
@@ -432,7 +387,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
         {/* Pagination */}
         <div className="w-full flex items-center justify-center px-6 py-4 border-t border-border-subtle">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {currentPage > 1 && (
               <Link
                 href={{
@@ -486,9 +441,12 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 export default async function ProjectsPage({
   searchParams
 }: {
-  searchParams: Promise<SearchParams>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const params = await searchParams
+  // Un parámetro repetido en la URL llega como lista: vale el primero, igual que en los filtros.
+  const params: SearchParams = Object.fromEntries(
+    Object.entries(await searchParams).map(([clave, valor]) => [clave, [valor].flat()[0]]),
+  )
 
   return (
     <section className="p-5">

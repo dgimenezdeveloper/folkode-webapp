@@ -5,14 +5,12 @@ import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
 export async function list(req, res, next) {
   try {
-    const { page = 1, limit = 10, status, search, category } = req.validated;
+    const { page = 1, limit = 10, ...filtros } = req.validated;
 
     const result = await projectService.list({
+      ...filtros,
       page,
       limit,
-      status,
-      search,
-      category,
     });
     return res.json(result);
   } catch (error) {
