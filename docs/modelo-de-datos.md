@@ -39,7 +39,7 @@ Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Pri
 | `ProjectSection` → `ProjectSubsection` | uno a muchos | `CASCADE` |
 | `User` → `Account` y `Session` | uno a muchos | `CASCADE` |
 
-**Cliente de una transacción (#310):** paga el cliente del proyecto. Si el proyecto tiene cliente, la transacción sin cliente toma el suyo y una con otro cliente se rechaza (400 `CLIENT_PROJECT_MISMATCH`). Con un proyecto sin cliente, o sin proyecto, se acepta cualquiera. Se aplica al crear y al editar cuando cambian el proyecto o el cliente; los datos anteriores no se modifican.
+**Cliente de una transacción (#310):** paga el cliente del proyecto, tanto en ingresos como en egresos. Si el proyecto tiene cliente, la transacción sin cliente toma el suyo y una con otro cliente se rechaza (400 `CLIENT_PROJECT_MISMATCH`). Con un proyecto sin cliente, o sin proyecto, se acepta cualquiera. Se aplica al crear y al editar cuando cambian el proyecto o el cliente; los datos anteriores no se modifican, y cambiar el cliente de un proyecto tampoco toca sus transacciones.
 
 ## Convenciones
 
