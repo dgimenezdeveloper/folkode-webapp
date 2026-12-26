@@ -231,14 +231,14 @@ Obtiene el listado paginado de proyectos, incluyendo cliente e imágenes ordenad
 ---
 
 #### 1.1. GET `/api/projects/options` — Listar opciones de proyectos para selectores
-Obtiene la lista liviana sin paginar de todos los proyectos (`id` y `title`), ordenados alfabéticamente por título (`title: asc`). Diseñado para selectores y combos de búsqueda. Requiere rol `ADMIN`.
+Obtiene la lista liviana sin paginar de todos los proyectos (`id`, `title` y `clientId`), ordenados alfabéticamente por título (`title: asc`). Diseñado para selectores y combos de búsqueda. Requiere rol `ADMIN`.
 
 - **Ejemplo Request:** `GET /api/projects/options`
 - **Ejemplo Response (200 OK):**
 ```json
 [
-  { "id": "cuid-proj-01", "title": "Andet" },
-  { "id": "cuid-proj-02", "title": "Geomuseo" }
+  { "id": "cuid-proj-01", "title": "Andet", "clientId": "cuid-client-01" },
+  { "id": "cuid-proj-02", "title": "Geomuseo", "clientId": null }
 ]
 ```
 - **Posibles errores:**
@@ -707,7 +707,7 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 ## API Endpoints
 
 - `GET /api/projects` — Lista todos los proyectos
-- `GET /api/projects/options` — Lista liviana de proyectos (id, title) para selectores
+- `GET /api/projects/options` — Lista liviana de proyectos (id, title, clientId) para selectores
 - `GET /api/projects/:id` — Detalle de proyecto
 - `POST /api/projects` — Crear proyecto
 - `PUT /api/projects/:id` — Actualizar proyecto
