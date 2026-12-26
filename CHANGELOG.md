@@ -47,6 +47,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Despliegue en la VPS: `docker-compose` para pruebas y producción, sitios de nginx, scripts de despliegue y backup, alta del primer administrador (`backend/scripts/crear-admin.js`) y guía en `docs/despliegue.md`. `deploy.yml` usa el puerto SSH configurado, hace backup y migra antes de levantar la versión nueva (#327).
 - Backend: endpoint liviano protegido `GET /api/projects/options` para selectores del admin (`id` y `title` ordenados por título sin paginar) y soporte completo de filtros (`type`, `search`, `from`, `to`, `page`, `limit`) validados con Zod en `GET /api/transactions` (#229).
 - Backend: cada mensaje válido del formulario de contacto se avisa por correo (API de Brevo) con los datos, el enlace a `/admin/mensajes/:id` y `Reply-To` a quien escribió. Si el envío falla o no está configurado, el mensaje igual se guarda. Variables nuevas: `BREVO_API_KEY`, `CONTACT_NOTIFY_TO`, `PANEL_URL` y `CONTACT_NOTIFY_FROM` (#314).
 - Mensajes de contacto en el panel: `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) y las pantallas `/admin/mensajes`, con filtro por estado y detalle para marcar como leído, respondido o archivado (#227).
