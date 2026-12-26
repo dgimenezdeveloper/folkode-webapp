@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 
 const categoryLabels: Record<ProjectCategory, string> = {
@@ -43,13 +43,17 @@ export default function ProjectsFilters() {
         }
     }
 
+    // La última URL pedida: mientras la página carga, `window.location` sigue siendo la anterior.
+    const pedida = useRef<string | null>(null)
+    useEffect(() => { pedida.current = null }, [searchParams])
+
     const updateParams = useCallback((values: {
         search?: string
         category?: string
         status?: string
         from?: string
     }) => {
-        const params = new URLSearchParams(window.location.search)
+        const params = new URLSearchParams(pedida.current ?? window.location.search)
 
         if (values.search !== undefined) {
             const trimmed = values.search.trim()
@@ -87,7 +91,8 @@ export default function ProjectsFilters() {
 
         params.delete('page')
 
-        router.replace(`?${params.toString()}`)
+        pedida.current = params.toString()
+        router.replace(`?${pedida.current}`)
     }, [router])
 
     useEffect(() => {
@@ -98,7 +103,7 @@ export default function ProjectsFilters() {
         }, 400)
 
         return () => clearTimeout(timeout)
-    }, [search, updateParams, urlSearch])
+    }, [search, updateParams, urlSearch, searchParams])
 
     return (
         <>
@@ -139,10 +144,7 @@ export default function ProjectsFilters() {
                     value={category}
                     onChange={(e) => {
                         const value = e.target.value
-                        updateParams({
-                            category: value,
-                            status: status
-                        })
+                        updateParams({ category: value })
                     }}
                     className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 >

@@ -2,10 +2,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import ProjectsFilters from '@/app/admin/proyectos/ProjectsFilters'
 
 const replace = jest.fn()
+// Como en Next, el router es siempre el mismo objeto.
+const router = { replace }
 let query = new URLSearchParams()
 
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ replace }),
+  useRouter: () => router,
   useSearchParams: () => query,
 }))
 
@@ -71,5 +73,39 @@ describe('búsqueda del listado de proyectos (#307)', () => {
     ir('?search=con')
     rerender(<ProjectsFilters />)
     expect(campo().value).toBe('congre')
+  })
+
+  const categoria = () => screen.getAllByRole('combobox')[0]
+  const estado = () => screen.getAllByRole('combobox')[1]
+
+  it('cambiar un filtro mientras carga la búsqueda no la descarta', () => {
+    ir('')
+    render(<ProjectsFilters />)
+    fireEvent.change(campo(), { target: { value: 'web' } })
+    esperar()
+    fireEvent.change(categoria(), { target: { value: 'WEB' } })
+    expect(replace).toHaveBeenLastCalledWith('?search=web&category=WEB')
+  })
+
+  it('buscar mientras carga un filtro no lo descarta', () => {
+    ir('')
+    render(<ProjectsFilters />)
+    fireEvent.change(estado(), { target: { value: 'PAUSED' } })
+    fireEvent.change(categoria(), { target: { value: 'WEB' } })
+    fireEvent.change(campo(), { target: { value: 'web' } })
+    esperar()
+    expect(replace).toHaveBeenLastCalledWith('?status=PAUSED&category=WEB&search=web')
+  })
+
+  it('si la URL cambia sin la búsqueda pendiente, la vuelve a aplicar', () => {
+    ir('')
+    const { rerender } = render(<ProjectsFilters />)
+    fireEvent.change(campo(), { target: { value: 'web' } })
+    esperar()
+    replace.mockClear()
+    ir('?page=2')
+    rerender(<ProjectsFilters />)
+    esperar()
+    expect(replace).toHaveBeenLastCalledWith('?search=web')
   })
 })
