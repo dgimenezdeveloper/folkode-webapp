@@ -25,13 +25,11 @@ interface SearchParams {
   search?: string
   category?: ProjectCategory
   status?: ProjectStatus
-  client?: string
   from?: string
   to?: string
   sort?: SortableProjectFields
   order?: 'asc' | 'desc'
   page?: string
-  limit?: string
 }
 
 const statusLabels: Record<ProjectStatus, string> = {
