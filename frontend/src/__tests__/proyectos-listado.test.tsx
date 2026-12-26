@@ -120,4 +120,14 @@ describe('paginado del listado de proyectos (#307)', () => {
   it('el paginador envuelve para entrar en pantallas angostas', async () => {
     expect(await listado()).toContain('flex flex-wrap items-center justify-center gap-2')
   })
+
+  it.each([
+    ['from', 'ayer'],
+    ['to', '2026-02-31'],
+    ['category', 'OTRA'],
+    ['status', 'toString'],
+  ])('ignora un filtro inválido en la URL (%s=%s)', async (clave, valor) => {
+    await listado({ [clave]: valor })
+    expect(pedidos[0].has(clave)).toBe(false)
+  })
 })

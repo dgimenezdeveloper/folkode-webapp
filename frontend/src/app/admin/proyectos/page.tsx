@@ -59,6 +59,10 @@ const statusColors: Record<ProjectStatus, string> = {
 
 const ITEMS_PER_PAGE = 8
 
+// Un filtro inválido en la URL se ignora: la API lo rechazaría y no habría listado.
+const esFecha = (valor = '') =>
+  /^\d{4}-\d{2}-\d{2}$/.test(valor) && new Date(`${valor}T00:00:00Z`).toJSON()?.startsWith(valor) === true
+
 async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
   const { sort, order } = searchParams
   const pedida = Number(searchParams.page ?? 1)
@@ -67,10 +71,10 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
   const query = {
     limit: ITEMS_PER_PAGE,
     search: searchParams.search?.trim() || undefined,
-    category: searchParams.category,
-    status: searchParams.status,
-    from: searchParams.from,
-    to: searchParams.to,
+    category: Object.hasOwn(categoryLabels, searchParams.category ?? '') ? searchParams.category : undefined,
+    status: Object.hasOwn(statusLabels, searchParams.status ?? '') ? searchParams.status : undefined,
+    from: esFecha(searchParams.from) ? searchParams.from : undefined,
+    to: esFecha(searchParams.to) ? searchParams.to : undefined,
     sort: sort && SORTABLE_FIELDS.includes(sort) ? sort : undefined,
     order: order === 'desc' ? 'desc' : order === 'asc' ? 'asc' : undefined,
   }
@@ -135,7 +139,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
         icon={Folder}
         title="No hay proyectos"
         description={
-          searchParams.search || searchParams.category || searchParams.status || searchParams.from || searchParams.to
+          query.search || query.category || query.status || query.from || query.to
             ? 'No se encontraron proyectos con los filtros aplicados'
             : 'Comienza creando tu primer proyecto'
         }
