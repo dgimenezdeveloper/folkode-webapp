@@ -4,12 +4,14 @@ import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { FiArrowLeft, FiSave, FiLoader, FiDollarSign, FiCalendar } from 'react-icons/fi'
+import { ArrowLeft, Save, Loader2, DollarSign, Calendar } from 'lucide-react'
 import { TransactionType, Transaction } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
 import { projectService } from '@/services/project.service'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { useToast } from '@/components/admin/Toast'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Project {
   id: string
@@ -40,8 +42,9 @@ const commonCategories = [
 export default function EditTransactionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const { success } = useToast()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()
@@ -91,6 +94,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
     try {
       await transactionService.updateTransaction(id, data, token)
 
+      success('Transacción actualizada correctamente')
       router.push('/admin/finanzas')
       router.refresh()
     } catch (error) {
@@ -104,7 +108,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <FiLoader className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" />
       </div>
     )
   }
@@ -113,7 +117,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Transacción no encontrada</p>
-        <Link href="/admin/finanzas" className="text-primary hover:underline mt-2 inline-block">
+        <Link href="/admin/finanzas" className="text-brand-moss hover:underline mt-2 inline-block">
           Volver a finanzas
         </Link>
       </div>
@@ -131,8 +135,9 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
         <Link
           href="/admin/finanzas"
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+          aria-label="Volver a finanzas"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Editar Transacción</h1>
@@ -142,6 +147,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <FormErrorAlert message={errores.message} details={errores.details} />
+
         {/* Type Selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Tipo de transacción</h2>
@@ -160,7 +166,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
               />
               <div className={`p-3 rounded-full mb-2 ${transactionType === 'INCOME' ? 'bg-green-100' : 'bg-gray-100'
                 }`}>
-                <FiDollarSign className={`w-6 h-6 ${transactionType === 'INCOME' ? 'text-green-600' : 'text-gray-600'
+                <DollarSign className={`w-6 h-6 ${transactionType === 'INCOME' ? 'text-green-600' : 'text-gray-600'
                   }`} />
               </div>
               <span className={`font-medium ${transactionType === 'INCOME' ? 'text-green-700' : 'text-gray-700'
@@ -181,7 +187,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
               />
               <div className={`p-3 rounded-full mb-2 ${transactionType === 'EXPENSE' ? 'bg-red-100' : 'bg-gray-100'
                 }`}>
-                <FiDollarSign className={`w-6 h-6 ${transactionType === 'EXPENSE' ? 'text-red-600' : 'text-gray-600'
+                <DollarSign className={`w-6 h-6 ${transactionType === 'EXPENSE' ? 'text-red-600' : 'text-gray-600'
                   }`} />
               </div>
               <span className={`font-medium ${transactionType === 'EXPENSE' ? 'text-red-700' : 'text-gray-700'
@@ -205,7 +211,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 {...errores.fieldProps('description')}
                 required
                 defaultValue={transaction.description}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               />
               <FieldError name="description" errors={errores.fieldErrors} />
             </div>
@@ -224,7 +230,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   min="0"
                   step="0.01"
                   defaultValue={transaction.amount}
-                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="amount" errors={errores.fieldErrors} />
@@ -234,7 +240,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 Fecha *
               </label>
               <div className="relative">
-                <FiCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="date"
                   id="date"
@@ -242,7 +248,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                   {...errores.fieldProps('date')}
                   required
                   defaultValue={formatDateForInput(transaction.date)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="date" errors={errores.fieldErrors} />
@@ -256,7 +262,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 name="category"
                 {...errores.fieldProps('category')}
                 defaultValue={transaction.category || ''}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Seleccionar categoría</option>
                 {commonCategories.map(cat => (
@@ -281,7 +287,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 name="projectId"
                 {...errores.fieldProps('projectId')}
                 defaultValue={transaction.projectId || ''}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin proyecto</option>
                 {projects.map(project => (
@@ -299,7 +305,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 name="clientId"
                 {...errores.fieldProps('clientId')}
                 defaultValue={transaction.clientId || ''}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
               >
                 <option value="">Sin cliente</option>
                 {clients.map(client => (
@@ -322,16 +328,16 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 Guardar cambios
               </>
             )}

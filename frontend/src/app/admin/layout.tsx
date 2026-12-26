@@ -1,25 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession, SessionProvider } from "next-auth/react";
+import { useSession, SessionProvider, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  FiHome,
-  FiFolder,
-  FiUsers,
-  FiDollarSign,
-  FiMessageSquare,
-  FiSettings,
-  FiLogOut,
-  FiMenu,
-  FiX,
-  FiChevronDown,
-  FiChevronRight,
-  FiExternalLink,
-} from "react-icons/fi";
-import { signOut } from "next-auth/react";
+  Home,
+  Folder,
+  Users,
+  DollarSign,
+  MessageSquare,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+} from "lucide-react";
+import { ToastProvider } from "@/components/admin/Toast";
 import { puedeVerRutaAdmin } from "@/lib/auth/permisos";
 
 interface NavItem {
@@ -30,11 +30,11 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-  { name: "Dashboard", href: "/admin", icon: FiHome },
+  { name: "Dashboard", href: "/admin", icon: Home },
   {
     name: "Proyectos",
     href: "/admin/proyectos",
-    icon: FiFolder,
+    icon: Folder,
     children: [
       { name: "Todos los proyectos", href: "/admin/proyectos" },
       { name: "Crear proyecto", href: "/admin/proyectos/nuevo" },
@@ -43,7 +43,7 @@ const navigation: NavItem[] = [
   {
     name: "Clientes",
     href: "/admin/clientes",
-    icon: FiUsers,
+    icon: Users,
     children: [
       { name: "Todos los clientes", href: "/admin/clientes" },
       { name: "Agregar cliente", href: "/admin/clientes/nuevo" },
@@ -52,14 +52,14 @@ const navigation: NavItem[] = [
   {
     name: "Finanzas",
     href: "/admin/finanzas",
-    icon: FiDollarSign,
+    icon: DollarSign,
     children: [
       { name: "Transacciones", href: "/admin/finanzas" },
       { name: "Nueva transacción", href: "/admin/finanzas/nueva" },
     ],
   },
-  { name: "Mensajes", href: "/admin/mensajes", icon: FiMessageSquare },
-  { name: "Configuración", href: "/admin/configuracion", icon: FiSettings },
+  { name: "Mensajes", href: "/admin/mensajes", icon: MessageSquare },
+  { name: "Configuración", href: "/admin/configuracion", icon: Settings },
 ];
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
@@ -99,6 +99,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const visibleNavigation = navigation.filter((item) =>
     puedeVerRutaAdmin(item.href, role),
   );
+
   return (
     <div className="min-h-screen bg-[#060912] flex font-sans selection:bg-[#86A869]/30">
       {sidebarOpen && (
@@ -147,7 +148,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             className="lg:hidden p-2 text-gray-300 hover:text-white bg-white/5 rounded-xl transition-colors"
             aria-label="Cerrar navegación lateral"
           >
-            <FiX size={18} />
+            <X size={18} />
           </button>
         </div>
 
@@ -184,7 +185,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                             {item.name}
                           </span>
                         </div>
-                        <FiChevronDown
+                        <ChevronDown
                           className={`w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-500 ${expandedItems.includes(item.name) ? "rotate-180 text-[#86A869]" : "opacity-30"}`}
                         />
                       </button>
@@ -271,7 +272,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               onClick={() => signOut({ callbackUrl: "/admin/login" })}
               className="flex items-center justify-center gap-2.5 lg:gap-3 w-full py-2.5 lg:py-3 rounded-xl lg:rounded-2xl bg-white/5 hover:bg-red-500/10 border border-white/5 hover:border-red-500/20 text-gray-300 hover:text-red-400 transition-all duration-300 font-bold text-[10px] lg:text-[11px]"
             >
-              <FiLogOut size={14} />
+              <LogOut size={14} />
               Cerrar sesión
             </button>
           </div>
@@ -287,14 +288,14 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               className="lg:hidden p-2.5 md:p-3 text-gray-300 hover:text-white bg-white/5 rounded-xl md:rounded-2xl transition-colors"
               aria-label="Abrir navegación lateral"
             >
-              <FiMenu size={20} />
+              <Menu size={20} />
             </button>
 
             <nav className="hidden sm:flex items-center gap-2 md:gap-3 text-xs md:text-sm">
               <span className="text-gray-300 font-medium">Panel</span>
               {pathSegments.slice(1).map((segment, i) => (
                 <div key={segment} className="flex items-center gap-2 md:gap-3">
-                  <FiChevronRight className="text-gray-400" size={14} />
+                  <ChevronRight className="text-gray-400" size={14} />
                   <span
                     className={`capitalize font-bold tracking-tight ${i === pathSegments.length - 2 ? "text-[#86A869]" : "text-gray-300"}`}
                   >
@@ -305,7 +306,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          {/* BOTÓN "VER SITIO" REPARADO - CENTRADO PIXEL PERFECT */}
           <Link
             href="/"
             target="_blank"
@@ -314,7 +314,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             <span className="inline-flex items-center justify-center h-full pt-[0.5px]">
               VER SITIO
             </span>
-            <FiExternalLink
+            <ExternalLink
               size={14}
               className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
             />
@@ -336,7 +336,9 @@ export default function AdminLayout({
 }) {
   return (
     <SessionProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
+      <ToastProvider>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
+      </ToastProvider>
     </SessionProvider>
   );
 }

@@ -1,19 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
-  FiFolder,
-  FiUsers,
-  FiDollarSign,
-  FiMessageSquare,
-  FiTrendingUp,
-  FiTrendingDown,
-  FiClock,
-  FiCheckCircle,
-} from "react-icons/fi";
+  Folder,
+  Users,
+  DollarSign,
+  MessageSquare,
+  TrendingUp,
+  TrendingDown,
+  Clock,
+  CheckCircle2,
+} from "lucide-react";
 import { auth } from "@/lib/auth/auth";
+import { getAccessToken } from "@/lib/auth/getAccessToken";
 import { QuickActions } from "@/components/admin/QuickActions";
 import { AvisoDeCarga } from "@/components/admin/AvisoDeCarga";
-
 import { API_URL } from "@/services/api";
 
 async function getStats(token?: string) {
@@ -68,10 +69,10 @@ function StatCard({
               }`}
             >
               {changeType === "positive" && (
-                <FiTrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />
+                <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />
               )}
               {changeType === "negative" && (
-                <FiTrendingDown className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />
+                <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" />
               )}
               <span className="flex items-center line-clamp-2">{change}</span>
             </div>
@@ -112,23 +113,10 @@ async function DashboardContent() {
   const role = session?.user?.role;
 
   if (role === "EDITOR") {
-    return (
-      <div className="space-y-12">
-        <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl p-6 sm:p-8">
-          <h2 className="font-bold text-xl sm:text-2xl text-white mb-2">
-            Gestión de proyectos
-          </h2>
-          <p className="text-gray-300 text-sm sm:text-base">
-            Desde este panel podés crear, editar y administrar los proyectos del
-            portafolio.
-          </p>
-        </div>
-        <QuickActions role={role} />
-      </div>
-    );
+    redirect("/admin/proyectos");
   }
 
-  const { data: stats, error } = await getStats(session?.accessToken);
+  const { data: stats, error } = await getStats(getAccessToken(session));
 
   if (!stats) {
     return (
@@ -147,7 +135,7 @@ async function DashboardContent() {
         <StatCard
           title="Proyectos Totales"
           value={stats.totalProjects}
-          icon={FiFolder}
+          icon={Folder}
           change={`${stats.activeProjects} en desarrollo`}
           changeType="neutral"
           href="/admin/proyectos"
@@ -155,13 +143,13 @@ async function DashboardContent() {
         <StatCard
           title="Clientes"
           value={stats.totalClients}
-          icon={FiUsers}
+          icon={Users}
           href="/admin/clientes"
         />
         <StatCard
           title="Ingresos Totales"
           value={formatCurrency(stats.totalIncome)}
-          icon={FiDollarSign}
+          icon={DollarSign}
           change={`Balance: ${formatCurrency(balance)}`}
           changeType={balance >= 0 ? "positive" : "negative"}
           href="/admin/finanzas"
@@ -169,7 +157,7 @@ async function DashboardContent() {
         <StatCard
           title="Mensajes Pendientes"
           value={stats.pendingMessages}
-          icon={FiMessageSquare}
+          icon={MessageSquare}
           change={
             stats.pendingMessages > 0 ? "Requieren atención" : "Todo al día"
           }
@@ -220,7 +208,7 @@ async function DashboardContent() {
                       }`}
                     >
                       {project.status === "COMPLETED" ? (
-                        <FiCheckCircle
+                        <CheckCircle2
                           className={`w-4 h-4 sm:w-6 sm:h-6 ${
                             project.status === "COMPLETED"
                               ? "text-green-400"
@@ -232,8 +220,12 @@ async function DashboardContent() {
                           }`}
                         />
                       ) : (
-                        <FiClock
-                          className={`w-4 h-4 sm:w-6 sm:h-6 ${project.status === "MAINTENANCE" ? "text-yellow-500" : "text-blue-400"}`}
+                        <Clock
+                          className={`w-4 h-4 sm:w-6 sm:h-6 ${
+                            project.status === "MAINTENANCE"
+                              ? "text-yellow-500"
+                              : "text-blue-400"
+                          }`}
                         />
                       )}
                     </div>
@@ -275,12 +267,14 @@ async function DashboardContent() {
             ) : (
               <div className="px-8 py-12 text-center">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
-                  <FiFolder className="w-8 h-8 text-gray-500" />
+                  <Folder className="w-8 h-8 text-text-muted" />
                 </div>
-                <p className="text-gray-300 mb-2">No hay proyectos todavía</p>
+                <p className="text-text-secondary mb-2">
+                  No hay proyectos todavía
+                </p>
                 <Link
                   href="/admin/proyectos/nuevo"
-                  className="text-[#86A869] hover:text-[#9BC277] font-medium text-sm transition-colors"
+                  className="text-brand-moss hover:text-brand-moss-hover font-medium text-sm transition-colors"
                 >
                   Crear primer proyecto →
                 </Link>
@@ -326,9 +320,9 @@ async function DashboardContent() {
                       }`}
                     >
                       {transaction.type === "INCOME" ? (
-                        <FiTrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+                        <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
                       ) : (
-                        <FiTrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
+                        <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0 w-full">
@@ -363,14 +357,14 @@ async function DashboardContent() {
             ) : (
               <div className="px-8 py-12 text-center">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#1e2a3a] flex items-center justify-center">
-                  <FiDollarSign className="w-8 h-8 text-gray-500" />
+                  <DollarSign className="w-8 h-8 text-text-muted" />
                 </div>
-                <p className="text-gray-300 mb-2">
+                <p className="text-text-secondary mb-2">
                   No hay transacciones todavía
                 </p>
                 <Link
                   href="/admin/finanzas/nueva"
-                  className="text-[#86A869] hover:text-[#9BC277] font-medium text-sm transition-colors"
+                  className="text-brand-moss hover:text-brand-moss-hover font-medium text-sm transition-colors"
                 >
                   Registrar primera transacción →
                 </Link>

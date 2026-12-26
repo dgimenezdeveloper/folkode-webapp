@@ -2,18 +2,21 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  FiArrowLeft,
-  FiEdit2,
-  FiExternalLink,
-  FiGithub,
-  FiCalendar,
-  FiUser,
-  FiFolder,
-  FiGlobe,
-} from "react-icons/fi";
+  ArrowLeft,
+  Edit2,
+  ExternalLink,
+  Github,
+  Calendar,
+  User,
+  Folder,
+  Globe,
+} from "lucide-react";
 import { ProjectStatus, ProjectCategory } from "@/lib/db/types";
 import { auth } from "@/lib/auth/auth";
+import { getAccessToken } from "@/lib/auth/getAccessToken";
 import { projectService } from "@/services/project.service";
+import { ApiError } from "@/services/api";
+import { AvisoDeCarga } from "@/components/admin/AvisoDeCarga";
 import DeleteProjectButton from "../DeleteProjectButton";
 
 interface PageProps {
@@ -46,8 +49,9 @@ const statusColors: Record<ProjectStatus, string> = {
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params;
   const session = await auth();
-  const token = (session as { accessToken?: string })?.accessToken;
-  const puedeVerClientesYFinanzas = session?.user?.role !== "EDITOR";
+  const token = getAccessToken(session);
+  const puedeVerClientesYFinanzas = session?.user?.role === "ADMIN";
+  const puedeEliminar = session?.user?.role === "ADMIN";
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let project: any = null;
@@ -55,6 +59,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     project = await projectService.getProject(id, token);
   } catch (error) {
     console.error("Error fetching project:", error);
+    if (error instanceof ApiError && error.status === 401) {
+      return <AvisoDeCarga que="el proyecto" status={401} />;
+    }
   }
 
   if (!project) {
@@ -88,7 +95,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             href="/admin/proyectos"
             className="p-2 text-gray-300 hover:text-white hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border mb-0 gap-2 font-medium"
           >
-            <FiArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
@@ -114,15 +121,17 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             href={`/admin/proyectos/${project.id}/editar`}
             className="inline-flex items-center border gap-2 px-4 py-2 text-gray-300 bg-[#0d1421] rounded-lg hover:bg-[#1a202c] transition-colors font-medium"
           >
-            <FiEdit2 className="w-4 h-4" />
+            <Edit2 className="w-4 h-4" />
             Editar
           </Link>
-          <DeleteProjectButton
-            projectId={project.id}
-            projectTitle={project.title}
-            redirectTo="/admin/proyectos"
-            styles="px-4 border border-gray-700"
-          />
+          {puedeEliminar && (
+            <DeleteProjectButton
+              projectId={project.id}
+              projectTitle={project.title}
+              redirectTo="/admin/proyectos"
+              styles="px-4 border border-gray-700"
+            />
+          )}
         </div>
       </div>
 
@@ -279,12 +288,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             </div>
             <div className="p-5 space-y-8">
               <div className="flex items-center gap-4">
-                <div className="p-2.5 bg-gray-100 rounded-lg">
-                  <FiFolder className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                  <Folder className="w-5 h-5 text-brand-moss" />
                 </div>
                 <div>
-                  <p className="text-sm mb-0 text-gray-300">Categoría</p>
-                  <p className="font-medium text-white mt-0.5">
+                  <p className="text-sm mb-0 text-text-muted">Categoría</p>
+                  <p className="font-medium text-text-primary mt-0.5">
                     {categoryLabels[project.category as ProjectCategory]}
                   </p>
                 </div>
@@ -292,20 +301,20 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
               {project.client && (
                 <div className="flex items-center gap-4">
-                  <div className="p-2.5 bg-gray-100 rounded-lg">
-                    <FiUser className="w-5 h-5 text-gray-600" />
+                  <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                    <User className="w-5 h-5 text-brand-moss" />
                   </div>
                   <div>
-                    <p className="text-sm mb-0 text-gray-300">Cliente</p>
+                    <p className="text-sm mb-0 text-text-muted">Cliente</p>
                     {puedeVerClientesYFinanzas ? (
                       <Link
                         href={`/admin/clientes/${project.client.id}`}
-                        className="font-medium text-primary hover:underline mt-0.5 block"
+                        className="font-medium text-brand-moss hover:underline mt-0.5 block"
                       >
                         {project.client.name}
                       </Link>
                     ) : (
-                      <p className="font-medium text-white mt-0.5">
+                      <p className="font-medium text-text-primary mt-0.5">
                         {project.client.name}
                       </p>
                     )}
@@ -314,24 +323,24 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               )}
 
               <div className="flex items-center gap-4">
-                <div className="p-2.5 bg-gray-100 rounded-lg">
-                  <FiCalendar className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                  <Calendar className="w-5 h-5 text-brand-moss" />
                 </div>
                 <div>
-                  <p className="text-sm mb-0 text-gray-300">Creado</p>
-                  <p className="font-medium text-white mt-0.5">
+                  <p className="text-sm mb-0 text-text-muted">Creado</p>
+                  <p className="font-medium text-text-primary mt-0.5">
                     {formatDate(project.createdAt)}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-2.5 bg-gray-100 rounded-lg">
-                  <FiCalendar className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface rounded-sm border border-border-subtle">
+                  <Calendar className="w-5 h-5 text-brand-moss" />
                 </div>
                 <div>
-                  <p className="text-sm mb-0 text-gray-300">Actualizado</p>
-                  <p className="font-medium text-white mt-0.5">
+                  <p className="text-sm mb-0 text-text-muted">Actualizado</p>
+                  <p className="font-medium text-text-primary mt-0.5">
                     {formatDate(project.updatedAt)}
                   </p>
                 </div>
@@ -351,13 +360,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-brand-moss hover:bg-brand-moss/5 transition-colors"
                   >
-                    <FiGlobe className="w-5 h-5 text-gray-600" />
+                    <Globe className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">
                       Sitio en vivo
                     </span>
-                    <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
+                    <ExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
                 {project.demoUrl && (
@@ -365,11 +374,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-brand-moss hover:bg-brand-moss/5 transition-colors"
                   >
-                    <FiExternalLink className="w-5 h-5 text-gray-600" />
+                    <ExternalLink className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">Demo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
+                    <ExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
                 {project.githubUrl && (
@@ -377,13 +386,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 hover:border-brand-moss hover:bg-brand-moss/5 transition-colors"
                   >
-                    <FiGithub className="w-5 h-5 text-gray-600" />
+                    <Github className="w-5 h-5 text-gray-600" />
                     <span className="text-gray-700 font-medium">
                       Repositorio
                     </span>
-                    <FiExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
+                    <ExternalLink className="w-4 h-4 text-gray-500 ml-auto" />
                   </a>
                 )}
               </div>

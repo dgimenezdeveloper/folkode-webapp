@@ -2,19 +2,22 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-    FiArrowLeft,
-    FiEdit2,
-    FiMail,
-    FiPhone,
-    FiGlobe,
-    FiBriefcase,
-    FiCalendar,
-    FiFolder
-} from 'react-icons/fi'
+    ArrowLeft,
+    Edit2,
+    Mail,
+    Phone,
+    Globe,
+    Briefcase,
+    Calendar,
+    Folder
+} from 'lucide-react'
 import { auth } from '@/lib/auth/auth'
 import { clientService } from '@/services/client.service'
 import DeleteClientButton from '../DeleteClientButton'
 import { Client } from '@/lib/db/types'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface PageProps {
     params: Promise<{ id: string }>
@@ -23,7 +26,7 @@ interface PageProps {
 export default async function ClientDetailPage({ params }: PageProps) {
     const { id } = await params
     const session = await auth()
-    const token = (session as { accessToken?: string })?.accessToken
+    const token = getAccessToken(session)
 
     let client: Client & {
         projects?: { id: string; title: string; category: string }[];
@@ -33,6 +36,9 @@ export default async function ClientDetailPage({ params }: PageProps) {
         client = await clientService.getClientById(id, token)
     } catch (error) {
         console.error('Error fetching client:', error)
+        if (error instanceof ApiError && error.status === 401) {
+          return <AvisoDeCarga que="el cliente" status={401} />
+        }
     }
 
     if (!client) {
@@ -63,11 +69,12 @@ export default async function ClientDetailPage({ params }: PageProps) {
                     <Link
                         href="/admin/clientes"
                         className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors mt-1"
+                        aria-label="Volver a clientes"
                     >
-                        <FiArrowLeft className="w-5 h-5" />
+                        <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <div className="w-16 h-16 rounded-full bg-brand-moss/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
                             {client.avatar ? (
                                 <Image
                                     src={client.avatar}
@@ -77,7 +84,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     className="w-full h-full object-cover"
                                 />
                             ) : (
-                                <span className="text-primary font-semibold text-2xl">
+                                <span className="text-brand-moss font-semibold text-2xl">
                                     {client.name.charAt(0).toUpperCase()}
                                 </span>
                             )}
@@ -86,7 +93,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             <h1 className="text-2xl font-bold text-gray-900">{client.name}</h1>
                             {client.company && (
                                 <p className="text-gray-600 mt-1 flex items-center gap-2">
-                                    <FiBriefcase className="w-4 h-4 text-gray-400" />
+                                    <Briefcase className="w-4 h-4 text-gray-400" />
                                     {client.company}
                                 </p>
                             )}
@@ -98,7 +105,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                         href={`/admin/clientes/${client.id}/editar`}
                         className="inline-flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors font-medium"
                     >
-                        <FiEdit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" />
                         Editar
                     </Link>
                     <DeleteClientButton clientId={client.id} clientName={client.name} />
@@ -133,7 +140,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                     <div key={project.id} className="p-5 flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                                                <FiFolder className="w-5 h-5" />
+                                                <Folder className="w-5 h-5" />
                                             </div>
                                             <div>
                                                 <h3 className="font-medium text-gray-900">{project.title}</h3>
@@ -142,7 +149,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                         </div>
                                         <Link
                                             href={`/admin/proyectos/${project.id}`}
-                                            className="px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors"
+                                            className="px-3 py-1.5 text-sm font-medium text-brand-petrol bg-brand-petrol/10 rounded-lg hover:bg-brand-petrol/20 transition-colors"
                                         >
                                             Ver proyecto
                                         </Link>
@@ -164,11 +171,11 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             {client.email && (
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-gray-50 rounded-lg text-gray-400">
-                                        <FiMail className="w-4 h-4" />
+                                        <Mail className="w-4 h-4" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Email</p>
-                                        <a href={`mailto:${client.email}`} className="text-sm font-medium text-primary hover:underline">
+                                        <a href={`mailto:${client.email}`} className="text-sm font-medium text-brand-petrol hover:underline">
                                             {client.email}
                                         </a>
                                     </div>
@@ -177,11 +184,11 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             {client.phone && (
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-gray-50 rounded-lg text-gray-400">
-                                        <FiPhone className="w-4 h-4" />
+                                        <Phone className="w-4 h-4" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Teléfono</p>
-                                        <a href={`tel:${client.phone}`} className="text-sm font-medium text-primary hover:underline">
+                                        <a href={`tel:${client.phone}`} className="text-sm font-medium text-brand-petrol hover:underline">
                                             {client.phone}
                                         </a>
                                     </div>
@@ -190,11 +197,11 @@ export default async function ClientDetailPage({ params }: PageProps) {
                             {client.website && (
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-gray-50 rounded-lg text-gray-400">
-                                        <FiGlobe className="w-4 h-4" />
+                                        <Globe className="w-4 h-4" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-gray-500 font-medium">Sitio web</p>
-                                        <a href={client.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline">
+                                        <a href={client.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-brand-petrol hover:underline">
                                             {client.website}
                                         </a>
                                     </div>
@@ -216,7 +223,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                         <div className="p-5 space-y-5">
                             <div className="flex items-center gap-4">
                                 <div className="p-2.5 bg-gray-100 rounded-lg">
-                                    <FiCalendar className="w-5 h-5 text-gray-600" />
+                                    <Calendar className="w-5 h-5 text-gray-600" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500">Cliente desde</p>
@@ -250,7 +257,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
                                 <div className="p-3 border-t border-gray-100">
                                     <Link
                                         href={`/admin/finanzas?clientId=${client.id}`}
-                                        className="block text-center text-sm text-primary font-medium hover:underline"
+                                        className="block text-center text-sm text-brand-petrol font-medium hover:underline"
                                     >
                                         Ver todo
                                     </Link>

@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import { useCallback, useEffect, useState } from 'react'
-import { FiSearch, FiX } from 'react-icons/fi'
+import { Search, X } from 'lucide-react'
 
 const categoryLabels: Record<ProjectCategory, string> = {
     ECOMMERCE: 'E-commerce',
@@ -76,7 +76,6 @@ export default function ProjectsFilters() {
         router.replace(`?${params.toString()}`)
     }, [router])
 
-    // debounce SOLO para search
     useEffect(() => {
         const currentSearch = searchParams.get('search') || ''
 
@@ -96,13 +95,13 @@ export default function ProjectsFilters() {
                     Buscar proyectos / clientes:
                 </span>
                 <div className="relative w-full">
-                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar proyectos o clientes..."
-                        className="w-full bg-[#161f30] rounded border border-white/5 pl-10 pr-10 py-2.5 text-white rounded-lg focus:outline-none transition-colors placeholder:text-gray-400"
+                        className="w-full bg-surface-elevated rounded-sm border border-border-subtle pl-10 pr-10 py-2.5 text-text-primary rounded-lg focus:outline-none transition-colors placeholder:text-text-muted"
                     />
                     {search && (
                         <button
@@ -110,16 +109,17 @@ export default function ProjectsFilters() {
                                 setSearch('')
                                 updateParams({ search: '' })
                             }}
-                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition"
+                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition"
                             type="button"
+                            aria-label="Limpiar búsqueda"
                         >
-                            <FiX className="w-5 h-5" />
+                            <X className="w-5 h-5" aria-hidden="true" />
                         </button>
                     )}
                 </div>
             </div>
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-gray-300">
+                <span className="w-fit h-7 text-text-secondary">
                     Filtrar por categoría:
                 </span>
 
@@ -129,10 +129,10 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({
                             category: value,
-                            status: status // mantiene el estado actual
+                            status: status
                         })
                     }}
-                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 >
                     <option value="">Todas las categorías</option>
 
@@ -143,7 +143,7 @@ export default function ProjectsFilters() {
             </div>
 
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-gray-300">
+                <span className="w-fit h-7 text-text-secondary">
                     Filtrar por estado:
                 </span>
 
@@ -153,7 +153,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({ status: value })
                     }}
-                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 >
                     <option value="">Todos los estados</option>
 
@@ -164,7 +164,7 @@ export default function ProjectsFilters() {
             </div>
 
             <div className="flex flex-col">
-                <span className="w-fit h-7 text-gray-300">
+                <span className="w-fit h-7 text-text-secondary">
                     Fecha desde:
                 </span>
 
@@ -175,7 +175,7 @@ export default function ProjectsFilters() {
                         const value = e.target.value
                         updateParams({ from: value })
                     }}
-                    className="px-2 py-2.5 border active:outline-none bg-[#161f30] text-white border-white/5 rounded-lg"
+                    className="px-2 py-2.5 border active:outline-none bg-surface-elevated text-text-primary border-border-subtle rounded-sm"
                 />
             </div>
         </>

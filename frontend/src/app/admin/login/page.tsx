@@ -7,14 +7,14 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { destinoSeguro } from '@/lib/destino'
 import {
-  FiMail,
-  FiLock,
-  FiAlertCircle,
-  FiLoader,
-  FiEye,
-  FiEyeOff,
-  FiArrowLeft,
-} from 'react-icons/fi'
+  Mail,
+  Lock,
+  AlertCircle,
+  Loader2,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+} from 'lucide-react'
 
 function LoginForm() {
   const router = useRouter()
@@ -30,7 +30,11 @@ function LoginForm() {
   const [passwordError, setPasswordError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [loginError, setLoginError] = useState<string | null>(
-    error === 'CredentialsSignin' ? 'Credenciales inválidas' : null
+    error === 'CredentialsSignin'
+      ? 'Credenciales inválidas'
+      : error === 'SesionVencida'
+        ? 'Tu sesión venció. Volvé a iniciar sesión.'
+        : null
   )
 
   const validateEmail = (value: string) => {
@@ -77,6 +81,8 @@ function LoginForm() {
         email,
         password,
         redirect: false,
+        // Sin esto signIn usa la URL actual y un `?error=` en ella se informa como fallo.
+        redirectTo: callbackUrl,
       })
 
       if (result?.error) {
@@ -89,7 +95,8 @@ function LoginForm() {
         return
       }
 
-      router.push(callbackUrl)
+      // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
+      router.replace(callbackUrl)
       router.refresh()
     } catch {
       setLoginError('Ocurrió un error. Intenta de nuevo.')
@@ -113,7 +120,7 @@ function LoginForm() {
               width={112}
               height={64}
               className="h-16 w-auto object-contain"
-              priority
+              loading="eager"
             />
           </Link>
 
@@ -136,7 +143,7 @@ function LoginForm() {
               role="alert"
               className="mb-5 p-3.5 bg-status-error/10 border border-status-error/30 rounded-sm flex items-center gap-3 text-status-error"
             >
-              <FiAlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
               <p className="text-sm font-medium text-status-error m-0">{loginError}</p>
             </div>
           )}
@@ -155,7 +162,7 @@ function LoginForm() {
                 }`}
               >
                 <div className="flex items-center justify-center pl-3.5 pr-3">
-                  <FiMail
+                  <Mail
                     className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
                       emailError
                         ? 'text-status-error'
@@ -187,7 +194,7 @@ function LoginForm() {
                   className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
                   role="alert"
                 >
-                  <FiAlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{emailError}</span>
                 </p>
               )}
@@ -206,7 +213,7 @@ function LoginForm() {
                 }`}
               >
                 <div className="flex items-center justify-center pl-3.5 pr-3">
-                  <FiLock
+                  <Lock
                     className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
                       passwordError
                         ? 'text-status-error'
@@ -246,9 +253,9 @@ function LoginForm() {
                   title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {showPassword ? (
-                    <FiEyeOff className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    <EyeOff className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                   ) : (
-                    <FiEye className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    <Eye className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -258,7 +265,7 @@ function LoginForm() {
                   className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
                   role="alert"
                 >
-                  <FiAlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{passwordError}</span>
                 </p>
               )}
@@ -272,7 +279,7 @@ function LoginForm() {
             >
               {isLoading ? (
                 <>
-                  <FiLoader className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" aria-hidden="true" />
                   <span>Iniciando sesión...</span>
                 </>
               ) : (
@@ -287,7 +294,7 @@ function LoginForm() {
               href="/"
               className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-brand-moss transition-colors font-medium py-1.5 px-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss group"
             >
-              <FiArrowLeft
+              <ArrowLeft
                 className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform"
                 aria-hidden="true"
               />

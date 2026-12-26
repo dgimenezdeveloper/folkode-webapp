@@ -4,9 +4,11 @@ import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { FiArrowLeft, FiSave, FiLoader, FiUser, FiMail, FiPhone, FiGlobe, FiBriefcase } from 'react-icons/fi'
+import { ArrowLeft, Save, Loader2, User, Mail, Phone, Globe, Briefcase } from 'lucide-react'
 import { clientService } from '@/services/client.service'
 import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/FormErrors'
+import { useToast } from '@/components/admin/Toast'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
 
 interface Client {
   id: string
@@ -22,8 +24,9 @@ interface Client {
 export default function EditClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const { success } = useToast()
   const { data: session } = useSession()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   const [isLoading, setIsLoading] = useState(false)
   const errores = useFormErrors()
@@ -64,6 +67,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
     try {
       await clientService.updateClient(id, data, token)
 
+      success('Cliente actualizado correctamente')
       router.push('/admin/clientes')
       router.refresh()
     } catch (error) {
@@ -77,7 +81,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <FiLoader className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" />
       </div>
     )
   }
@@ -86,7 +90,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Cliente no encontrado</p>
-        <Link href="/admin/clientes" className="text-primary hover:underline mt-2 inline-block">
+        <Link href="/admin/clientes" className="text-brand-moss hover:underline mt-2 inline-block">
           Volver a clientes
         </Link>
       </div>
@@ -99,8 +103,9 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
         <Link
           href="/admin/clientes"
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+          aria-label="Volver a clientes"
         >
-          <FiArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Editar Cliente</h1>
@@ -110,6 +115,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <FormErrorAlert message={errores.message} details={errores.details} />
+
         {/* Basic Info */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Información básica</h2>
@@ -119,7 +125,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 Nombre completo *
               </label>
               <div className="relative">
-                <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
                   id="name"
@@ -127,7 +133,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   {...errores.fieldProps('name')}
                   required
                   defaultValue={client.name}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors truncate"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors truncate"
                 />
               </div>
               <FieldError name="name" errors={errores.fieldErrors} />
@@ -137,14 +143,14 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 Empresa
               </label>
               <div className="relative">
-                <FiBriefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
                   id="company"
                   name="company"
                   {...errores.fieldProps('company')}
                   defaultValue={client.company || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="company" errors={errores.fieldErrors} />
@@ -161,14 +167,14 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 Correo electrónico
               </label>
               <div className="relative">
-                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="email"
                   id="email"
                   name="email"
                   {...errores.fieldProps('email')}
                   defaultValue={client.email || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="email" errors={errores.fieldErrors} />
@@ -178,14 +184,14 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 Teléfono
               </label>
               <div className="relative">
-                <FiPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="tel"
                   id="phone"
                   name="phone"
                   {...errores.fieldProps('phone')}
                   defaultValue={client.phone || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="phone" errors={errores.fieldErrors} />
@@ -195,14 +201,14 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 Sitio web
               </label>
               <div className="relative">
-                <FiGlobe className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="url"
                   id="website"
                   name="website"
                   {...errores.fieldProps('website')}
                   defaultValue={client.website || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="website" errors={errores.fieldErrors} />
@@ -212,14 +218,14 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 URL de avatar
               </label>
               <div className="relative">
-                <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="url"
                   id="avatar"
                   name="avatar"
                   {...errores.fieldProps('avatar')}
                   defaultValue={client.avatar || ''}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
                 />
               </div>
               <FieldError name="avatar" errors={errores.fieldErrors} />
@@ -236,7 +242,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
             {...errores.fieldProps('notes')}
             rows={4}
             defaultValue={client.notes || ''}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors resize-none"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none"
           />
           <FieldError name="notes" errors={errores.fieldErrors} />
         </div>
@@ -252,16 +258,16 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-600 disabled:bg-primary/50 transition-colors font-medium flex items-center gap-2"
+            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <FiLoader className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Guardando...
               </>
             ) : (
               <>
-                <FiSave className="w-5 h-5" />
+                <Save className="w-5 h-5" />
                 Guardar cambios
               </>
             )}

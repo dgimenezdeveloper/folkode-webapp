@@ -1,17 +1,17 @@
 import Link from "next/link";
 import {
-  FiFolder,
-  FiUsers,
-  FiDollarSign,
-  FiMessageSquare,
-} from "react-icons/fi";
-import type { IconType } from "react-icons";
+  Folder,
+  Users,
+  DollarSign,
+  MessageSquare,
+  type LucideIcon,
+} from "lucide-react";
 import { puedeVerRutaAdmin } from "@/lib/auth/permisos";
 
 interface QuickAction {
   href: string;
   label: string;
-  Icon: IconType;
+  Icon: LucideIcon;
   /** Color del ícono (contraste ≥ 3:1 sobre #1e2a3a). */
   iconColor: string;
   /** Clases completas (Tailwind necesita verlas enteras) para hover, foco y pulsado. */
@@ -23,7 +23,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   {
     href: "/admin/proyectos/nuevo",
     label: "Nuevo Proyecto",
-    Icon: FiFolder,
+    Icon: Folder,
     iconColor: "#86A869",
     link: "hover:border-[#86A869]/70 hover:bg-[#86A869]/10 focus-visible:border-[#86A869]/70 focus-visible:bg-[#86A869]/10 active:bg-[#86A869]/20",
     iconBox: "group-hover:bg-[#86A869]/20 group-focus-visible:bg-[#86A869]/20",
@@ -31,7 +31,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   {
     href: "/admin/clientes/nuevo",
     label: "Nuevo Cliente",
-    Icon: FiUsers,
+    Icon: Users,
     iconColor: "#5BA4D6",
     link: "hover:border-[#5BA4D6]/70 hover:bg-[#5BA4D6]/10 focus-visible:border-[#5BA4D6]/70 focus-visible:bg-[#5BA4D6]/10 active:bg-[#5BA4D6]/20",
     iconBox: "group-hover:bg-[#5BA4D6]/20 group-focus-visible:bg-[#5BA4D6]/20",
@@ -39,7 +39,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   {
     href: "/admin/finanzas/nueva",
     label: "Nueva Transacción",
-    Icon: FiDollarSign,
+    Icon: DollarSign,
     iconColor: "#4ADE80",
     link: "hover:border-[#4ADE80]/70 hover:bg-[#4ADE80]/10 focus-visible:border-[#4ADE80]/70 focus-visible:bg-[#4ADE80]/10 active:bg-[#4ADE80]/20",
     iconBox: "group-hover:bg-[#4ADE80]/20 group-focus-visible:bg-[#4ADE80]/20",
@@ -47,7 +47,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   {
     href: "/admin/mensajes",
     label: "Ver Mensajes",
-    Icon: FiMessageSquare,
+    Icon: MessageSquare,
     iconColor: "#C084FC",
     link: "hover:border-[#C084FC]/70 hover:bg-[#C084FC]/10 focus-visible:border-[#C084FC]/70 focus-visible:bg-[#C084FC]/10 active:bg-[#C084FC]/20",
     iconBox: "group-hover:bg-[#C084FC]/20 group-focus-visible:bg-[#C084FC]/20",

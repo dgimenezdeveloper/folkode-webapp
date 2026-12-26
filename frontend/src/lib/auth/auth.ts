@@ -1,7 +1,6 @@
 import NextAuth, { CredentialsSignin } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import authConfig from './auth.config'
-import { Role } from '@/lib/db/types'
 
 import { API_URL } from '@/services/api'
 
@@ -12,7 +11,6 @@ class DemasiadosIntentos extends CredentialsSignin {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  session: { strategy: 'jwt' },
   providers: [
     Credentials({
       name: 'credentials',
@@ -61,24 +59,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  callbacks: {
-    ...authConfig.callbacks,
-    async jwt({ token, user }) {
-      if (user) {
-        token.role = user.role
-        token.id = user.id
-        token.accessToken = (user as { accessToken?: string }).accessToken
-      }
-      return token
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.role = token.role as Role
-        session.user.id = token.id as string
-      }
-      // @ts-expect-error NextAuth session type does not include accessToken by default
-      session.accessToken = token.accessToken
-      return session
-    },
-  },
 })
