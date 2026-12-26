@@ -273,6 +273,7 @@ export default function NewTransactionPage() {
                 {...errores.fieldProps('projectId')}
                 onChange={(e) => {
                   clienteCompletado.current = completarCliente(e.target, projects, clienteCompletado.current)
+                  errores.clearFieldError('clientId')
                 }}
                 className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               >

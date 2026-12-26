@@ -2,7 +2,7 @@ import type { ProjectOption } from '@/services/project.service'
 
 /**
  * Al elegir un proyecto selecciona su cliente (#310). Si el proyecto no tiene, quita solo el que
- * se había completado así. Devuelve el cliente completado.
+ * vino de un proyecto. Devuelve ese cliente, o '' si el seleccionado se eligió a mano.
  */
 export function completarCliente(
   proyecto: HTMLSelectElement,
@@ -13,7 +13,11 @@ export function completarCliente(
   if (!cliente) return completado
 
   const nuevo = proyectos.find((p) => p.id === proyecto.value)?.clientId ?? ''
-  if (nuevo) cliente.value = nuevo
-  else if (completado && cliente.value === completado) cliente.value = ''
+  if (!nuevo) {
+    if (completado && cliente.value === completado) cliente.value = ''
+    return ''
+  }
+  if (cliente.value === nuevo) return completado === nuevo ? nuevo : ''
+  cliente.value = nuevo
   return nuevo
 }

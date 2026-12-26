@@ -67,6 +67,9 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
       setProjects(projectsData)
       setClients(clientsData)
       setTransaction(transactionData)
+      // Si el cliente guardado es el del proyecto, se quita al pasar a uno sin cliente.
+      const delProyecto = projectsData.find((p) => p.id === transactionData.projectId)?.clientId
+      if (delProyecto && delProyecto === transactionData.clientId) clienteCompletado.current = delProyecto
       setTransactionType(transactionData.type)
       setIsFetching(false)
     }).catch((error) => {
@@ -316,6 +319,7 @@ export default function EditTransactionPage({ params }: { params: Promise<{ id: 
                 {...errores.fieldProps('projectId')}
                 onChange={(e) => {
                   clienteCompletado.current = completarCliente(e.target, projects, clienteCompletado.current)
+                  errores.clearFieldError('clientId')
                 }}
                 defaultValue={transaction.projectId || ''}
                 className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
