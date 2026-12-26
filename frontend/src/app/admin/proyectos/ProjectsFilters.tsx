@@ -28,7 +28,20 @@ export default function ProjectsFilters() {
     const category = searchParams.get('category') || ''
     const status = searchParams.get('status') || ''
     const from = searchParams.get('from') || ''
-    const [search, setSearch] = useState('')
+    const urlSearch = searchParams.get('search') || ''
+    const [search, setSearch] = useState(urlSearch)
+    const [vista, setVista] = useState(urlSearch)
+    const [enviada, setEnviada] = useState(urlSearch)
+
+    // Si la búsqueda de la URL cambia desde afuera (el menú, «Atrás»), el campo la sigue.
+    // La que envió este componente no pisa lo que se sigue escribiendo.
+    if (urlSearch !== vista) {
+        setVista(urlSearch)
+        if (urlSearch !== enviada) {
+            setSearch(urlSearch)
+            setEnviada(urlSearch)
+        }
+    }
 
     const updateParams = useCallback((values: {
         search?: string
@@ -40,6 +53,7 @@ export default function ProjectsFilters() {
 
         if (values.search !== undefined) {
             const trimmed = values.search.trim()
+            setEnviada(trimmed)
             if (trimmed) {
                 params.set('search', trimmed)
             } else {
@@ -77,16 +91,14 @@ export default function ProjectsFilters() {
     }, [router])
 
     useEffect(() => {
-        const currentSearch = searchParams.get('search') || ''
-
-        if (search === currentSearch) return
+        if (search.trim() === urlSearch.trim()) return
 
         const timeout = setTimeout(() => {
             updateParams({ search })
         }, 400)
 
         return () => clearTimeout(timeout)
-    }, [search, updateParams, searchParams])
+    }, [search, updateParams, urlSearch])
 
     return (
         <>

@@ -17,6 +17,10 @@ export interface GetProjectsParams {
     search?: string
     category?: string
     status?: string
+    from?: string
+    to?: string
+    sort?: string
+    order?: string
 }
 
 export const projectService = {
@@ -32,6 +36,10 @@ export const projectService = {
             if (params.search) searchParams.append('search', params.search)
             if (params.category) searchParams.append('category', params.category)
             if (params.status) searchParams.append('status', params.status)
+            if (params.from) searchParams.append('from', params.from)
+            if (params.to) searchParams.append('to', params.to)
+            if (params.sort) searchParams.append('sort', params.sort)
+            if (params.order) searchParams.append('order', params.order)
         }
 
         const queryString = searchParams.toString()

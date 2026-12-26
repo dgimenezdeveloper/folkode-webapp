@@ -19,6 +19,8 @@ type SortableProjectFields =
   | 'createdAt'
   | 'clientName'
 
+const SORTABLE_FIELDS: SortableProjectFields[] = ['title', 'category', 'status', 'createdAt', 'clientName']
+
 interface SearchParams {
   search?: string
   category?: ProjectCategory
@@ -58,22 +60,41 @@ const statusColors: Record<ProjectStatus, string> = {
 const ITEMS_PER_PAGE = 8
 
 async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
-  const parsedParams = {
-    page: searchParams.page ? Number(searchParams.page) : undefined,
-    limit: searchParams.limit ? Number(searchParams.limit) : undefined,
-    search: searchParams.search,
+  const { sort, order } = searchParams
+  const pedida = Number(searchParams.page ?? 1)
+  let currentPage = Number.isInteger(pedida) && pedida > 0 ? pedida : 1
+
+  const query = {
+    limit: ITEMS_PER_PAGE,
+    search: searchParams.search?.trim() || undefined,
     category: searchParams.category,
     status: searchParams.status,
+    from: searchParams.from,
+    to: searchParams.to,
+    sort: sort && SORTABLE_FIELDS.includes(sort) ? sort : undefined,
+    order: order === 'desc' ? 'desc' : order === 'asc' ? 'asc' : undefined,
   }
 
   const session = await auth()
   const token = getAccessToken(session)
 
+  const pedir = async (page: number) => {
+    const response = await projectService.getProjects({ ...query, page }, token)
+    return 'data' in response
+      ? { projects: response.data, totalPages: response.pagination.totalPages }
+      : { projects: response, totalPages: 1 }
+  }
+
   let projects: Project[] = []
+  let totalPages = 0
 
   try {
-    const response = await projectService.getProjects(parsedParams, token)
-    projects = 'data' in response ? response.data : response
+    ;({ projects, totalPages } = await pedir(currentPage))
+    // La página pedida ya no existe (p. ej., se borró su único proyecto): va la última.
+    if (totalPages > 0 && currentPage > totalPages) {
+      currentPage = totalPages
+      ;({ projects, totalPages } = await pedir(currentPage))
+    }
   } catch (error) {
     console.error('Error fetching projects:', error)
     if (error instanceof ApiError && error.status === 401) {
@@ -90,45 +111,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     )
   }
 
-  const {
-    from,
-    to,
-    sort,
-    order = 'asc'
-  } = searchParams
-
-  if (from) {
-    projects = projects.filter(p => new Date(p.createdAt) >= new Date(from))
-  }
-
-  if (to) {
-    projects = projects.filter(p => new Date(p.createdAt) <= new Date(to))
-  }
-
-  if (sort) {
-    projects.sort((a, b) => {
-      const getValue = (project: Project) => {
-        if (sort === 'clientName') {
-          return project.client?.name ?? ''
-        }
-
-        if (sort === 'createdAt') {
-          return new Date(project.createdAt).getTime()
-        }
-
-        return project[sort]
-      }
-
-      const valueA = getValue(a)
-      const valueB = getValue(b)
-
-      if (valueA === valueB) return 0
-
-      const comparison = valueA > valueB ? 1 : -1
-      return order === 'asc' ? comparison : -comparison
-    })
-  }
-
   const createSortLink = (field: string) => {
     const isActive = searchParams.sort === field
     const nextOrder =
@@ -143,22 +125,13 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     }
   }
 
-  const currentPage = Number(searchParams.page ?? 1)
-  const totalItems = projects.length
-  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE)
-
-  const start = (currentPage - 1) * ITEMS_PER_PAGE
-  const end = start + ITEMS_PER_PAGE
-
-  const paginatedProjects = projects.slice(start, end)
-
-  if (paginatedProjects.length === 0) {
+  if (projects.length === 0) {
     return (
       <EmptyState
         icon={Folder}
         title="No hay proyectos"
         description={
-          searchParams.search || searchParams.category || searchParams.status
+          searchParams.search || searchParams.category || searchParams.status || searchParams.from || searchParams.to
             ? 'No se encontraron proyectos con los filtros aplicados'
             : 'Comienza creando tu primer proyecto'
         }
@@ -238,7 +211,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
-            {paginatedProjects.map((project) => (
+            {projects.map((project) => (
               <tr key={project.id} className="hover:bg-surface-hover/50 transition-colors border-border-subtle flex flex-wrap sm:table-row">
                 <td className="px-2.5 md:px-3 lg:px-6 py-8 w-full sm:w-auto lg:w-fit">
                   <div className="flex items-center gap-3 w-fit">
@@ -353,7 +326,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
         {/* Mobile cards */}
         <div className="flex flex-col gap-5 md:hidden p-4 space-y-4">
-          {paginatedProjects.map((project) => (
+          {projects.map((project) => (
             <div key={project.id} className="bg-surface-elevated rounded-md py-4 px-3 pt-8 border border-border-subtle">
               <div className="flex gap-3 mb-0">
                 <div className="w-12 h-12 rounded-sm mt-0 overflow-hidden flex-shrink-0 bg-surface border border-border-subtle">
