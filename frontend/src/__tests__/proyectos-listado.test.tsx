@@ -116,4 +116,8 @@ describe('paginado del listado de proyectos (#307)', () => {
     const salida = await listado({ page: '2' })
     expect(salida).toContain('href="?sort=title&amp;order=asc"')
   })
+
+  it('el paginador envuelve para entrar en pantallas angostas', async () => {
+    expect(await listado()).toContain('flex flex-wrap items-center justify-center gap-2')
+  })
 })

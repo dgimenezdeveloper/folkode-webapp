@@ -385,7 +385,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
         {/* Pagination */}
         <div className="w-full flex items-center justify-center px-6 py-4 border-t border-border-subtle">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {currentPage > 1 && (
               <Link
                 href={{
