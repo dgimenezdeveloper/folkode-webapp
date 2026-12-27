@@ -2,6 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  puedeEliminarProyectos,
+  puedeVerClientesYFinanzas,
+} from "@/lib/auth/permisos";
+import {
   ArrowLeft,
   Edit2,
   ExternalLink,
@@ -50,8 +54,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params;
   const session = await auth();
   const token = getAccessToken(session);
-  const puedeVerClientesYFinanzas = session?.user?.role === "ADMIN";
-  const puedeEliminar = session?.user?.role === "ADMIN";
+  const role = session?.user?.role;
+  const mostrarClientesYFinanzas = puedeVerClientesYFinanzas(role);
+  const puedeEliminar = puedeEliminarProyectos(role);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let project: any = null;
@@ -306,7 +311,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   </div>
                   <div>
                     <p className="text-sm mb-0 text-text-muted">Cliente</p>
-                    {puedeVerClientesYFinanzas ? (
+                    {mostrarClientesYFinanzas ? (
                       <Link
                         href={`/admin/clientes/${project.client.id}`}
                         className="font-medium text-brand-moss hover:underline mt-0.5 block"
@@ -400,7 +405,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
 
           {/* Transactions */}
-          {puedeVerClientesYFinanzas &&
+          {mostrarClientesYFinanzas &&
             Array.isArray(project.transactions) &&
             project.transactions.length > 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-gray-100">

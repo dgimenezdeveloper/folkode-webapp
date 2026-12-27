@@ -1,12 +1,6 @@
 // Reglas de visibilidad y acceso del panel por rol (#222).
-// Prefijos restringidos exclusivamente a ADMIN; EDITOR solo gestiona /admin/proyectos.
-const PREFIJOS_SOLO_ADMIN = [
-  "/admin/clientes",
-  "/admin/finanzas",
-  "/admin/configuracion",
-  "/admin/usuarios",
-  "/admin/mensajes",
-] as const;
+// Política fail-closed: EDITOR solo gestiona /admin/proyectos; toda ruta nueva bajo /admin queda restringida a ADMIN.
+const RUTAS_PERMITIDAS_EDITOR = ["/admin/proyectos"] as const;
 
 export function puedeAccederAlAdmin(role?: string | null): boolean {
   return role === "ADMIN" || role === "EDITOR";
@@ -23,11 +17,8 @@ export function puedeVerRutaAdmin(
   if (role === "ADMIN") return true;
   if (role !== "EDITOR") return false;
 
-  // El dashboard (/admin) muestra métricas financieras y de clientes; EDITOR inicia en proyectos.
-  if (pathname === "/admin" || pathname === "/admin/") return false;
-
-  return !PREFIJOS_SOLO_ADMIN.some(
-    (prefijo) => pathname === prefijo || pathname.startsWith(`${prefijo}/`),
+  return RUTAS_PERMITIDAS_EDITOR.some(
+    (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
   );
 }
 

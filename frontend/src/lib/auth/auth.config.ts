@@ -1,6 +1,10 @@
 import type { NextAuthConfig } from "next-auth";
 import type { Role } from "@/lib/db/types";
-import { puedeAccederAlAdmin, puedeVerRutaAdmin } from "@/lib/auth/permisos";
+import {
+  puedeAccederAlAdmin,
+  puedeVerRutaAdmin,
+  rutaInicioAdmin,
+} from "@/lib/auth/permisos";
 import { DURACION_SESION, tokenVencido } from "./vencimiento";
 
 // This configuration is used in the middleware (Edge Runtime)
@@ -44,8 +48,7 @@ export default {
             return Response.redirect(new URL("/", nextUrl));
           }
           if (!puedeVerRutaAdmin(nextUrl.pathname, role)) {
-            const destino = role === "EDITOR" ? "/admin/proyectos" : "/admin";
-            return Response.redirect(new URL(destino, nextUrl));
+            return Response.redirect(new URL(rutaInicioAdmin(role), nextUrl));
           }
           return true;
         }
@@ -58,9 +61,9 @@ export default {
       ) {
         // Si el cierre falló, redirigir desde el aviso haría un bucle.
         // A VIEWER no se lo redirige: /admin lo saca a "/" y no podría cambiar de usuario.
-        const destino =
-          auth?.user?.role === "EDITOR" ? "/admin/proyectos" : "/admin";
-        return Response.redirect(new URL(destino, nextUrl));
+        return Response.redirect(
+          new URL(rutaInicioAdmin(auth?.user?.role), nextUrl),
+        );
       }
       return true;
     },
