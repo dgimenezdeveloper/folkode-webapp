@@ -29,10 +29,10 @@ export default function Home() {
       <main>
         {/* 1. Hero */}
         <Hero />
-        {/* 2. Qué hacemos */}
-        <Services />
-        {/* 3. Casos destacados (3) */}
+        {/* 2. Casos de estudio */}
         <Projects />
+        {/* 3. Qué hacemos */}
+        <Services />
         {/* 4. Cómo trabajamos */}
         <AboutUs />
         {/* 5. Contacto */}
