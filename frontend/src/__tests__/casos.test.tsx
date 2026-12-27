@@ -3,8 +3,21 @@ import path from 'path'
 import { render, screen } from '@testing-library/react'
 import Home from '@/app/page'
 import { casos } from '@/content/casos'
+import PaginaDeCaso, { generateStaticParams, dynamicParams } from '@/app/proyectos/[slug]/page'
+import ProyectosPage from '@/app/proyectos/page'
+import sitemap from '@/app/sitemap'
+import { SITE_URL } from '@/lib/seo'
+import { notFound } from 'next/navigation'
 
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
+
+jest.mock('next/navigation', () => ({
+  notFound: jest.fn(() => {
+    throw new Error('NEXT_NOT_FOUND')
+  }),
+}))
+
+const abrir = async (slug: string) => render(await PaginaDeCaso({ params: Promise.resolve({ slug }) }))
 
 const PUBLIC = path.join(__dirname, '../../public')
 
@@ -34,5 +47,54 @@ describe('contenido de los casos (#238)', () => {
     expect(screen.getByRole('heading', { name: 'Casos de estudio' })).toBeInTheDocument()
     const destinos = [...seccion.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     for (const { slug } of casos) expect(destinos).toContain(`/proyectos/${slug}`)
+  })
+})
+
+describe('páginas de casos (#238)', () => {
+  it('genera solo los cuatro slugs', () => {
+    expect(generateStaticParams()).toEqual(casos.map(({ slug }) => ({ slug })))
+    expect(dynamicParams).toBe(false)
+  })
+
+  it.each(['no-existe', 'MargenX'])('el slug %s llama a notFound', async (slug) => {
+    await expect(abrir(slug)).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(notFound).toHaveBeenCalled()
+  })
+
+  it('muestra estado, rol, período, stack y qué hicimos', async () => {
+    await abrir('el-arca-gym')
+    for (const texto of ['En producción', 'Desarrollo full-stack y conducción técnica', '2025 – hoy']) {
+      expect(screen.getByText(texto)).toBeInTheDocument()
+    }
+    expect(screen.getByText(/Socket\.io/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Qué hicimos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Qué sigue' })).toBeInTheDocument()
+  })
+
+  it('sin qué sigue ni enlace no deja títulos vacíos', async () => {
+    await abrir('gymflow')
+    expect(screen.queryByRole('heading', { name: 'Qué sigue' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /ver sitio/i })).not.toBeInTheDocument()
+  })
+
+  it('el caso confidencial muestra el esquema y el aviso, sin imágenes del proyecto', async () => {
+    const { container } = await abrir('plataforma-logistica')
+    expect(screen.getByRole('list', { name: 'Esquema general de la solución' })).toBeInTheDocument()
+    expect(screen.getByText(/bajo acuerdo de confidencialidad/i)).toBeInTheDocument()
+    expect(container.querySelector('main img')).toBeNull()
+  })
+
+  it('/proyectos separa los casos de los demás proyectos', () => {
+    render(<ProyectosPage />)
+    expect(screen.getByRole('heading', { name: 'Casos de estudio' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Más proyectos' })).toBeInTheDocument()
+    for (const nombre of ['Geomuseo', 'Luminova', 'RadioGo', 'Andet', 'Mi Cocina Sin TACC', 'Moonlight Eventos']) {
+      expect(screen.getByRole('heading', { name: nombre })).toBeInTheDocument()
+    }
+  })
+
+  it('el sitemap incluye cada caso', () => {
+    const urls = sitemap().map((e) => e.url)
+    for (const { slug } of casos) expect(urls).toContain(`${SITE_URL}/proyectos/${slug}`)
   })
 })
