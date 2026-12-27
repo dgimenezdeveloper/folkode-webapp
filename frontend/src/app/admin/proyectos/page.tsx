@@ -186,8 +186,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
           </caption>
           <thead className="border-b border-border-subtle text-left">
             <tr className="border-b border-border-subtle bg-surface-elevated">
-              <th
-                className="flex-1 px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
+              <th className="flex-1 px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === "title"
@@ -204,8 +203,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Proyecto
                 </Link>
               </th>
-              <th
-                className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
+              <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === "clientName"
@@ -222,8 +220,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Cliente
                 </Link>
               </th>
-              <th
-                className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem] md:hidden lg:table-cell"
+              <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem] md:hidden lg:table-cell"
                 scope="col"
                 aria-sort={
                   searchParams.sort === "category"
@@ -240,8 +237,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Categoría
                 </Link>
               </th>
-              <th
-                className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
+              <th className="px-6 py-4 font-semibold text-text-secondary text-[1.2rem]"
                 scope="col"
                 aria-sort={
                   searchParams.sort === "status"
