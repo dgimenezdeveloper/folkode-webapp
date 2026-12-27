@@ -1,10 +1,9 @@
 # ============================================================
 # auto-move-issues.yml — Tablero "Folkode WebApp · Roadmap" (dgimenezdeveloper, proyecto #9)
 #
-# Un solo job decide el estado
-# destino según el evento y lo aplica con una sola función. Reemplaza a los 6 workflows
-# anteriores (issue-to-backlog, issue-to-ready, branch-to-inprogress, pr-to-inreview,
-# pr-changes-to-inprogress y pr-merged-to-done).
+# Un solo job decide el estado destino según el evento y lo aplica con una sola función.
+# Reemplaza a los 6 workflows anteriores (issue-to-backlog, issue-to-ready,
+# branch-to-inprogress, pr-to-inreview, pr-changes-to-inprogress y pr-merged-to-done).
 #
 # FLUJO
 #   BACKLOG ──asignar──► TO-DO ──crear rama──► IN PROGRESS ──abrir PR──► CODE REVIEW
