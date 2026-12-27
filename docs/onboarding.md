@@ -41,9 +41,8 @@ Mergean solo `dgimenezdeveloper` y `FolkodeGroup`, siempre con **Confirm bypass 
 Se cargan **por entorno** (Production y Preview por separado) y **se aplican recién al volver a desplegar**. Si falta una en Production, el sitio puede fallar aunque el preview funcione.
 
 ## Para más adelante
-- **Backend en la VPS.** Hoy no está desplegado. En producción `NEXT_PUBLIC_API_URL` no está definida y cae a `http://localhost:4000`, así que **el login del admin no va a funcionar** hasta que el backend esté en la VPS.
+- **Backend en la VPS.** Todavía no está desplegado; la preparación y el pase desde Vercel están en [despliegue](despliegue.md).
 - **Plan de Vercel:** Hobby no admite uso comercial.
 - **Base de datos en el CI:** pruebas de integración contra la base (el CI ya levanta Postgres) y pruebas E2E.
-- **Despliegue:** imágenes en GHCR o `git pull` programado en la VPS.
 - **Transferencia a `Folkode-Group`:** roles Maintain y Triage, recrear el tablero (los de usuario no se transfieren), recargar secretos y reemplazar el PAT por una GitHub App.
 - **Dependencias:** actualizarlas (#220, #221).

@@ -44,6 +44,10 @@ prisma/*.db-journal
 .env.*
 !.env.example
 
+# Secretos y backups del despliegue: viven en la VPS, nunca en el repo (#327)
+deploy/**/*.env
+deploy/**/backups/
+
 # ==================== IDE & EDITOR ====================
 .idea/
 .vscode/
