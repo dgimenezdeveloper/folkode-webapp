@@ -1,28 +1,29 @@
 import { render, screen } from '@testing-library/react'
-import Home from '@/app/page'
-import NosotrosPage from '@/app/nosotros/page'
+import Home from '@/app/[locale]/page'
+import NosotrosPage from '@/app/[locale]/nosotros/page'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
 
+const es = { params: Promise.resolve({ locale: 'es' }) }
 const titulo = (name: string) => screen.queryByRole('heading', { name })
 
 describe('inicio y /nosotros (#238)', () => {
-  it('el inicio no muestra equipo ni historia', () => {
-    render(<Home />)
+  it('el inicio no muestra equipo ni historia', async () => {
+    render(await Home(es))
     expect(titulo('Quiénes hacemos Folkode')).not.toBeInTheDocument()
     expect(titulo('Nuestra Historia')).not.toBeInTheDocument()
   })
 
-  it('/nosotros muestra el equipo', () => {
-    render(<NosotrosPage />)
+  it('/nosotros muestra el equipo', async () => {
+    render(await NosotrosPage(es))
     expect(titulo('Quiénes hacemos Folkode')).toBeInTheDocument()
   })
 
   // #003d5b sobre el fondo oscuro no llega al contraste AA.
-  it('/nosotros no escribe texto en azul petrolito', () => {
-    const { container } = render(<NosotrosPage />)
+  it('/nosotros no escribe texto en azul petrolito', async () => {
+    const { container } = render(await NosotrosPage(es))
     expect(container.querySelector('[class*="text-[var(--color-brand-blue)]"]')).toBeNull()
   })
 

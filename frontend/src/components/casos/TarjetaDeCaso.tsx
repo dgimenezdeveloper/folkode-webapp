@@ -3,8 +3,10 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import type { Caso } from '@/content/casos'
 import DiagramaGenerico from './DiagramaGenerico'
+import { textos } from '@/content/textos'
+import { rutaDe, type Locale } from '@/i18n/rutas'
 
-export default function TarjetaDeCaso({ caso, prioridad = false }: { caso: Caso; prioridad?: boolean }) {
+export default function TarjetaDeCaso({ caso, prioridad = false, locale = 'es' }: { caso: Caso; prioridad?: boolean; locale?: Locale }) {
   const portada = caso.capturas[0]
 
   return (
@@ -20,7 +22,7 @@ export default function TarjetaDeCaso({ caso, prioridad = false }: { caso: Caso;
             className="object-cover object-left-top"
           />
         ) : (
-          <DiagramaGenerico />
+          <DiagramaGenerico locale={locale} />
         )}
       </div>
       <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
@@ -28,10 +30,10 @@ export default function TarjetaDeCaso({ caso, prioridad = false }: { caso: Caso;
         <h3 className="text-xl font-bold text-[var(--color-text-primary)]">{caso.nombre}</h3>
         <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{caso.queEs}</p>
         <Link
-          href={`/proyectos/${caso.slug}`}
+          href={rutaDe(locale, `/proyectos/${caso.slug}`)}
           className="mt-auto inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
         >
-          Ver el caso de {caso.nombre}
+          {textos(locale).casos.verCaso(caso.nombre)}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>

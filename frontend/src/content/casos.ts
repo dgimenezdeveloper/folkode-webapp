@@ -1,7 +1,9 @@
+import type { Locale } from '@/i18n/rutas'
+
 // Casos de estudio. Los nombres de los campos anticipan los que tendrá la base cuando se
 // carguen desde el admin (docs/diseno/landing-y-casos-de-estudio.md).
 
-export type EstadoDeCaso = 'En producción' | 'En curso' | 'Producto propio'
+export type EstadoDeCaso = 'En producción' | 'En curso' | 'Producto propio' | 'In production' | 'In progress' | 'Own product'
 
 export interface Captura {
   src: string
@@ -26,7 +28,7 @@ export interface Caso {
   confidencial?: boolean
 }
 
-export const casos: Caso[] = [
+const casosEnEspanol: Caso[] = [
   {
     slug: 'el-arca-gym',
     nombre: 'El Arca Gym',
@@ -102,6 +104,94 @@ export const casos: Caso[] = [
   },
 ]
 
-export function buscarCaso(slug: string): Caso | undefined {
-  return casos.find((caso) => caso.slug === slug)
+// Inglés: solo los textos. Slug, imágenes, enlace y tecnologías salen de la versión en español.
+type TextosDeCaso = Pick<Caso, 'nombre' | 'queEs' | 'problema' | 'estado' | 'rol' | 'periodo' | 'queHicimos' | 'queSigue'> & {
+  alts: string[]
+  stack?: string[]
+}
+
+const casosEnIngles: Record<string, TextosDeCaso> = {
+  'el-arca-gym': {
+    nombre: 'El Arca Gym',
+    queEs: 'Management system for a gym',
+    problema: 'The gym needed to organize members, payments, attendance and bookings that were being handled separately.',
+    estado: 'In production',
+    rol: 'Full-stack development and technical leadership',
+    periodo: '2025 – present',
+    queHicimos: [
+      'Members and memberships with payment status',
+      'QR attendance tracking with geolocation validation',
+      'Time slot bookings',
+      'Store with transactional stock control',
+      'Workout and nutrition plans exportable to PDF',
+      'Role-based permissions for admins and trainers',
+    ],
+    queSigue: 'It is now evolving into GymFlow, a platform other gyms can use under their own brand.',
+    alts: ['El Arca Gym dashboard showing active members, overdue payments and membership status'],
+  },
+  'plataforma-logistica': {
+    nombre: 'Logistics platform',
+    queEs: 'Logistics system for a telecommunications engineering company',
+    problema: 'A telecommunications engineering company needed its own platform to run its logistics.',
+    estado: 'In progress',
+    rol: 'Architecture, data model and infrastructure',
+    periodo: '2026 – present',
+    stack: ['Node.js', 'PostgreSQL', 'S3-compatible storage', 'Docker'],
+    queHicimos: [
+      'Technical architecture of the system',
+      'Relational data model',
+      'Infrastructure with S3-compatible object storage',
+      'Delivery organized in sprints',
+    ],
+    alts: [],
+  },
+  margenx: {
+    nombre: 'MargenX',
+    queEs: 'Costing and margins for food businesses',
+    problema: 'When an ingredient gets more expensive, food businesses are slow to notice that some recipes stopped being profitable.',
+    estado: 'Own product',
+    rol: 'A product by one of our team members',
+    periodo: '2026',
+    queHicimos: [
+      'Cascading recalculation of every recipe cost when an ingredient price changes',
+      'Automatic alerts by Telegram and email with n8n',
+      'Multi-company and designed for mobile first',
+    ],
+    alts: ['MargenX website with the margin dashboard'],
+  },
+  gymflow: {
+    nombre: 'GymFlow',
+    queEs: 'Gym management, under each gym’s own brand',
+    problema: 'The El Arca Gym system is becoming a product other gyms use under their own brand, with their data isolated.',
+    estado: 'In progress',
+    rol: 'Refactoring into a multi-gym product',
+    periodo: '2026 – present',
+    queHicimos: [
+      'Per-gym isolation on every table, with automatic filtering in every query',
+      'Brand, rules and subscription status configurable per gym',
+      'Access QR for each gym with a signed token',
+      'Permissions read from the database and a single super admin',
+      'Type checking and database tests on every pull request',
+    ],
+    alts: ['GymFlow sign-in screen'],
+  },
+}
+
+export function casosEn(locale: Locale): Caso[] {
+  if (locale === 'es') return casosEnEspanol
+  return casosEnEspanol.map((caso) => {
+    const { alts, stack, ...texto } = casosEnIngles[caso.slug]
+    return {
+      ...caso,
+      ...texto,
+      stack: stack ?? caso.stack,
+      capturas: caso.capturas.map((captura, indice) => ({ ...captura, alt: alts[indice] })),
+    }
+  })
+}
+
+export const casos = casosEnEspanol
+
+export function buscarCaso(slug: string, locale: Locale = 'es'): Caso | undefined {
+  return casosEn(locale).find((caso) => caso.slug === slug)
 }

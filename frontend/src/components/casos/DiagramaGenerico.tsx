@@ -1,15 +1,17 @@
+import { textos } from '@/content/textos'
+import type { Locale } from '@/i18n/rutas'
 import { ArrowDown } from 'lucide-react'
 
 // Para los casos bajo confidencialidad: muestra la forma de la solución sin pantallas reales.
-const PIEZAS = ['Equipo del cliente', 'Aplicación web', 'API', 'Base de datos']
+export default function DiagramaGenerico({ locale = 'es' }: { locale?: Locale }) {
+  const t = textos(locale).caso
 
-export default function DiagramaGenerico() {
   return (
     <ol
-      aria-label="Esquema general de la solución"
+      aria-label={t.esquema}
       className="absolute inset-0 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 p-3"
     >
-      {PIEZAS.map((pieza, indice) => (
+      {t.piezas.map((pieza, indice) => (
         <li key={pieza} className="flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1">
           {indice > 0 && (
             <ArrowDown className="w-3 h-3 shrink-0 sm:-rotate-90 text-[var(--color-brand-green)]" aria-hidden="true" />

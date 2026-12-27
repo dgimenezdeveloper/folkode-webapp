@@ -6,10 +6,12 @@ import { ArrowLeft, ExternalLink } from 'lucide-react'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import DiagramaGenerico from '@/components/casos/DiagramaGenerico'
-import { buscarCaso, casos } from '@/content/casos'
-import { metadataCompartido } from '@/lib/seo'
+import { buscarCaso, casos, casosEn } from '@/content/casos'
+import { textos } from '@/content/textos'
+import { esLocale, rutaDe } from '@/i18n/rutas'
+import { metadataDeRuta } from '@/lib/seo'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ locale: string; slug: string }> }
 
 // Solo existen los casos del archivo: cualquier otro slug es un 404.
 export const dynamicParams = false
@@ -18,39 +20,48 @@ export function generateStaticParams() {
   return casos.map(({ slug }) => ({ slug }))
 }
 
+async function leer(params: Props['params']) {
+  const { locale, slug } = await params
+  if (!esLocale(locale)) return undefined
+  const caso = buscarCaso(slug, locale)
+  return caso && { locale, caso }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const caso = buscarCaso((await params).slug)
-  if (!caso) return {}
-  const ruta = `/proyectos/${caso.slug}`
-  return {
-    title: caso.nombre,
-    description: caso.problema,
-    alternates: { canonical: ruta },
-    ...metadataCompartido({ titulo: `${caso.nombre} | Folkode`, descripcion: caso.problema, ruta }),
-  }
+  const datos = await leer(params)
+  if (!datos) return {}
+  const { locale, caso } = datos
+  return metadataDeRuta(locale, `/proyectos/${caso.slug}`, {
+    titulo: caso.nombre,
+    descripcion: caso.problema,
+    compartido: `${caso.nombre} | Folkode`,
+  })
 }
 
 export default async function PaginaDeCaso({ params }: Props) {
-  const caso = buscarCaso((await params).slug)
-  if (!caso) notFound()
+  const datos = await leer(params)
+  if (!datos) notFound()
+  const { locale, caso } = datos
+  const t = textos(locale).caso
+  const todos = casosEn(locale)
 
-  const siguiente = casos[(casos.indexOf(caso) + 1) % casos.length]
+  const siguiente = todos[(todos.findIndex((c) => c.slug === caso.slug) + 1) % todos.length]
   const ficha = [
-    ['Estado', caso.estado],
-    ['Rol', caso.rol],
-    ['Período', caso.periodo],
-    ['Tecnologías', caso.stack.join(', ')],
+    [t.estado, caso.estado],
+    [t.rol, caso.rol],
+    [t.periodo, caso.periodo],
+    [t.tecnologias, caso.stack.join(', ')],
   ]
 
   return (
     <>
-      <Navbar />
+      <Navbar locale={locale} />
       <main className="pt-32 pb-24 bg-[var(--color-bg-base)]">
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl space-y-14">
           <div>
-            <Link href="/proyectos" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--color-brand-green)] hover:underline mb-4">
+            <Link href={rutaDe(locale, '/proyectos')} className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--color-brand-green)] hover:underline mb-4">
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Volver a proyectos
+              {t.volver}
             </Link>
             <div className="grid lg:grid-cols-12 gap-8">
               <div className="lg:col-span-7">
@@ -59,12 +70,12 @@ export default async function PaginaDeCaso({ params }: Props) {
                 <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">{caso.problema}</p>
                 {caso.confidencial && (
                   <p className="mt-4 text-sm text-[var(--color-text-muted)]">
-                    Proyecto bajo acuerdo de confidencialidad: no publicamos el nombre del cliente ni capturas.
+                    {t.confidencial}
                   </p>
                 )}
                 {caso.enlace && (
                   <a href={caso.enlace} target="_blank" rel="noopener noreferrer" className="btn btn-outline text-sm mt-6 px-5 py-2.5 inline-flex items-center gap-2">
-                    Ver sitio
+                    {t.verSitio}
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   </a>
                 )}
@@ -81,7 +92,7 @@ export default async function PaginaDeCaso({ params }: Props) {
           </div>
 
           <section className="grid lg:grid-cols-12 gap-6">
-            <h2 className="lg:col-span-4 text-xl font-bold text-[var(--color-text-primary)]">Qué hicimos</h2>
+            <h2 className="lg:col-span-4 text-xl font-bold text-[var(--color-text-primary)]">{t.queHicimos}</h2>
             <ul className="lg:col-span-8 list-disc pl-5 space-y-3 text-[var(--color-text-secondary)]">
               {caso.queHicimos.map((punto) => (
                 <li key={punto}>{punto}</li>
@@ -91,7 +102,7 @@ export default async function PaginaDeCaso({ params }: Props) {
 
           {caso.queSigue && (
             <section className="grid lg:grid-cols-12 gap-6">
-              <h2 className="lg:col-span-4 text-xl font-bold text-[var(--color-text-primary)]">Qué sigue</h2>
+              <h2 className="lg:col-span-4 text-xl font-bold text-[var(--color-text-primary)]">{t.queSigue}</h2>
               <p className="lg:col-span-8 text-[var(--color-text-secondary)] leading-relaxed">{caso.queSigue}</p>
             </section>
           )}
@@ -113,28 +124,28 @@ export default async function PaginaDeCaso({ params }: Props) {
           {caso.confidencial && (
             <figure className="space-y-2">
               <div className="relative h-64 sm:h-40 card-clean">
-                <DiagramaGenerico />
+                <DiagramaGenerico locale={locale} />
               </div>
               <figcaption className="text-sm text-[var(--color-text-muted)]">
-                Esquema general: el equipo del cliente usa la aplicación web, que se comunica con una API y su base de datos.
+                {t.leyenda}
               </figcaption>
             </figure>
           )}
 
           <div className="card-clean p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-lg font-bold text-[var(--color-text-primary)]">¿Necesitás algo parecido?</p>
-            <Link href="/#contacto" className="btn btn-primary px-6 py-3 text-sm">
-              Contanos tu proyecto
+            <p className="text-lg font-bold text-[var(--color-text-primary)]">{t.pregunta}</p>
+            <Link href={rutaDe(locale, '/#contacto')} className="btn btn-primary px-6 py-3 text-sm">
+              {t.cta}
             </Link>
           </div>
 
-          <Link href={`/proyectos/${siguiente.slug}`} className="block border-t border-[var(--color-border-subtle)] pt-6 hover:text-[var(--color-brand-green)]">
-            <span className="text-sm text-[var(--color-text-muted)] block">Siguiente caso</span>
+          <Link href={rutaDe(locale, `/proyectos/${siguiente.slug}`)} className="block border-t border-[var(--color-border-subtle)] pt-6 hover:text-[var(--color-brand-green)]">
+            <span className="text-sm text-[var(--color-text-muted)] block">{t.siguiente}</span>
             <span className="text-xl font-bold">{siguiente.nombre}</span>
           </Link>
         </div>
       </main>
-      <Footer />
+      <Footer locale={locale} />
     </>
   )
 }

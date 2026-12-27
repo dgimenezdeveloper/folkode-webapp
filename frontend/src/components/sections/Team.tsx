@@ -1,81 +1,85 @@
+import { textos } from '@/content/textos'
+import type { Locale } from '@/i18n/rutas'
 import Image from 'next/image'
 import { FaGithub, FaLinkedin } from 'react-icons/fa'
 
 const coreTeam = [
   {
     name: 'Darío Giménez',
-    role: 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización',
+    role: { es: 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización', en: 'Tech Lead, Scrum Master, full stack development, n8n and automation' },
     image: '/Daro.webp',
     github: 'https://github.com/dgimenezdeveloper',
     linkedin: 'https://www.linkedin.com/in/daseg/',
   },
   {
     name: 'Laura Giménez',
-    role: 'Desarrollo backend',
+    role: { es: 'Desarrollo backend', en: 'Backend development' },
     image: '/laura-gimenez.webp',
     github: 'https://github.com/Laura-gim',
   },
   {
     name: 'Celina Pereyra',
-    role: 'Desarrollo frontend, community manager y redes sociales',
+    role: { es: 'Desarrollo frontend, community manager y redes sociales', en: 'Frontend development, community manager and social media' },
     image: '/celi.webp',
     github: 'https://github.com/CelinaJP',
     linkedin: 'https://www.linkedin.com/in/celina-pereyra-2b4b6219b/',
   },
   {
     name: 'Federico Paál',
-    role: 'Líder de frontend',
+    role: { es: 'Líder de frontend', en: 'Frontend Lead' },
     image: '/fede.webp',
     github: 'https://github.com/FedericoPaal',
     linkedin: 'https://linkedin.com/in/federico-paal',
   },
   {
     name: 'Sasha Porchia',
-    role: 'Desarrollo frontend',
+    role: { es: 'Desarrollo frontend', en: 'Frontend development' },
     image: '/sasha.webp',
     github: 'https://github.com/SashaPorchia',
   },
   {
     name: 'Mauri Barreras',
-    role: 'Líder de backend',
+    role: { es: 'Líder de backend', en: 'Backend Lead' },
     image: '/mauri.webp',
     github: 'https://github.com/MauricioBarreras',
     linkedin: 'https://www.linkedin.com/in/mauricio-barreras-235b8128a/',
   },
   {
     name: 'Facundo Dallera',
-    role: 'Desarrollo backend y frontend',
+    role: { es: 'Desarrollo backend y frontend', en: 'Backend and frontend development' },
     image: '/dashi.webp',
     github: 'https://github.com/facudalle-dev',
   },
   {
     name: 'Agus Ovejero',
-    role: 'Testing, automatización de QA y calidad de código',
+    role: { es: 'Testing, automatización de QA y calidad de código', en: 'Testing, QA automation and code quality' },
     image: '/Ovejero.webp',
     github: 'https://github.com/agustin-ovejero',
     linkedin: 'https://linkedin.com/in/agustin-ovejero',
   },
   {
     name: 'Gabriel Sosa',
-    role: 'Desarrollo backend',
+    role: { es: 'Desarrollo backend', en: 'Backend development' },
     image: '/gabrielsosa.webp',
     github: 'https://github.com/OGabrielSosa',
   },
 ]
 
-export default function Team() {
+export default function Team({ locale = 'es' }: { locale?: Locale }) {
+  const t = textos(locale).equipo
+
   return (
     <section id="equipo" className="py-20 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-base)]">
       <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
         <div className="text-center mb-12">
           <span className="text-xs font-semibold text-[var(--color-brand-green)] tracking-wider uppercase mb-2 block">
-            El Equipo
+            {t.antetitulo}
           </span>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--color-text-primary)] mb-4">
-            Quiénes hacemos Folkode
+            {t.titulo}
           </h2>
           <p className="text-[var(--color-text-secondary)] text-base max-w-2xl mx-auto">
-            Un equipo de desarrollo y testing con pasión por la excelencia técnica y el trabajo colaborativo.
+            {t.bajada}
           </p>
         </div>
 
@@ -99,7 +103,7 @@ export default function Team() {
                 {member.name}
               </h3>
               <p className="text-xs text-[var(--color-brand-green)] mb-3 leading-tight">
-                {member.role}
+                {member.role[locale]}
               </p>
 
               <div className="flex gap-2.5 mt-auto">
@@ -109,7 +113,7 @@ export default function Team() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors p-1"
-                    aria-label={`GitHub de ${member.name}`}
+                    aria-label={t.de('GitHub', member.name)}
                   >
                     <FaGithub size={16} />
                   </a>
@@ -120,7 +124,7 @@ export default function Team() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors p-1"
-                    aria-label={`LinkedIn de ${member.name}`}
+                    aria-label={t.de('LinkedIn', member.name)}
                   >
                     <FaLinkedin size={16} />
                   </a>

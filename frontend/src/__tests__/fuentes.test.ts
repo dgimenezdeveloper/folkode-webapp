@@ -5,7 +5,8 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 const APP = join(__dirname, '..', 'app');
-const layout = readFileSync(join(APP, 'layout.tsx'), 'utf8');
+const layout = readFileSync(join(APP, 'fuentes.ts'), 'utf8');
+const documento = readFileSync(join(APP, '..', 'components', 'Documento.tsx'), 'utf8');
 
 describe('fuentes del sitio', () => {
   it('no se descargan de Google Fonts en el build', () => {
@@ -36,7 +37,7 @@ describe('fuentes del sitio', () => {
 
 describe('variables de fuentes', () => {
   it('se declaran en <html>, donde globals.css las usa desde :root', () => {
-    const html = layout.match(/<html[^>]*>/)?.[0] ?? '';
+    const html = documento.match(/<html[^>]*>/)?.[0] ?? '';
     expect(html).toContain('montserrat.variable');
     expect(html).toContain('plusJakartaSans.variable');
   });

@@ -48,6 +48,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Versión en inglés de las páginas públicas bajo `/en`, con botón `EN`/`ES` en el menú; las direcciones en español no cambian (#341).
 - Landing: casos de estudio en el inicio, con página propia en `/proyectos/[slug]`; el equipo pasa a `/nosotros`, que el menú y el pie llaman «Nosotros»; menú plegado en tablet y correo del pie sin cortes; textos en español también en la página no encontrada y en la de error (#238).
 - Backups de producción: copia externa cifrada en Cloudflare R2 con `rclone` después de cada dump, con aviso por correo si falla (#337).
 - Despliegue en la VPS: `docker-compose` para pruebas y producción, sitios de nginx, scripts de despliegue y backup, alta del primer administrador (`backend/scripts/crear-admin.js`) y guía en `docs/despliegue.md`. `deploy.yml` usa el puerto SSH configurado, verifica la huella del servidor, hace backup y migra antes de levantar la versión nueva (#327).
