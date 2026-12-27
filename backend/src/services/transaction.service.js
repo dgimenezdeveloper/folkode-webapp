@@ -1,4 +1,25 @@
 import { prisma } from '../lib/prisma.js';
+import { AppError } from '../utils/AppError.js';
+
+// Paga el cliente del proyecto (#310). Al editar solo se revisa si cambian el proyecto o el cliente.
+async function conClienteDelProyecto(data, anterior) {
+  const { projectId, clientId } = data;
+  if (!projectId) return data;
+  if (anterior && anterior.projectId === projectId && anterior.clientId === clientId) return data;
+
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { clientId: true },
+  });
+  // Si el proyecto no existe, la clave foránea responde al guardar.
+  if (!project?.clientId) return data;
+
+  if (clientId && clientId !== project.clientId) {
+    const message = 'El cliente no coincide con el del proyecto';
+    throw new AppError(message, 400, 'CLIENT_PROJECT_MISMATCH', [{ field: 'clientId', message }]);
+  }
+  return { ...data, clientId: project.clientId };
+}
 
 function formatTransactionData(data) {
   return {
@@ -95,9 +116,9 @@ export function getById(id) {
   });
 }
 
-export function create(data) {
+export async function create(data) {
   return prisma.transaction.create({
-    data: formatTransactionData(data),
+    data: await conClienteDelProyecto(formatTransactionData(data)),
     include: { client: true, project: true },
   });
 }
@@ -108,7 +129,7 @@ export async function update(id, data) {
 
   return prisma.transaction.update({
     where: { id },
-    data: formatTransactionData(data),
+    data: await conClienteDelProyecto(formatTransactionData(data), existing),
     include: { client: true, project: true },
   });
 }

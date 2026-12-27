@@ -677,20 +677,20 @@ describe('proyectos', () => {
   });
 
   describe('GET /api/projects/options (#229)', () => {
-    it('obtiene únicamente id y title de todos los proyectos ordenados por título', async () => {
+    it('obtiene únicamente id, title y clientId de todos los proyectos ordenados por título', async () => {
       project.findMany = jest.fn(async () => [
-        { id: 'p-1', title: 'Andet' },
-        { id: 'p-2', title: 'Geomuseo' },
+        { id: 'p-1', title: 'Andet', clientId: 'c-1' },
+        { id: 'p-2', title: 'Geomuseo', clientId: null },
       ]);
 
       const res = await req('/projects/options');
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual([
-        { id: 'p-1', title: 'Andet' },
-        { id: 'p-2', title: 'Geomuseo' },
+        { id: 'p-1', title: 'Andet', clientId: 'c-1' },
+        { id: 'p-2', title: 'Geomuseo', clientId: null },
       ]);
       expect(project.findMany).toHaveBeenCalledWith({
-        select: { id: true, title: true },
+        select: { id: true, title: true, clientId: true },
         orderBy: { title: 'asc' },
       });
     });

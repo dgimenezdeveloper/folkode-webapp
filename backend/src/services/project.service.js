@@ -86,6 +86,7 @@ export async function listOptions() {
     select: {
       id: true,
       title: true,
+      clientId: true,
     },
     orderBy: { title: 'asc' },
   });
