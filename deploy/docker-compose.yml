@@ -2,8 +2,16 @@
 # sus puertos y su base. Ver docs/despliegue.md.
 name: folkode-${ENTORNO:?falta ENTORNO en .env}
 
+# El disco es compartido: los registros de cada contenedor no pasan de 50 MB.
+x-registros: &registros
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
+    logging: *registros
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -19,6 +27,7 @@ services:
       retries: 12
 
   backend:
+    logging: *registros
     image: ghcr.io/dgimenezdeveloper/folkode-backend:${IMAGEN_TAG:?falta IMAGEN_TAG}
     container_name: folkode_backend_${ENTORNO}
     restart: unless-stopped
@@ -38,6 +47,7 @@ services:
       retries: 6
 
   frontend:
+    logging: *registros
     image: ghcr.io/dgimenezdeveloper/folkode-frontend:${IMAGEN_TAG}
     container_name: folkode_frontend_${ENTORNO}
     restart: unless-stopped
