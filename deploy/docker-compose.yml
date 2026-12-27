@@ -46,6 +46,12 @@ services:
       - "127.0.0.1:${PUERTO_WEB:?falta PUERTO_WEB en .env}:3000"
     depends_on:
       - backend
+    # Sin esto, `up --wait` da por bueno un sitio que arranca y no responde.
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/robots.txt"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
 
 volumes:
   datos:
