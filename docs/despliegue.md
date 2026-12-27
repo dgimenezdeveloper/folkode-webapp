@@ -113,7 +113,83 @@ Backup diario de producción (`crontab -e` como `deploy`):
 ```
 30 3 * * * bash /opt/folkode-webapp/backup.sh prod >> /opt/folkode-webapp/prod/backup.log 2>&1
 ```
-Los backups quedan en la misma VPS: copialos cada tanto a otro lugar.
+Guarda 14 días en la VPS. La copia fuera del servidor se configura aparte (A.7).
+
+### 7. Copia externa de los backups en Cloudflare R2
+Con `prod/backup.env`, `backup.sh prod` copia los backups a R2 después de cada dump, cifrados, con la imagen
+`rclone/rclone` (no hace falta instalar nada). Si la copia falla, conserva el local, deja el error en el registro
+y manda un correo a `CONTACT_NOTIFY_TO`. El día siguiente sube lo que haya faltado.
+
+En Cloudflare → R2:
+1. Crear un bucket privado (por ejemplo `folkode-backups`), sin acceso público.
+2. En el bucket, *Settings → Object lifecycle rules*: borrar los objetos a los 90 días.
+3. *Manage API tokens*: token **Object Read & Write** limitado a ese bucket. Anotar *Access Key ID*,
+   *Secret Access Key* y el *endpoint* (`https://<cuenta>.r2.cloudflarestorage.com`).
+
+Generar dos contraseñas de cifrado (`openssl rand -base64 32`, dos veces) y **guardarlas en el gestor de
+contraseñas**: sin ellas las copias no se pueden restaurar, y la VPS puede perderse.
+
+El despliegue no copia `backup.sh`: en una VPS ya preparada, primero subir el nuevo desde tu máquina:
+```bash
+scp -P PUERTO_SSH -i ~/.ssh/folkode_deploy deploy/backup.sh deploy@IP:/opt/folkode-webapp/
+```
+
+En la VPS, como `deploy`, pegar esta función:
+```bash
+configurar_r2() {
+cd /opt/folkode-webapp/prod
+ofuscar() { printf '%s' "$1" | docker run --rm -i rclone/rclone:1.76.1 obscure -; }
+read -r -p 'Endpoint: ' R2_ENDPOINT
+read -r -p 'Bucket: ' R2_BUCKET
+read -r -p 'Access Key ID: ' R2_ID
+read -r -s -p 'Secret Access Key: ' R2_SECRETO; echo
+read -r -s -p 'Contraseña de cifrado 1: ' CLAVE1; echo
+read -r -s -p 'Contraseña de cifrado 2: ' CLAVE2; echo
+(umask 077; mkdir -p rclone; cat > rclone/rclone.conf <<EOF
+[r2]
+type = s3
+provider = Cloudflare
+access_key_id = $R2_ID
+secret_access_key = $R2_SECRETO
+endpoint = $R2_ENDPOINT
+no_check_bucket = true
+
+[cifrado]
+type = crypt
+remote = r2:$R2_BUCKET
+password = $(ofuscar "$CLAVE1")
+password2 = $(ofuscar "$CLAVE2")
+EOF
+echo 'R2_DESTINO=cifrado:' > backup.env)
+unset R2_ENDPOINT R2_BUCKET R2_ID R2_SECRETO CLAVE1 CLAVE2
+bash ../backup.sh prod
+}
+```
+Y después, en una línea aparte, ejecutarla y responder cada pregunta:
+```bash
+configurar_r2
+```
+Tiene que terminar en `Copia externa al día.` Si falla, el detalle está en `prod/backup.log`.
+
+#### Restaurar desde R2
+En un servidor nuevo, repetir la configuración anterior con las mismas contraseñas. Para bajar las copias:
+```bash
+cd /opt/folkode-webapp/prod
+(umask 077; mkdir -p restaurar)
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/rclone:/config/rclone:ro" -v "$PWD/restaurar:/data" \
+  rclone/rclone:1.76.1 --config /config/rclone/rclone.conf copy cifrado: /data
+```
+Para probar que un backup sirve, sin tocar la base en uso:
+```bash
+compose() { docker compose -f ../docker-compose.yml --project-directory . "$@"; }
+export IMAGEN_TAG="${IMAGEN_TAG:-$(sed -n 's/^IMAGEN_TAG=//p' .env)}"
+compose exec -T db createdb -U folkode prueba_restauracion
+compose exec -T db pg_restore -U folkode -d prueba_restauracion < restaurar/ARCHIVO.dump
+compose exec -T db psql -U folkode -d prueba_restauracion -c '\dt'
+compose exec -T db dropdb -U folkode prueba_restauracion
+```
+Al terminar, `rm -rf restaurar`: son datos personales sin cifrar.
+Para restaurar sobre la base en uso, seguir «Volver a una versión anterior».
 
 ## B. Antes de cada merge a `main`
 
