@@ -40,12 +40,12 @@ dom 27/12/2026, 13:45 (hora de Argentina), sobre `develop` 1a9a6af.
 
 ## 4. Decisiones pendientes
 
-- Fecha para dar de baja Vercel y número de la primera versión etiquetada (#327).
+- Fecha para dar de baja Vercel (#327).
 - #329: qué hacer con las transacciones al cambiar el cliente de un proyecto.
 - #324, a analizar después de la refactorización: cobros por proyecto (por sprint o en 3 pagos, más mantenimiento mensual) y aviso mensual de cada vencimiento por correo o WhatsApp, sin costo para Folkode. WhatsApp por la API de Meta cobra los avisos iniciados por la empresa (según fuentes de terceros, sin confirmar en la documentación de Meta).
 
 ### Decisiones tomadas
-- 27/12, #327: `develop` publicado en `main` y el dominio apunta a la VPS.
+- 27/12, #327: `develop` publicado en `main` y el dominio apunta a la VPS. Primera versión etiquetada: `v1.0.0`.
 - 27/12, #337: copia externa de los backups en R2, con retención de 90 días.
 - 27/12, admin: ícono con el símbolo (#335), colores de la landing y menú plano (#331, #332).
 - 27/12, #334: nombre y apellido obligatorios; empresa opcional.
