@@ -56,6 +56,9 @@ describe("El proxy y los roles (#220, #222)", () => {
     "/admin/mensajes",
     "/admin/configuracion",
     "/admin/usuarios",
+    "/admin/testimonios",
+    "/admin/equipo",
+    "/admin/proyectos-extra",
   ])("redirige a EDITOR desde %s hacia /admin/proyectos", (ruta) => {
     const respuesta = navegar("EDITOR", ruta) as Response;
 

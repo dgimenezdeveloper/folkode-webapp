@@ -11,6 +11,7 @@ import { QuickActions } from "@/components/admin/QuickActions";
 import NewProjectPage from "@/app/admin/proyectos/nuevo/page";
 import EditProjectPage from "@/app/admin/proyectos/[id]/editar/page";
 import ProjectDetailPage from "@/app/admin/proyectos/[id]/page";
+import ProjectsPage from "@/app/admin/proyectos/page";
 import { auth } from "@/lib/auth/auth";
 import { clientService } from "@/services/client.service";
 import { projectService } from "@/services/project.service";
@@ -86,10 +87,26 @@ jest.mock("@/services/client.service", () => ({
 
 jest.mock("@/services/project.service", () => ({
   projectService: {
+    getProjects: jest.fn(),
     getProject: jest.fn(),
     updateProject: jest.fn(),
   },
 }));
+
+function buscarElemento(
+  nodo: React.ReactNode,
+  nombre: string,
+): React.ReactElement | undefined {
+  for (const hijo of React.Children.toArray(nodo)) {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(hijo)) continue;
+    if (typeof hijo.type === "function" && hijo.type.name === nombre)
+      return hijo;
+    const dentro = buscarElemento(hijo.props.children, nombre);
+    if (dentro) return dentro;
+  }
+}
+
+
 
 describe("Visibilidad de UI según rol (#222)", () => {
   beforeEach(() => {
@@ -272,5 +289,66 @@ describe("Visibilidad de UI según rol (#222)", () => {
     expect(
       screen.getByRole("link", { name: /ver todas las transacciones/i }),
     ).toHaveAttribute("href", "/admin/finanzas?projectId=p1");
+  });
+
+  it("Listado de Proyectos oculta el botón de eliminar para EDITOR y lo muestra para ADMIN", async () => {
+    (projectService.getProjects as jest.Mock).mockResolvedValue({
+      data: [
+        {
+          id: "p1",
+          title: "Proyecto Uno",
+          slug: "proyecto-uno",
+          description: "Descripción",
+          shortDesc: "Resumen",
+          category: "WEB",
+          status: "COMPLETED",
+          featured: false,
+          liveUrl: "https://ejemplo.com",
+          technologies: [],
+          images: [],
+          client: { id: "c1", name: "Cliente S.A." },
+          createdAt: "2026-01-01T00:00:00Z",
+          updatedAt: "2026-01-02T00:00:00Z",
+        },
+      ],
+      pagination: { total: 1, page: 1, limit: 8, totalPages: 1 },
+    });
+
+    (auth as jest.Mock).mockResolvedValue({
+      accessToken: "t",
+      user: { role: "EDITOR" },
+    });
+    const paginaEditor = await ProjectsPage({
+      searchParams: Promise.resolve({}),
+    });
+    const tablaEditor = buscarElemento(paginaEditor, "ProjectsTable")!;
+    const uiEditor = await (
+      tablaEditor.type as (p: unknown) => Promise<React.ReactElement>
+    )(tablaEditor.props);
+    const { unmount } = render(uiEditor);
+
+    expect(screen.getAllByText("Proyecto Uno").length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole("button", { name: /eliminar proyecto/i }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    (auth as jest.Mock).mockResolvedValue({
+      accessToken: "t",
+      user: { role: "ADMIN" },
+    });
+    const paginaAdmin = await ProjectsPage({
+      searchParams: Promise.resolve({}),
+    });
+    const tablaAdmin = buscarElemento(paginaAdmin, "ProjectsTable")!;
+    const uiAdmin = await (
+      tablaAdmin.type as (p: unknown) => Promise<React.ReactElement>
+    )(tablaAdmin.props);
+    render(uiAdmin);
+
+    // Desktop inline, menú <details> de escritorio y tarjeta móvil.
+    expect(
+      screen.getAllByRole("button", { name: /eliminar proyecto/i }),
+    ).toHaveLength(3);
   });
 });

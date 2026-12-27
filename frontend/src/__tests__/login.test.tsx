@@ -239,4 +239,28 @@ describe('Pantalla de Login (/admin/login)', () => {
     })
     expect(mockReplace).not.toHaveBeenCalled()
   })
+
+  it('redirige directo a /admin/proyectos cuando inicia sesión un EDITOR sin callbackUrl [RV-M3]', async () => {
+    ;(signIn as jest.Mock).mockResolvedValue({ ok: true, error: null })
+    const fetchPrevio = global.fetch
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ user: { role: 'EDITOR' } }),
+    })
+
+    try {
+      render(<LoginPage />)
+      fireEvent.change(screen.getByLabelText(/correo electrónico/i), {
+        target: { value: 'editor@example.com' },
+      })
+      fireEvent.change(screen.getByLabelText(/^contraseña$/i), {
+        target: { value: 'password123' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }))
+
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/admin/proyectos'))
+    } finally {
+      global.fetch = fetchPrevio
+    }
+  })
 })
