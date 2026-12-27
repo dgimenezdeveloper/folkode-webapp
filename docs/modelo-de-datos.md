@@ -39,6 +39,8 @@ Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Pri
 | `ProjectSection` → `ProjectSubsection` | uno a muchos | `CASCADE` |
 | `User` → `Account` y `Session` | uno a muchos | `CASCADE` |
 
+**Cliente de una transacción (#310):** paga el cliente del proyecto, tanto en ingresos como en egresos. Si el proyecto tiene cliente, la transacción sin cliente toma el suyo y una con otro cliente se rechaza (400 `CLIENT_PROJECT_MISMATCH`). Con un proyecto sin cliente, o sin proyecto, se acepta cualquiera. Se aplica al crear y al editar cuando cambian el proyecto o el cliente; los datos anteriores no se modifican, y cambiar el cliente de un proyecto tampoco toca sus transacciones.
+
 ## Convenciones
 
 - Los ids son `cuid()` en texto. `Project.slug` y `User.email` son únicos.
@@ -65,4 +67,3 @@ Necesitan migración, así que quedan para la #186 o para issues propias:
 - **Tablas de NextAuth sin uso** (`Account`, `Session`, `VerificationToken`, `User.emailVerified` y `User.image`): se pueden borrar si no se planea usar el adaptador de Prisma.
 - **Falta un índice en `Project.category`** (se filtra por categoría en el admin).
 - **`Testimonial` no se relaciona con `Project`**, aunque la sección pública muestra el nombre del proyecto.
-- **Una transacción puede apuntar a un proyecto de otro cliente**: nada valida que `Transaction.clientId` coincida con el `clientId` del proyecto. Es una regla de negocio por decidir.
