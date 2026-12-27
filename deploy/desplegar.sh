@@ -22,4 +22,8 @@ compose up -d --wait
 # Queda registrada la versión desplegada, para que un `docker compose` manual use la misma.
 sed -i '/^IMAGEN_TAG=/d' .env
 echo "IMAGEN_TAG=$IMAGEN_TAG" >> .env
+# Borra las imágenes viejas de Folkode para no llenar el disco compartido. Sin -f, Docker conserva
+# las que usa un contenedor (las del otro entorno); volver atrás las baja de nuevo desde GHCR.
+docker images --format '{{.Repository}}:{{.Tag}}' --filter 'reference=ghcr.io/dgimenezdeveloper/folkode-*' |
+  grep -v ":$IMAGEN_TAG\$" | xargs -r -n1 docker rmi > /dev/null 2>&1 || true
 echo "Desplegado $ENTORNO en $IMAGEN_TAG"
