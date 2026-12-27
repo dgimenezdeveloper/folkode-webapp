@@ -7,7 +7,7 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
-    seed: "npx tsx prisma/seed.ts",
+    seed: "npx tsx seed.ts",
   },
   datasource: {
     // Usamos process.env directamente para evitar que Prisma lance un error

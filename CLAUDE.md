@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) corre en PRs a `develop` y `main` (job `Lint, Ty
 
 - **El frontend NO usa Prisma ni accede a la base de datos.** Todo dato pasa por la API del backend en `NEXT_PUBLIC_API_URL`, mediante los servicios de `frontend/src/services/` (`fetchApi`). No agregar rutas en `frontend/src/app/api/` que dupliquen el backend; la única ruta API legítima del front es la de NextAuth.
 - Autenticación: NextAuth (Credentials) llama a `POST /api/auth/login` del backend, guarda el JWT del backend en `session.accessToken` y las páginas lo envían como `Authorization: Bearer <token>`.
-- Backend: rutas protegidas con `authMiddleware` + `requireRole(...)`; validar entrada con `validate(schema, pick)` y schemas zod en `backend/validations/`; errores con `throw/next(new AppError(mensaje, status, CODE))` y respuesta uniforme vía `errorHandler` (`{ error, code, status, details? }`).
+- Backend: rutas protegidas con `authMiddleware` + `requireRole(...)`; validar entrada con `validate(schema, pick)` y schemas zod en `backend/src/validations/`; errores con `throw/next(new AppError(mensaje, status, CODE))` y respuesta uniforme vía `errorHandler` (`{ error, code, status, details? }`).
 - El schema de Prisma vive solo en `backend/prisma/schema.prisma`; los cambios van con migración (`prisma migrate dev`), nunca `db push` contra bases compartidas.
 - Roles: `ADMIN`, `EDITOR`, `VIEWER` (enum `Role`). El proxy de Next (`src/proxy.ts`) bloquea `/admin` a no logueados y a `VIEWER`.
 

@@ -1,19 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
-import "@/app/globals.css";
+import localFont from "next/font/local";
+import "./globals.css";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const montserrat = Montserrat({
+// Fuentes variables (subconjunto latin) servidas desde el repo: el build no depende de Google Fonts.
+// Origen: Fontsource 5.3.1, licencia SIL OFL 1.1 (ver fonts/OFL-*.txt).
+const montserrat = localFont({
+  src: [{ path: "./fonts/montserrat-latin-variable.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-montserrat",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["500", "600", "700", "800"],
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const plusJakartaSans = localFont({
+  src: [
+    { path: "./fonts/plus-jakarta-sans-latin-variable.woff2", weight: "200 800", style: "normal" },
+    { path: "./fonts/plus-jakarta-sans-latin-italic-variable.woff2", weight: "200 800", style: "italic" },
+  ],
   variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
+  // Sin precarga: competía con la de los titulares y retrasaba el LCP en celular.
+  preload: false,
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -21,18 +27,36 @@ export const metadata: Metadata = {
     default: "Folkode | Software Factory Colaborativa Argentina",
     template: "%s | Folkode",
   },
-  description:
-    "Software factory colaborativa argentina. Desarrollamos soluciones digitales a medida: aplicaciones web, e-commerce, ERPs y automatización de procesos.",
-  metadataBase: new URL("https://folkode.com.ar"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: SITE_NAME,
+    title: "Folkode | Software Factory Colaborativa Argentina",
+    description: SITE_DESCRIPTION,
+    url: "/",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    title: "Folkode | Software Factory Colaborativa Argentina",
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
+  },
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon-16x16.png",
+    apple: '/apple-touch-icon.png',
   },
   manifest: "/site.webmanifest",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090d14",
+  themeColor: "#060912",
   width: "device-width",
   initialScale: 1,
 };
@@ -43,9 +67,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark">
+    <html lang="es" className={`dark ${montserrat.variable} ${plusJakartaSans.variable}`}>
       <body
-        className={`${montserrat.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] selection:bg-[var(--color-brand-green)] selection:text-[var(--color-bg-base)]`}
+        className={`font-sans antialiased min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] selection:bg-[var(--color-brand-moss)] selection:text-[var(--color-text-inverse)]`}
       >
         {children}
       </body>

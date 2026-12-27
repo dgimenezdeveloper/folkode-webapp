@@ -11,12 +11,22 @@ export interface PaginatedProjects {
     }
 }
 
+export interface ProjectOption {
+    id: string
+    title: string
+    clientId: string | null
+}
+
 export interface GetProjectsParams {
     page?: number
     limit?: number
     search?: string
     category?: string
     status?: string
+    from?: string
+    to?: string
+    sort?: string
+    order?: string
 }
 
 export const projectService = {
@@ -32,6 +42,10 @@ export const projectService = {
             if (params.search) searchParams.append('search', params.search)
             if (params.category) searchParams.append('category', params.category)
             if (params.status) searchParams.append('status', params.status)
+            if (params.from) searchParams.append('from', params.from)
+            if (params.to) searchParams.append('to', params.to)
+            if (params.sort) searchParams.append('sort', params.sort)
+            if (params.order) searchParams.append('order', params.order)
         }
 
         const queryString = searchParams.toString()
@@ -47,6 +61,15 @@ export const projectService = {
      */
     async getProject(id: string, token?: string): Promise<Project> {
         return fetchApi<Project>(`/api/projects/${id}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        })
+    },
+
+    /**
+     * Obtiene el listado liviano de proyectos (id, title, clientId) sin paginar para selectores
+     */
+    async getProjectOptions(token?: string): Promise<ProjectOption[]> {
+        return fetchApi<ProjectOption[]>('/api/projects/options', {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
     },

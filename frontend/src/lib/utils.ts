@@ -12,8 +12,12 @@ export function formatCurrency(amount: number): string {
   }).format(amount)
 }
 
-export function formatDate(date: Date | string): string {
+/** Para mostrar el día argentino de un instante aunque el servidor esté en UTC. */
+export const ZONA_ARGENTINA = 'America/Argentina/Buenos_Aires'
+
+export function formatDate(date: Date | string, timeZone?: string): string {
   return new Intl.DateTimeFormat('es-AR', {
+    timeZone,
     day: '2-digit',
     month: 'long',
     year: 'numeric',

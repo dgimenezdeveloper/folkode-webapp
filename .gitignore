@@ -44,6 +44,10 @@ prisma/*.db-journal
 .env.*
 !.env.example
 
+# Secretos y backups del despliegue: viven en la VPS, nunca en el repo (#327)
+deploy/**/*.env
+deploy/**/backups/
+
 # ==================== IDE & EDITOR ====================
 .idea/
 .vscode/
@@ -88,6 +92,10 @@ lerna-debug.log*
 # ==================== TYPESCRIPT ====================
 next-env.d.ts
 
+# ==================== HERRAMIENTAS ====================
+repomix-output.xml
+
 # ==================== CLAUDE CODE ====================
 # Skills y configuración local de Claude Code (CLAUDE.md sí se versiona)
-.claude/
+.claude/*
+!.claude/commands/

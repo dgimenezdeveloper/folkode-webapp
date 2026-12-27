@@ -28,9 +28,11 @@
 #   Var     BRANCH_GUARD        avisar | borrar     (vacío = avisar). Con "borrar", una rama que no
 #                                                     sigue N-titulo o no la crea el asignado se borra.
 #
-# IMPORTANTE: los eventos issues, schedule y workflow_dispatch ejecutan la versión de este archivo
-# que está en la rama por defecto (develop); create usa la de la rama creada y pull_request / pull_request_review, la del
-# PR (su merge con develop). Un cambio a este archivo rige en los eventos de issues después del merge.
+# IMPORTANTE: los eventos issues y schedule ejecutan la versión de este archivo que está en la rama por
+# defecto (develop); workflow_dispatch, la de la rama elegida en Run workflow; create, la de la rama creada,
+# y pull_request / pull_request_review, la del PR (su merge con develop). Un cambio a este archivo rige en
+# los eventos de issues y en el barrido programado después del merge; antes se puede probar con Run workflow
+# sobre la rama del PR y dry_run=true.
 #
 # POR QUÉ pull_request Y NO pull_request_target: GitHub restringe por defecto pull_request_target
 # en repositorios públicos (startup_failure al mergear #250 y #211, 14/12/2026). Con pull_request
@@ -43,6 +45,8 @@
 #   - PR abiertos (no borrador): la tarjeta queda en IN PROGRESS si la última decisión posterior
 #     al último pedido de revisión fue "cambios pedidos", en QA STAGING si aprobó QA y en CODE REVIEW en otro caso.
 #   - Issues cerradas por un PR mergeado en los últimos 14 días que no quedaron en DONE.
+#   - Issues abiertas en BACKLOG con responsable y sin bloqueos abiertos: pasan a TO-DO (por ejemplo,
+#     las asignadas antes de que existiera este workflow, que nunca recibieron issues:assigned).
 #
 # ERRORES: cada paso corre con "set +e"; los errores se juntan y la corrida termina en rojo al
 # final si hubo alguno.
@@ -427,6 +431,50 @@ jobs:
                 fi
               done
             done <<< "$mergeados"
+
+            # Issues abiertas en BACKLOG con responsable y sin bloqueos abiertos: pasan a TO-DO.
+            # Cubre las asignadas antes de que existiera este workflow (o al agregarlas al tablero
+            # después de asignarlas) y los eventos issues:assigned que GitHub no disparó.
+            local backlog bloqueos salida
+            backlog=$(gh api graphql --paginate -f query='
+              query($owner: String!, $n: Int!, $endCursor: String) {
+                repositoryOwner(login: $owner) {
+                  ... on ProjectV2Owner {
+                    projectV2(number: $n) {
+                      items(first: 100, after: $endCursor) {
+                        pageInfo { hasNextPage endCursor }
+                        nodes {
+                          fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+                          content { ... on Issue { number state repository { nameWithOwner } assignees { totalCount } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }' -f owner="$PROJECT_OWNER" -F n="$PROJECT_NUMBER" \
+              --jq ".data.repositoryOwner.projectV2.items.nodes[]
+                | select(.content.number != null and .content.state == \"OPEN\")
+                | select(.content.repository.nameWithOwner == \"$REPO\")
+                | select(.content.assignees.totalCount > 0)
+                | select((.fieldValueByName.name // \"\" | ascii_downcase) == \"backlog\")
+                | .content.number")
+            [ $? -ne 0 ] && { err "No pude listar las issues en BACKLOG."; return 1; }
+            for num in $backlog; do
+              bloqueos=$(gh api "repos/$REPO/issues/$num/dependencies/blocked_by" \
+                --jq '[.[] | select(.state == "open")] | length' 2>/dev/null) \
+                || { err "No pude leer los bloqueos de #$num."; continue; }
+              if [ "${bloqueos:-1}" -gt 0 ]; then
+                echo "#$num tiene responsable pero $bloqueos bloqueo(s) abierto(s): se queda en BACKLOG."
+                continue
+              fi
+              salida=$(move_issue "$num" "TO-DO" "BACKLOG")
+              echo "$salida"
+              # move_issue corrió en un subshell: su contador de errores no llega acá.
+              echo "$salida" | grep -q "::error::" && ERRORS=$((ERRORS + 1))
+              if echo "$salida" | grep -q -- "-> TO-DO"; then
+                say issue "$num" "Esta issue tiene responsable y no tiene bloqueos abiertos: el barrido de conciliación la pasó de **BACKLOG** a **TO-DO**."
+              fi
+            done
             return 0
           }
 

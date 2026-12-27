@@ -1,13 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
+import { metadataCompartido } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { ExternalLink, ArrowLeft } from 'lucide-react'
 
+const TITULO = 'Proyectos y casos de éxito'
+const DESCRIPCION =
+  'Proyectos de Folkode: sitios institucionales, software de gestión, plataformas multimedia y e-commerce desarrollados a medida para nuestros clientes.'
+
 export const metadata: Metadata = {
-  title: 'Proyectos & Casos de Éxito | Folkode',
-  description: 'Catálogo de proyectos y soluciones digitales desarrolladas por Folkode Group.',
+  title: TITULO,
+  description: DESCRIPCION,
+  alternates: { canonical: '/proyectos' },
+  ...metadataCompartido({ titulo: `${TITULO} | Folkode`, descripcion: DESCRIPCION, ruta: '/proyectos' }),
 }
 
 const allProjects = [
@@ -19,7 +26,7 @@ const allProjects = [
     shortDesc: 'Página institucional para museo de geología',
     technologies: ['Next.js', 'Tailwind CSS', 'TypeScript'],
     liveUrl: 'https://geo-museo.vercel.app/',
-    image: '/images/proyectos/geomuseo/geomuseo-01.png',
+    image: '/images/proyectos/geomuseo/geomuseo-01.webp',
   },
   {
     id: 'luminova',
@@ -59,7 +66,7 @@ const allProjects = [
     shortDesc: 'Landing page para recetas y productos sin gluten',
     technologies: ['React', 'Node.js'],
     liveUrl: 'https://micocinasintacc.vercel.app/',
-    image: '/images/proyectos/mi-cocina-sin-tacc/cocina-01.png',
+    image: '/images/proyectos/mi-cocina-sin-tacc/cocina-01.webp',
   },
   {
     id: 'moonlight',
@@ -69,7 +76,7 @@ const allProjects = [
     shortDesc: 'Landing page para organización de eventos sociales y corporativos',
     technologies: ['Next.js', 'Tailwind CSS'],
     liveUrl: 'https://moonlight-eventos.vercel.app/',
-    image: '/images/proyectos/moonlight-eventos/moonlight-01.png',
+    image: '/images/proyectos/moonlight-eventos/moonlight-01.webp',
   },
 ]
 
@@ -99,13 +106,14 @@ export default function ProyectosPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allProjects.map((project) => (
+            {allProjects.map((project, indice) => (
               <article key={project.id} className="card-clean p-0 overflow-hidden flex flex-col justify-between">
                 <div className="relative aspect-[16/10] bg-[var(--color-bg-elevated)] w-full border-b border-[var(--color-border-subtle)]">
                   <Image
                     src={project.image}
                     alt={project.title}
                     fill
+                    priority={indice === 0}
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover"
                   />

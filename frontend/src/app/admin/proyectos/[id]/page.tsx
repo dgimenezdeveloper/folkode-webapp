@@ -2,19 +2,22 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  FiArrowLeft,
-  FiEdit2,
-  FiExternalLink,
-  FiGithub,
-  FiCalendar,
-  FiUser,
-  FiFolder,
-  FiGlobe
-} from 'react-icons/fi'
+  ArrowLeft,
+  Edit2,
+  ExternalLink,
+  Github,
+  Calendar,
+  User,
+  Folder,
+  Globe
+} from 'lucide-react'
 import { ProjectStatus, ProjectCategory } from '@/lib/db/types'
 import { auth } from '@/lib/auth/auth'
 import { projectService } from '@/services/project.service'
 import DeleteProjectButton from '../DeleteProjectButton'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -37,16 +40,16 @@ const categoryLabels: Record<ProjectCategory, string> = {
 }
 
 const statusColors: Record<ProjectStatus, string> = {
-  [ProjectStatus.IN_DEVELOPMENT]: 'bg-blue-100 text-blue-700',
-  [ProjectStatus.COMPLETED]: 'bg-green-100 text-green-700',
-  [ProjectStatus.MAINTENANCE]: 'bg-yellow-100 text-yellow-700',
-  [ProjectStatus.PAUSED]: 'bg-gray-100 text-gray-700'
+  [ProjectStatus.IN_DEVELOPMENT]: 'bg-status-info/10 text-status-info border border-status-info/30',
+  [ProjectStatus.COMPLETED]: 'bg-status-success/10 text-status-success border border-status-success/30',
+  [ProjectStatus.MAINTENANCE]: 'bg-status-warning/10 text-status-warning border border-status-warning/30',
+  [ProjectStatus.PAUSED]: 'bg-surface-elevated text-text-secondary border border-border-subtle'
 }
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params
   const session = await auth()
-  const token = (session as { accessToken?: string })?.accessToken
+  const token = getAccessToken(session)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let project: any = null
@@ -54,20 +57,18 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     project = await projectService.getProject(id, token)
   } catch (error) {
     console.error('Error fetching project:', error)
+    // Solo un 404 es «no existe»; cualquier otra falla se avisa como error.
+    const status = error instanceof ApiError ? error.status : undefined
+    if (status !== 404) {
+      return <AvisoDeCarga que="los datos del proyecto" status={status} />
+    }
   }
 
   if (!project) {
     notFound()
   }
 
-  // Parse technologies from JSON string
-  const technologies: string[] = (() => {
-    try {
-      return JSON.parse(project.technologies) as string[]
-    } catch {
-      return []
-    }
-  })()
+  const technologies: string[] = project.technologies ?? []
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('es-AR', {
@@ -86,40 +87,46 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   }
 
   return (
-    <section className="!p-5">
+    <section className="p-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 !mb-6">
-        <div className="flex items-center gap-4 !mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+        <div className="flex items-center gap-4 mb-6">
           <Link
             href="/admin/proyectos"
-            className="!p-2 text-gray-600 hover:text-gray-900 hover:bg-[#0d1421] rounded-lg transition-colors inline-flex items-center border !mb-0 gap-2 font-medium"
+            className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-sm border border-border-subtle transition-colors inline-flex items-center mb-0 gap-2 font-medium"
+            aria-label="Volver a proyectos"
           >
-            <FiArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </Link>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="!text-7xl !font-bold text-gray-900">{project.title}</h1>
-              <span className={`!px-2.5 !py-1 text-xs font-medium rounded-full flex justify-center items-center ${statusColors[project.status as ProjectStatus]}`}>
+              <h1 className="text-4xl sm:text-5xl font-display font-bold text-text-primary m-0">{project.title}</h1>
+              <span className={`px-2.5 py-1 text-xs font-medium rounded-full flex justify-center items-center ${statusColors[project.status as ProjectStatus]}`}>
                 {statusLabels[project.status as ProjectStatus]}
               </span>
               {project.featured && (
-                <span className="!px-2.5 !py-1 text-xs font-medium rounded-full bg-amber-100 text-amber-700">
+                <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-status-warning/10 text-status-warning border border-status-warning/30">
                   ⭐ Destacado
                 </span>
               )}
             </div>
-            <p className="text-gray-600 !mt-1">{project.shortDesc || project.description.substring(0, 100)}...</p>
+            <p className="text-text-secondary mt-1">{project.shortDesc || project.description.substring(0, 100)}...</p>
           </div>
         </div>
-        <div className="flex gap-2 !ml-auto sm:!ml-0">
+        <div className="flex gap-2 ml-auto sm:ml-0">
           <Link
             href={`/admin/proyectos/${project.id}/editar`}
-            className="inline-flex items-center border gap-2 !px-4 !py-2 text-gray-700 bg-[#0d1421] rounded-lg hover:bg-[#1a202c] transition-colors font-medium"
+            className="inline-flex items-center border border-border-subtle gap-2 px-4 py-2 text-text-primary bg-surface-elevated rounded-sm hover:bg-surface-hover transition-colors font-medium text-sm"
           >
-            <FiEdit2 className="w-4 h-4" />
-            Editar
+            <Edit2 className="w-4 h-4" aria-hidden="true" />
+            <span>Editar</span>
           </Link>
-          <DeleteProjectButton projectId={project.id} projectTitle={project.title} styles='!px-4 border border-gray-700' />
+          <DeleteProjectButton
+            projectId={project.id}
+            projectTitle={project.title}
+            redirectTo="/admin/proyectos"
+            styles="px-4 border border-border-subtle text-text-secondary hover:text-status-error"
+          />
         </div>
       </div>
 
@@ -128,7 +135,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         <div className="lg:col-span-2 space-y-6">
           {/* Images Gallery */}
           {project.images.length > 0 && (
-            <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle overflow-hidden">
               <div className="aspect-video relative">
                 <Image
                   src={project.images[0].url}
@@ -138,11 +145,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 />
               </div>
               {project.images.length > 1 && (
-                <div className="!p-5 border-t border-gray-100">
-                  <p className="text-sm font-medium text-gray-600 !mb-3">Más imágenes</p>
+                <div className="p-5 border-t border-border-subtle">
+                  <p className="text-sm font-medium text-text-muted mb-3">Más imágenes</p>
                   <div className="grid grid-cols-4 gap-3">
                     {project.images.slice(1).map((image: { id: string; url: string; alt?: string }, index: number) => (
-                      <div key={image.id} className="aspect-video rounded-lg overflow-hidden border border-gray-200 relative">
+                      <div key={image.id} className="aspect-video rounded-sm overflow-hidden border border-border-subtle relative">
                         <Image
                           src={image.url}
                           alt={image.alt || `${project.title} - ${index + 2}`}
@@ -158,27 +165,27 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
 
           {/* Description */}
-          <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700">
-            <div className="!px-6 !py-5 border-b border-gray-700">
-              <h2 className="!text-lg font-semibold text-gray-900">Descripción</h2>
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+            <div className="px-6 py-5 border-b border-border-subtle">
+              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Descripción</h2>
             </div>
-            <div className="!px-6 !py-5">
-              <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">{project.description}</p>
+            <div className="px-6 py-5">
+              <p className="text-text-secondary whitespace-pre-wrap leading-relaxed m-0">{project.description}</p>
             </div>
           </div>
 
           {/* Technologies */}
           {technologies.length > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-              <div className="!px-6 !py-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Tecnologías</h2>
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+              <div className="px-6 py-5 border-b border-border-subtle">
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Tecnologías</h2>
               </div>
-              <div className="!px-6 !py-5">
+              <div className="px-6 py-5">
                 <div className="flex flex-wrap gap-2">
                   {technologies.map((tech: string) => (
                     <span
                       key={tech}
-                      className="!px-4 !py-2 bg-primary/10 text-primary rounded-full text-sm font-medium"
+                      className="px-3 py-1.5 bg-surface-elevated border border-border-subtle text-text-secondary rounded-sm text-sm font-medium"
                     >
                       {tech}
                     </span>
@@ -190,24 +197,22 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           {/* Sections */}
           {project.sections.length > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-              <div className="!px-6 !py-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Secciones del proyecto</h2>
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+              <div className="px-6 py-5 border-b border-border-subtle">
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Secciones del proyecto</h2>
               </div>
-              <div className="!p-6 space-y-6">
-                {project.sections.map((section: { key?: string, title: string, description: string, images?: string }, idx: number) => {
-                  const hasImages = section.images && section.images !== '[]'
-                  const parsedImages = hasImages ? JSON.parse(section.images as string) : []
+              <div className="p-6 space-y-6">
+                {project.sections.map((section: { key?: string, title: string, description: string, images?: string[] }, idx: number) => {
+                  const parsedImages = section.images ?? []
                   return (
-                    <div key={section.key || idx} className="border border-gray-200 rounded-lg !p-5">
-                      <h3 className="font-medium text-gray-900">{section.title}</h3>
-                      <p className="text-gray-700 !mt-2 whitespace-pre-wrap leading-relaxed">{section.description}</p>
+                    <div key={section.key || idx} className="border border-border-subtle rounded-sm p-5 bg-surface-elevated">
+                      <h3 className="font-medium text-text-primary m-0">{section.title}</h3>
+                      <p className="text-text-secondary mt-2 whitespace-pre-wrap leading-relaxed m-0">{section.description}</p>
 
-                      {/* Section Images Gallery */}
                       {parsedImages.length > 0 && (
-                        <div className="!mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
                           {parsedImages.map((imgUrl: string, imgIdx: number) => (
-                            <div key={imgIdx} className="aspect-video rounded-lg overflow-hidden border border-gray-200 relative">
+                            <div key={imgIdx} className="aspect-video rounded-sm overflow-hidden border border-border-subtle relative">
                               <Image
                                 src={imgUrl}
                                 alt={`${section.title} imagen ${imgIdx + 1}`}
@@ -229,31 +234,31 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Project Info */}
-          <div className="bg-[#0d1421] rounded-xl shadow-sm border border-gray-700">
-            <div className="!p-5 border-b border-gray-700">
-              <h2 className="!text-lg font-semibold text-gray-900">Información</h2>
+          <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+            <div className="p-5 border-b border-border-subtle">
+              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Información</h2>
             </div>
-            <div className="!p-5 !space-y-8">
+            <div className="p-5 space-y-6">
               <div className="flex items-center gap-4">
-                <div className="!p-2.5 bg-gray-100 rounded-lg">
-                  <FiFolder className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface-elevated rounded-sm border border-border-subtle">
+                  <Folder className="w-5 h-5 text-brand-moss" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm !mb-0 text-gray-500">Categoría</p>
-                  <p className="font-medium text-gray-900 !mt-0.5">{categoryLabels[project.category as ProjectCategory]}</p>
+                  <p className="text-sm mb-0 text-text-muted">Categoría</p>
+                  <p className="font-medium text-text-primary mt-0.5 m-0">{categoryLabels[project.category as ProjectCategory]}</p>
                 </div>
               </div>
 
               {project.client && (
                 <div className="flex items-center gap-4">
-                  <div className="!p-2.5 bg-gray-100 rounded-lg">
-                    <FiUser className="w-5 h-5 text-gray-600" />
+                  <div className="p-2.5 bg-surface-elevated rounded-sm border border-border-subtle">
+                    <User className="w-5 h-5 text-brand-moss" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm !mb-0 text-gray-500">Cliente</p>
+                    <p className="text-sm mb-0 text-text-muted">Cliente</p>
                     <Link
                       href={`/admin/clientes/${project.client.id}`}
-                      className="font-medium text-primary hover:underline !mt-0.5 block"
+                      className="font-medium text-brand-moss hover:underline mt-0.5 block"
                     >
                       {project.client.name}
                     </Link>
@@ -262,22 +267,22 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               )}
 
               <div className="flex items-center gap-4">
-                <div className="!p-2.5 bg-gray-100 rounded-lg">
-                  <FiCalendar className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface-elevated rounded-sm border border-border-subtle">
+                  <Calendar className="w-5 h-5 text-brand-moss" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm !mb-0 text-gray-500">Creado</p>
-                  <p className="font-medium text-gray-900 !mt-0.5">{formatDate(project.createdAt)}</p>
+                  <p className="text-sm mb-0 text-text-muted">Creado</p>
+                  <p className="font-medium text-text-primary mt-0.5 m-0">{formatDate(project.createdAt)}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="!p-2.5 bg-gray-100 rounded-lg">
-                  <FiCalendar className="w-5 h-5 text-gray-600" />
+                <div className="p-2.5 bg-surface-elevated rounded-sm border border-border-subtle">
+                  <Calendar className="w-5 h-5 text-brand-moss" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm !mb-0 text-gray-500">Actualizado</p>
-                  <p className="font-medium text-gray-900 !mt-0.5">{formatDate(project.updatedAt)}</p>
+                  <p className="text-sm mb-0 text-text-muted">Actualizado</p>
+                  <p className="font-medium text-text-primary mt-0.5 m-0">{formatDate(project.updatedAt)}</p>
                 </div>
               </div>
             </div>
@@ -285,21 +290,21 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           {/* Links */}
           {(project.liveUrl || project.demoUrl || project.githubUrl) && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-              <div className="!p-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Enlaces</h2>
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+              <div className="p-5 border-b border-border-subtle">
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Enlaces</h2>
               </div>
-              <div className="!p-5 space-y-3">
+              <div className="p-5 space-y-3">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 !px-4 !py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-sm border border-border-subtle hover:border-brand-moss hover:bg-surface-elevated transition-colors"
                   >
-                    <FiGlobe className="w-5 h-5 text-primary" />
-                    <span className="text-gray-700 font-medium">Sitio en vivo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 ml-auto" />
+                    <Globe className="w-5 h-5 text-text-muted" aria-hidden="true" />
+                    <span className="text-text-secondary font-medium">Sitio en vivo</span>
+                    <ExternalLink className="w-4 h-4 text-text-muted ml-auto" aria-hidden="true" />
                   </a>
                 )}
                 {project.demoUrl && (
@@ -307,11 +312,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 !px-4 !py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-sm border border-border-subtle hover:border-brand-moss hover:bg-surface-elevated transition-colors"
                   >
-                    <FiExternalLink className="w-5 h-5 text-primary" />
-                    <span className="text-gray-700 font-medium">Demo</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 !ml-auto" />
+                    <ExternalLink className="w-5 h-5 text-text-muted" aria-hidden="true" />
+                    <span className="text-text-secondary font-medium">Demo</span>
+                    <ExternalLink className="w-4 h-4 text-text-muted ml-auto" aria-hidden="true" />
                   </a>
                 )}
                 {project.githubUrl && (
@@ -319,11 +324,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 !px-4 !py-3 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-sm border border-border-subtle hover:border-brand-moss hover:bg-surface-elevated transition-colors"
                   >
-                    <FiGithub className="w-5 h-5 text-primary" />
-                    <span className="text-gray-700 font-medium">Repositorio</span>
-                    <FiExternalLink className="w-4 h-4 text-gray-400 !ml-auto" />
+                    <Github className="w-5 h-5 text-text-muted" aria-hidden="true" />
+                    <span className="text-text-secondary font-medium">Repositorio</span>
+                    <ExternalLink className="w-4 h-4 text-text-muted ml-auto" aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -332,28 +337,27 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           {/* Transactions */}
           {project.transactions.length > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-              <div className="!p-5 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Transacciones</h2>
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+              <div className="p-5 border-b border-border-subtle">
+                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
               </div>
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border-subtle">
                 {project.transactions.map((transaction: import('@/types').TransactionData) => (
-                  <div key={transaction.id} className="flex items-center justify-between !px-5 !py-4">
+                  <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{transaction.description}</p>
-                      <p className="text-xs text-gray-500 !mt-1">{formatDate(transaction.date)}</p>
+                      <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
+                      <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>
                     </div>
-                    <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
-                      }`}>
+                    <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>
                       {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                     </span>
                   </div>
                 ))}
               </div>
-              <div className="!p-4 border-t border-gray-100">
+              <div className="p-4 border-t border-border-subtle">
                 <Link
                   href={`/admin/finanzas?projectId=${project.id}`}
-                  className="block text-center text-sm text-primary hover:underline"
+                  className="block text-center text-sm text-brand-moss hover:underline font-medium"
                 >
                   Ver todas las transacciones
                 </Link>
@@ -362,6 +366,6 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
         </div>
       </div>
-    </section >
+    </section>
   )
 }

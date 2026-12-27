@@ -91,7 +91,7 @@ export interface Project {
   demoUrl: string | null
   liveUrl: string | null
   githubUrl: string | null
-  technologies: string
+  technologies: string[]
   clientId: string | null
   createdAt: Date
   updatedAt: Date
@@ -112,7 +112,7 @@ export interface ProjectSection {
   title: string
   description: string
   order: number
-  images: string
+  images: string[]
   projectId: string
   createdAt: Date
 }
@@ -122,7 +122,7 @@ export interface ProjectSubsection {
   key: string
   title: string
   description: string
-  images: string
+  images: string[]
   order: number
   sectionId: string
   createdAt: Date

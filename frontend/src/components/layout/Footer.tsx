@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { FaGithub, FaInstagram, FaLinkedin, FaWhatsapp } from 'react-icons/fa'
 import { MdEmail } from 'react-icons/md'
+import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -46,9 +47,9 @@ export default function Footer() {
             </h3>
             <ul className="space-y-3 text-sm text-[var(--color-text-secondary)]">
               <li>
-                <a href="mailto:contactofolkode@gmail.com" className="flex items-center gap-2 hover:text-[var(--color-brand-green)]">
+                <a href={`mailto:${EMAIL_DE_CONTACTO}`} className="flex items-center gap-2 hover:text-[var(--color-brand-green)]">
                   <MdEmail className="w-4 h-4 text-[var(--color-brand-green)]" />
-                  <span>contactofolkode@gmail.com</span>
+                  <span>{EMAIL_DE_CONTACTO}</span>
                 </a>
               </li>
               <li>

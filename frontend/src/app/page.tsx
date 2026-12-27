@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import JsonLd from '@/components/seo/JsonLd'
+import { metadataCompartido, organizationJsonLd, webSiteJsonLd } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Hero from '@/components/sections/Hero'
@@ -8,9 +11,22 @@ import Team from '@/components/sections/Team'
 import History from '@/components/sections/History'
 import Contact from '@/components/sections/Contact'
 
+const TITULO = 'Folkode | Software Factory Colaborativa Argentina'
+const DESCRIPCION =
+  'Software factory colaborativa argentina: desarrollamos aplicaciones web, plataformas de gestión, e-commerce y automatizaciones a la medida de tu proyecto.'
+
+export const metadata: Metadata = {
+  title: { absolute: TITULO },
+  description: DESCRIPCION,
+  alternates: { canonical: '/' },
+  ...metadataCompartido({ titulo: TITULO, descripcion: DESCRIPCION, ruta: '/' }),
+}
+
 export default function Home() {
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={webSiteJsonLd()} />
       <Navbar />
       <main>
         {/* 1. Hero */}
