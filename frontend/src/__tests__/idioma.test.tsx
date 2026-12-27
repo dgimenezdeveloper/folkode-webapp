@@ -68,3 +68,21 @@ describe('404 del panel (#238)', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 })
+
+describe('roles del equipo (#238)', () => {
+  it.each([
+    ['Daro Giménez', 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización'],
+    ['Federico Paál', 'Líder de frontend'],
+    ['Mauri Barreras', 'Líder de backend'],
+    ['Agus Ovejero', 'Testing, automatización de QA y calidad de código'],
+    ['Celina Pereyra', 'Desarrollo frontend, community manager y redes sociales'],
+    ['Facundo Dallera', 'Desarrollo backend y frontend'],
+    ['Sasha Porchia', 'Desarrollo frontend'],
+    ['Laura Giménez', 'Desarrollo backend'],
+    ['Gabriel Sosa', 'Desarrollo backend'],
+  ])('%s figura con su rol', (nombre, rol) => {
+    render(<NosotrosPage />)
+    const tarjeta = screen.getByRole('heading', { name: nombre }).parentElement!
+    expect(tarjeta).toHaveTextContent(rol)
+  })
+})
