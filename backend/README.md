@@ -1,6 +1,5 @@
 # Folkode Backend
 
-
 ## ⚙️ Setup inicial (todos los SO: Windows, Linux, macOS)
 
 > **Importante:** La carpeta `prisma/generated/` **no está en el repositorio** porque los binarios de Prisma son específicos del sistema operativo. Cada desarrollador debe generarlos localmente.
@@ -9,6 +8,7 @@
 
 1. **Configura tus variables de entorno antes de instalar dependencias:**
    - Copia el archivo `.env.example` a `.env` en la carpeta `backend/` y edítalo con tus datos reales.
+
    ```bash
    cd backend
    cp .env.example .env
@@ -16,13 +16,16 @@
    ```
 
 2. **Instala dependencias** (esto también genera automáticamente el cliente Prisma):
+
    ```bash
    npm install
    ```
+
    > El script `postinstall` ejecuta `prisma generate` automáticamente. El cliente se genera para tu SO. Si no tienes `.env`, se usará una variable dummy solo para generación, pero no funcionará para migraciones ni uso real.
    > Con Prisma 7 la URL de la base ya no está en `schema.prisma`: la leen `prisma.config.ts` (CLI) y el adapter `@prisma/adapter-pg` (`src/lib/prisma.js` y `seed.ts`), ambos desde `DATABASE_URL`.
 
 3. **Ejecutar migraciones:**
+
    ```bash
    npm run prisma:migrate
    ```
@@ -35,6 +38,7 @@
 ---
 
 ## Estructura
+
 - `prisma/` — Esquema y migraciones de base de datos (ver [docs/modelo-de-datos.md](../docs/modelo-de-datos.md))
 - `prisma.config.ts` — Configuración de Prisma
 - `seed.ts` — Script de seed de base de datos (la lógica está en `sembrar.ts`; se puede correr varias veces)
@@ -44,17 +48,19 @@
 - `package.json` — Dependencias y scripts
 
 ## Scripts útiles
-| Script | Descripción |
-|---|---|
-| `npm install` | Instala dependencias **y genera el cliente Prisma** automáticamente |
-| `npm run dev` | Inicia el servidor Express |
-| `npm run setup` | Genera el cliente y ejecuta migraciones |
-| `npm run prisma:migrate` | Ejecuta migraciones Prisma |
-| `npm run prisma:generate` | Regenera el cliente Prisma manualmente |
-| `npm run prisma:studio` | Abre Prisma Studio |
-| `npm run seed` | Ejecuta el seed de la base de datos |
+
+| Script                    | Descripción                                                         |
+| ------------------------- | ------------------------------------------------------------------- |
+| `npm install`             | Instala dependencias **y genera el cliente Prisma** automáticamente |
+| `npm run dev`             | Inicia el servidor Express                                          |
+| `npm run setup`           | Genera el cliente y ejecuta migraciones                             |
+| `npm run prisma:migrate`  | Ejecuta migraciones Prisma                                          |
+| `npm run prisma:generate` | Regenera el cliente Prisma manualmente                              |
+| `npm run prisma:studio`   | Abre Prisma Studio                                                  |
+| `npm run seed`            | Ejecuta el seed de la base de datos                                 |
 
 ## Variables de entorno
+
 - Crear `.env` dentro de `/backend` con la variable `DATABASE_URL`
 - `CORS_ORIGINS`: orígenes del frontend que puede usar el navegador, separados por coma (por defecto `http://localhost:3000`). En producción hay que poner el dominio real: sin él se rechazan el formulario de contacto y las acciones del admin.
 - `TRUST_PROXY`: cantidad de proxies delante del backend, para leer la IP real en los límites de envío.
@@ -62,6 +68,7 @@
 - `SEED_ROLES_PASSWORD`: opcional; si está, el seed crea los usuarios `EDITOR` y `VIEWER` (ver [Datos de prueba](#-datos-de-prueba)).
 
 ## Despliegue
+
 - Subir `/backend` como servicio independiente en Render (Node.js)
 - Configurar variables de entorno en Render
 
@@ -77,40 +84,42 @@
 
 `npm run seed` carga estos datos. Se puede correr varias veces: no duplica registros y restaura los campos que el seed define; lo que cargues en campos que deja vacíos se conserva. Las imágenes y secciones del Congreso se reemplazan y no toca las contraseñas de usuarios que ya existen. **Es para desarrollo y pruebas: no lo corras sobre datos reales.**
 
-| Usuario | Rol | Contraseña |
-|---------|-----|------------|
-| `admin@folkode.com.ar` | `ADMIN` | `SEED_ADMIN_PASSWORD` |
-| `editor@example.com` | `EDITOR` | `SEED_ROLES_PASSWORD` |
-| `viewer@example.com` | `VIEWER` | `SEED_ROLES_PASSWORD` |
+| Usuario                | Rol      | Contraseña            |
+| ---------------------- | -------- | --------------------- |
+| `admin@folkode.com.ar` | `ADMIN`  | `SEED_ADMIN_PASSWORD` |
+| `editor@example.com`   | `EDITOR` | `SEED_ROLES_PASSWORD` |
+| `viewer@example.com`   | `VIEWER` | `SEED_ROLES_PASSWORD` |
 
 Sin `SEED_ROLES_PASSWORD` no se crean `EDITOR` ni `VIEWER`.
 
-| Caso de uso | Registro | Cómo probarlo |
-|-------------|----------|---------------|
-| Paginación de proyectos | 9 proyectos | El listado muestra 8 por página. La segunda página hoy sale vacía: es un bug del frontend, no del seed |
-| Filtro por estado | `estudio-contable-rio` | `status=PAUSED` |
-| Filtro por categoría | `estudio-contable-rio` | `category=CORPORATIVO` |
-| Proyecto con imágenes y secciones | `congreso` | Abrir el detalle o editarlo |
-| Proyecto sin datos opcionales | `proyecto-minimo` | Abrir el detalle o editarlo |
-| Buscar proyecto por cliente | `luminova` | Buscar "María" |
-| Borrar un cliente | «Cliente sin relaciones» (`seed-cliente-borrable`) | Se borra |
-| Cliente con proyectos | «Juan Pérez» (`seed-cliente-juan`) | No se borra (`CLIENT_HAS_PROJECTS`) |
-| Cliente con testimonio y sin proyectos | «Laura Fernández» (`seed-cliente-testimonio`) | No se borra (`CLIENT_HAS_TESTIMONIALS`) |
-| Transacciones por proyecto | las que nombran un proyecto | Filtrar por `congreso` |
-| Transacción sin categoría ni relaciones, con decimales | `seed-transaccion-8` | Aparece en finanzas |
-| Mensajes de contacto | `PENDING` «Ana Ruiz», `READ` «Bruno Sosa», `REPLIED` «Carla Méndez», `ARCHIVED` «Diego Paz» (`seed-mensaje-*`) | El panel cuenta 1 pendiente (solo `PENDING`) |
+| Caso de uso                                            | Registro                                                                                                       | Cómo probarlo                                                                                          |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Paginación de proyectos                                | 9 proyectos                                                                                                    | El listado muestra 8 por página. La segunda página hoy sale vacía: es un bug del frontend, no del seed |
+| Filtro por estado                                      | `estudio-contable-rio`                                                                                         | `status=PAUSED`                                                                                        |
+| Filtro por categoría                                   | `estudio-contable-rio`                                                                                         | `category=CORPORATIVO`                                                                                 |
+| Proyecto con imágenes y secciones                      | `congreso`                                                                                                     | Abrir el detalle o editarlo                                                                            |
+| Proyecto sin datos opcionales                          | `proyecto-minimo`                                                                                              | Abrir el detalle o editarlo                                                                            |
+| Buscar proyecto por cliente                            | `luminova`                                                                                                     | Buscar "María"                                                                                         |
+| Borrar un cliente                                      | «Cliente sin relaciones» (`seed-cliente-borrable`)                                                             | Se borra                                                                                               |
+| Cliente con proyectos                                  | «Juan Pérez» (`seed-cliente-juan`)                                                                             | No se borra (`CLIENT_HAS_PROJECTS`)                                                                    |
+| Cliente con testimonio y sin proyectos                 | «Laura Fernández» (`seed-cliente-testimonio`)                                                                  | No se borra (`CLIENT_HAS_TESTIMONIALS`)                                                                |
+| Transacciones por proyecto                             | las que nombran un proyecto                                                                                    | Filtrar por `congreso`                                                                                 |
+| Transacción sin categoría ni relaciones, con decimales | `seed-transaccion-8`                                                                                           | Aparece en finanzas                                                                                    |
+| Mensajes de contacto                                   | `PENDING` «Ana Ruiz», `READ` «Bruno Sosa», `REPLIED` «Carla Méndez», `ARCHIVED` «Diego Paz» (`seed-mensaje-*`) | El panel cuenta 1 pendiente (solo `PENDING`)                                                           |
 
 ---
 
 ## 📁 Módulo de Proyectos (`/api/projects`)
 
-Todos los endpoints de proyectos son privados y requieren autenticación mediante JSON Web Token con rol de administrador (`ADMIN`).
+Todos los endpoints de proyectos son privados y requieren autenticación mediante JSON Web Token. GET, POST y PUT permiten los roles ADMIN y EDITOR (para EDITOR, GET omite transactions, devuelve solo id, name y company en client, y POST/PUT ignoran clientId); DELETE requiere exclusivamente ADMIN.
 
 ### Headers comunes para rutas protegidas
+
 - `Authorization: Bearer <token_jwt>`
 - `Content-Type: application/json` (solo en `POST` y `PUT`)
 
 ### Errores del módulo de proyectos
+
 El formato de la respuesta y los códigos comunes a toda la API están en [Errores](#errores).
 
 Además de los errores de cada endpoint, todos pueden responder `500 Internal Server Error` (`AUTH_ERROR`) si falla la base al validar la sesión.
@@ -120,6 +129,7 @@ Además de los errores de cada endpoint, todos pueden responder `500 Internal Se
 ### Enums del dominio
 
 #### ProjectCategory
+
 - `ECOMMERCE`: Tiendas virtuales y comercio electrónico.
 - `LANDING_PAGE`: Páginas de aterrizaje o presentación.
 - `CORPORATIVO`: Sitios web empresariales e institucionales.
@@ -128,6 +138,7 @@ Además de los errores de cada endpoint, todos pueden responder `500 Internal Se
 - `SOFTWARE`: Sistemas ERP, CRM o software a medida.
 
 #### ProjectStatus
+
 - `IN_DEVELOPMENT`: Proyecto en fase de desarrollo activa.
 - `COMPLETED`: Proyecto finalizado y entregado.
 - `MAINTENANCE`: Proyecto en soporte o mantenimiento evolutivo.
@@ -138,6 +149,7 @@ Además de los errores de cada endpoint, todos pueden responder `500 Internal Se
 ### Endpoints
 
 #### 1. GET `/api/projects` — Listar proyectos paginados y filtrados
+
 Obtiene el listado paginado de proyectos ordenados por fecha de actualización descendente (`updatedAt: desc`), incluyendo cliente e imágenes ordenadas.
 
 - **Query Parameters (opcionales):**
@@ -207,12 +219,13 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Parámetros de query fuera de rango, `status` o `category` que no están en el enum, o `search` en blanco.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
+  - `403 Forbidden` (`\FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `500 Internal Server Error` (`PROJECT_FETCH_ERROR`): Falla en la base de datos.
 
 ---
 
 #### 2. GET `/api/projects/:id` — Obtener detalle de un proyecto
+
 Recupera la entidad completa por su CUID, resolviendo cliente, galería de imágenes (`order: asc`), secciones con subsecciones (`order: asc`) y transacciones contables (`date: desc`).
 
 - **Parámetros de ruta:**
@@ -281,30 +294,31 @@ Recupera la entidad completa por su CUID, resolviendo cliente, galería de imág
 
 - **Posibles errores:**
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos suficientes.
+  - `403 Forbidden` (`\FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto inexistente para el ID dado.
   - `500 Internal Server Error` (`PROJECT_GET_ERROR`): Error interno.
 
 ---
 
 #### 3. POST `/api/projects` — Crear nuevo proyecto
+
 Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidadas de imágenes y secciones.
 
 - **Campos del Body (JSON):**
-  - `title` *(string, obligatorio)*: Nombre del proyecto.
-  - `slug` *(string, obligatorio)*: Identificador amigable único para URL.
-  - `description` *(string, obligatorio)*: Explicación detallada.
-  - `shortDesc` *(string | null, opcional)*: Resumen para tarjetas.
-  - `category` *(ProjectCategory, obligatorio)*: Categoría permitida.
-  - `status` *(ProjectStatus, obligatorio)*: Estado permitido.
-  - `featured` *(boolean, opcional)*: Si aparece en destacados (defecto: `false`).
-  - `clientId` *(string | null, opcional)*: ID de cliente existente.
-  - `demoUrl` *(string | null, opcional)*: URL válida de demo.
-  - `liveUrl` *(string | null, opcional)*: URL válida del sitio en producción.
-  - `githubUrl` *(string | null, opcional)*: URL válida del repositorio.
-  - `technologies` *(string[], opcional)*: Arreglo de strings con tecnologías.
-  - `images` *(array, opcional)*: Lista de `{ url: string, alt?: string, order?: number }`. `url` debe ser una URL válida; por defecto, `alt` es el título del proyecto y `order` es `0`.
-  - `sections` *(array, opcional)*: Lista de `{ title: string, description?: string, key?: string, order?: number, images?: string[] }`. `title` es obligatorio en cada sección; por defecto, `key` es `sec_<índice>` y `order` es el índice.
+  - `title` _(string, obligatorio)_: Nombre del proyecto.
+  - `slug` _(string, obligatorio)_: Identificador amigable único para URL.
+  - `description` _(string, obligatorio)_: Explicación detallada.
+  - `shortDesc` _(string | null, opcional)_: Resumen para tarjetas.
+  - `category` _(ProjectCategory, obligatorio)_: Categoría permitida.
+  - `status` _(ProjectStatus, obligatorio)_: Estado permitido.
+  - `featured` _(boolean, opcional)_: Si aparece en destacados (defecto: `false`).
+  - `clientId` _(string | null, opcional)_: ID de cliente existente.
+  - `demoUrl` _(string | null, opcional)_: URL válida de demo.
+  - `liveUrl` _(string | null, opcional)_: URL válida del sitio en producción.
+  - `githubUrl` _(string | null, opcional)_: URL válida del repositorio.
+  - `technologies` _(string[], opcional)_: Arreglo de strings con tecnologías.
+  - `images` _(array, opcional)_: Lista de `{ url: string, alt?: string, order?: number }`. `url` debe ser una URL válida; por defecto, `alt` es el título del proyecto y `order` es `0`.
+  - `sections` _(array, opcional)_: Lista de `{ title: string, description?: string, key?: string, order?: number, images?: string[] }`. `title` es obligatorio en cada sección; por defecto, `key` es `sec_<índice>` y `order` es el índice.
 
 - **Ejemplo Request Body:**
 
@@ -399,7 +413,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `400 Bad Request` (`VALIDATION_ERROR`): Faltan campos requeridos o tipos incorrectos.
   - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol no autorizado.
+  - `403 Forbidden` (`\FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): Ya existe un proyecto con ese `slug`.
   - `409 Conflict` (`CONFLICT`): El `clientId` no corresponde a ningún cliente.
   - `413 Payload Too Large` (`PAYLOAD_TOO_LARGE`): El cuerpo supera los 100 kB.
@@ -408,6 +422,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 ---
 
 #### 4. PUT `/api/projects/:id` — Actualizar proyecto existente
+
 **Reemplaza** el proyecto: no es una actualización parcial. Hay que enviar todos los datos que se quieran conservar.
 
 - `title`, `slug`, `description`, `category` y `status` son siempre obligatorios.
@@ -498,7 +513,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `400 Bad Request` (`VALIDATION_ERROR`): Datos inválidos en el cuerpo.
   - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos.
+  - `403 Forbidden` (`\FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `404 Not Found` (`PROJECT_NOT_FOUND`): El proyecto con ese `id` no existe.
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): El nuevo `slug` colisiona con otro proyecto existente.
   - `409 Conflict` (`CONFLICT`): El `clientId` no corresponde a ningún cliente.
@@ -508,6 +523,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 ---
 
 #### 5. DELETE `/api/projects/:id` — Eliminar proyecto
+
 Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`) sobre sus imágenes, secciones y subsecciones, y desvinculación (`SetNull`) sobre sus transacciones asociadas.
 
 - **Parámetros de ruta:**
@@ -527,13 +543,14 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 
 - **Posibles errores:**
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Permiso denegado.
+  - `403 Forbidden` (`\FORBIDDEN`): Rol sin permisos (requiere `ADMIN`).
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto no encontrado.
   - `500 Internal Server Error` (`PROJECT_DELETE_ERROR`): Error durante la eliminación.
 
 ---
 
 ## 👥 Clientes (`src/routes/client.route.js`)
+
 - **`GET /api/clients`**: Devuelve una lista con todos los clientes activos. Ahora soporta búsqueda opcional por nombre, email o empresa (`?search=texto`). Requiere Bearer Token (Admin).
 - **`GET /api/clients/:id`**: Obtiene el detalle de un cliente específico por su ID, relacionando también sus transacciones y proyectos asociados. Requiere Bearer Token (Admin).
 - **`POST /api/clients`**: Crea un nuevo cliente. Valida que el nombre sea obligatorio. Requiere Bearer Token (Admin).
@@ -547,6 +564,7 @@ Endpoints de solo lectura para la landing page institucional. No requieren auten
 ### Endpoints
 
 #### 1. GET `/api/public/projects` — Proyectos públicos
+
 Obtiene la lista de proyectos con sus imágenes. No incluye datos del cliente.
 
 - **Query Parameters (opcional):**
@@ -558,6 +576,7 @@ Obtiene la lista de proyectos con sus imágenes. No incluye datos del cliente.
   - `500 Internal Server Error` (`PUBLIC_PROJECTS_ERROR`): Error al consultar la base de datos.
 
 #### 2. GET `/api/public/projects/:slug` — Detalle de proyecto por slug
+
 Obtiene el detalle completo de un proyecto por su slug, incluyendo imágenes, secciones y subsecciones ordenadas.
 
 - **Parámetros de ruta:**
@@ -570,6 +589,7 @@ Obtiene el detalle completo de un proyecto por su slug, incluyendo imágenes, se
   - `500 Internal Server Error` (`PUBLIC_PROJECT_GET_ERROR`): Error interno.
 
 #### 3. GET `/api/public/testimonials` — Testimonios de clientes
+
 Obtiene los testimonios institucionales con datos públicos del cliente (`name`, `company`, `avatar`).
 
 - **Query Parameters (opcional):**
@@ -581,6 +601,7 @@ Obtiene los testimonios institucionales con datos públicos del cliente (`name`,
   - `500 Internal Server Error` (`PUBLIC_TESTIMONIALS_ERROR`): Error interno.
 
 #### 4. GET `/api/public/team` — Miembros del equipo
+
 Obtiene únicamente los miembros activos (`active: true`) ordenados de forma ascendente por el campo `order`.
 
 - **Ejemplo Request:** `GET /api/public/team`
@@ -589,6 +610,17 @@ Obtiene únicamente los miembros activos (`active: true`) ordenados de forma asc
   - `500 Internal Server Error` (`PUBLIC_TEAM_ERROR`): Error interno.
 
 ---
+
+## Matriz de permisos por rol (RBAC)
+
+| Recurso / Endpoint                                        | Público | `VIEWER` | `EDITOR`                                                         | `ADMIN` |
+| --------------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------- | ------- |
+| `GET /api/health` · `POST /api/auth/login`                | ✓       | ✓        | ✓                                                                | ✓       |
+| `POST /api/contact`                                       | ✓       | ✓        | ✓                                                                | ✓       |
+| `GET /api/projects`, `GET /api/projects/:id`              | ✗ (401) | ✗ (403)  | ✓ _(sin `transactions`; `client`: solo `id`, `name`, `company`)_ | ✓       |
+| `POST /api/projects`, `PUT /api/projects/:id`             | ✗ (401) | ✗ (403)  | ✓ _(ignora `clientId`; `PUT` conserva el existente)_             | ✓       |
+| `DELETE /api/projects/:id`                                | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
+| `/api/clients/*`, `/api/transactions/*`, `GET /api/stats` | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
 
 ## Errores
 
@@ -609,23 +641,23 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 }
 ```
 
-| Estado | `code` | Cuándo |
-|---|---|---|
-| 400 | `VALIDATION_ERROR` | Los datos no cumplen el esquema |
-| 400 | `INVALID_JSON` | El cuerpo no es un JSON válido |
-| 400 | `INVALID_REFERENCE` | Transacción con un `clientId` o `projectId` inexistente |
-| 400 | `BAD_REQUEST` | Petición mal formada (por ejemplo, la URL mal codificada) |
-| 401 | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS` | Falta la sesión, el token no sirve o las credenciales son incorrectas |
-| 403 | `FORBIDDEN` | El rol no alcanza |
-| 403 | `CORS_ERROR` | El origen no está en `CORS_ORIGINS` |
-| 404 | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND` | La ruta o el registro no existe |
-| 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
-| 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
-| 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
-| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
-| 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
-| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
-| 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
+| Estado | `code`                                                                                    | Cuándo                                                                                                                                                               |
+| ------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`                                                                        | Los datos no cumplen el esquema                                                                                                                                      |
+| 400    | `INVALID_JSON`                                                                            | El cuerpo no es un JSON válido                                                                                                                                       |
+| 400    | `INVALID_REFERENCE`                                                                       | Transacción con un `clientId` o `projectId` inexistente                                                                                                              |
+| 400    | `BAD_REQUEST`                                                                             | Petición mal formada (por ejemplo, la URL mal codificada)                                                                                                            |
+| 401    | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS`                                    | Falta la sesión, el token no sirve o las credenciales son incorrectas                                                                                                |
+| 403    | `FORBIDDEN`                                                                               | El rol no alcanza                                                                                                                                                    |
+| 403    | `CORS_ERROR`                                                                              | El origen no está en `CORS_ORIGINS`                                                                                                                                  |
+| 404    | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND`             | La ruta o el registro no existe                                                                                                                                      |
+| 409    | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS`                   | Una regla impide la operación                                                                                                                                        |
+| 409    | `CONFLICT`                                                                                | Registro repetido, o un proyecto que referencia algo inexistente                                                                                                     |
+| 413    | `PAYLOAD_TOO_LARGE`                                                                       | El cuerpo supera el límite                                                                                                                                           |
+| 429    | `RATE_LIMIT`                                                                              | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
+| 500    | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor                                                                                                                                                   |
+| 500    | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR`              | Falla al listar, obtener, crear, actualizar o eliminar                                                                                                               |
+| 503    | `DB_UNAVAILABLE`                                                                          | `/api/health` no llega a la base                                                                                                                                     |
 
 En producción, los errores 500 responden con el mensaje «Error interno del servidor».
 
