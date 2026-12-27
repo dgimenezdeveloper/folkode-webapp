@@ -13,7 +13,7 @@ export const en: Textos = {
     },
     nosotros: {
       titulo: 'About us and our story',
-      descripcion: 'The story of Folkode, a team born from university teamwork: who we are, what our name means and the symbolism of the Pampa Cross.',
+      descripcion: 'Meet the Folkode team and our story, born from university teamwork, what our name means and the symbolism of the Pampa Cross.',
     },
     proyectos: {
       titulo: 'Projects and case studies',
@@ -25,7 +25,7 @@ export const en: Textos = {
     servicios: 'Services',
     proyectos: 'Projects',
     comoTrabajamos: 'How we work',
-    historia: 'Our story',
+    historia: 'About us',
     contacto: 'Contact',
     cta: 'Tell us about your project',
     abrir: 'Open menu',
@@ -97,7 +97,7 @@ export const en: Textos = {
     logo: 'Folkode logo',
     lema: 'Collaborative software factory from Argentina. We build custom digital solutions focused on scalable architecture and direct communication.',
     navegacion: 'Navigation',
-    historia: 'Our story',
+    historia: 'About us',
     canales: 'Reach us',
     derechos: 'All rights reserved.',
     hecho: 'Made in Argentina · Collaborative software',
@@ -139,7 +139,7 @@ export const en: Textos = {
   equipo: {
     antetitulo: 'The Team',
     titulo: 'Who we are',
-    bajada: 'Developers, designers and architects passionate about technical excellence and teamwork.',
+    bajada: 'A development and testing team passionate about technical excellence and teamwork.',
     de: (red: string, nombre: string) => `${nombre} on ${red}`,
   },
   proyectos: {

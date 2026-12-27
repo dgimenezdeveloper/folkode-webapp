@@ -1,6 +1,6 @@
 # Landing y casos de estudio
 
-Diseño acordado el 27/12/2026. Pendiente de aprobación.
+Diseño acordado el 27/12/2026. Implementado en #342.
 
 ## Para qué
 El inicio tiene que hablarle a un posible cliente y mostrar trabajo real. La historia, el equipo y la Cruz Pampa no hacen falta en la primera visita.
@@ -40,7 +40,7 @@ El segundo queda para una issue posterior (ver «Para la issue del alta completa
 - En 820 px el menú no entra: el logo se pega a «Inicio» y varios textos se parten. El menú plegado tiene que usarse hasta el ancho de escritorio.
 - En esa misma vista el correo del pie queda cortado.
 
-## Decisiones tomadas por Claude, para revisar
+## Decisiones de implementación, para revisar
 - Los datos van en `frontend/src/content/casos.ts`, con su tipo.
 - Sin videos en el repo (pesan 6 y 9 MB). MargenX lleva una imagen y el enlace a su sitio.
 - Imágenes en WebP de hasta 300 KB (criterio de #238), copiadas del portfolio.

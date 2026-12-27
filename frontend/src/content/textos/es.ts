@@ -15,7 +15,7 @@ export const es = {
     nosotros: {
       titulo: 'Sobre nosotros e historia',
       descripcion:
-        'Conocé la historia de Folkode, un equipo nacido del trabajo colectivo universitario, el equipo, el significado de nuestro nombre y la simbología de la Cruz Pampa.',
+        'Conocé al equipo de Folkode, su historia nacida del trabajo colectivo universitario, el significado de nuestro nombre y la simbología de la Cruz Pampa.',
     },
     proyectos: {
       titulo: 'Proyectos y casos de estudio',
@@ -28,7 +28,7 @@ export const es = {
     servicios: 'Servicios',
     proyectos: 'Proyectos',
     comoTrabajamos: 'Cómo trabajamos',
-    historia: 'Historia',
+    historia: 'Nosotros',
     contacto: 'Contacto',
     cta: 'Contanos tu proyecto',
     abrir: 'Abrir menú',
@@ -108,7 +108,7 @@ export const es = {
     logo: 'Logo de Folkode',
     lema: 'Software factory colaborativa argentina. Desarrollamos soluciones digitales a medida con foco en arquitectura escalable y comunicación directa.',
     navegacion: 'Navegación',
-    historia: 'Historia institucional',
+    historia: 'Nosotros',
     canales: 'Canales',
     derechos: 'Todos los derechos reservados.',
     hecho: 'Hecho en Argentina · Software colaborativo',
@@ -150,7 +150,7 @@ export const es = {
   equipo: {
     antetitulo: 'El Equipo',
     titulo: 'Quiénes hacemos Folkode',
-    bajada: 'Desarrolladores, diseñadores y arquitectos con pasión por la excelencia técnica y el trabajo colaborativo.',
+    bajada: 'Un equipo de desarrollo y testing con pasión por la excelencia técnica y el trabajo colaborativo.',
     de: (red: string, nombre: string) => `${red} de ${nombre}`,
   },
   proyectos: {

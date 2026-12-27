@@ -34,6 +34,18 @@ describe('inicio y /nosotros (#238)', () => {
     expect(destinos).not.toContain('/#nosotros')
   })
 
+  it.each([
+    ['el menú', Navbar],
+    ['el pie', Footer],
+  ])('%s sigue el orden del inicio y llama «Nosotros» a /nosotros', (_, Componente) => {
+    const { container } = render(<Componente />)
+    const destinos = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '')
+    const proyectos = destinos.findIndex((d) => d.endsWith('proyectos'))
+    expect(proyectos).toBeGreaterThan(-1)
+    expect(proyectos).toBeLessThan(destinos.indexOf('/#servicios'))
+    expect(screen.getByRole('link', { name: 'Nosotros' })).toHaveAttribute('href', '/nosotros')
+  })
+
   // En 820 px los enlaces no entran junto al logo y al botón.
   it('el menú se pliega por debajo de 1024 px', () => {
     render(<Navbar />)

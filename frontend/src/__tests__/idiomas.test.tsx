@@ -20,7 +20,7 @@ jest.mock('next/navigation', () => ({ notFound: jest.fn(), usePathname: jest.fn(
 
 const en = Promise.resolve({ locale: 'en' })
 // Palabras y signos que solo aparecen si quedó texto sin traducir.
-const ESPANOL = /[¿¡ñ]|ción\b|\b(Inicio|Servicios|Proyectos|Contacto|Historia|Volver|Nuestro|Nuestra|Qué|Cómo|para|con|los|las)\b/
+const ESPANOL = /[¿¡ñ]|ción\b|\b(Inicio|Servicios|Proyectos|Contacto|Historia|Nosotros|Volver|Nuestro|Nuestra|Qué|Cómo|para|con|los|las)\b/
 
 const textoCompleto = () =>
   [
@@ -101,6 +101,16 @@ describe('páginas en inglés (#341)', () => {
     const forma = (v: unknown): unknown =>
       v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, forma(x)])) : typeof v
     expect(forma(textos('en'))).toEqual(forma(textos('es')))
+  })
+})
+
+describe('menú en inglés (#341)', () => {
+  it('sigue el orden del inicio y llama «About us» a /about', () => {
+    jest.mocked(usePathname).mockReturnValue('/en')
+    render(<Navbar locale="en" />)
+    const destinos = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    expect(destinos.indexOf('/en#proyectos')).toBeLessThan(destinos.indexOf('/en#servicios'))
+    expect(screen.getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/en/about')
   })
 })
 

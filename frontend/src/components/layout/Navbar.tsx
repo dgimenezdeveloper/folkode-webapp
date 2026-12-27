@@ -14,8 +14,8 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
   const otro = otroIdioma(usePathname() ?? '/')
   const navLinks = [
     { href: '/#inicio', label: t.inicio },
-    { href: '/#servicios', label: t.servicios },
     { href: '/#proyectos', label: t.proyectos },
+    { href: '/#servicios', label: t.servicios },
     { href: '/#como-trabajamos', label: t.comoTrabajamos },
     { href: '/nosotros', label: t.historia },
     { href: '/#contacto', label: t.contacto },

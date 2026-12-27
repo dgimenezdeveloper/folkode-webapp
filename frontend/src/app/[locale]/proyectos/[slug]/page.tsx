@@ -117,7 +117,7 @@ export default async function PaginaDeCaso({ params }: Props) {
                 sizes="(max-width: 1024px) 100vw, 1024px"
                 className="w-full h-auto rounded-xl border border-[var(--color-border-subtle)]"
               />
-              <figcaption className="text-sm text-[var(--color-text-muted)]">{captura.alt}</figcaption>
+              <figcaption aria-hidden="true" className="text-sm text-[var(--color-text-muted)]">{captura.alt}</figcaption>
             </figure>
           ))}
 

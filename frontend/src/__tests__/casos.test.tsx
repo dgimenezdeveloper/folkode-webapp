@@ -3,7 +3,7 @@ import path from 'path'
 import { render, screen } from '@testing-library/react'
 import Home from '@/app/[locale]/page'
 import { casos } from '@/content/casos'
-import PaginaDeCaso, { generateStaticParams, dynamicParams } from '@/app/[locale]/proyectos/[slug]/page'
+import PaginaDeCaso, { generateStaticParams, generateMetadata, dynamicParams } from '@/app/[locale]/proyectos/[slug]/page'
 import ProyectosPage from '@/app/[locale]/proyectos/page'
 import sitemap from '@/app/sitemap'
 import { SITE_URL } from '@/lib/seo'
@@ -82,6 +82,27 @@ describe('páginas de casos (#238)', () => {
   it.each(['no-existe', 'MargenX'])('el slug %s llama a notFound', async (slug) => {
     await expect(abrir(slug)).rejects.toThrow('NEXT_NOT_FOUND')
     expect(notFound).toHaveBeenCalled()
+  })
+
+  it('el epígrafe de una captura no se lee además del alt', async () => {
+    const { container } = await abrir('el-arca-gym')
+    expect(container.querySelector('main figcaption')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('cada caso declara su título, descripción, canónica y Open Graph', async () => {
+    for (const { slug, nombre, problema } of casos) {
+      const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'es', slug }) })
+      expect(metadata).toMatchObject({
+        title: nombre,
+        description: problema,
+        alternates: { canonical: `/proyectos/${slug}` },
+        openGraph: { title: `${nombre} | Folkode`, description: problema, url: `/proyectos/${slug}` },
+      })
+    }
+  })
+
+  it('un slug inexistente no declara metadata', async () => {
+    await expect(generateMetadata({ params: Promise.resolve({ locale: 'es', slug: 'no-existe' }) })).resolves.toEqual({})
   })
 
   it('muestra estado, rol, período, stack y qué hicimos', async () => {

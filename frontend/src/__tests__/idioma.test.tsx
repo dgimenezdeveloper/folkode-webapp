@@ -72,6 +72,18 @@ describe('404 del panel (#238)', () => {
   })
 })
 
+describe('textos de /nosotros (#238)', () => {
+  // Nadie del equipo figura hoy como diseñador ni arquitecto.
+  it('el subtítulo del equipo no promete roles que no hay', async () => {
+    render(await NosotrosPage(es))
+    expect(document.body).not.toHaveTextContent(/diseñadores|arquitectos/i)
+  })
+
+  it('la descripción no repite «equipo»', () => {
+    expect(String(metadataDe('es', 'nosotros').description).match(/equipo/gi)).toHaveLength(1)
+  })
+})
+
 describe('roles del equipo (#238)', () => {
   it.each([
     ['Darío Giménez', 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización'],
