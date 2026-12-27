@@ -20,15 +20,15 @@
 - Antes de empezar: coordinar con CelinaJP (#236 toca las mismas secciones).
 
 ## Puntos a revisar
-- Slug inexistente o con mayúsculas en `/proyectos/X`: 404 (tarea 3).
-- Caso sin capturas, sin enlace o sin «Qué sigue»: la página no deja huecos ni títulos vacíos (tarea 3).
-- Enlaces viejos a `/#equipo` o `/#nosotros`: el menú y el pie no apuntan a secciones que ya no existen (tarea 1).
-- Correo y nombres largos a 360 y 820 px: sin desborde (tarea 4).
-- El enlace «Ver casos de éxito» de la portada (`#proyectos`) sigue llegando a la sección (tarea 2).
+- Slug inexistente o con mayúsculas en `/proyectos/X`: 404 (task 3).
+- Caso sin capturas, sin enlace o sin «Qué sigue»: la página no deja huecos ni títulos vacíos (task 3).
+- Enlaces viejos a `/#equipo` o `/#nosotros`: el menú y el pie no apuntan a secciones que ya no existen (task 1).
+- Correo y nombres largos a 360 y 820 px: sin desborde (task 4).
+- El enlace «Ver casos de éxito» de la portada (`#proyectos`) sigue llegando a la sección (task 2).
 
 ---
 
-### Tarea 1: Equipo en `/nosotros`, fuera del inicio
+### Task 1: Equipo en `/nosotros`, fuera del inicio
 **Archivos:** modificar `src/app/page.tsx`, `src/app/nosotros/page.tsx`; borrar `src/components/sections/History.tsx`; crear `src/__tests__/landing.test.tsx`.
 
 - [ ] Prueba: `el inicio no muestra equipo ni historia`: al renderizar `Home` no hay encabezados `Quiénes hacemos Folkode` ni `Nuestra Historia`. `/nosotros muestra el equipo`: hay `Quiénes hacemos Folkode`. `el menú y el pie no apuntan a secciones quitadas`: ningún `href` es `/#equipo` ni `/#nosotros`.
@@ -37,7 +37,7 @@
 - [ ] `npm test -- landing` → pasa.
 - [ ] Commit `funcionalidad: mover equipo e historia a /nosotros (#238)`.
 
-### Tarea 2: Contenido de los casos y sección del inicio
+### Task 2: Contenido de los casos y sección del inicio
 **Archivos:** crear `src/content/casos.ts`, `public/images/casos/{el-arca-gym/panel.webp,margenx/landing.webp}`, `src/__tests__/casos.test.tsx`; modificar `src/components/sections/Projects.tsx`, `src/app/page.tsx`.
 
 **Produce:**
@@ -69,7 +69,7 @@ export function buscarCaso(slug: string): Caso | undefined
 - [ ] `npm test -- casos assets-publicos` → pasa.
 - [ ] Commit `funcionalidad: casos de estudio en el inicio (#238)`.
 
-### Tarea 3: `/proyectos`, página de cada caso y sitemap
+### Task 3: `/proyectos`, página de cada caso y sitemap
 **Archivos:** crear `src/app/proyectos/[slug]/page.tsx`, `src/components/casos/{TarjetaDeCaso,DiagramaGenerico}.tsx`; modificar `src/app/proyectos/page.tsx`, `src/app/sitemap.ts`, `src/components/sections/Projects.tsx` (usar `TarjetaDeCaso`); pruebas en `casos.test.tsx`.
 
 **Produce:** `TarjetaDeCaso({ caso, prioridad }: { caso: Caso; prioridad?: boolean })`. La página exporta `dynamicParams = false`, `generateStaticParams(): { slug: string }[]` y `generateMetadata({ params }: { params: Promise<{ slug: string }> })` con `metadataCompartido`.
@@ -80,7 +80,7 @@ export function buscarCaso(slug: string): Caso | undefined
 - [ ] `npm test -- casos seo proyectos assets-publicos` → pasa.
 - [ ] Commit `funcionalidad: página de cada caso de estudio (#238)`.
 
-### Tarea 4: Menú en tablet, pie y cierre
+### Task 4: Menú en tablet, pie y cierre
 **Archivos:** modificar `src/components/layout/Navbar.tsx`, `src/components/layout/Footer.tsx`, `CHANGELOG.md`; pruebas en `landing.test.tsx`.
 
 - [ ] Prueba: `el menú se pliega por debajo de 1024 px`: el botón `Abrir menú` tiene la clase `lg:hidden` y no `md:hidden`.
