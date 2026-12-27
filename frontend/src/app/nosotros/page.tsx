@@ -122,7 +122,7 @@ export default function NosotrosPage() {
                 </h3>
                 <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                   <strong className="text-[var(--color-brand-green)]">Verde Folkode (#a3b18a):</strong> Crecimiento, sostenibilidad y evolución técnica.<br />
-                  <strong className="text-[var(--color-brand-blue)]">Azul Petrolito (#003d5b):</strong> Confianza, solidez y visión de futuro.
+                  <strong className="text-[var(--color-text-primary)]">Azul Petrolito (#003d5b):</strong> Confianza, solidez y visión de futuro.
                 </p>
               </div>
             </div>

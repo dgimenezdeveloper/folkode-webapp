@@ -57,10 +57,17 @@ describe('tarjetas de casos (#238)', () => {
     for (const tarjeta of container.querySelectorAll('article')) expect(tarjeta).not.toHaveClass('card-clean')
   })
 
-  it('GymFlow rotula a la vista que la imagen es el punto de partida', () => {
+  // Dos tarjetas con la misma captura se leen como el mismo proyecto.
+  it('cada caso usa una portada distinta', () => {
+    const portadas = casos.flatMap((c) => (c.capturas[0] ? [c.capturas[0].src] : []))
+    expect(new Set(portadas).size).toBe(portadas.length)
+  })
+
+  it('GymFlow muestra su propio inicio de sesión', () => {
     render(<ProyectosPage />)
     const tarjeta = screen.getByRole('heading', { name: 'GymFlow' }).closest('article')!
-    expect(tarjeta).toHaveTextContent('Punto de partida: El Arca Gym')
+    expect(tarjeta.querySelector('img')).toHaveAttribute('alt', 'Pantalla de inicio de sesión de GymFlow')
+    expect(tarjeta).not.toHaveTextContent('Punto de partida')
   })
 })
 
@@ -96,6 +103,14 @@ describe('páginas de casos (#238)', () => {
     expect(screen.getByRole('list', { name: 'Esquema general de la solución' })).toBeInTheDocument()
     expect(screen.getByText(/bajo acuerdo de confidencialidad/i)).toBeInTheDocument()
     expect(container.querySelector('main img')).toBeNull()
+    expect(container.querySelector('main figcaption')).toHaveTextContent(/^Esquema general:/)
+  })
+
+  it('el esquema une sus piezas con conectores decorativos', async () => {
+    await abrir('plataforma-logistica')
+    const esquema = screen.getByRole('list', { name: 'Esquema general de la solución' })
+    const conectores = esquema.querySelectorAll('svg[aria-hidden="true"]')
+    expect(conectores).toHaveLength(esquema.querySelectorAll('li').length - 1)
   })
 
   it('/proyectos separa los casos de los demás proyectos', () => {

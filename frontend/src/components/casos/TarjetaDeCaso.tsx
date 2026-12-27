@@ -22,11 +22,6 @@ export default function TarjetaDeCaso({ caso, prioridad = false }: { caso: Caso;
         ) : (
           <DiagramaGenerico />
         )}
-        {portada?.rotulo && (
-          <p className="absolute bottom-2 left-2 rounded-md bg-[var(--color-bg-base)] px-2 py-1 text-xs font-semibold text-[var(--color-text-primary)]">
-            {portada.rotulo}
-          </p>
-        )}
       </div>
       <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
         <p className="text-xs font-semibold text-[var(--color-brand-green)]">{caso.estado}</p>

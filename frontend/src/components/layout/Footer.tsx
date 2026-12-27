@@ -16,7 +16,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <Image
                 src="/folkode-logo.webp"
-                alt="Folkode Logo"
+                alt="Logo de Folkode"
                 width={36}
                 height={36}
                 className="object-contain"

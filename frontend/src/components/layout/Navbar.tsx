@@ -23,7 +23,7 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/Folkode_Logo_Normal_Black_Costado.webp"
-            alt="Folkode Logo"
+            alt="Logo de Folkode"
             width={120}
             height={40}
             className="object-contain"
@@ -59,6 +59,8 @@ export default function Navbar() {
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="lg:hidden p-2 text-[var(--color-text-primary)]"
           aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="menu-movil"
         >
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -66,7 +68,7 @@ export default function Navbar() {
 
       {/* Menú Mobile Desplegable */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-6 space-y-4">
+        <div id="menu-movil" className="lg:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-6 space-y-4">
           {navLinks.map((link) => (
             <Link
               key={link.href}

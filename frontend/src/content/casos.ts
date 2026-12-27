@@ -8,8 +8,6 @@ export interface Captura {
   alt: string
   ancho: number
   alto: number
-  /** Aclaración visible sobre la tarjeta. */
-  rotulo?: string
 }
 
 export interface Caso {
@@ -27,8 +25,6 @@ export interface Caso {
   enlace?: string
   confidencial?: boolean
 }
-
-const panelDeElArcaGym = { src: '/images/casos/el-arca-gym/panel.webp', ancho: 1600, alto: 779 }
 
 export const casos: Caso[] = [
   {
@@ -49,7 +45,7 @@ export const casos: Caso[] = [
       'Permisos por rol para administración y entrenadores',
     ],
     queSigue: 'Hoy evoluciona a GymFlow, una plataforma para que otros gimnasios la usen con su propia marca.',
-    capturas: [{ ...panelDeElArcaGym, alt: 'Panel principal de El Arca Gym con socios activos, morosos y estado de membresías' }],
+    capturas: [{ src: '/images/casos/el-arca-gym/panel.webp', alt: 'Panel principal de El Arca Gym con socios activos, morosos y estado de membresías', ancho: 1600, alto: 779 }],
   },
   {
     slug: 'plataforma-logistica',
@@ -102,7 +98,7 @@ export const casos: Caso[] = [
       'Permisos leídos de la base y un único superadministrador',
       'Verificación de tipos y pruebas contra la base en cada PR',
     ],
-    capturas: [{ ...panelDeElArcaGym, rotulo: 'Punto de partida: El Arca Gym', alt: 'Punto de partida: el panel de El Arca Gym sobre el que se construye GymFlow' }],
+    capturas: [{ src: '/images/casos/gymflow/login.webp', alt: 'Pantalla de inicio de sesión de GymFlow', ancho: 1600, alto: 800 }],
   },
 ]
 

@@ -1,3 +1,5 @@
+import { ArrowDown } from 'lucide-react'
+
 // Para los casos bajo confidencialidad: muestra la forma de la solución sin pantallas reales.
 const PIEZAS = ['Equipo del cliente', 'Aplicación web', 'API', 'Base de datos']
 
@@ -5,14 +7,16 @@ export default function DiagramaGenerico() {
   return (
     <ol
       aria-label="Esquema general de la solución"
-      className="absolute inset-0 flex flex-col sm:flex-row items-center justify-center gap-2 p-4"
+      className="absolute inset-0 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 p-3"
     >
-      {PIEZAS.map((pieza) => (
-        <li
-          key={pieza}
-          className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] text-center"
-        >
-          {pieza}
+      {PIEZAS.map((pieza, indice) => (
+        <li key={pieza} className="flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1">
+          {indice > 0 && (
+            <ArrowDown className="w-3 h-3 shrink-0 sm:-rotate-90 text-[var(--color-brand-green)]" aria-hidden="true" />
+          )}
+          <span className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)] text-center">
+            {pieza}
+          </span>
         </li>
       ))}
     </ol>

@@ -32,7 +32,7 @@ El segundo queda para una issue posterior (ver «Para la issue del alta completa
 | El Arca Gym | En producción | Panel, con nombres difuminados |
 | Plataforma de logística | En curso, bajo confidencialidad | Ninguna captura; un diagrama genérico |
 | MargenX | Producto propio | Sitio con el panel de márgenes |
-| GymFlow | En curso: refactorización | El panel de partida, rotulado como tal |
+| GymFlow | En curso: refactorización | Inicio de sesión de GymFlow (cada caso tiene una portada distinta) |
 
 **Confidencialidad:** el cliente de la plataforma de logística no se nombra en la página, el código, las imágenes, los commits ni las issues.
 

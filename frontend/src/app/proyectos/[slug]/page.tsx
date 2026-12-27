@@ -39,7 +39,7 @@ export default async function PaginaDeCaso({ params }: Props) {
     ['Estado', caso.estado],
     ['Rol', caso.rol],
     ['Período', caso.periodo],
-    ['Stack', caso.stack.join(', ')],
+    ['Tecnologías', caso.stack.join(', ')],
   ]
 
   return (
@@ -71,7 +71,7 @@ export default async function PaginaDeCaso({ params }: Props) {
               </div>
               <dl className="lg:col-span-5 divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
                 {ficha.map(([dato, valor]) => (
-                  <div key={dato} className="grid grid-cols-[6rem_1fr] gap-4 py-3">
+                  <div key={dato} className="grid grid-cols-[6.5rem_1fr] gap-4 py-3">
                     <dt className="text-sm text-[var(--color-text-muted)]">{dato}</dt>
                     <dd className="text-sm text-[var(--color-text-primary)]">{valor}</dd>
                   </div>
@@ -111,9 +111,14 @@ export default async function PaginaDeCaso({ params }: Props) {
           ))}
 
           {caso.confidencial && (
-            <div className="relative h-64 sm:h-40 card-clean">
-              <DiagramaGenerico />
-            </div>
+            <figure className="space-y-2">
+              <div className="relative h-64 sm:h-40 card-clean">
+                <DiagramaGenerico />
+              </div>
+              <figcaption className="text-sm text-[var(--color-text-muted)]">
+                Esquema general: el equipo del cliente usa la aplicación web, que se comunica con una API y su base de datos.
+              </figcaption>
+            </figure>
           )}
 
           <div className="card-clean p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

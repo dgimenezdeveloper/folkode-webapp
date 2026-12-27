@@ -1,0 +1,59 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import Home from '@/app/page'
+import ProyectosPage, { metadata } from '@/app/proyectos/page'
+import NoEncontrada from '@/app/not-found'
+import ErrorDePagina from '@/app/error'
+import NosotrosPage from '@/app/nosotros/page'
+import PaginaDeCaso from '@/app/proyectos/[slug]/page'
+import Navbar from '@/components/layout/Navbar'
+
+jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
+
+describe('textos en español (#238)', () => {
+  it('la página no encontrada está en español y vuelve al inicio', () => {
+    render(<NoEncontrada />)
+    expect(screen.getByRole('heading', { name: 'No encontramos esta página' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/')
+  })
+
+  it('el error inesperado está en español y permite reintentar', () => {
+    const reset = jest.fn()
+    render(<ErrorDePagina error={new Error('boom')} reset={reset} />)
+    expect(screen.getByRole('heading', { name: 'Algo salió mal' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(reset).toHaveBeenCalled()
+  })
+
+  // Hay proyectos propios: no todo es «para clientes» ni un «caso de éxito».
+  it('los textos hablan de casos de estudio, también los propios', () => {
+    render(<><Home /><ProyectosPage /></>)
+    expect(document.body).not.toHaveTextContent(/casos de éxito|para nuestros clientes/i)
+    expect(JSON.stringify(metadata)).not.toMatch(/casos de éxito|para nuestros clientes/i)
+    expect(screen.getByRole('link', { name: 'Ver casos de estudio' })).toBeInTheDocument()
+  })
+})
+
+describe('menú plegado (#238)', () => {
+  it('anuncia si está abierto y qué controla', () => {
+    render(<Navbar />)
+    const boton = screen.getByRole('button', { name: 'Abrir menú' })
+    expect(boton).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(boton)
+    expect(boton).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById(boton.getAttribute('aria-controls')!)).toBeInTheDocument()
+  })
+})
+
+describe('rótulos en español (#238)', () => {
+  it('los roles del equipo están en español', () => {
+    render(<NosotrosPage />)
+    expect(document.body).not.toHaveTextContent(/Developer|Designer|Quality Assurance|Lead /)
+  })
+
+  it('la ficha del caso y el logo no usan rótulos en inglés', async () => {
+    const { container } = render(await PaginaDeCaso({ params: Promise.resolve({ slug: 'el-arca-gym' }) }))
+    expect(screen.getByText('Tecnologías')).toBeInTheDocument()
+    expect(screen.queryByText('Stack')).not.toBeInTheDocument()
+    expect(container.querySelector('img[alt="Folkode Logo"]')).toBeNull()
+  })
+})

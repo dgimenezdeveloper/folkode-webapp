@@ -20,6 +20,12 @@ describe('inicio y /nosotros (#238)', () => {
     expect(titulo('Quiénes hacemos Folkode')).toBeInTheDocument()
   })
 
+  // #003d5b sobre el fondo oscuro no llega al contraste AA.
+  it('/nosotros no escribe texto en azul petrolito', () => {
+    const { container } = render(<NosotrosPage />)
+    expect(container.querySelector('[class*="text-[var(--color-brand-blue)]"]')).toBeNull()
+  })
+
   it('el menú y el pie no apuntan a secciones quitadas', () => {
     const { container } = render(<><Navbar /><Footer /></>)
     const destinos = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))

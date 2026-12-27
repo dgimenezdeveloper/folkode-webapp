@@ -7,9 +7,9 @@ import TarjetaDeCaso from '@/components/casos/TarjetaDeCaso'
 import { casos } from '@/content/casos'
 import { ExternalLink, ArrowLeft } from 'lucide-react'
 
-const TITULO = 'Proyectos y casos de éxito'
+const TITULO = 'Proyectos y casos de estudio'
 const DESCRIPCION =
-  'Proyectos de Folkode: sitios institucionales, software de gestión, plataformas multimedia y e-commerce desarrollados a medida para nuestros clientes.'
+  'Proyectos de Folkode: sitios institucionales, software de gestión, plataformas y e-commerce, desarrollados para clientes y como productos propios.'
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -84,7 +84,7 @@ export default function ProyectosPage() {
               Proyectos
             </h1>
             <p className="text-base text-[var(--color-text-secondary)] max-w-2xl">
-              Explorá las soluciones digitales y sistemas a medida que desarrollamos para nuestros clientes.
+              Explorá las soluciones digitales y sistemas que desarrollamos, a medida y propios.
             </p>
           </div>
 
