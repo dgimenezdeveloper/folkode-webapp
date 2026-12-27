@@ -6,6 +6,8 @@ import Caso from '@/app/[locale]/proyectos/[slug]/page'
 import Navbar from '@/components/layout/Navbar'
 import Contact from '@/components/sections/Contact'
 import AvisoNoEncontrado from '@/components/AvisoNoEncontrado'
+import ErrorDePagina from '@/app/[locale]/error'
+import ErrorDelPanel from '@/app/admin/error'
 import { casos, casosEn } from '@/content/casos'
 import { textos } from '@/content/textos'
 import { otroIdioma, rutaDe } from '@/i18n/rutas'
@@ -101,6 +103,28 @@ describe('páginas en inglés (#341)', () => {
     const forma = (v: unknown): unknown =>
       v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, forma(x)])) : typeof v
     expect(forma(textos('en'))).toEqual(forma(textos('es')))
+  })
+})
+
+describe('aviso de error (#341)', () => {
+  beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+  afterEach(() => jest.mocked(console.error).mockRestore())
+
+  it('sale en inglés bajo /en y permite reintentar', () => {
+    jest.mocked(usePathname).mockReturnValue('/en/projects')
+    const reset = jest.fn()
+    render(<ErrorDePagina error={new Error('boom')} reset={reset} />)
+    expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(reset).toHaveBeenCalled()
+  })
+
+  // El panel ya tiene su <main>; uno adentro de otro confunde al lector de pantalla.
+  it('en el panel no agrega otro <main>', () => {
+    jest.mocked(usePathname).mockReturnValue('/admin/clientes')
+    render(<ErrorDelPanel error={new Error('boom')} reset={jest.fn()} />)
+    expect(screen.getByRole('heading', { name: 'Algo salió mal' })).toBeInTheDocument()
+    expect(screen.queryByRole('main')).not.toBeInTheDocument()
   })
 })
 

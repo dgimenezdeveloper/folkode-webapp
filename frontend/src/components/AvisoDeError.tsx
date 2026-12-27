@@ -5,7 +5,9 @@ import { usePathname } from 'next/navigation'
 import { textos } from '@/content/textos'
 import { idiomaDe } from '@/i18n/rutas'
 
-export default function AvisoDeError({ error, reset }: { error: Error; reset: () => void }) {
+type Props = { error: Error; reset: () => void; contenedor?: 'main' | 'div' }
+
+export default function AvisoDeError({ error, reset, contenedor: Contenedor = 'main' }: Props) {
   const t = textos(idiomaDe(usePathname() ?? '/')).error
 
   useEffect(() => {
@@ -13,7 +15,7 @@ export default function AvisoDeError({ error, reset }: { error: Error; reset: ()
   }, [error])
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 bg-[var(--color-bg-base)] text-center">
+    <Contenedor className="min-h-screen flex items-center justify-center px-4 bg-[var(--color-bg-base)] text-center">
       <div className="space-y-4">
         <h1 className="text-3xl font-extrabold text-[var(--color-text-primary)]">{t.titulo}</h1>
         <p className="text-[var(--color-text-secondary)]">{t.detalle}</p>
@@ -21,6 +23,6 @@ export default function AvisoDeError({ error, reset }: { error: Error; reset: ()
           {t.reintentar}
         </button>
       </div>
-    </main>
+    </Contenedor>
   )
 }
