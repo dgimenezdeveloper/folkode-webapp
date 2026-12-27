@@ -136,6 +136,19 @@ Los backups quedan en la misma VPS: copialos cada tanto a otro lugar.
 7. Apuntar `www` y el dominio raíz a la VPS en Cloudflare y repetir la lista de B.
 8. Unos días después, sin problemas, dar de baja Vercel. Mientras tanto, volver atrás es restaurar el DNS.
 
+## Si falla una migración
+
+El despliegue corta antes de cambiar los contenedores, así que sigue la versión anterior. Pero mientras la migración
+figure como fallida, **todos los despliegues siguientes cortan con `P3009`**, también para volver atrás.
+Revisá qué alcanzó a aplicar, deshacelo a mano (o restaurá el backup, ver abajo) y marcala como revertida,
+con el nombre que muestra el error (en `dev`, cambiando la carpeta):
+```bash
+cd /opt/folkode-webapp/prod
+compose() { docker compose -f ../docker-compose.yml --project-directory . "$@"; }
+compose run --rm --no-deps backend npx prisma migrate resolve --rolled-back NOMBRE_DE_LA_MIGRACION
+```
+Después, corregí la migración en el repo y volvé a desplegar.
+
 ## Volver a una versión anterior
 
 Como `deploy`, con el SHA completo de un commit ya desplegado:
