@@ -142,9 +142,11 @@ Los backups quedan en la misma VPS: copialos cada tanto a otro lugar.
 El despliegue corta antes de cambiar los contenedores, así que sigue la versión anterior. Pero mientras la migración
 figure como fallida, **todos los despliegues siguientes cortan con `P3009`**, también para volver atrás.
 Revisá qué alcanzó a aplicar, deshacelo a mano (o restaurá el backup, ver abajo) y marcala como revertida,
-con el nombre que muestra el error (en `dev`, cambiando la carpeta):
+con el nombre que muestra el error (en `dev`, cambiando la carpeta). `IMAGEN_TAG` es el SHA del despliegue que
+falló: si es el primero, `.env` todavía no la tiene y Compose no arranca.
 ```bash
 cd /opt/folkode-webapp/prod
+export IMAGEN_TAG=SHA
 compose() { docker compose -f ../docker-compose.yml --project-directory . "$@"; }
 compose run --rm --no-deps backend npx prisma migrate resolve --rolled-back NOMBRE_DE_LA_MIGRACION
 ```
