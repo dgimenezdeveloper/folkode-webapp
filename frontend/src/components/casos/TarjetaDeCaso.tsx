@@ -8,8 +8,8 @@ export default function TarjetaDeCaso({ caso, prioridad = false }: { caso: Caso;
   const portada = caso.capturas[0]
 
   return (
-    <article className="card-clean p-0 overflow-hidden flex flex-col">
-      <div className="relative aspect-[16/9] bg-[var(--color-bg-elevated)] border-b border-[var(--color-border-subtle)]">
+    <article className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] overflow-hidden flex flex-col">
+      <div className="relative aspect-[2/1] bg-[var(--color-bg-elevated)] border-b border-[var(--color-border-subtle)]">
         {portada ? (
           <Image
             src={portada.src}
@@ -17,10 +17,15 @@ export default function TarjetaDeCaso({ caso, prioridad = false }: { caso: Caso;
             fill
             priority={prioridad}
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover object-top"
+            className="object-cover object-left-top"
           />
         ) : (
           <DiagramaGenerico />
+        )}
+        {portada?.rotulo && (
+          <p className="absolute bottom-2 left-2 rounded-md bg-[var(--color-bg-base)] px-2 py-1 text-xs font-semibold text-[var(--color-text-primary)]">
+            {portada.rotulo}
+          </p>
         )}
       </div>
       <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">

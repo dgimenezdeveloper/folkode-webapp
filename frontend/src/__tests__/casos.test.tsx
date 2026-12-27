@@ -50,6 +50,20 @@ describe('contenido de los casos (#238)', () => {
   })
 })
 
+describe('tarjetas de casos (#238)', () => {
+  // `.card-clean` está fuera de las capas de CSS y le gana a `p-0`: la portada no llegaba al borde.
+  it('no usan card-clean, para que la portada llegue al borde', () => {
+    const { container } = render(<ProyectosPage />)
+    for (const tarjeta of container.querySelectorAll('article')) expect(tarjeta).not.toHaveClass('card-clean')
+  })
+
+  it('GymFlow rotula a la vista que la imagen es el punto de partida', () => {
+    render(<ProyectosPage />)
+    const tarjeta = screen.getByRole('heading', { name: 'GymFlow' }).closest('article')!
+    expect(tarjeta).toHaveTextContent('Punto de partida: El Arca Gym')
+  })
+})
+
 describe('páginas de casos (#238)', () => {
   it('genera solo los cuatro slugs', () => {
     expect(generateStaticParams()).toEqual(casos.map(({ slug }) => ({ slug })))

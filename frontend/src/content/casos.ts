@@ -8,6 +8,8 @@ export interface Captura {
   alt: string
   ancho: number
   alto: number
+  /** Aclaración visible sobre la tarjeta. */
+  rotulo?: string
 }
 
 export interface Caso {
@@ -100,7 +102,7 @@ export const casos: Caso[] = [
       'Permisos leídos de la base y un único superadministrador',
       'Verificación de tipos y pruebas contra la base en cada PR',
     ],
-    capturas: [{ ...panelDeElArcaGym, alt: 'Punto de partida: el panel de El Arca Gym sobre el que se construye GymFlow' }],
+    capturas: [{ ...panelDeElArcaGym, rotulo: 'Punto de partida: El Arca Gym', alt: 'Punto de partida: el panel de El Arca Gym sobre el que se construye GymFlow' }],
   },
 ]
 
