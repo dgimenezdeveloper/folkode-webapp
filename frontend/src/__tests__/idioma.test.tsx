@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import Home from '@/app/page'
 import ProyectosPage, { metadata } from '@/app/proyectos/page'
 import NoEncontrada from '@/app/not-found'
+import NoEncontradaEnElPanel from '@/app/admin/not-found'
 import ErrorDePagina from '@/app/error'
 import NosotrosPage from '@/app/nosotros/page'
 import PaginaDeCaso from '@/app/proyectos/[slug]/page'
@@ -55,5 +56,15 @@ describe('rótulos en español (#238)', () => {
     expect(screen.getByText('Tecnologías')).toBeInTheDocument()
     expect(screen.queryByText('Stack')).not.toBeInTheDocument()
     expect(container.querySelector('img[alt="Folkode Logo"]')).toBeNull()
+  })
+})
+
+// Sin archivo propio, un 404 del panel usaría el público, con su menú fijo sobre el del admin.
+describe('404 del panel (#238)', () => {
+  it('está en español, vuelve al panel y no trae el menú público', () => {
+    render(<NoEncontradaEnElPanel />)
+    expect(screen.getByRole('heading', { name: 'No encontramos este registro' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Volver al panel' })).toHaveAttribute('href', '/admin')
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 })
