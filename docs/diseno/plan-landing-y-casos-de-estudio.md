@@ -15,7 +15,7 @@
 - El cliente de la plataforma de logística no se nombra en código, textos, nombres de archivo, commits ni PR.
 - Imágenes WebP de hasta 300 KB en `frontend/public/images/casos/<slug>/`; `public/` sigue bajo 10 MB. Sin videos.
 - Colores solo con las variables de `globals.css`; contraste AA; foco visible.
-- `app/proyectos/page.tsx` conserva el texto `priority={indice === 0}` (lo exige `assets-publicos.test.ts`).
+- `app/proyectos/page.tsx` conserva el texto `prioridad={indice === 0}` (lo exige `assets-publicos.test.ts`).
 - Commits con `(#238)`, sin atribución a IA, `git add` por ruta.
 - Antes de empezar: coordinar con CelinaJP (#236 toca las mismas secciones).
 
@@ -38,7 +38,7 @@
 - [ ] Commit `funcionalidad: mover equipo e historia a /nosotros (#238)`.
 
 ### Task 2: Contenido de los casos y sección del inicio
-**Archivos:** crear `src/content/casos.ts`, `public/images/casos/{el-arca-gym/panel.webp,margenx/landing.webp}`, `src/__tests__/casos.test.tsx`; modificar `src/components/sections/Projects.tsx`, `src/app/page.tsx`.
+**Archivos:** crear `src/content/casos.ts`, `public/images/casos/{el-arca-gym/panel.webp,margenx/landing.webp,gymflow/login.webp}`, `src/__tests__/casos.test.tsx`; modificar `src/components/sections/Projects.tsx`, `src/app/page.tsx`.
 
 **Produce:**
 ```ts
@@ -54,18 +54,18 @@ export const casos: Caso[]
 export function buscarCaso(slug: string): Caso | undefined
 ```
 
-**Datos** (partir de las entradas homónimas de `personales/portafolio-daseg/src/content/es.ts`: `what`→`queEs`, `context`→`problema`, `built`→`queHicimos`, `next`→`queSigue`, `stack`, `period`):
+**Datos** (partir de las entradas homónimas del portfolio: `what`→`queEs`, `context`→`problema`, `built`→`queHicimos`, `next`→`queSigue`, `stack`, `period`):
 
 | slug | nombre | estado | rol | imagen |
 |---|---|---|---|---|
 | `el-arca-gym` | El Arca Gym | En producción | Desarrollo full-stack y conducción técnica | `panel.webp` 1600×779 |
 | `plataforma-logistica` | Plataforma de logística | En curso | Arquitectura, modelo de datos e infraestructura | ninguna, `confidencial: true` |
 | `margenx` | MargenX | Producto propio | Producto de un integrante del equipo | `landing.webp` 1188×843, `enlace: 'https://dev.margenx.tech'` |
-| `gymflow` | GymFlow | En curso | Refactorización a producto multi-gimnasio | la de El Arca Gym; `alt` empieza con «Punto de partida:» |
+| `gymflow` | GymFlow | En curso | Refactorización a producto multi-gimnasio | `login.webp` 1600×800 |
 
 - [ ] Pruebas: `hay cuatro casos con slug único`; `solo la plataforma de logística es confidencial y no tiene capturas ni enlace`; `cada captura existe en public/ y pesa hasta 300 KB`; `el inicio enlaza cada caso a /proyectos/<slug>` dentro de la sección `#proyectos`, titulada `Casos de estudio`.
 - [ ] `npm test -- casos` → falla.
-- [ ] Escribir `casos.ts`, copiar las dos imágenes y reescribir `Projects` con los cuatro casos en dos columnas (una en celular). En el inicio, `<Projects />` va justo después de `<Hero />`.
+- [ ] Escribir `casos.ts`, copiar las tres imágenes y reescribir `Projects` con los cuatro casos en dos columnas (una en celular). En el inicio, `<Projects />` va justo después de `<Hero />`.
 - [ ] `npm test -- casos assets-publicos` → pasa.
 - [ ] Commit `funcionalidad: casos de estudio en el inicio (#238)`.
 
