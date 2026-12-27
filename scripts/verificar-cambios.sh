@@ -6,7 +6,7 @@
 #
 # frontend/ -> lint y typecheck a la vez, después pruebas (VERIFICAR_BUILD=1 suma el build)
 # backend/  -> pruebas (también si cambian los tipos del front que compara schema.test.ts)
-# scripts/ y .githooks/ -> scripts/test/*.test.sh
+# scripts/, .githooks/ y deploy/ -> scripts/test/*.test.sh
 # Si solo cambió documentación, no corre nada.
 #
 # Salida: VERIFICAR_SALIDA=resumen (por defecto sin terminal: una línea por paso y las últimas 40 del
@@ -73,7 +73,7 @@ else
   grep -q '^backend/' <<<"$CAMBIOS" && BACK=true
   # backend/schema.test.ts también lee estos tipos del frontend.
   grep -qE '^frontend/src/(lib/db/types|types/index)\.ts$' <<<"$CAMBIOS" && BACK=true
-  grep -qE '^(scripts|\.githooks)/' <<<"$CAMBIOS" && SCRIPTS=true
+  grep -qE '^(scripts|\.githooks|deploy)/' <<<"$CAMBIOS" && SCRIPTS=true
 fi
 
 if [ "$FRONT$BACK$SCRIPTS" = falsefalsefalse ]; then
