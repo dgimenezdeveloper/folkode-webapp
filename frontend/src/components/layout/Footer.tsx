@@ -1,10 +1,14 @@
+import { textos } from '@/content/textos'
+import { rutaDe, type Locale } from '@/i18n/rutas'
 import Link from 'next/link'
 import Image from 'next/image'
 import { FaGithub, FaInstagram, FaLinkedin, FaWhatsapp } from 'react-icons/fa'
 import { MdEmail } from 'react-icons/md'
 import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
 
-export default function Footer() {
+export default function Footer({ locale = 'es' }: { locale?: Locale }) {
+  const t = textos(locale).pie
+  const nav = textos(locale).nav
   const currentYear = new Date().getFullYear()
 
   return (
@@ -16,7 +20,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <Image
                 src="/folkode-logo.webp"
-                alt="Logo de Folkode"
+                alt={t.logo}
                 width={36}
                 height={36}
                 className="object-contain"
@@ -24,26 +28,26 @@ export default function Footer() {
               <span className="text-xl font-bold text-[var(--color-text-primary)]">Folkode</span>
             </div>
             <p className="text-sm text-[var(--color-text-secondary)] max-w-sm leading-relaxed">
-              Software factory colaborativa argentina. Desarrollamos soluciones digitales a medida con foco en arquitectura escalable y comunicación directa.
+              {t.lema}
             </p>
           </div>
 
           <div>
             <h3 className="text-sm font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-4">
-              Navegación
+              {t.navegacion}
             </h3>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-              <li><Link href="/#inicio" className="hover:text-[var(--color-brand-green)]">Inicio</Link></li>
-              <li><Link href="/#servicios" className="hover:text-[var(--color-brand-green)]">Servicios</Link></li>
-              <li><Link href="/proyectos" className="hover:text-[var(--color-brand-green)]">Proyectos</Link></li>
-              <li><Link href="/nosotros" className="hover:text-[var(--color-brand-green)]">Historia institucional</Link></li>
-              <li><Link href="/#contacto" className="hover:text-[var(--color-brand-green)]">Contacto</Link></li>
+              <li><Link href={rutaDe(locale, '/#inicio')} className="hover:text-[var(--color-brand-green)]">{nav.inicio}</Link></li>
+              <li><Link href={rutaDe(locale, '/#servicios')} className="hover:text-[var(--color-brand-green)]">{nav.servicios}</Link></li>
+              <li><Link href={rutaDe(locale, '/proyectos')} className="hover:text-[var(--color-brand-green)]">{nav.proyectos}</Link></li>
+              <li><Link href={rutaDe(locale, '/nosotros')} className="hover:text-[var(--color-brand-green)]">{t.historia}</Link></li>
+              <li><Link href={rutaDe(locale, '/#contacto')} className="hover:text-[var(--color-brand-green)]">{nav.contacto}</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-sm font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-4">
-              Canales
+              {t.canales}
             </h3>
             <ul className="space-y-3 text-sm text-[var(--color-text-secondary)]">
               <li>
@@ -94,8 +98,8 @@ export default function Footer() {
         </div>
 
         <div className="pt-6 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--color-text-muted)]">
-          <p>© {currentYear} Folkode. Todos los derechos reservados.</p>
-          <p>Hecho en Argentina · Software colaborativo</p>
+          <p>© {currentYear} Folkode. {t.derechos}</p>
+          <p>{t.hecho}</p>
         </div>
       </div>
     </footer>

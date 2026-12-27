@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import AdminLayout from '@/app/admin/layout'
+import AdminLayout from '@/app/admin/Panel'
 
 jest.mock('next/navigation', () => ({
   usePathname: () => '/admin/mensajes/cmf0abc123',

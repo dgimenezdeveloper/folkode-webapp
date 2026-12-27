@@ -8,33 +8,34 @@ import { Mail, Phone, CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-re
 import { contactService } from '@/services/contact.service'
 import { ApiError } from '@/services/api'
 import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
+import { textos, type Textos } from '@/content/textos'
+import type { Locale } from '@/i18n/rutas'
 
-const contactSchema = z.object({
-  name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100, 'El nombre es demasiado largo'),
-  email: z.string().trim().email('Ingresá un correo electrónico válido').max(254, 'El correo es demasiado largo'),
-  phone: z.string().trim().max(30, 'El teléfono es demasiado largo').optional(),
-  company: z.string().trim().max(100, 'La empresa es demasiado larga').optional(),
-  message: z.string().trim().min(10, 'El mensaje debe tener al menos 10 caracteres').max(5000, 'El mensaje es demasiado largo'),
-  // Campo trampa contra bots: está oculto y una persona nunca lo completa.
-  website: z.string().optional(),
-})
+const esquema = (v: Textos['contacto']['validacion']) =>
+  z.object({
+    name: z.string().trim().min(2, v.nombreCorto).max(100, v.nombreLargo),
+    email: z.string().trim().email(v.correoInvalido).max(254, v.correoLargo),
+    phone: z.string().trim().max(30, v.telefonoLargo).optional(),
+    company: z.string().trim().max(100, v.empresaLarga).optional(),
+    message: z.string().trim().min(10, v.mensajeCorto).max(5000, v.mensajeLargo),
+    // Campo trampa contra bots: está oculto y una persona nunca lo completa.
+    website: z.string().optional(),
+  })
 
-type ContactFormData = z.infer<typeof contactSchema>
+type ContactFormData = z.infer<ReturnType<typeof esquema>>
 type Campo = 'name' | 'email' | 'phone' | 'company' | 'message'
 
 const CAMPOS: Campo[] = ['name', 'email', 'phone', 'company', 'message']
-const ERROR_GENERICO =
-  `Hubo un inconveniente al enviar tu mensaje. Podés escribirnos a ${EMAIL_DE_CONTACTO}`
-
 const claseDeCampo = (conError: boolean, extra = '') =>
   `w-full px-4 py-2.5 rounded-md bg-[var(--color-bg-elevated)] border text-[var(--color-text-primary)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-surface)] transition-colors ${extra} ${
     conError ? 'border-red-500' : 'border-[var(--color-border-subtle)] focus:border-[var(--color-brand-green)]'
   }`
 
-export default function Contact() {
+export default function Contact({ locale = 'es' }: { locale?: Locale }) {
+  const t = textos(locale).contacto
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
-  const [submitError, setSubmitError] = useState(ERROR_GENERICO)
+  const [submitError, setSubmitError] = useState(t.error)
 
   const {
     register,
@@ -43,7 +44,7 @@ export default function Contact() {
     setError,
     formState: { errors },
   } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(esquema(t.validacion)),
   })
 
   const onSubmit = async (data: ContactFormData) => {
@@ -59,12 +60,15 @@ export default function Contact() {
       setSubmitStatus('success')
       reset()
     } catch (error) {
-      // Si el backend respondió, se muestra su mensaje; si falló la red, el aviso con el correo.
-      setSubmitError(error instanceof ApiError ? error.message : ERROR_GENERICO)
+      // Si el backend respondió, se muestra su mensaje (viene en español: en inglés se reemplaza
+      // por uno propio); si falló la red, el aviso con el correo.
+      const delBackend = error instanceof ApiError ? error : null
+      const enIngles = delBackend?.status === 429 ? t.demasiados : t.error
+      setSubmitError(!delBackend ? t.error : locale === 'es' ? delBackend.message : enIngles)
       if (error instanceof ApiError) {
         for (const detalle of error.details ?? []) {
           if (CAMPOS.includes(detalle.field as Campo)) {
-            setError(detalle.field as Campo, { message: detalle.message })
+            setError(detalle.field as Campo, { message: locale === 'es' ? detalle.message : t.validacion.revisar })
           }
         }
       }
@@ -98,13 +102,13 @@ export default function Contact() {
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
               <span className="text-xs font-semibold text-[var(--color-brand-green)] tracking-wider uppercase mb-2 block">
-                Conversemos
+                {t.antetitulo}
               </span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--color-text-primary)] mb-4">
-                Contacto
+                {t.titulo}
               </h2>
               <p className="text-[var(--color-text-secondary)] text-sm sm:text-base leading-relaxed mb-8">
-                ¿Tenés una idea, un requerimiento específico o un sistema que necesitás modernizar? Escribinos y coordinemos una llamada técnica.
+                {t.bajada}
               </p>
 
               <div className="space-y-4">
@@ -116,7 +120,7 @@ export default function Contact() {
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs text-[var(--color-text-muted)] font-medium block">Correo electrónico</span>
+                    <span className="text-xs text-[var(--color-text-muted)] font-medium block">{t.correo}</span>
                     <span className="text-sm font-semibold text-[var(--color-text-primary)]">{EMAIL_DE_CONTACTO}</span>
                   </div>
                 </a>
@@ -140,7 +144,7 @@ export default function Contact() {
             </div>
 
             <p className="text-xs text-[var(--color-text-muted)] mt-8">
-              Atención de consultas comerciales y técnicas de lunes a viernes.
+              {t.horario}
             </p>
           </div>
 
@@ -153,7 +157,7 @@ export default function Contact() {
             >
               <div>
                 <label htmlFor="name" className={etiqueta}>
-                  Nombre completo *
+                  {t.campos.nombre} *
                 </label>
                 <input
                   {...register('name')}
@@ -161,7 +165,7 @@ export default function Contact() {
                   id="name"
                   type="text"
                   autoComplete="name"
-                  placeholder="Tu nombre"
+                  placeholder={t.ejemplos.nombre}
                   className={claseDeCampo(!!errors.name)}
                 />
                 {errorDe('name')}
@@ -169,7 +173,7 @@ export default function Contact() {
 
               <div>
                 <label htmlFor="email" className={etiqueta}>
-                  Correo electrónico *
+                  {t.campos.correo} *
                 </label>
                 <input
                   {...register('email')}
@@ -177,7 +181,7 @@ export default function Contact() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="nombre@empresa.com"
+                  placeholder={t.ejemplos.correo}
                   className={claseDeCampo(!!errors.email)}
                 />
                 {errorDe('email')}
@@ -186,7 +190,7 @@ export default function Contact() {
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="phone" className={etiqueta}>
-                    Teléfono
+                    {t.campos.telefono}
                   </label>
                   <input
                     {...register('phone')}
@@ -201,7 +205,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <label htmlFor="company" className={etiqueta}>
-                    Empresa
+                    {t.campos.empresa}
                   </label>
                   <input
                     {...register('company')}
@@ -209,7 +213,7 @@ export default function Contact() {
                     id="company"
                     type="text"
                     autoComplete="organization"
-                    placeholder="Nombre de tu empresa"
+                    placeholder={t.ejemplos.empresa}
                     className={claseDeCampo(!!errors.company)}
                   />
                   {errorDe('company')}
@@ -218,14 +222,14 @@ export default function Contact() {
 
               <div>
                 <label htmlFor="message" className={etiqueta}>
-                  Mensaje o detalles del proyecto *
+                  {t.campos.mensaje} *
                 </label>
                 <textarea
                   {...register('message')}
                   {...describir('message')}
                   id="message"
                   rows={4}
-                  placeholder="Contanos qué necesitás construir o resolver..."
+                  placeholder={t.ejemplos.mensaje}
                   className={claseDeCampo(!!errors.message, 'resize-none')}
                 />
                 {errorDe('message')}
@@ -233,7 +237,7 @@ export default function Contact() {
 
               {/* Campo trampa: oculto para las personas y para los lectores de pantalla. */}
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
-                <label htmlFor="website">Sitio web</label>
+                <label htmlFor="website">{t.campos.sitio}</label>
                 <input {...register('website')} id="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
 
@@ -245,12 +249,12 @@ export default function Contact() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    Enviando consulta...
+                    {t.enviando}
                   </>
                 ) : (
                   <>
                     <Send className="w-4 h-4 mr-1" aria-hidden="true" />
-                    Enviar consulta
+                    {t.enviar}
                   </>
                 )}
               </button>
@@ -258,7 +262,7 @@ export default function Contact() {
               {submitStatus === 'success' && (
                 <div role="status" className="p-3 rounded-md bg-green-500/10 border border-green-500/30 text-green-400 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Mensaje enviado correctamente. Te responderemos a la brevedad.</span>
+                  <span>{t.enviado}</span>
                 </div>
               )}
 

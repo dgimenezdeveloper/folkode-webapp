@@ -3,17 +3,14 @@ import { join } from 'path'
 import { render } from '@testing-library/react'
 import sitemap from '@/app/sitemap'
 import robots from '@/app/robots'
-import { SITE_URL, normalizarUrl, organizationJsonLd, webSiteJsonLd } from '@/lib/seo'
+import { SITE_URL, normalizarUrl, organizationJsonLd, webSiteJsonLd, metadataDe, metadataRaiz } from '@/lib/seo'
 import nextConfig from '../../next.config'
-import { metadata as raiz } from '@/app/layout'
-import { metadata as nosotros } from '@/app/nosotros/page'
-import { metadata as proyectos } from '@/app/proyectos/page'
-import { metadata as inicio } from '@/app/page'
 import JsonLd from '@/components/seo/JsonLd'
 
-// El layout carga fuentes con next/font/local, que solo existe dentro del build de Next.
-jest.mock('../app/globals.css', () => ({}))
-jest.mock('next/font/local', () => () => ({ variable: 'fuente', className: 'fuente' }))
+const raiz = metadataRaiz('es')
+const inicio = metadataDe('es', 'inicio')
+const nosotros = metadataDe('es', 'nosotros')
+const proyectos = metadataDe('es', 'proyectos')
 
 describe('URL del sitio', () => {
   it('es absoluta, https y sin barra final', () => {
@@ -162,7 +159,7 @@ describe('metadata por página pública', () => {
 
 describe('home', () => {
   it('incluye el JSON-LD de Organization', () => {
-    const fuente = readFileSync(join(__dirname, '..', 'app', 'page.tsx'), 'utf8')
+    const fuente = readFileSync(join(__dirname, '..', 'app', '[locale]', 'page.tsx'), 'utf8')
     expect(fuente).toContain('organizationJsonLd')
     expect(fuente).toContain('<JsonLd')
   })

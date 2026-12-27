@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Desde Next 16.5, `next dev` crea AGENTS.md en frontend/; las reglas del repo viven en la raíz.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // globalNotFound: con dos layouts raíz no hay uno solo desde el cual armar el 404 general.
+  experimental: { agentUpgrade: false, globalNotFound: true },
   images: {
     remotePatterns: [
       {

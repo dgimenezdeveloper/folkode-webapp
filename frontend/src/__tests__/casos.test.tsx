@@ -1,10 +1,10 @@
 import fs from 'fs'
 import path from 'path'
 import { render, screen } from '@testing-library/react'
-import Home from '@/app/page'
+import Home from '@/app/[locale]/page'
 import { casos } from '@/content/casos'
-import PaginaDeCaso, { generateStaticParams, dynamicParams } from '@/app/proyectos/[slug]/page'
-import ProyectosPage from '@/app/proyectos/page'
+import PaginaDeCaso, { generateStaticParams, dynamicParams } from '@/app/[locale]/proyectos/[slug]/page'
+import ProyectosPage from '@/app/[locale]/proyectos/page'
 import sitemap from '@/app/sitemap'
 import { SITE_URL } from '@/lib/seo'
 import { notFound } from 'next/navigation'
@@ -12,13 +12,15 @@ import { notFound } from 'next/navigation'
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
 
 jest.mock('next/navigation', () => ({
+  usePathname: () => '/',
   notFound: jest.fn(() => {
     throw new Error('NEXT_NOT_FOUND')
   }),
 }))
 
-const abrir = async (slug: string) => render(await PaginaDeCaso({ params: Promise.resolve({ slug }) }))
+const abrir = async (slug: string) => render(await PaginaDeCaso({ params: Promise.resolve({ locale: 'es', slug }) }))
 
+const es = { params: Promise.resolve({ locale: 'es' }) }
 const PUBLIC = path.join(__dirname, '../../public')
 
 describe('contenido de los casos (#238)', () => {
@@ -41,8 +43,8 @@ describe('contenido de los casos (#238)', () => {
     }
   })
 
-  it('el inicio enlaza cada caso desde la sección #proyectos', () => {
-    const { container } = render(<Home />)
+  it('el inicio enlaza cada caso desde la sección #proyectos', async () => {
+    const { container } = render(await Home(es))
     const seccion = container.querySelector('#proyectos')!
     expect(screen.getByRole('heading', { name: 'Casos de estudio' })).toBeInTheDocument()
     const destinos = [...seccion.querySelectorAll('a')].map((a) => a.getAttribute('href'))
@@ -52,8 +54,8 @@ describe('contenido de los casos (#238)', () => {
 
 describe('tarjetas de casos (#238)', () => {
   // `.card-clean` está fuera de las capas de CSS y le gana a `p-0`: la portada no llegaba al borde.
-  it('no usan card-clean, para que la portada llegue al borde', () => {
-    const { container } = render(<ProyectosPage />)
+  it('no usan card-clean, para que la portada llegue al borde', async () => {
+    const { container } = render(await ProyectosPage(es))
     for (const tarjeta of container.querySelectorAll('article')) expect(tarjeta).not.toHaveClass('card-clean')
   })
 
@@ -63,8 +65,8 @@ describe('tarjetas de casos (#238)', () => {
     expect(new Set(portadas).size).toBe(portadas.length)
   })
 
-  it('GymFlow muestra su propio inicio de sesión', () => {
-    render(<ProyectosPage />)
+  it('GymFlow muestra su propio inicio de sesión', async () => {
+    render(await ProyectosPage(es))
     const tarjeta = screen.getByRole('heading', { name: 'GymFlow' }).closest('article')!
     expect(tarjeta.querySelector('img')).toHaveAttribute('alt', 'Pantalla de inicio de sesión de GymFlow')
     expect(tarjeta).not.toHaveTextContent('Punto de partida')
@@ -72,7 +74,7 @@ describe('tarjetas de casos (#238)', () => {
 })
 
 describe('páginas de casos (#238)', () => {
-  it('genera solo los cuatro slugs', () => {
+  it('genera solo los cuatro slugs', async () => {
     expect(generateStaticParams()).toEqual(casos.map(({ slug }) => ({ slug })))
     expect(dynamicParams).toBe(false)
   })
@@ -113,8 +115,8 @@ describe('páginas de casos (#238)', () => {
     expect(conectores).toHaveLength(esquema.querySelectorAll('li').length - 1)
   })
 
-  it('/proyectos separa los casos de los demás proyectos', () => {
-    render(<ProyectosPage />)
+  it('/proyectos separa los casos de los demás proyectos', async () => {
+    render(await ProyectosPage(es))
     expect(screen.getByRole('heading', { name: 'Casos de estudio' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Más proyectos' })).toBeInTheDocument()
     for (const nombre of ['Geomuseo', 'Luminova', 'RadioGo', 'Andet', 'Mi Cocina Sin TACC', 'Moonlight Eventos']) {

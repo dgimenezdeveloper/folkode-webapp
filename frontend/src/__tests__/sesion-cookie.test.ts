@@ -38,7 +38,7 @@ describe('solo el ingreso escribe la cookie de sesión', () => {
     expect(salida.headers.getSetCookie()).toEqual([BORRADO])
   })
 
-  const pedirProxy = () => (proxy as unknown as (r: unknown, e: unknown) => Promise<Response>)({}, {})
+  const pedirProxy = () => (proxy as unknown as (r: unknown, e: unknown) => Promise<Response>)({ nextUrl: { pathname: '/admin' } }, {})
   const pedirRuta = (ruta: string) =>
     (GET as unknown as (r: unknown) => Promise<Response>)({ nextUrl: new URL(ruta, 'http://localhost') })
 

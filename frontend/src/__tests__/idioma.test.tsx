@@ -1,14 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import Home from '@/app/page'
-import ProyectosPage, { metadata } from '@/app/proyectos/page'
-import NoEncontrada from '@/app/not-found'
+import Home from '@/app/[locale]/page'
+import ProyectosPage from '@/app/[locale]/proyectos/page'
+import { metadataDe } from '@/lib/seo'
+import NoEncontrada from '@/app/[locale]/not-found'
 import NoEncontradaEnElPanel from '@/app/admin/not-found'
-import ErrorDePagina from '@/app/error'
-import NosotrosPage from '@/app/nosotros/page'
-import PaginaDeCaso from '@/app/proyectos/[slug]/page'
+import ErrorDePagina from '@/app/[locale]/error'
+import NosotrosPage from '@/app/[locale]/nosotros/page'
+import PaginaDeCaso from '@/app/[locale]/proyectos/[slug]/page'
 import Navbar from '@/components/layout/Navbar'
 
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
+
+const es = { params: Promise.resolve({ locale: 'es' }) }
 
 describe('textos en español (#238)', () => {
   it('la página no encontrada está en español y vuelve al inicio', () => {
@@ -26,10 +29,10 @@ describe('textos en español (#238)', () => {
   })
 
   // Hay proyectos propios: no todo es «para clientes» ni un «caso de éxito».
-  it('los textos hablan de casos de estudio, también los propios', () => {
-    render(<><Home /><ProyectosPage /></>)
+  it('los textos hablan de casos de estudio, también los propios', async () => {
+    render(<>{await Home(es)}{await ProyectosPage(es)}</>)
     expect(document.body).not.toHaveTextContent(/casos de éxito|para nuestros clientes/i)
-    expect(JSON.stringify(metadata)).not.toMatch(/casos de éxito|para nuestros clientes/i)
+    expect(JSON.stringify(metadataDe('es', 'proyectos'))).not.toMatch(/casos de éxito|para nuestros clientes/i)
     expect(screen.getByRole('link', { name: 'Ver casos de estudio' })).toBeInTheDocument()
   })
 })
@@ -46,13 +49,13 @@ describe('menú plegado (#238)', () => {
 })
 
 describe('rótulos en español (#238)', () => {
-  it('los roles del equipo están en español', () => {
-    render(<NosotrosPage />)
+  it('los roles del equipo están en español', async () => {
+    render(await NosotrosPage(es))
     expect(document.body).not.toHaveTextContent(/Developer|Designer|Quality Assurance|Lead /)
   })
 
   it('la ficha del caso y el logo no usan rótulos en inglés', async () => {
-    const { container } = render(await PaginaDeCaso({ params: Promise.resolve({ slug: 'el-arca-gym' }) }))
+    const { container } = render(await PaginaDeCaso({ params: Promise.resolve({ locale: 'es', slug: 'el-arca-gym' }) }))
     expect(screen.getByText('Tecnologías')).toBeInTheDocument()
     expect(screen.queryByText('Stack')).not.toBeInTheDocument()
     expect(container.querySelector('img[alt="Folkode Logo"]')).toBeNull()
@@ -80,8 +83,8 @@ describe('roles del equipo (#238)', () => {
     ['Sasha Porchia', 'Desarrollo frontend'],
     ['Laura Giménez', 'Desarrollo backend'],
     ['Gabriel Sosa', 'Desarrollo backend'],
-  ])('%s figura con su rol', (nombre, rol) => {
-    render(<NosotrosPage />)
+  ])('%s figura con su rol', async (nombre, rol) => {
+    render(await NosotrosPage(es))
     const tarjeta = screen.getByRole('heading', { name: nombre }).parentElement!
     expect(tarjeta).toHaveTextContent(rol)
   })
