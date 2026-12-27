@@ -59,7 +59,7 @@ nano .env backend.env frontend.env
 Cada entorno lleva contraseña y secretos propios. Los `.env` no se copian al repo.
 Si cambiás algo en `deploy/`, volvé a copiarlo: el workflow no lo hace.
 Ojo con los sitios de `deploy/nginx/`: Certbot los edita en la VPS, y copiarlos encima borra ese HTTPS.
-Después de copiar uno, volvé a correr el `certbot --nginx` del paso 4 (elegí *reinstalar*) y `nginx -t`.
+Después de copiar uno, volvé a correr el `certbot --nginx --redirect` del paso 4 (elegí *reinstalar*) y `nginx -t`.
 
 ### 4. DNS, nginx y certificados
 En Cloudflare, registros `A` hacia la VPS para `dev`, `api-dev` y `api`. **`www` y el dominio raíz siguen
@@ -71,7 +71,7 @@ cp folkode-cloudflare.conf /etc/nginx/snippets/
 cp folkode-dev.conf /etc/nginx/sites-available/
 ln -s /etc/nginx/sites-available/folkode-dev.conf /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx      # reload, nunca restart
-certbot --nginx -d dev.folkode.com.ar -d api-dev.folkode.com.ar
+certbot --nginx --redirect -d dev.folkode.com.ar -d api-dev.folkode.com.ar
 ```
 Para producción, `folkode.conf` usa un certificado en `www` y el dominio raíz porque Certbot por HTTP no puede
 validarlos mientras apunten a Vercel. En Cloudflare, *SSL/TLS → Origin Server → Create Certificate* para
@@ -84,7 +84,7 @@ chmod 600 /etc/ssl/folkode/origin.key
 cp folkode.conf /etc/nginx/sites-available/
 ln -s /etc/nginx/sites-available/folkode.conf /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
-certbot --nginx -d api.folkode.com.ar
+certbot --nginx --redirect -d api.folkode.com.ar
 ```
 Ese certificado solo lo acepta Cloudflare: los registros de `www` y el raíz tienen que quedar con el proxy
 activado, y el modo SSL en *Full* o *Full (strict)*. Antes de cambiar el modo, comprobá que los demás
