@@ -34,9 +34,9 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
               <li><Link href="/#inicio" className="hover:text-[var(--color-brand-green)]">Inicio</Link></li>
-              <li><Link href="/#servicios" className="hover:text-[var(--color-brand-green)]">Servicios</Link></li>
               <li><Link href="/proyectos" className="hover:text-[var(--color-brand-green)]">Proyectos</Link></li>
-              <li><Link href="/nosotros" className="hover:text-[var(--color-brand-green)]">Historia institucional</Link></li>
+              <li><Link href="/#servicios" className="hover:text-[var(--color-brand-green)]">Servicios</Link></li>
+              <li><Link href="/nosotros" className="hover:text-[var(--color-brand-green)]">Nosotros</Link></li>
               <li><Link href="/#contacto" className="hover:text-[var(--color-brand-green)]">Contacto</Link></li>
             </ul>
           </div>
