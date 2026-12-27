@@ -13,6 +13,9 @@ import Contact from '@/components/sections/Contact'
 
 type Props = { params: Promise<{ locale: string }> }
 
+// Solo /es y /en: cualquier otro primer tramo (por ejemplo /foo.txt) es un 404.
+export const dynamicParams = false
+
 async function idioma(params: Props['params']) {
   const { locale } = await params
   if (!esLocale(locale)) notFound()

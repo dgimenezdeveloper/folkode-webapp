@@ -1,3 +1,5 @@
+import { casos } from '@/content/casos'
+
 // Rutas públicas por idioma. El español no lleva prefijo; el inglés va bajo /en.
 export const LOCALES = ['es', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -20,6 +22,7 @@ export function otroIdioma(pathname: string): { locale: Locale; href: string } {
   // Al prerenderizar, el español llega como /es/...
   const sinPrefijo = pathname.replace(/^\/(es|en)(?=\/|$)/, '') || '/'
   const interna = sinPrefijo.replace(/^\/projects(?=\/|$)/, '/proyectos').replace(/^\/about$/, '/nosotros')
-  const conocida = /^\/($|nosotros$|proyectos(\/[^/]+)?$)/.test(interna)
+  // Una dirección que no existe lleva al inicio del otro idioma.
+  const conocida = ['/', '/nosotros', '/proyectos', ...casos.map(({ slug }) => `/proyectos/${slug}`)].includes(interna)
   return { locale, href: rutaDe(locale, conocida ? interna : '/') }
 }

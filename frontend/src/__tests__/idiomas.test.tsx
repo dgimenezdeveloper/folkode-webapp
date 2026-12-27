@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import Home, { generateMetadata as metaInicio } from '@/app/[locale]/page'
+import Home, { dynamicParams as soloIdiomas, generateMetadata as metaInicio } from '@/app/[locale]/page'
 import Nosotros from '@/app/[locale]/nosotros/page'
 import Proyectos from '@/app/[locale]/proyectos/page'
 import Caso from '@/app/[locale]/proyectos/[slug]/page'
@@ -54,8 +54,15 @@ describe('rutas por idioma (#341)', () => {
     ['/en/projects/margenx', 'es', '/proyectos/margenx'],
     ['/en/about', 'es', '/nosotros'],
     ['/no-existe', 'en', '/en'],
+    // Precargar el equivalente de un caso inexistente dejaba a Next en un bucle de redirecciones.
+    ['/proyectos/no-existe', 'en', '/en'],
   ])('desde %s el botón lleva a %s en %s', (desde, locale, href) => {
     expect(otroIdioma(desde)).toEqual({ locale, href })
+  })
+
+  // Sin esto, /foo.txt entraba como si «foo.txt» fuera un idioma y salía el 404 de Next en inglés.
+  it('el inicio solo existe para los idiomas del sitio', () => {
+    expect(soloIdiomas).toBe(false)
   })
 
   it('el botón del menú apunta a la misma página en el otro idioma', () => {
