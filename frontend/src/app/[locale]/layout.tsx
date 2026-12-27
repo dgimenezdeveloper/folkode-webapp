@@ -8,6 +8,9 @@ export { viewport } from '@/components/Documento'
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> }
 
+// Solo /es y /en: cualquier otro primer tramo cae en el 404 global.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }))
 }

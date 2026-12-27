@@ -5,16 +5,18 @@ import { usePathname } from 'next/navigation'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { textos } from '@/content/textos'
-import { idiomaDe, rutaDe } from '@/i18n/rutas'
+import { idiomaDe, rutaDe, type Locale } from '@/i18n/rutas'
 
-// Los 404 no reciben parámetros: el idioma sale de la dirección.
-export default function AvisoNoEncontrado() {
-  const locale = idiomaDe(usePathname() ?? '/')
+// `not-found` no recibe parámetros: ahí el idioma sale de la dirección. El 404 global lo pasa
+// y declara el título en su metadata.
+export default function AvisoNoEncontrado({ locale: indicado }: { locale?: Locale }) {
+  const pathname = usePathname()
+  const locale = indicado ?? idiomaDe(pathname ?? '/')
   const t = textos(locale).noEncontrada
 
   return (
     <>
-      <title>{`${t.pestana} | Folkode`}</title>
+      {!indicado && <title>{`${t.pestana} | Folkode`}</title>}
       <Navbar locale={locale} />
       <main className="min-h-[70vh] flex items-center justify-center px-4 pt-32 pb-24 bg-[var(--color-bg-base)] text-center">
         <div className="space-y-4">

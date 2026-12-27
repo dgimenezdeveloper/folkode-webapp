@@ -6,7 +6,7 @@ Parte del trabajo de #238. El PR se abre después de que #238 se fusione.
 - `next-intl` solo para el ruteo y el proxy. Español sin prefijo y en las mismas direcciones; inglés bajo `/en`, con rutas traducidas (`/en/about`, `/en/projects/[slug]`).
 - Sin detección del idioma del navegador ni cookie: el inglés se elige con el botón.
 - Los textos van tipados en `src/content/textos/{es,en}.ts`; las páginas pasan `locale` a los componentes.
-- Dos layouts raíz (`app/[locale]` y `app/admin`), cada uno con su `<html lang>`. Para direcciones que no toca el proxy, `global-not-found`.
+- Dos layouts raíz (`app/[locale]` y `app/admin`), cada uno con su `<html lang>`. Las direcciones que no coinciden con ninguna ruta las resuelve `global-not-found` en el servidor, con el idioma que deja el proxy; por eso no hay catch-all público (con él, el 404 llegaba vacío).
 - El proxy aplica autenticación solo a `/admin` e idioma solo a lo público.
 - El panel y los correos siguen en español. En inglés no se muestran los mensajes de la API.
 

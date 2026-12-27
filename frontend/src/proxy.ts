@@ -23,6 +23,8 @@ export const config = {
   matcher: [
     // Aparte, para que el panel quede protegido también en direcciones con punto.
     '/admin/:path*',
+    // Todo lo inglés, también con punto: el 404 necesita saber el idioma.
+    '/en/:path*',
     '/((?!api(?:/|$)|_next|_vercel|admin(?:/|$)|.*\\..*).*)',
   ],
 }

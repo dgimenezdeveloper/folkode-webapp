@@ -45,9 +45,14 @@ describe('proxy por idioma (#341)', () => {
     expect(proteger).not.toHaveBeenCalled()
   })
 
+  // Sin pasar por el proxy, el 404 de una dirección con punto no sabe que es en inglés.
+  it('el matcher incluye todo lo que está bajo /en', () => {
+    expect(config.matcher).toContain('/en/:path*')
+  })
+
   it('el matcher cubre el panel completo y deja afuera la API y los archivos', () => {
     expect(config.matcher).toContain('/admin/:path*')
-    const publico = new RegExp(`^${config.matcher[1]}$`)
+    const publico = new RegExp(`^${config.matcher[2]}$`)
     for (const ruta of ['/', '/nosotros', '/en/about']) expect(publico.test(ruta)).toBe(true)
     for (const ruta of ['/api/auth/session', '/_next/static/x', '/favicon.ico', '/admin', '/admin/x']) {
       expect(publico.test(ruta)).toBe(false)
