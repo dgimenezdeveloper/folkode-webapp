@@ -1,7 +1,7 @@
 # ============================================================
 # auto-move-issues.yml — Tablero "Folkode WebApp · Roadmap" (dgimenezdeveloper, proyecto #9)
 #
-# Adaptado de ignisec-logistica (que a su vez viene de MargenX). Un solo job decide el estado
+# Un solo job decide el estado
 # destino según el evento y lo aplica con una sola función. Reemplaza a los 6 workflows
 # anteriores (issue-to-backlog, issue-to-ready, branch-to-inprogress, pr-to-inreview,
 # pr-changes-to-inprogress y pr-merged-to-done).
