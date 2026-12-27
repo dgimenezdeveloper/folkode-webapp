@@ -7,8 +7,6 @@ import Hero from '@/components/sections/Hero'
 import Services from '@/components/sections/Services'
 import Projects from '@/components/sections/Projects'
 import AboutUs from '@/components/sections/AboutUs'
-import Team from '@/components/sections/Team'
-import History from '@/components/sections/History'
 import Contact from '@/components/sections/Contact'
 
 const TITULO = 'Folkode | Software Factory Colaborativa Argentina'
@@ -37,11 +35,7 @@ export default function Home() {
         <Projects />
         {/* 4. Cómo trabajamos */}
         <AboutUs />
-        {/* 5. Equipo (compacto) */}
-        <Team />
-        {/* 6. Historia (resumida con enlace a /nosotros) */}
-        <History />
-        {/* 7. Contacto */}
+        {/* 5. Contacto */}
         <Contact />
       </main>
       <Footer />
