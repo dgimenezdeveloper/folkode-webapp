@@ -21,6 +21,8 @@ compose run --rm --no-deps backend npx prisma migrate deploy
 compose up -d --wait
 # Queda registrada la versión desplegada, para que un `docker compose` manual use la misma.
 sed -i '/^IMAGEN_TAG=/d' .env
+# Si el archivo no termina en salto de línea, la versión quedaría pegada a la última variable.
+[ -z "$(tail -c1 .env)" ] || echo >> .env
 echo "IMAGEN_TAG=$IMAGEN_TAG" >> .env
 # Borra las imágenes viejas de Folkode para no llenar el disco compartido. Sin -f, Docker conserva
 # las que usa un contenedor (las del otro entorno); volver atrás las baja de nuevo desde GHCR.
