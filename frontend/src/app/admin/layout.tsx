@@ -20,7 +20,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { ToastProvider } from "@/components/admin/Toast";
-import { puedeVerRutaAdmin } from "@/lib/auth/permisos";
+import { puedeVerRutaAdmin, rutaInicioAdmin } from "@/lib/auth/permisos";
 
 interface NavItem {
   name: string;
@@ -119,7 +119,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       >
         <div className="h-20 lg:h-24 flex items-center justify-between px-4 md:px-5 lg:px-8">
           <Link
-            href="/admin"
+            href={rutaInicioAdmin(role)}
             onClick={closeSidebar}
             className="flex items-center gap-3 lg:gap-4 group"
           >
