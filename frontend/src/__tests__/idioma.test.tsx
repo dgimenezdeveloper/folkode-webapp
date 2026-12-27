@@ -71,7 +71,7 @@ describe('404 del panel (#238)', () => {
 
 describe('roles del equipo (#238)', () => {
   it.each([
-    ['Daro Giménez', 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización'],
+    ['Darío Giménez', 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización'],
     ['Federico Paál', 'Líder de frontend'],
     ['Mauri Barreras', 'Líder de backend'],
     ['Agus Ovejero', 'Testing, automatización de QA y calidad de código'],

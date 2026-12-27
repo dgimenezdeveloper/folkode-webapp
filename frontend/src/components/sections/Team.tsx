@@ -3,7 +3,7 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa'
 
 const coreTeam = [
   {
-    name: 'Daro Giménez',
+    name: 'Darío Giménez',
     role: 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización',
     image: '/Daro.webp',
     github: 'https://github.com/dgimenezdeveloper',
