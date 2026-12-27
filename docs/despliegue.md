@@ -154,7 +154,8 @@ Después, corregí la migración en el repo y volvé a desplegar.
 
 ## Volver a una versión anterior
 
-Como `deploy`, con el SHA completo de un commit ya desplegado:
+Como `deploy`, con el SHA completo de un commit ya desplegado en ese entorno (de `main` para `prod`, de `develop`
+para `dev`: la imagen del frontend lleva las URL de su rama):
 ```bash
 bash /opt/folkode-webapp/desplegar.sh prod SHA
 ```
