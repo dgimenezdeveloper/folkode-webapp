@@ -93,6 +93,9 @@ subdominios lo soporten.
 ### 5. GitHub
 - *Settings → Environments*: crear `development`. `Production` ya existe; conviene exigirle una aprobación.
 - En cada entorno, secretos `VPS_HOST`, `VPS_PORT`, `VPS_USER` (`deploy`) y `VPS_SSH_KEY` (la clave privada).
+- En cada entorno, también `VPS_FINGERPRINT`, para que el despliegue verifique que se conecta a la VPS. Sale de
+  `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d ' ' -f2` en la VPS. Si el despliegue falla porque la
+  huella no coincide, usá la de `ssh_host_ecdsa_key.pub`: la conexión puede negociar ese tipo de clave.
 - *Variables* del repositorio: `API_URL_DEV=https://api-dev.folkode.com.ar`,
   `API_URL_PRODUCTION=https://api.folkode.com.ar` y, al final, `DEPLOY_ENABLED=true`.
 - Si al bajar las imágenes aparece `denied`, hacé públicos los paquetes en GHCR o corré

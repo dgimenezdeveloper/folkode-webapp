@@ -4,7 +4,7 @@ name: Deploy
 # "Lint, Types & Build Check" en verde (reglas de rama), así que no se despliega código con el CI en rojo.
 # Apagado hasta que la VPS esté lista: se activa con la variable de repositorio DEPLOY_ENABLED=true.
 # Variables de repositorio (Settings > Secrets and variables > Actions > Variables): DEPLOY_ENABLED, API_URL_DEV y API_URL_PRODUCTION.
-# Las lee build-and-push, que no usa entorno. Los secretos VPS_HOST, VPS_PORT, VPS_USER y VPS_SSH_KEY van en cada entorno
+# Las lee build-and-push, que no usa entorno. Los secretos VPS_HOST, VPS_PORT, VPS_USER, VPS_SSH_KEY y VPS_FINGERPRINT van en cada entorno
 # (development y production). Preparación del servidor: docs/despliegue.md.
 on:
   push:
@@ -82,6 +82,8 @@ jobs:
           port: ${{ secrets.VPS_PORT }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          # Huella de la clave del servidor: sin el secreto, la conexión no la verifica.
+          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
           envs: ENTORNO,IMAGEN_TAG
           # Los archivos de /opt/folkode-webapp se copian a mano: ver docs/despliegue.md.
           script: bash /opt/folkode-webapp/desplegar.sh "$ENTORNO" "$IMAGEN_TAG"
