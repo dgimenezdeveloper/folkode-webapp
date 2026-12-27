@@ -10,9 +10,9 @@ export default function Footer() {
   return (
     <footer className="border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] py-12">
       <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
 
-          <div className="md:col-span-2 space-y-4">
+          <div className="sm:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
               <Image
                 src="/folkode-logo.webp"
@@ -49,7 +49,7 @@ export default function Footer() {
               <li>
                 <a href={`mailto:${EMAIL_DE_CONTACTO}`} className="flex items-center gap-2 hover:text-[var(--color-brand-green)]">
                   <MdEmail className="w-4 h-4 text-[var(--color-brand-green)]" />
-                  <span>{EMAIL_DE_CONTACTO}</span>
+                  <span className="break-all">{EMAIL_DE_CONTACTO}</span>
                 </a>
               </li>
               <li>

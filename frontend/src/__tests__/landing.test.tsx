@@ -26,4 +26,12 @@ describe('inicio y /nosotros (#238)', () => {
     expect(destinos).not.toEqual(expect.arrayContaining(['/#equipo']))
     expect(destinos).not.toContain('/#nosotros')
   })
+
+  // En 820 px los enlaces no entran junto al logo y al botón.
+  it('el menú se pliega por debajo de 1024 px', () => {
+    render(<Navbar />)
+    const boton = screen.getByRole('button', { name: 'Abrir menú' })
+    expect(boton).toHaveClass('lg:hidden')
+    expect(boton).not.toHaveClass('md:hidden')
+  })
 })

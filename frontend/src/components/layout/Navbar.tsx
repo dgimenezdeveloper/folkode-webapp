@@ -32,7 +32,7 @@ export default function Navbar() {
         </Link>
 
         {/* Enlaces Desktop */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -45,7 +45,7 @@ export default function Navbar() {
         </div>
 
         {/* CTA */}
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <Link
             href="/#contacto"
             className="btn btn-primary text-xs px-5 py-2.5"
@@ -57,7 +57,7 @@ export default function Navbar() {
         {/* Botón Mobile */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="md:hidden p-2 text-[var(--color-text-primary)]"
+          className="lg:hidden p-2 text-[var(--color-text-primary)]"
           aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
         >
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -66,7 +66,7 @@ export default function Navbar() {
 
       {/* Menú Mobile Desplegable */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-6 space-y-4">
+        <div className="lg:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-6 space-y-4">
           {navLinks.map((link) => (
             <Link
               key={link.href}
