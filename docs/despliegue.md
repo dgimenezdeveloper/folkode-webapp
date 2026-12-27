@@ -25,12 +25,11 @@ La carpeta `/opt/folkode` es de otros servicios: no se usa ni se toca.
 ### 2. Usuario `deploy`
 Como `root`:
 ```bash
-id deploy
-passwd deploy                 # pide la contraseña nueva por teclado; no la compartas
+id deploy || useradd -m -s /bin/bash deploy   # se crea sin contraseña
 usermod -aG docker deploy    # si no está ya en el grupo
 ls -l ~deploy/.ssh/authorized_keys
 ```
-El despliegue usa una clave SSH, no la contraseña. En tu computadora creá una **exclusiva** para esto y
+El despliegue entra solo con clave SSH: no le pongas contraseña ni cambies la que tenga. En tu computadora creá una **exclusiva** para esto y
 agregala (sin reemplazar el archivo: puede tener claves de otros proyectos):
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/folkode_deploy -C folkode-deploy -N ''
