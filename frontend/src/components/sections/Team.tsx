@@ -75,7 +75,7 @@ export default function Team() {
             Quiénes hacemos Folkode
           </h2>
           <p className="text-[var(--color-text-secondary)] text-base max-w-2xl mx-auto">
-            Desarrolladores, diseñadores y arquitectos con pasión por la excelencia técnica y el trabajo colaborativo.
+            Un equipo de desarrollo y testing con pasión por la excelencia técnica y el trabajo colaborativo.
           </p>
         </div>
 

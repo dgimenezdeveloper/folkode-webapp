@@ -4,7 +4,7 @@ import ProyectosPage, { metadata } from '@/app/proyectos/page'
 import NoEncontrada from '@/app/not-found'
 import NoEncontradaEnElPanel from '@/app/admin/not-found'
 import ErrorDePagina from '@/app/error'
-import NosotrosPage from '@/app/nosotros/page'
+import NosotrosPage, { metadata as metadataDeNosotros } from '@/app/nosotros/page'
 import PaginaDeCaso from '@/app/proyectos/[slug]/page'
 import Navbar from '@/components/layout/Navbar'
 
@@ -66,6 +66,18 @@ describe('404 del panel (#238)', () => {
     expect(screen.getByRole('heading', { name: 'No encontramos este registro' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Volver al panel' })).toHaveAttribute('href', '/admin')
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+})
+
+describe('textos de /nosotros (#238)', () => {
+  // Nadie del equipo figura hoy como diseñador ni arquitecto.
+  it('el subtítulo del equipo no promete roles que no hay', () => {
+    render(<NosotrosPage />)
+    expect(document.body).not.toHaveTextContent(/diseñadores|arquitectos/i)
+  })
+
+  it('la descripción no repite «equipo»', () => {
+    expect(String(metadataDeNosotros.description).match(/equipo/gi)).toHaveLength(1)
   })
 })
 

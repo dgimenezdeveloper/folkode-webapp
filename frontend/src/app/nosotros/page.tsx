@@ -8,7 +8,7 @@ import { Calendar, Users, Coffee, ArrowLeft } from 'lucide-react'
 
 const TITULO = 'Sobre nosotros e historia'
 const DESCRIPCION =
-  'Conocé la historia de Folkode, un equipo nacido del trabajo colectivo universitario, el equipo, el significado de nuestro nombre y la simbología de la Cruz Pampa.'
+  'Conocé al equipo de Folkode, su historia nacida del trabajo colectivo universitario, el significado de nuestro nombre y la simbología de la Cruz Pampa.'
 
 export const metadata: Metadata = {
   title: TITULO,
