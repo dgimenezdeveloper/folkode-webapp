@@ -3,11 +3,12 @@ import Link from 'next/link'
 import { metadataCompartido } from '@/lib/seo'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import Team from '@/components/sections/Team'
 import { Calendar, Users, Coffee, ArrowLeft } from 'lucide-react'
 
 const TITULO = 'Sobre nosotros e historia'
 const DESCRIPCION =
-  'Conocé la historia de Folkode, un equipo nacido del trabajo colectivo universitario, el significado de nuestro nombre y la simbología de la Cruz Pampa.'
+  'Conocé al equipo de Folkode, su historia nacida del trabajo colectivo universitario, el significado de nuestro nombre y la simbología de la Cruz Pampa.'
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -121,12 +122,17 @@ export default function NosotrosPage() {
                 </h3>
                 <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                   <strong className="text-[var(--color-brand-green)]">Verde Folkode (#a3b18a):</strong> Crecimiento, sostenibilidad y evolución técnica.<br />
-                  <strong className="text-[var(--color-brand-blue)]">Azul Petrolito (#003d5b):</strong> Confianza, solidez y visión de futuro.
+                  <strong className="text-[var(--color-text-primary)]">Azul Petrolito (#003d5b):</strong> Confianza, solidez y visión de futuro.
                 </p>
               </div>
             </div>
           </section>
 
+        </div>
+
+        <Team />
+
+        <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
           <div className="text-center pt-8">
             <Link href="/#contacto" className="btn btn-primary px-8 py-3.5">
               Conversemos sobre tu proyecto

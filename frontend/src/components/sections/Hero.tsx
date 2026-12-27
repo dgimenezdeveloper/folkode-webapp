@@ -39,7 +39,7 @@ export default function Hero() {
               href="#proyectos"
               className="btn btn-outline w-full sm:w-auto text-base px-8 py-3.5"
             >
-              Ver casos de éxito
+              Ver casos de estudio
             </Link>
           </div>
 

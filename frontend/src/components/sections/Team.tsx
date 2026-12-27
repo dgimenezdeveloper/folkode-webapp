@@ -3,61 +3,61 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa'
 
 const coreTeam = [
   {
-    name: 'Daro Giménez',
-    role: 'Lead Developer & Arquitectura',
+    name: 'Darío Giménez',
+    role: 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización',
     image: '/Daro.webp',
     github: 'https://github.com/dgimenezdeveloper',
     linkedin: 'https://www.linkedin.com/in/daseg/',
   },
   {
     name: 'Laura Giménez',
-    role: 'Frontend Developer',
+    role: 'Desarrollo backend',
     image: '/laura-gimenez.webp',
     github: 'https://github.com/Laura-gim',
   },
   {
     name: 'Celina Pereyra',
-    role: 'Backend & Bases de Datos',
+    role: 'Desarrollo frontend, community manager y redes sociales',
     image: '/celi.webp',
     github: 'https://github.com/CelinaJP',
     linkedin: 'https://www.linkedin.com/in/celina-pereyra-2b4b6219b/',
   },
   {
     name: 'Federico Paál',
-    role: 'Full Stack Developer',
+    role: 'Líder de frontend',
     image: '/fede.webp',
     github: 'https://github.com/FedericoPaal',
     linkedin: 'https://linkedin.com/in/federico-paal',
   },
   {
     name: 'Sasha Porchia',
-    role: 'UX/UI Designer',
+    role: 'Desarrollo frontend',
     image: '/sasha.webp',
     github: 'https://github.com/SashaPorchia',
   },
   {
     name: 'Mauri Barreras',
-    role: 'Backend Developer',
+    role: 'Líder de backend',
     image: '/mauri.webp',
     github: 'https://github.com/MauricioBarreras',
     linkedin: 'https://www.linkedin.com/in/mauricio-barreras-235b8128a/',
   },
   {
     name: 'Facundo Dallera',
-    role: 'Frontend Developer',
+    role: 'Desarrollo backend y frontend',
     image: '/dashi.webp',
     github: 'https://github.com/facudalle-dev',
   },
   {
     name: 'Agus Ovejero',
-    role: 'Quality Assurance',
+    role: 'Testing, automatización de QA y calidad de código',
     image: '/Ovejero.webp',
     github: 'https://github.com/agustin-ovejero',
     linkedin: 'https://linkedin.com/in/agustin-ovejero',
   },
   {
     name: 'Gabriel Sosa',
-    role: 'Frontend Developer',
+    role: 'Desarrollo backend',
     image: '/gabrielsosa.webp',
     github: 'https://github.com/OGabrielSosa',
   },
@@ -75,7 +75,7 @@ export default function Team() {
             Quiénes hacemos Folkode
           </h2>
           <p className="text-[var(--color-text-secondary)] text-base max-w-2xl mx-auto">
-            Desarrolladores, diseñadores y arquitectos con pasión por la excelencia técnica y el trabajo colaborativo.
+            Un equipo de desarrollo y testing con pasión por la excelencia técnica y el trabajo colaborativo.
           </p>
         </div>
 

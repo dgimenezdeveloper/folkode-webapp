@@ -68,7 +68,8 @@ describe('carga inicial (#237)', () => {
   )
 
   it('la primera captura de /proyectos, que es el LCP, carga con prioridad', () => {
-    expect(leer('app/proyectos/page.tsx')).toContain('priority={indice === 0}')
+    expect(leer('app/proyectos/page.tsx')).toContain('prioridad={indice === 0}')
+    expect(leer('components/casos/TarjetaDeCaso.tsx')).toContain('priority={prioridad}')
   })
 
   // El titular (Montserrat) es lo primero que se pinta; precargar también el cuerpo retrasa el LCP.
