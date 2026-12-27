@@ -41,7 +41,7 @@ comprobar() { # comprobar <descripción> <comando...>
 correr() { # correr <entorno> [VARIABLE=valor...]
   local entorno="$1"
   shift
-  rm -f "$T/rclone" "$T/curl-argumentos" "$T/curl-entrada"
+  rm -f "$T/rclone" "$T/curl-argumentos" "$T/curl-entrada" "$T/$entorno/backup.log"
   rm -rf "${T:?}/$entorno/backups"
   CODIGO=0
   SALIDA="$(env PATH="$T/bin:$PATH" REGISTRO="$T" "$@" bash "$T/backup.sh" "$entorno" 2>&1)" || CODIGO=$?

@@ -162,17 +162,21 @@ password2 = $(ofuscar "$CLAVE2")
 EOF
 echo 'R2_DESTINO=cifrado:' > backup.env)
 unset R2_ENDPOINT R2_BUCKET R2_ID R2_SECRETO CLAVE1 CLAVE2
-bash ../backup.sh prod
 }
 ```
 Y después, en una línea aparte, ejecutarla y responder cada pregunta:
 ```bash
 configurar_r2
 ```
+Solo en la primera configuración (no al recuperar un servidor), correr la primera copia:
+```bash
+bash ../backup.sh prod
+```
 Tiene que terminar en `Copia externa al día.` Si falla, el detalle está en `prod/backup.log`.
 
 #### Restaurar desde R2
-En un servidor nuevo, repetir la configuración anterior con las mismas contraseñas. Para bajar las copias:
+En un servidor nuevo, correr `configurar_r2` con las mismas contraseñas. **No correr `backup.sh` ni activar el
+cron hasta haber restaurado**: subiría una base vacía como la copia más reciente. Para bajar las copias:
 ```bash
 cd /opt/folkode-webapp/prod
 (umask 077; mkdir -p restaurar)
@@ -182,7 +186,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/rclone:/config/rclone:ro" -v
 Para probar que un backup sirve, sin tocar la base en uso:
 ```bash
 compose() { docker compose -f ../docker-compose.yml --project-directory . "$@"; }
-export IMAGEN_TAG="${IMAGEN_TAG:-$(sed -n 's/^IMAGEN_TAG=//p' .env)}"
+export IMAGEN_TAG="$(sed -n 's/^IMAGEN_TAG=//p' .env)"
+export IMAGEN_TAG="${IMAGEN_TAG:-ninguna}"
 compose exec -T db createdb -U folkode prueba_restauracion
 compose exec -T db pg_restore -U folkode -d prueba_restauracion < restaurar/ARCHIVO.dump
 compose exec -T db psql -U folkode -d prueba_restauracion -c '\dt'
