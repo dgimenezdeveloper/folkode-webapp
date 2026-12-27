@@ -4,7 +4,7 @@
 
 ### Security
 
-- En progreso (#222)
+- Matriz de permisos por rol (`ADMIN`, `EDITOR`, `VIEWER`) en backend y panel de administración: `/api/projects` habilita `EDITOR` en `GET`, `POST` y `PUT` (omitiendo `transactions`, limitando `client` a `id`, `name` y `company`, ignorando `clientId` en `POST` y preservando el existente en `PUT`) mientras `DELETE /api/projects/:id`, `/api/clients/*`, `/api/transactions/*` y `GET /api/stats` quedan solo para `ADMIN`; el proxy, menú lateral, acciones rápidas y vistas de `/admin/proyectos` redirigen a `EDITOR` a `/admin/proyectos` (política de lista blanca), ocultan clientes, finanzas, mensajes, configuración y borrado de proyectos, y mantienen el bloqueo a `VIEWER`, con matriz documentada en `README.md` y `backend/README.md` (#222, #133).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
 - Backend: `tsx` actualizado (esbuild 0.28.2) y `overrides` de `glob` y `minimatch` para las herramientas de prueba (Jest, cobertura); `npm audit` baja de 23 a 4 alertas, todas de Prisma, que quedan para #276 (#290).

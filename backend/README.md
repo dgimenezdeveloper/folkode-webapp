@@ -622,6 +622,7 @@ Obtiene únicamente los miembros activos (`active: true`) ordenados de forma asc
 | `DELETE /api/projects/:id`                                | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
 | `/api/clients/*`, `/api/transactions/*`, `GET /api/stats` | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
 
+> **Alcance actual:** Los módulos administrativos de testimonios y equipo (#228) y la gestión administrativa de mensajes (#227) aún no están implementados (actualmente solo existen la lectura pública en `/api/public/*` y el envío público `POST /api/contact`).
 ## Errores
 
 Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId" }`. Las de validación suman `details`: una lista de `{ "field", "message" }`.
