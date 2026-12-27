@@ -59,6 +59,8 @@ nano .env backend.env frontend.env
 ```
 Cada entorno lleva contraseña y secretos propios. Los `.env` no se copian al repo.
 Si cambiás algo en `deploy/`, volvé a copiarlo: el workflow no lo hace.
+Ojo con los sitios de `deploy/nginx/`: Certbot los edita en la VPS, y copiarlos encima borra ese HTTPS.
+Después de copiar uno, volvé a correr el `certbot --nginx` del paso 4 (elegí *reinstalar*) y `nginx -t`.
 
 ### 4. DNS, nginx y certificados
 En Cloudflare, registros `A` hacia la VPS para `dev`, `api-dev` y `api`. **`www` y el dominio raíz siguen
