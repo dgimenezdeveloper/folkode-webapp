@@ -42,3 +42,28 @@ describe('acciones rápidas del panel [#125]', () => {
     }
   })
 })
+
+describe('espaciado y jerarquía visual [#123]', () => {
+  it('el título usa tipografía display, peso bold y mayor separación con las acciones', () => {
+    render(<QuickActions />)
+    const titulo = screen.getByRole('heading', { level: 3, name: 'Acciones Rápidas' })
+    expect(titulo).toHaveClass('font-display', 'font-bold')
+    expect(titulo.className).toMatch(/text-(lg|xl)/)
+    expect(titulo.className).toMatch(/mb-(6|8)/)
+  })
+
+  it('la cuadrícula mejora la separación entre las acciones rápidas', () => {
+    const { container } = render(<QuickActions />)
+    const grilla = container.querySelector('.grid')
+    expect(grilla?.className).toMatch(/gap-(4|5|6)/)
+  })
+
+  it('las etiquetas de los botones tienen peso bold y tamaño legible para mayor claridad', () => {
+    render(<QuickActions />)
+    for (const a of QUICK_ACTIONS) {
+      const etiqueta = screen.getByText(a.label)
+      expect(etiqueta).toHaveClass('font-bold')
+      expect(etiqueta.className).toMatch(/text-(sm|base)/)
+    }
+  })
+})
