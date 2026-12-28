@@ -1,5 +1,5 @@
-import { prisma } from "../lib/prisma.js";
-import { AppError } from "../utils/AppError.js";
+import { prisma } from '../lib/prisma.js';
+import { AppError } from '../utils/AppError.js';
 
 const clienteParaRol = (esEditor) =>
   esEditor ? { select: { id: true, name: true, company: true } } : true;
@@ -10,9 +10,20 @@ function ordenar(sort, order = 'asc') {
   return { [sort]: order };
 }
 
-export async function list({ page, limit, status, search, category, from, to, sort, order, role }) {
-
-  const esEditor = role === "EDITOR";  const safePage = page < 1 ? 1 : page;
+export async function list({
+  page,
+  limit,
+  status,
+  search,
+  category,
+  from,
+  to,
+  sort,
+  order,
+  role,
+}) {
+  const esEditor = role === 'EDITOR';
+  const safePage = page < 1 ? 1 : page;
   const safeLimit = limit < 1 ? 10 : Math.min(limit, 100);
   const skip = (safePage - 1) * safeLimit;
 
@@ -30,17 +41,17 @@ export async function list({ page, limit, status, search, category, from, to, so
 
   if (search) {
     const filtrosCliente = [
-      { name: { contains: search, mode: "insensitive" } },
+      { name: { contains: search, mode: 'insensitive' } },
     ];
     if (!esEditor) {
-      filtrosCliente.push({ email: { contains: search, mode: "insensitive" } });
+      filtrosCliente.push({ email: { contains: search, mode: 'insensitive' } });
     }
 
     where.OR = [
       {
         title: {
           contains: search,
-          mode: "insensitive",
+          mode: 'insensitive',
         },
       },
       {
@@ -61,10 +72,11 @@ export async function list({ page, limit, status, search, category, from, to, so
       take: safeLimit,
       include: {
         client: clienteParaRol(esEditor),
-        images: { orderBy: { order: "asc" } },
+        images: { orderBy: { order: 'asc' } },
       },
-// El desempate por id evita que un proyecto se repita o falte entre páginas.
-      orderBy: [ordenar(sort, order), { id: 'asc' }],    }),
+      // El desempate por id evita que un proyecto se repita o falte entre páginas.
+      orderBy: [ordenar(sort, order), { id: 'asc' }],
+    }),
   ]);
 
   return {
@@ -90,30 +102,31 @@ export async function listOptions() {
 }
 
 export async function getById(id, { role } = {}) {
-  const esEditor = role === "EDITOR";  const project = await prisma.project.findUnique({
+  const esEditor = role === 'EDITOR';
+  const project = await prisma.project.findUnique({
     where: { id },
     include: {
       client: clienteParaRol(esEditor),
-      images: { orderBy: { order: "asc" } },
+      images: { orderBy: { order: 'asc' } },
       sections: {
-        orderBy: { order: "asc" },
+        orderBy: { order: 'asc' },
         include: {
-          subsections: { orderBy: { order: "asc" } },
+          subsections: { orderBy: { order: 'asc' } },
         },
       },
-      ...(esEditor ? {} : { transactions: { orderBy: { date: "desc" } } }),
+      ...(esEditor ? {} : { transactions: { orderBy: { date: 'desc' } } }),
     },
   });
 
   if (!project) {
-    throw new AppError("Proyecto no encontrado", 404, "PROJECT_NOT_FOUND");
+    throw new AppError('Proyecto no encontrado', 404, 'PROJECT_NOT_FOUND');
   }
 
   return project;
 }
 
 export async function create(data, { role } = {}) {
-  const esEditor = role === "EDITOR";
+  const esEditor = role === 'EDITOR';
   const {
     title,
     slug,
@@ -133,7 +146,7 @@ export async function create(data, { role } = {}) {
 
   const existing = await prisma.project.findUnique({ where: { slug } });
   if (existing) {
-    throw new AppError("El slug ya existe", 409, "PROJECT_SLUG_EXISTS");
+    throw new AppError('El slug ya existe', 409, 'PROJECT_SLUG_EXISTS');
   }
 
   return prisma.project.create({
@@ -166,7 +179,7 @@ export async function create(data, { role } = {}) {
               create: sections.map((sec, idx) => ({
                 key: sec.key || `sec_${idx}`,
                 title: sec.title,
-                description: sec.description ?? "",
+                description: sec.description ?? '',
                 order: sec.order ?? idx,
                 images: sec.images ?? [],
               })),
@@ -175,14 +188,14 @@ export async function create(data, { role } = {}) {
     },
     include: {
       client: clienteParaRol(esEditor),
-      images: { orderBy: { order: "asc" } },
-      sections: { orderBy: { order: "asc" } },
+      images: { orderBy: { order: 'asc' } },
+      sections: { orderBy: { order: 'asc' } },
     },
   });
 }
 
 export async function update(id, data, { role } = {}) {
-  const esEditor = role === "EDITOR";
+  const esEditor = role === 'EDITOR';
   const {
     title,
     slug,
@@ -205,13 +218,13 @@ export async function update(id, data, { role } = {}) {
   });
 
   if (!existingProject) {
-    throw new AppError("Proyecto no encontrado", 404, "PROJECT_NOT_FOUND");
+    throw new AppError('Proyecto no encontrado', 404, 'PROJECT_NOT_FOUND');
   }
 
   if (slug !== existingProject.slug) {
     const slugExists = await prisma.project.findUnique({ where: { slug } });
     if (slugExists) {
-      throw new AppError("El slug ya existe", 409, "PROJECT_SLUG_EXISTS");
+      throw new AppError('El slug ya existe', 409, 'PROJECT_SLUG_EXISTS');
     }
   }
 
@@ -246,7 +259,7 @@ export async function update(id, data, { role } = {}) {
             create: sections.map((sec, idx) => ({
               key: sec.key || `sec_${idx}`,
               title: sec.title,
-              description: sec.description ?? "",
+              description: sec.description ?? '',
               order: sec.order ?? idx,
               images: sec.images ?? [],
             })),
@@ -255,8 +268,8 @@ export async function update(id, data, { role } = {}) {
     },
     include: {
       client: clienteParaRol(esEditor),
-      images: { orderBy: { order: "asc" } },
-      sections: { orderBy: { order: "asc" } },
+      images: { orderBy: { order: 'asc' } },
+      sections: { orderBy: { order: 'asc' } },
     },
   });
 }
@@ -267,7 +280,7 @@ export async function remove(id) {
   });
 
   if (!existingProject) {
-    throw new AppError("Proyecto no encontrado", 404, "PROJECT_NOT_FOUND");
+    throw new AppError('Proyecto no encontrado', 404, 'PROJECT_NOT_FOUND');
   }
 
   await prisma.project.delete({

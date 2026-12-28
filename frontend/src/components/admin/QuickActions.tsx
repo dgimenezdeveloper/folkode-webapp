@@ -1,69 +1,67 @@
-import Link from "next/link";
+import Link from 'next/link'
 import {
   Folder,
   Users,
   DollarSign,
   MessageSquare,
   type LucideIcon,
-} from "lucide-react";
-import { puedeVerRutaAdmin } from "@/lib/auth/permisos";
+} from 'lucide-react'
+import { puedeVerRutaAdmin } from '@/lib/auth/permisos'
 
 interface QuickAction {
-  href: string;
-  label: string;
-  Icon: LucideIcon;
+  href: string
+  label: string
+  Icon: LucideIcon
   /** Color del ícono (contraste ≥ 3:1 sobre #1e2a3a). */
-  iconColor: string;
+  iconColor: string
   /** Clases completas (Tailwind necesita verlas enteras) para hover, foco y pulsado. */
-  link: string;
-  iconBox: string;
+  link: string
+  iconBox: string
 }
 
 export const QUICK_ACTIONS: QuickAction[] = [
   {
-    href: "/admin/proyectos/nuevo",
-    label: "Nuevo Proyecto",
+    href: '/admin/proyectos/nuevo',
+    label: 'Nuevo Proyecto',
     Icon: Folder,
-    iconColor: "#86A869",
-    link: "hover:border-[#86A869]/70 hover:bg-[#86A869]/10 focus-visible:border-[#86A869]/70 focus-visible:bg-[#86A869]/10 active:bg-[#86A869]/20",
-    iconBox: "group-hover:bg-[#86A869]/20 group-focus-visible:bg-[#86A869]/20",
+    iconColor: '#86A869',
+    link: 'hover:border-[#86A869]/70 hover:bg-[#86A869]/10 focus-visible:border-[#86A869]/70 focus-visible:bg-[#86A869]/10 active:bg-[#86A869]/20',
+    iconBox: 'group-hover:bg-[#86A869]/20 group-focus-visible:bg-[#86A869]/20',
   },
   {
-    href: "/admin/clientes/nuevo",
-    label: "Nuevo Cliente",
+    href: '/admin/clientes/nuevo',
+    label: 'Nuevo Cliente',
     Icon: Users,
-    iconColor: "#5BA4D6",
-    link: "hover:border-[#5BA4D6]/70 hover:bg-[#5BA4D6]/10 focus-visible:border-[#5BA4D6]/70 focus-visible:bg-[#5BA4D6]/10 active:bg-[#5BA4D6]/20",
-    iconBox: "group-hover:bg-[#5BA4D6]/20 group-focus-visible:bg-[#5BA4D6]/20",
+    iconColor: '#5BA4D6',
+    link: 'hover:border-[#5BA4D6]/70 hover:bg-[#5BA4D6]/10 focus-visible:border-[#5BA4D6]/70 focus-visible:bg-[#5BA4D6]/10 active:bg-[#5BA4D6]/20',
+    iconBox: 'group-hover:bg-[#5BA4D6]/20 group-focus-visible:bg-[#5BA4D6]/20',
   },
   {
-    href: "/admin/finanzas/nueva",
-    label: "Nueva Transacción",
+    href: '/admin/finanzas/nueva',
+    label: 'Nueva Transacción',
     Icon: DollarSign,
-    iconColor: "#4ADE80",
-    link: "hover:border-[#4ADE80]/70 hover:bg-[#4ADE80]/10 focus-visible:border-[#4ADE80]/70 focus-visible:bg-[#4ADE80]/10 active:bg-[#4ADE80]/20",
-    iconBox: "group-hover:bg-[#4ADE80]/20 group-focus-visible:bg-[#4ADE80]/20",
+    iconColor: '#4ADE80',
+    link: 'hover:border-[#4ADE80]/70 hover:bg-[#4ADE80]/10 focus-visible:border-[#4ADE80]/70 focus-visible:bg-[#4ADE80]/10 active:bg-[#4ADE80]/20',
+    iconBox: 'group-hover:bg-[#4ADE80]/20 group-focus-visible:bg-[#4ADE80]/20',
   },
   {
-    href: "/admin/mensajes",
-    label: "Ver Mensajes",
+    href: '/admin/mensajes',
+    label: 'Ver Mensajes',
     Icon: MessageSquare,
-    iconColor: "#C084FC",
-    link: "hover:border-[#C084FC]/70 hover:bg-[#C084FC]/10 focus-visible:border-[#C084FC]/70 focus-visible:bg-[#C084FC]/10 active:bg-[#C084FC]/20",
-    iconBox: "group-hover:bg-[#C084FC]/20 group-focus-visible:bg-[#C084FC]/20",
+    iconColor: '#C084FC',
+    link: 'hover:border-[#C084FC]/70 hover:bg-[#C084FC]/10 focus-visible:border-[#C084FC]/70 focus-visible:bg-[#C084FC]/10 active:bg-[#C084FC]/20',
+    iconBox: 'group-hover:bg-[#C084FC]/20 group-focus-visible:bg-[#C084FC]/20',
   },
-];
+]
 
 export function QuickActions({ role }: { role?: string }) {
   const acciones = role
     ? QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
-    : QUICK_ACTIONS;
+    : QUICK_ACTIONS
 
   return (
     <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl p-4 sm:p-6">
-      <h3 className="font-bold text-base sm:text-lg text-white mb-4 sm:mb-6">
-        Acciones Rápidas
-      </h3>
+      <h3 className="font-bold text-base sm:text-lg text-white mb-4 sm:mb-6">Acciones Rápidas</h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
         {acciones.map(({ href, label, Icon, iconColor, link, iconBox }) => (
           <Link
@@ -87,5 +85,5 @@ export function QuickActions({ role }: { role?: string }) {
         ))}
       </div>
     </div>
-  );
+  )
 }

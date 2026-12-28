@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import Image from 'next/image'
 import {
   puedeEliminarProyectos,
   puedeVerClientesYFinanzas,
-} from "@/lib/auth/permisos";
+} from '@/lib/auth/permisos'
 import {
   ArrowLeft,
   Edit2,
@@ -13,85 +13,85 @@ import {
   Calendar,
   User,
   Folder,
-  Globe,
-} from "lucide-react";
-import { ProjectStatus, ProjectCategory } from "@/lib/db/types";
-import { auth } from "@/lib/auth/auth";
-import { getAccessToken } from "@/lib/auth/getAccessToken";
-import { projectService } from "@/services/project.service";
-import { ApiError } from "@/services/api";
-import { AvisoDeCarga } from "@/components/admin/AvisoDeCarga";
-import DeleteProjectButton from "../DeleteProjectButton";
+  Globe
+} from 'lucide-react'
+import { ProjectStatus, ProjectCategory } from '@/lib/db/types'
+import { auth } from '@/lib/auth/auth'
+import { projectService } from '@/services/project.service'
+import DeleteProjectButton from '../DeleteProjectButton'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface PageProps {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>
 }
 
 const statusLabels: Record<ProjectStatus, string> = {
-  [ProjectStatus.IN_DEVELOPMENT]: "En desarrollo",
-  [ProjectStatus.COMPLETED]: "Completado",
-  [ProjectStatus.MAINTENANCE]: "Mantenimiento",
-  [ProjectStatus.PAUSED]: "Pausado",
-};
+  [ProjectStatus.IN_DEVELOPMENT]: 'En desarrollo',
+  [ProjectStatus.COMPLETED]: 'Completado',
+  [ProjectStatus.MAINTENANCE]: 'Mantenimiento',
+  [ProjectStatus.PAUSED]: 'Pausado'
+}
 
 const categoryLabels: Record<ProjectCategory, string> = {
-  [ProjectCategory.ECOMMERCE]: "E-commerce",
-  [ProjectCategory.LANDING_PAGE]: "Landing Page",
-  [ProjectCategory.CORPORATIVO]: "Corporativo",
-  [ProjectCategory.MULTIMEDIA]: "Multimedia",
-  [ProjectCategory.WEB]: "Web",
-  [ProjectCategory.SOFTWARE]: "Software",
-};
+  [ProjectCategory.ECOMMERCE]: 'E-commerce',
+  [ProjectCategory.LANDING_PAGE]: 'Landing Page',
+  [ProjectCategory.CORPORATIVO]: 'Corporativo',
+  [ProjectCategory.MULTIMEDIA]: 'Multimedia',
+  [ProjectCategory.WEB]: 'Web',
+  [ProjectCategory.SOFTWARE]: 'Software'
+}
 
 const statusColors: Record<ProjectStatus, string> = {
   [ProjectStatus.IN_DEVELOPMENT]: 'bg-status-info/10 text-status-info border border-status-info/30',
   [ProjectStatus.COMPLETED]: 'bg-status-success/10 text-status-success border border-status-success/30',
   [ProjectStatus.MAINTENANCE]: 'bg-status-warning/10 text-status-warning border border-status-warning/30',
   [ProjectStatus.PAUSED]: 'bg-surface-elevated text-text-secondary border border-border-subtle'
-};
+}
 
 export default async function ProjectDetailPage({ params }: PageProps) {
-  const { id } = await params;
-  const session = await auth();
-  const token = getAccessToken(session);
-  const role = session?.user?.role;
-  const mostrarClientesYFinanzas = puedeVerClientesYFinanzas(role);
-  const puedeEliminar = puedeEliminarProyectos(role);
+  const { id } = await params
+  const session = await auth()
+  const token = getAccessToken(session)
+  const role = session?.user?.role
+  const mostrarClientesYFinanzas = puedeVerClientesYFinanzas(role)
+  const puedeEliminar = puedeEliminarProyectos(role)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let project: any = null;
+  let project: any = null
   try {
-    project = await projectService.getProject(id, token);
+    project = await projectService.getProject(id, token)
   } catch (error) {
-    console.error('Error fetching project:', error);
+    console.error('Error fetching project:', error)
     // Solo un 404 es «no existe»; cualquier otra falla se avisa como error.
-    const status = error instanceof ApiError ? error.status : undefined;
+    const status = error instanceof ApiError ? error.status : undefined
     if (status !== 404) {
-      return <AvisoDeCarga que="los datos del proyecto" status={status} />;
+      return <AvisoDeCarga que="los datos del proyecto" status={status} />
     }
   }
 
   if (!project) {
-    notFound();
+    notFound()
   }
 
-  const technologies: string[] = project.technologies ?? [];
+  const technologies: string[] = project.technologies ?? []
 
   const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat("es-AR", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(new Date(date));
-  };
+    return new Intl.DateTimeFormat('es-AR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date(date))
+  }
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("es-AR", {
-      style: "currency",
-      currency: "ARS",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      minimumFractionDigits: 0
+    }).format(amount)
+  }
 
   return (
     <section className="p-5">
@@ -211,8 +211,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 <h2 className="text-lg font-display font-semibold text-text-primary m-0">Secciones del proyecto</h2>
               </div>
               <div className="p-6 space-y-6">
-                {project.sections.map((section: { key?: string; title: string; description: string; images?: string[] }, idx: number) => {
-                  const parsedImages = section.images ?? [];
+                {project.sections.map((section: { key?: string, title: string, description: string, images?: string[] }, idx: number) => {
+                  const parsedImages = section.images ?? []
                   return (
                     <div key={section.key || idx} className="border border-border-subtle rounded-sm p-5 bg-surface-elevated">
                       <h3 className="font-medium text-text-primary m-0">{section.title}</h3>
@@ -233,7 +233,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                         </div>
                       )}
                     </div>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -356,20 +356,34 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             project.transactions.length > 0 && (
               <div className="bg-surface rounded-md shadow-card border border-border-subtle">
                 <div className="p-5 border-b border-border-subtle">
-                  <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
+                  <h2 className="text-lg font-display font-semibold text-text-primary m-0">
+                    Transacciones
+                  </h2>
                 </div>
                 <div className="divide-y divide-border-subtle">
-                  {project.transactions.map((transaction: import('@/types').TransactionData) => (
-                    <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
-                      <div>
-                        <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
-                        <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>
+                  {project.transactions.map(
+                    (transaction: import('@/types').TransactionData) => (
+                      <div
+                        key={transaction.id}
+                        className="flex items-center justify-between px-5 py-4"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-text-primary m-0">
+                            {transaction.description}
+                          </p>
+                          <p className="text-xs text-text-muted mt-1 m-0">
+                            {formatDate(transaction.date)}
+                          </p>
+                        </div>
+                        <span
+                          className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}
+                        >
+                          {transaction.type === 'INCOME' ? '+' : '-'}
+                          {formatCurrency(transaction.amount)}
+                        </span>
                       </div>
-                      <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>
-                        {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
-                      </span>
-                    </div>
-                  ))}
+                    ),
+                  )}
                 </div>
                 <div className="p-4 border-t border-border-subtle">
                   <Link
@@ -384,5 +398,5 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       </div>
     </section>
-  );
+  )
 }

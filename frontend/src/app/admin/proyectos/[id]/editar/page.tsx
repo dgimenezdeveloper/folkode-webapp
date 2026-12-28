@@ -17,11 +17,12 @@ import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
 import { useSession } from "next-auth/react";
 import { clientService } from "@/services/client.service";
 import { projectService } from "@/services/project.service";
-import { ApiErrorDetail, ApiError } from "@/services/api";
+import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { FieldError, FormErrorAlert } from "@/components/admin/FormErrors";
-import { getAccessToken } from "@/lib/auth/getAccessToken";
-import { AvisoDeCarga } from "@/components/admin/AvisoDeCarga";
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface Client {
   id: string;
@@ -116,7 +117,7 @@ export default function EditProjectPage({
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   // Solo un 404 es «no existe»; cualquier otra falla de carga se avisa como error.
-  const [falla, setFalla] = useState<{ status?: number } | null>(null);
+  const [falla, setFalla] = useState<{ status?: number } | null>(null)
   const [clients, setClients] = useState<Client[]>([]);
   const [project, setProject] = useState<Project | null>(null);
   const [technologies, setTechnologies] = useState<string[]>([]);
@@ -187,8 +188,8 @@ export default function EditProjectPage({
       })
       .catch((error) => {
         console.error("Error fetching data:", error);
-        const status = error instanceof ApiError ? error.status : undefined;
-        if (status !== 404) setFalla({ status });
+        const status = error instanceof ApiError ? error.status : undefined
+        if (status !== 404) setFalla({ status })
         setIsFetching(false);
       });
   }, [id, token, esEditor]);
@@ -356,7 +357,7 @@ export default function EditProjectPage({
   }
 
   if (falla && !project) {
-    return <AvisoDeCarga que="los datos del proyecto" status={falla.status} />;
+    return <AvisoDeCarga que="los datos del proyecto" status={falla.status} />
   }
 
   if (!project) {
@@ -544,9 +545,18 @@ export default function EditProjectPage({
                   defaultValue={project.clientId || ""}
                   className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                 >
-                  <option value="" className="bg-surface-elevated text-text-primary">Sin cliente asignado</option>
+                  <option
+                    value=""
+                    className="bg-surface-elevated text-text-primary"
+                  >
+                    Sin cliente asignado
+                  </option>
                   {clients.map((client) => (
-                    <option key={client.id} value={client.id} className="bg-surface-elevated text-text-primary">
+                    <option
+                      key={client.id}
+                      value={client.id}
+                      className="bg-surface-elevated text-text-primary"
+                    >
                       {client.name}
                     </option>
                   ))}

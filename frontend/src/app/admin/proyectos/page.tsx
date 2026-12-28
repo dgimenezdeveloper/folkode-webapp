@@ -1,5 +1,5 @@
-import Link from "next/link";
-import Image from "next/image";
+import Link from 'next/link'
+import Image from 'next/image'
 import {
   Plus,
   MoreVertical,
@@ -7,25 +7,25 @@ import {
   ExternalLink,
   Eye,
   Folder,
-} from "lucide-react";
-import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
-import DeleteProjectButton from "./DeleteProjectButton";
-import { projectService } from "@/services/project.service";
-import ProjectsFilters from "./ProjectsFilters";
-import { auth } from "@/lib/auth/auth";
-import type { Project } from "@/types";
-import { EmptyState } from "@/components/admin/EmptyState";
-import { getAccessToken } from "@/lib/auth/getAccessToken";
-import { ApiError } from "@/services/api";
-import { AvisoDeCarga } from "@/components/admin/AvisoDeCarga";
-import { puedeEliminarProyectos } from "@/lib/auth/permisos";
+} from 'lucide-react'
+import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
+import DeleteProjectButton from './DeleteProjectButton'
+import { projectService } from '@/services/project.service'
+import ProjectsFilters from './ProjectsFilters'
+import { auth } from '@/lib/auth/auth'
+import type { Project } from '@/types'
+import { EmptyState } from '@/components/admin/EmptyState'
+import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { ApiError } from '@/services/api'
+import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
+import { puedeEliminarProyectos } from '@/lib/auth/permisos'
 
 type SortableProjectFields =
-  | "title"
-  | "category"
-  | "status"
-  | "createdAt"
-  | "clientName";
+  | 'title'
+  | 'category'
+  | 'status'
+  | 'createdAt'
+  | 'clientName'
 
 const SORTABLE_FIELDS: SortableProjectFields[] = ['title', 'category', 'status', 'createdAt', 'clientName']
 
@@ -41,29 +41,29 @@ interface SearchParams {
 }
 
 const statusLabels: Record<ProjectStatus, string> = {
-  IN_DEVELOPMENT: "En desarrollo",
-  COMPLETED: "Completado",
-  MAINTENANCE: "Mantenimiento",
-  PAUSED: "Pausado",
-};
+  IN_DEVELOPMENT: 'En desarrollo',
+  COMPLETED: 'Completado',
+  MAINTENANCE: 'Mantenimiento',
+  PAUSED: 'Pausado'
+}
 
 const categoryLabels: Record<ProjectCategory, string> = {
-  ECOMMERCE: "E-commerce",
-  LANDING_PAGE: "Landing Page",
-  CORPORATIVO: "Corporativo",
-  MULTIMEDIA: "Multimedia",
-  WEB: "Web",
-  SOFTWARE: "Software",
-};
+  ECOMMERCE: 'E-commerce',
+  LANDING_PAGE: 'Landing Page',
+  CORPORATIVO: 'Corporativo',
+  MULTIMEDIA: 'Multimedia',
+  WEB: 'Web',
+  SOFTWARE: 'Software'
+}
 
 const statusColors: Record<ProjectStatus, string> = {
-  IN_DEVELOPMENT: "bg-blue-900 text-blue-100",
-  COMPLETED: "bg-green-900 text-green-100",
-  MAINTENANCE: "bg-yellow-900 text-yellow-100",
-  PAUSED: "bg-surface-elevated text-text-primary",
-};
+  IN_DEVELOPMENT: 'bg-blue-900 text-blue-100',
+  COMPLETED: 'bg-green-900 text-green-100',
+  MAINTENANCE: 'bg-yellow-900 text-yellow-100',
+  PAUSED: 'bg-surface-elevated text-text-primary'
+}
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 8
 
 // Un filtro inválido en la URL se ignora: la API lo rechazaría y no habría listado.
 const esFecha = (valor = '') =>
@@ -85,9 +85,9 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
     order: order === 'desc' ? 'desc' : order === 'asc' ? 'asc' : undefined,
   }
 
-  const session = await auth();
-  const token = getAccessToken(session);
-  const puedeEliminar = puedeEliminarProyectos(session?.user?.role);
+  const session = await auth()
+  const token = getAccessToken(session)
+  const puedeEliminar = puedeEliminarProyectos(session?.user?.role)
 
   const pedir = async (page: number) => {
     const response = await projectService.getProjects({ ...query, page }, token)
@@ -107,9 +107,9 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
       ;({ projects, totalPages } = await pedir(currentPage))
     }
   } catch (error) {
-    console.error("Error fetching projects:", error);
+    console.error('Error fetching projects:', error)
     if (error instanceof ApiError && error.status === 401) {
-      return <AvisoDeCarga que="los proyectos" status={401} />;
+      return <AvisoDeCarga que="los proyectos" status={401} />
     }
     return (
       <div
@@ -119,7 +119,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
       >
         No se pudieron cargar los proyectos.
       </div>
-    );
+    )
   }
 
   // Sin «order», la API ordena en forma ascendente.
@@ -151,12 +151,12 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             : 'Comienza creando tu primer proyecto'
         }
         action={{
-          label: "Crear proyecto",
-          href: "/admin/proyectos/nuevo",
+          label: 'Crear proyecto',
+          href: '/admin/proyectos/nuevo',
           icon: Plus,
         }}
       />
-    );
+    )
   }
 
   return (
@@ -164,8 +164,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
       <div className="overflow-x-auto">
         <table
           className="w-full hidden md:table"
-          aria-describedby="projects-table-description"
-        >
+          aria-describedby="projects-table-description">
           <caption className="sr-only">
             Lista de proyectos con opciones de ordenamiento y acciones
           </caption>
@@ -199,9 +198,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   Estado
                 </Link>
               </th>
-              <th className="text-center px-6 py-4 font-bold text-text-secondary text-[1.2rem]">
-                Acciones
-              </th>
+              <th className="text-center px-6 py-4 font-bold text-text-secondary text-[1.2rem]">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
@@ -225,32 +222,20 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       )}
                     </div>
                     <div className="flex flex-col">
-                      <p className="font-bold text-text-primary mb-0 w-full md:w-40 lg:w-full">
-                        {project.title}
-                      </p>
-                      <p className="text-sm text-text-muted truncate max-w-xs mb-0 w-full md:w-40 lg:w-full">
-                        {project.shortDesc ?? ""}...
-                      </p>
+                      <p className="font-bold text-text-primary mb-0 w-full md:w-40 lg:w-full">{project.title}</p>
+                      <p className="text-sm text-text-muted truncate max-w-xs mb-0 w-full md:w-40 lg:w-full">{project.shortDesc ?? ''}...</p>
                     </div>
                   </div>
                 </td>
                 <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
-                  <span className="text-text-secondary w-fit">
-                    {project.client?.name}
-                  </span>
+                  <span className="text-text-secondary w-fit">{project.client?.name}</span>
                 </td>
                 <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
-                  <span className="text-text-muted w-fit">
-                    {categoryLabels[project.category]}
-                  </span>
+                  <span className="text-text-muted w-fit">{categoryLabels[project.category]}</span>
                 </td>
                 <td className="px-2.5 md:px-3 lg:px-6 py-1 md:py-4 w-full lg:w-fit">
-                  <span
-                    className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}
-                  >
-                    <div
-                      className={`w-2 h-2 rounded-full ${statusColors[project.status].includes("bg-green") ? "bg-green-500" : statusColors[project.status].includes("bg-yellow") ? "bg-yellow-500" : "bg-blue-500"}`}
-                    ></div>
+                  <span className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-full ${statusColors[project.status]}`}>
+                    <div className={`w-2 h-2 rounded-full ${statusColors[project.status].includes('bg-green') ? 'bg-green-500' : statusColors[project.status].includes('bg-yellow') ? 'bg-yellow-500' : 'bg-blue-500'}`}></div>
                     {statusLabels[project.status]}
                   </span>
                 </td>
@@ -264,10 +249,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         className="p-2 text-text-secondary hover:text-brand-moss hover:bg-surface-elevated rounded-sm transition-colors"
                         title="Ver sitio"
                       >
-                        <ExternalLink
-                          className="w-4 h-4"
-                          aria-label="Ver sitio del proyecto"
-                        />
+                        <ExternalLink className="w-4 h-4" aria-label="Ver sitio del proyecto" />
                       </a>
                     )}
                     <Link
@@ -275,10 +257,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                       className="p-2 text-text-secondary hover:text-status-info hover:bg-surface-elevated rounded-sm transition-colors"
                       title="Ver detalles"
                     >
-                      <Eye
-                        className="w-4 h-4"
-                        aria-label="Ver detalles del proyecto"
-                      />
+                      <Eye className="w-4 h-4" aria-label="Ver detalles del proyecto" />
                     </Link>
                     <Link
                       href={`/admin/proyectos/${project.id}/editar`}
@@ -299,8 +278,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                   <details className="relative xl:hidden flex items-center justify-center">
                     <summary
                       className="list-none cursor-pointer p-2"
-                      aria-label={`Abrir acciones para ${project.title}`}
-                    >
+                      aria-label={`Abrir acciones para ${project.title}`}>
                       <MoreVertical className="w-6 h-6 text-text-secondary" />
                     </summary>
 
@@ -312,8 +290,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           rel="noopener noreferrer"
                           className="p-2 flex items-center gap-2 hover:bg-surface-hover text-text-secondary hover:text-text-primary rounded-sm transition-colors"
                         >
-                          <ExternalLink className="w-4 h-4" />
-                          Ver sitio
+                          <ExternalLink className="w-4 h-4" />Ver sitio
                         </a>
                       )}
 
@@ -321,16 +298,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         href={`/admin/proyectos/${project.id}`}
                         className="p-2 flex items-center gap-2 hover:bg-surface-hover text-text-secondary hover:text-text-primary rounded-sm transition-colors"
                       >
-                        <Eye className="w-4 h-4" />
-                        Ver detalles
+                        <Eye className="w-4 h-4" />Ver detalles
                       </Link>
 
                       <Link
                         href={`/admin/proyectos/${project.id}/editar`}
                         className="p-2 flex items-center gap-2 hover:bg-surface-hover text-text-secondary hover:text-text-primary rounded-sm transition-colors"
                       >
-                        <Edit2 className="w-4 h-4" />
-                        Editar
+                        <Edit2 className="w-4 h-4" />Editar
                       </Link>
 
                       {puedeEliminar && (
@@ -371,21 +346,11 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                 </div>
                 <div className="flex-1 flex">
                   <div className="min-w-0 w-full">
-                    <h3 className="font-medium text-text-primary m-0 mt-0 mb-2 flex-1 w-full">
-                      {project.title}
-                    </h3>
-                    <p className="text-sm text-text-secondary">
-                      {project.client?.name}
-                    </p>
-                    <p className="text-sm text-text-muted">
-                      {project.shortDesc ?? ""}
-                    </p>
-                    <span
-                      className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-sm ${statusColors[project.status]}`}
-                    >
-                      <div
-                        className={`w-2 h-2 rounded-full ${statusColors[project.status].includes("bg-green") ? "bg-green-500" : statusColors[project.status].includes("bg-yellow") ? "bg-yellow-500" : "bg-blue-500"}`}
-                      ></div>
+                    <h3 className="font-medium text-text-primary m-0 mt-0 mb-2 flex-1 w-full">{project.title}</h3>
+                    <p className="text-sm text-text-secondary">{project.client?.name}</p>
+                    <p className="text-sm text-text-muted">{project.shortDesc ?? ''}</p>
+                    <span className={`inline-flex justify-center items-center gap-2 px-2.5 py-1 text-xs font-medium rounded-sm ${statusColors[project.status]}`}>
+                      <div className={`w-2 h-2 rounded-full ${statusColors[project.status].includes('bg-green') ? 'bg-green-500' : statusColors[project.status].includes('bg-yellow') ? 'bg-yellow-500' : 'bg-blue-500'}`}></div>
                       {statusLabels[project.status]}
                     </span>
                   </div>
@@ -393,8 +358,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     <details className="relative">
                       <summary
                         className="list-none cursor-pointer p-2"
-                        aria-label={`Abrir acciones para ${project.title}`}
-                      >
+                        aria-label={`Abrir acciones para ${project.title}`}>
                         <MoreVertical className="w-6 h-6 text-text-secondary" />
                       </summary>
 
@@ -406,8 +370,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                             rel="noopener noreferrer"
                             className="p-2 flex items-center gap-2 hover:bg-surface-hover text-text-secondary hover:text-text-primary rounded-sm"
                           >
-                            <ExternalLink className="w-4 h-4" />
-                            Ver sitio
+                            <ExternalLink className="w-4 h-4" />Ver sitio
                           </a>
                         )}
 
@@ -415,16 +378,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           href={`/admin/proyectos/${project.id}`}
                           className="p-2 flex items-center gap-2 hover:bg-surface-hover text-text-secondary hover:text-text-primary rounded-sm"
                         >
-                          <Eye className="w-4 h-4" />
-                          Ver detalles
+                          <Eye className="w-4 h-4" />Ver detalles
                         </Link>
 
                         <Link
                           href={`/admin/proyectos/${project.id}/editar`}
                           className="p-2 flex items-center gap-2 hover:bg-surface-hover text-text-secondary hover:text-text-primary rounded-sm"
                         >
-                          <Edit2 className="w-4 h-4" />
-                          Editar
+                          <Edit2 className="w-4 h-4" />Editar
                         </Link>
 
                         {puedeEliminar && (
@@ -450,7 +411,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             {currentPage > 1 && (
               <Link
                 href={{
-                  query: { ...searchParams, page: currentPage - 1 },
+                  query: { ...searchParams, page: currentPage - 1 }
                 }}
                 className="px-3 py-1.5 text-sm rounded-sm text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors"
                 aria-label="Página anterior"
@@ -460,30 +421,29 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
             )}
 
             {Array.from({ length: totalPages }).map((_, index) => {
-              const pageNumber = index + 1;
+              const pageNumber = index + 1
 
               return (
                 <Link
                   key={pageNumber}
                   href={{
-                    query: { ...searchParams, page: pageNumber },
+                    query: { ...searchParams, page: pageNumber }
                   }}
-                  className={`px-3 py-1.5 text-sm rounded-sm transition-colors ${
-                    pageNumber === currentPage
-                      ? "bg-brand-moss text-text-inverse font-bold"
-                      : "bg-surface-elevated text-text-secondary hover:text-brand-moss"
-                  }`}
-                  aria-current={pageNumber === currentPage ? "page" : undefined}
+                  className={`px-3 py-1.5 text-sm rounded-sm transition-colors ${pageNumber === currentPage
+                    ? 'bg-brand-moss text-text-inverse font-bold'
+                    : 'bg-surface-elevated text-text-secondary hover:text-brand-moss'
+                    }`}
+                  aria-current={pageNumber === currentPage ? 'page' : undefined}
                 >
                   {pageNumber}
                 </Link>
-              );
+              )
             })}
 
             {currentPage < totalPages && (
               <Link
                 href={{
-                  query: { ...searchParams, page: currentPage + 1 },
+                  query: { ...searchParams, page: currentPage + 1 }
                 }}
                 className="px-3 py-1.5 text-sm rounded-sm text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors"
                 aria-label="Página siguiente"
@@ -495,11 +455,11 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 export default async function ProjectsPage({
-  searchParams,
+  searchParams
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
@@ -512,12 +472,8 @@ export default async function ProjectsPage({
     <section className="p-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-4xl font-display font-bold text-text-primary">
-            Proyectos
-          </h1>
-          <p className="text-text-secondary mt-1">
-            Gestiona todos los proyectos de Folkode
-          </p>
+          <h1 className="text-4xl font-display font-bold text-text-primary">Proyectos</h1>
+          <p className="text-text-secondary mt-1">Gestiona todos los proyectos de Folkode</p>
         </div>
         <Link
           href="/admin/proyectos/nuevo"
@@ -535,5 +491,5 @@ export default async function ProjectsPage({
 
       <ProjectsTable searchParams={params} />
     </section>
-  );
+  )
 }
