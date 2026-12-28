@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { Folder, Users, DollarSign, MessageSquare, type LucideIcon } from 'lucide-react'
+import { puedeVerRutaAdmin } from '@/lib/auth/permisos'
 
-export interface QuickAction {
+interface QuickAction {
   href: string
   label: string
   Icon: LucideIcon
@@ -10,7 +11,6 @@ export interface QuickAction {
   /** Clases completas (Tailwind necesita verlas enteras) para hover, foco y pulsado. */
   link: string
   iconBox: string
-  roles: string[]
 }
 
 export const QUICK_ACTIONS: QuickAction[] = [
@@ -21,7 +21,6 @@ export const QUICK_ACTIONS: QuickAction[] = [
     iconColor: '#86A869',
     link: 'hover:border-[#86A869]/70 hover:bg-[#86A869]/10 focus-visible:border-[#86A869]/70 focus-visible:bg-[#86A869]/10 active:bg-[#86A869]/20',
     iconBox: 'group-hover:bg-[#86A869]/20 group-focus-visible:bg-[#86A869]/20',
-    roles: ['ADMIN', 'EDITOR'],
   },
   {
     href: '/admin/clientes/nuevo',
@@ -30,7 +29,6 @@ export const QUICK_ACTIONS: QuickAction[] = [
     iconColor: '#5BA4D6',
     link: 'hover:border-[#5BA4D6]/70 hover:bg-[#5BA4D6]/10 focus-visible:border-[#5BA4D6]/70 focus-visible:bg-[#5BA4D6]/10 active:bg-[#5BA4D6]/20',
     iconBox: 'group-hover:bg-[#5BA4D6]/20 group-focus-visible:bg-[#5BA4D6]/20',
-    roles: ['ADMIN'],
   },
   {
     href: '/admin/finanzas/nueva',
@@ -39,7 +37,6 @@ export const QUICK_ACTIONS: QuickAction[] = [
     iconColor: '#4ADE80',
     link: 'hover:border-[#4ADE80]/70 hover:bg-[#4ADE80]/10 focus-visible:border-[#4ADE80]/70 focus-visible:bg-[#4ADE80]/10 active:bg-[#4ADE80]/20',
     iconBox: 'group-hover:bg-[#4ADE80]/20 group-focus-visible:bg-[#4ADE80]/20',
-    roles: ['ADMIN'],
   },
   {
     href: '/admin/mensajes',
@@ -48,14 +45,11 @@ export const QUICK_ACTIONS: QuickAction[] = [
     iconColor: '#C084FC',
     link: 'hover:border-[#C084FC]/70 hover:bg-[#C084FC]/10 focus-visible:border-[#C084FC]/70 focus-visible:bg-[#C084FC]/10 active:bg-[#C084FC]/20',
     iconBox: 'group-hover:bg-[#C084FC]/20 group-focus-visible:bg-[#C084FC]/20',
-    roles: ['ADMIN'],
   },
 ]
 
-export function QuickActions({ role }: { role?: string } = {}) {
-  const visibleActions = role
-    ? QUICK_ACTIONS.filter((action) => action.roles.includes(role))
-    : []
+export function QuickActions({ role }: { role?: string }) {
+  const acciones = QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
 
   return (
     <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-5 sm:p-6 md:p-8">
@@ -63,7 +57,7 @@ export function QuickActions({ role }: { role?: string } = {}) {
         Acciones Rápidas
       </h3>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {visibleActions.map(({ href, label, Icon, iconColor, link, iconBox }) => (
+        {acciones.map(({ href, label, Icon, iconColor, link, iconBox }) => (
           <Link
             key={href}
             href={href}
