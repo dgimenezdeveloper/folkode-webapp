@@ -7,6 +7,12 @@ import { prisma } from '../../src/lib/prisma.js';
 const raizBackend = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 let migrado = false;
 
+// Sin ninguna base configurada, en una máquina local las pruebas que la usan se omiten.
+// En CI corren siempre, para que la falta de base haga fallar.
+export function correnLasPruebasConBase(env = process.env) {
+  return Boolean(env.CI || env.TEST_DATABASE_URL || env.DATABASE_URL);
+}
+
 export function validarBaseDePruebas() {
   const url = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
   if (!url) {
