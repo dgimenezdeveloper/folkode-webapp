@@ -43,6 +43,16 @@
 - `tests/` — Pruebas (`npm test`)
 - `package.json` — Dependencias y scripts
 
+### Pruebas (`npm test`)
+
+`npm test` corre tanto las pruebas unitarias como las de integración reales con `supertest` contra PostgreSQL (`tests/integracion-db.test.js`) y el recorrido de `401` sobre todas las rutas privadas (`tests/rutas-privadas-401.test.js`).
+
+- **En el devcontainer:** `TEST_DATABASE_URL` ya apunta a `folkode_test`.
+- **En local:** creá una base terminada en `_test` (por ejemplo `folkode_test`) y definí `TEST_DATABASE_URL` en `backend/.env` (o en `backend/.env.test`). De esos archivos las pruebas solo leen esa variable.
+- **Sin base configurada:** en local las pruebas de integración se omiten (Jest las informa como *skipped*); en CI fallan.
+- **Protección:** las pruebas exigen que el nombre de la base termine en `_test` para no tocar datos de desarrollo, y aplican `prisma migrate deploy` automáticamente antes de ejecutarse.
+- **Cobertura:** `npm run test:coverage` exige un mínimo del 60 % global en `src/`.
+
 ## Scripts útiles
 | Script | Descripción |
 |---|---|
