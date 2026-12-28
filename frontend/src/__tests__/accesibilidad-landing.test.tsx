@@ -1,0 +1,69 @@
+/**
+ * Accesibilidad de las páginas públicas (#236). jsdom no mide tamaños: se comprueba que cada
+ * control use una clase que garantiza los 44 px; la medida real se hace en el navegador.
+ */
+import { fireEvent, render, screen, cleanup } from '@testing-library/react'
+import { readFileSync } from 'fs'
+import path from 'path'
+import Home from '@/app/[locale]/page'
+import Nosotros from '@/app/[locale]/nosotros/page'
+import Proyectos from '@/app/[locale]/proyectos/page'
+import Caso from '@/app/[locale]/proyectos/[slug]/page'
+import AvisoNoEncontrado from '@/components/AvisoNoEncontrado'
+
+jest.mock('next/navigation', () => ({ notFound: jest.fn(), usePathname: jest.fn(() => '/') }))
+
+const paginas = (locale: 'es' | 'en') =>
+  [
+    ['inicio', () => Home({ params: Promise.resolve({ locale }) })],
+    ['nosotros', () => Nosotros({ params: Promise.resolve({ locale }) })],
+    ['proyectos', () => Proyectos({ params: Promise.resolve({ locale }) })],
+    ['caso', () => Caso({ params: Promise.resolve({ locale, slug: 'margenx' }) })],
+    ['no encontrada', async () => <AvisoNoEncontrado locale={locale} />],
+  ] as const
+
+// .btn y .card-clean tienen más de 44 px por su relleno; el enlace al caso siguiente, por sus dos líneas.
+const TACTIL = /(^|\s)(btn|card-clean|min-h-11|h-11)(\s|$)/
+const esCasoSiguiente = (e: Element) => /Siguiente caso|Next case/.test(e.textContent ?? '')
+
+describe.each([
+  ['es', 'Saltar al contenido'],
+  ['en', 'Skip to content'],
+] as const)('accesibilidad en %s', (locale, saltar) => {
+  it.each(paginas(locale))('%s: lo primero que recibe el foco salta al contenido', async (_nombre, pagina) => {
+    render(await pagina())
+
+    const primero = document.querySelector('a, button, input, textarea')
+    expect(primero).toHaveTextContent(saltar)
+    expect(primero).toHaveAttribute('href', '#contenido')
+    const principal = screen.getByRole('main')
+    expect(principal).toHaveAttribute('id', 'contenido')
+    expect(principal).toHaveAttribute('tabindex', '-1')
+  })
+
+  it.each(paginas(locale))('%s: los controles miden 44 px como mínimo', async (_nombre, pagina) => {
+    render(await pagina())
+    const menu = document.querySelector('[aria-controls="menu-movil"]')
+    if (menu) fireEvent.click(menu)
+
+    const chicos = [...document.querySelectorAll('a, button, input:not([tabindex="-1"]), textarea')]
+      .filter((e) => !TACTIL.test(e.getAttribute('class') ?? '') && !esCasoSiguiente(e))
+      .map((e) => e.getAttribute('aria-label') || e.textContent || e.getAttribute('id'))
+
+    expect(chicos).toEqual([])
+    cleanup()
+  })
+
+  it.each(paginas(locale))('%s: no hay texto de menos de 12 px', async (_nombre, pagina) => {
+    const { container } = render(await pagina())
+
+    expect(container.innerHTML).not.toMatch(/text-\[(\d|1[01])px\]|text-\[0\.[0-6]\d*rem\]/)
+  })
+})
+
+it('el foco de teclado se ve igual en enlaces y botones, sin pisar las utilidades', () => {
+  const css = readFileSync(path.resolve(__dirname, '../app/globals.css'), 'utf8')
+  const capaBase = css.match(/@layer\s+base\s*\{([\s\S]*?)\n\}/)?.[1] ?? ''
+
+  expect(capaBase).toMatch(/:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-brand-green\)/)
+})

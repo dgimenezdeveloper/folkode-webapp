@@ -31,7 +31,7 @@ export default function TarjetaDeCaso({ caso, prioridad = false, locale = 'es' }
         <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{caso.queEs}</p>
         <Link
           href={rutaDe(locale, `/proyectos/${caso.slug}`)}
-          className="mt-auto inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
+          className="mt-auto inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
         >
           {textos(locale).casos.verCaso(caso.nombre)}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />

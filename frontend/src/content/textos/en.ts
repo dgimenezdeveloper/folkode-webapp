@@ -28,6 +28,7 @@ export const en: Textos = {
     historia: 'About us',
     contacto: 'Contact',
     cta: 'Tell us about your project',
+    saltar: 'Skip to content',
     abrir: 'Open menu',
     cerrar: 'Close menu',
     logo: 'Folkode logo',

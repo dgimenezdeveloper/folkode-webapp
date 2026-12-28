@@ -56,10 +56,10 @@ export default async function PaginaDeCaso({ params }: Props) {
   return (
     <>
       <Navbar locale={locale} />
-      <main className="pt-32 pb-24 bg-[var(--color-bg-base)]">
+      <main id="contenido" tabIndex={-1} className="pt-32 pb-24 bg-[var(--color-bg-base)]">
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl space-y-14">
           <div>
-            <Link href={rutaDe(locale, '/proyectos')} className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--color-brand-green)] hover:underline mb-4">
+            <Link href={rutaDe(locale, '/proyectos')} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--color-brand-green)] hover:underline mb-4">
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               {t.volver}
             </Link>

@@ -31,6 +31,7 @@ export const es = {
     historia: 'Nosotros',
     contacto: 'Contacto',
     cta: 'Contanos tu proyecto',
+    saltar: 'Saltar al contenido',
     abrir: 'Abrir menú',
     cerrar: 'Cerrar menú',
     logo: 'Logo de Folkode',

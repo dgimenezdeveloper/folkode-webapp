@@ -24,8 +24,15 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[var(--color-bg-base)]/95 border-b border-[var(--color-border-subtle)] py-4">
+      {/* Primer control de la página: aparece solo al recibir el foco (WCAG 2.4.1). */}
+      <a
+        href="#contenido"
+        className="btn btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10"
+      >
+        {t.saltar}
+      </a>
       <nav className="container mx-auto px-4 sm:px-6 flex items-center justify-between">
-        <Link href={rutaDe(locale, '/')} className="flex items-center gap-3">
+        <Link href={rutaDe(locale, '/')} className="flex min-h-11 items-center gap-3">
           <Image
             src="/Folkode_Logo_Normal_Black_Costado.webp"
             alt={t.logo}
@@ -42,7 +49,7 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-brand-green)] transition-colors"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-brand-green)] transition-colors"
             >
               {link.label}
             </Link>
@@ -56,7 +63,7 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
             hrefLang={otro.locale}
             lang={otro.locale}
             aria-label={t.otroIdioma}
-            className="grid h-10 min-w-10 place-items-center rounded-md border border-[var(--color-border-subtle)] px-2 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-brand-green)]"
+            className="grid h-11 min-w-11 place-items-center rounded-md border border-[var(--color-border-subtle)] px-2 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-brand-green)]"
           >
             {otro.locale.toUpperCase()}
           </Link>
@@ -71,7 +78,7 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
           {/* Botón Mobile */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-[var(--color-text-primary)]"
+            className="lg:hidden grid h-11 min-w-11 place-items-center text-[var(--color-text-primary)]"
             aria-label={isMobileMenuOpen ? t.cerrar : t.abrir}
             aria-expanded={isMobileMenuOpen}
             aria-controls="menu-movil"
@@ -83,13 +90,13 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
 
       {/* Menú Mobile Desplegable */}
       {isMobileMenuOpen && (
-        <div id="menu-movil" className="lg:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-6 space-y-4">
+        <div id="menu-movil" className="lg:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-4">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block text-base font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
+              className="flex min-h-11 items-center text-base font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
             >
               {link.label}
             </Link>

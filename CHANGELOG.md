@@ -20,6 +20,7 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Changed
+- Landing accesible: enlace «Saltar al contenido», áreas táctiles de 44 px como mínimo, foco de teclado unificado y ningún texto de menos de 12 px (#236).
 - Landing: se reemplazan las frases hechas que quedaban (e-commerce, significado de «Kode» y presentación del equipo) en español y en inglés (#233).
 - Frontend: el sitio publica `contacto@folkode.com.ar` en lugar de la casilla de Gmail (contacto, pie, aviso de error del formulario y datos estructurados) (#314).
 - Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).

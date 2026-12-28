@@ -147,6 +147,12 @@
     transition: color 0.2s ease;
   }
 
+  /* Foco de teclado igual en toda la página; las utilidades `outline-*` y `ring-*` lo reemplazan. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-green);
+    outline-offset: 2px;
+  }
+
   input.autofill-oscuro:-webkit-autofill,
   input.autofill-oscuro:-webkit-autofill:hover,
   input.autofill-oscuro:-webkit-autofill:focus {

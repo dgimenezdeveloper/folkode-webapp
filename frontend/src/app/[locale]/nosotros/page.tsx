@@ -30,13 +30,13 @@ export default async function NosotrosPage({ params }: Props) {
   return (
     <>
       <Navbar locale={locale} />
-      <main className="pt-32 pb-24 bg-[var(--color-bg-base)]">
+      <main id="contenido" tabIndex={-1} className="pt-32 pb-24 bg-[var(--color-bg-base)]">
         <div className="container mx-auto px-4 sm:px-6 max-w-4xl space-y-16">
 
           <div>
             <Link
               href={rutaDe(locale, '/')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-brand-green)] hover:underline mb-6"
+              className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-[var(--color-brand-green)] hover:underline mb-3"
             >
               <ArrowLeft className="w-4 h-4" />
               {textos(locale).volverAlInicio}
@@ -70,7 +70,7 @@ export default async function NosotrosPage({ params }: Props) {
                   <div key={hito.titulo} className="p-4 rounded-md bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-center">
                     <Icono className="w-5 h-5 text-[var(--color-brand-green)] mx-auto mb-2" />
                     <span className="text-xs font-bold text-[var(--color-text-primary)] block">{hito.titulo}</span>
-                    <span className="text-[11px] text-[var(--color-text-muted)]">{hito.detalle}</span>
+                    <span className="text-xs text-[var(--color-text-muted)]">{hito.detalle}</span>
                   </div>
                 )
               })}
