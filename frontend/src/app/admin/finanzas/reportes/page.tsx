@@ -268,7 +268,7 @@ export default async function FinancialReportsPage({
 
           {/* 2. Totales por Cliente */}
           <section className="space-y-3">
-            <h2 className="text-xl font-bold font-display text-text-primary m-0">
+            <h2 className="text-xl font-bold font-display text-text-primary m-0 mb-2">
               Totales por Cliente
             </h2>
             <DataTable
