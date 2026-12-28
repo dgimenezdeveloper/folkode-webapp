@@ -1,13 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import {
-  Plus,
-  MoreVertical,
-  Edit2,
-  ExternalLink,
-  Eye,
-  Folder,
-} from 'lucide-react'
+import { Plus, MoreVertical, Edit2, ExternalLink, Eye, Folder } from 'lucide-react'
 import { ProjectCategory, ProjectStatus } from '@/lib/db/types'
 import DeleteProjectButton from './DeleteProjectButton'
 import { projectService } from '@/services/project.service'
@@ -266,7 +259,6 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     >
                       <Edit2 className="w-4 h-4" aria-label="Editar proyecto" />
                     </Link>
-
                     {puedeEliminar && (
                       <DeleteProjectButton
                         projectId={project.id}

@@ -1,11 +1,5 @@
 import Link from 'next/link'
-import {
-  Folder,
-  Users,
-  DollarSign,
-  MessageSquare,
-  type LucideIcon,
-} from 'lucide-react'
+import { Folder, Users, DollarSign, MessageSquare, type LucideIcon } from 'lucide-react'
 import { puedeVerRutaAdmin } from '@/lib/auth/permisos'
 
 interface QuickAction {
@@ -67,14 +61,8 @@ export function QuickActions({ role }: { role?: string }) {
             href={href}
             className={`group flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-6 rounded-xl border-2 border-[#2b3a4f] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
           >
-            <div
-              className={`p-2 sm:p-4 rounded-xl bg-[#1e2a3a] transition-colors ${iconBox}`}
-            >
-              <Icon
-                aria-hidden="true"
-                className="w-5 h-5 sm:w-7 sm:h-7"
-                style={{ color: iconColor }}
-              />
+            <div className={`p-2 sm:p-4 rounded-xl bg-[#1e2a3a] transition-colors ${iconBox}`}>
+              <Icon aria-hidden="true" className="w-5 h-5 sm:w-7 sm:h-7" style={{ color: iconColor }} />
             </div>
             <span className="text-xs sm:text-sm font-semibold text-gray-300 group-hover:text-white group-focus-visible:text-white transition-colors text-center">
               {label}

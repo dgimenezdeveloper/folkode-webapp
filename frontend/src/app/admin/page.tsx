@@ -39,7 +39,7 @@ function StatCard({
   icon: Icon,
   change,
   changeType,
-  href,
+  href
 }: {
   title: string
   value: string | number
@@ -86,7 +86,7 @@ function formatCurrency(amount: number) {
   return new Intl.NumberFormat('es-AR', {
     style: 'currency',
     currency: 'ARS',
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 0
   }).format(amount)
 }
 
@@ -94,7 +94,7 @@ function formatDate(date: Date) {
   return new Intl.DateTimeFormat('es-AR', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    year: 'numeric'
   }).format(new Date(date))
 }
 
@@ -116,8 +116,8 @@ async function DashboardContent() {
       </div>
     )
   }
-
   const balance = stats.totalIncome - stats.totalExpenses
+
   return (
     <div className="space-y-12">
       {/* Stats Grid */}
@@ -148,9 +148,7 @@ async function DashboardContent() {
           title="Mensajes Pendientes"
           value={stats.pendingMessages}
           icon={MessageSquare}
-          change={
-            stats.pendingMessages > 0 ? 'Requieren atención' : 'Todo al día'
-          }
+          change={stats.pendingMessages > 0 ? 'Requieren atención' : 'Todo al día'}
           changeType={stats.pendingMessages > 0 ? 'negative' : 'positive'}
           href="/admin/mensajes"
         />

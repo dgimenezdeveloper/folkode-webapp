@@ -99,7 +99,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     puedeVerRutaAdmin(item.href, role)
   )
 
-
   return (
     <div className="min-h-screen bg-[#060912] flex font-sans selection:bg-[#86A869]/30">
       {sidebarOpen && (
@@ -113,7 +112,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         lg:relative lg:translate-x-0
       `}>
         <div className="h-20 lg:h-24 flex items-center justify-between px-4 md:px-5 lg:px-8">
-        <Link href={rutaInicioAdmin(role)} onClick={closeSidebar} className="flex items-center gap-3 lg:gap-4 group">
+          <Link href={rutaInicioAdmin(role)} onClick={closeSidebar} className="flex items-center gap-3 lg:gap-4 group">
             <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl bg-gradient-to-tr from-[#86A869] to-[#3383B7] p-[1px] shadow-2xl shadow-[#86A869]/20 transition-transform duration-300">
               <div className="w-full h-full rounded-[14px] bg-[#0f1520] flex items-center justify-center">
                 <Image src="/folkode-logo.webp" alt="Folkode" width={24} height={24} />

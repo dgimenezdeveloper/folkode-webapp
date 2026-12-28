@@ -356,34 +356,20 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             project.transactions.length > 0 && (
               <div className="bg-surface rounded-md shadow-card border border-border-subtle">
                 <div className="p-5 border-b border-border-subtle">
-                  <h2 className="text-lg font-display font-semibold text-text-primary m-0">
-                    Transacciones
-                  </h2>
+                  <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
                 </div>
                 <div className="divide-y divide-border-subtle">
-                  {project.transactions.map(
-                    (transaction: import('@/types').TransactionData) => (
-                      <div
-                        key={transaction.id}
-                        className="flex items-center justify-between px-5 py-4"
-                      >
-                        <div>
-                          <p className="text-sm font-medium text-text-primary m-0">
-                            {transaction.description}
-                          </p>
-                          <p className="text-xs text-text-muted mt-1 m-0">
-                            {formatDate(transaction.date)}
-                          </p>
-                        </div>
-                        <span
-                          className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}
-                        >
-                          {transaction.type === 'INCOME' ? '+' : '-'}
-                          {formatCurrency(transaction.amount)}
-                        </span>
+                  {project.transactions.map((transaction: import('@/types').TransactionData) => (
+                    <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
+                      <div>
+                        <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
+                        <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>
                       </div>
-                    ),
-                  )}
+                      <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>
+                        {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
                 <div className="p-4 border-t border-border-subtle">
                   <Link
