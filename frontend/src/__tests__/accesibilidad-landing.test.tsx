@@ -104,3 +104,13 @@ it.each([
   const boton = screen.getByRole('link', { name: new RegExp(`^${sigla}: `) })
   expect(boton).toHaveTextContent(sigla)
 })
+
+it.each(['es', 'en'] as const)('el nombre de los enlaces a cada sitio empieza con el texto visible en %s', async (locale) => {
+  render(await Proyectos({ params: Promise.resolve({ locale }) }))
+
+  const enlaces = [...document.querySelectorAll('main a[target="_blank"][aria-label]')]
+  expect(enlaces.length).toBeGreaterThan(0)
+  for (const enlace of enlaces) {
+    expect(enlace.getAttribute('aria-label')!.startsWith(enlace.textContent!.trim())).toBe(true)
+  }
+})
