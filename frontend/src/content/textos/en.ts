@@ -53,7 +53,7 @@ export const en: Textos = {
     lista: [
       { titulo: 'Web Development & Platforms', detalle: 'Modern, intuitive, conversion-focused web applications built with React, Next.js and TypeScript.' },
       { titulo: 'Management Systems (ERP / CRM)', detalle: 'Workflow automation, stock control, invoicing and operational dashboards designed around your day-to-day.' },
-      { titulo: 'E-commerce & Payments', detalle: 'High-performance online stores with integrated payment gateways, order management and inventory sync.' },
+      { titulo: 'E-commerce & Payments', detalle: 'Online stores with built-in payments, order management and synced stock.' },
       { titulo: 'Integrations & Automation', detalle: 'Secure connections between systems through REST APIs, database sync and modernization of legacy tools.' },
     ],
   },
@@ -122,7 +122,7 @@ export const en: Textos = {
     nombre: {
       titulo: 'Our Name',
       fol: { titulo: '“Fol” (Folklore)', detalle: 'It evokes the cultural richness, diversity and roots that run through our identity: the stories, knowledge and traditions that connect us with our land and its people.' },
-      kode: { titulo: '“Kode” (Code)', detalle: 'The universal language of technology and innovation: the tool we use to turn ideas into reliable, well-ordered, high-impact digital solutions.' },
+      kode: { titulo: '“Kode” (Code)', detalle: 'The universal language of technology and innovation: the tool we use to turn ideas into digital solutions that people use every day.' },
     },
     cruz: {
       titulo: 'Symbolism: The Pampa Cross',
@@ -139,7 +139,7 @@ export const en: Textos = {
   equipo: {
     antetitulo: 'The Team',
     titulo: 'Who we are',
-    bajada: 'A development and testing team passionate about technical excellence and teamwork.',
+    bajada: 'Development and testing in one team: the people who listen to you are the ones who build.',
     de: (red: string, nombre: string) => `${nombre} on ${red}`,
   },
   proyectos: {
