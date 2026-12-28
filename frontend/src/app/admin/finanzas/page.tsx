@@ -262,7 +262,7 @@ export default async function FinancesPage({
         title="Finanzas"
         description="Gestiona los ingresos y gastos de Folkode"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/finanzas/reportes"
             className="btn btn-outline text-sm"
