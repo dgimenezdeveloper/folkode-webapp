@@ -293,7 +293,7 @@ export async function getReports({ from, to } = {}) {
     }));
 
   const byClient = Array.from(clientsMap.values())
-    .sort((a, b) => a.clientName.localeCompare(b.clientName))
+    .sort((a, b) => a.clientName.localeCompare(b.clientName, 'es-AR'))
     .map((c) => ({
       clientId: c.clientId,
       clientName: c.clientName,
@@ -303,7 +303,7 @@ export async function getReports({ from, to } = {}) {
     }));
 
   const byProject = Array.from(projectsMap.values())
-    .sort((a, b) => a.projectTitle.localeCompare(b.projectTitle))
+    .sort((a, b) => a.projectTitle.localeCompare(b.projectTitle, 'es-AR'))
     .map((p) => ({
       projectId: p.projectId,
       projectTitle: p.projectTitle,
