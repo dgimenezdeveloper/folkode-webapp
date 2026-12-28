@@ -18,8 +18,11 @@ interface SearchParams {
 }
 
 const esFechaValida = (valor?: string) =>
+  // Date corre el 31 de febrero a marzo: solo vale si vuelve el mismo día.
   Boolean(
-    valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) && !isNaN(Date.parse(valor)),
+    valor &&
+      /^\d{4}-\d{2}-\d{2}$/.test(valor) &&
+      new Date(`${valor}T00:00:00Z`).toJSON()?.startsWith(valor),
   );
 
 export default async function FinancialReportsPage({
