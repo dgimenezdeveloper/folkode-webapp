@@ -168,6 +168,12 @@ describe("Visibilidad de UI según rol (#222)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("QuickActions sin rol no ofrece ninguna acción", () => {
+    render(<QuickActions />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("Nuevo Proyecto oculta el selector de cliente y no llama a getClients cuando es EDITOR", () => {
     rolActual = "EDITOR";
     render(<NewProjectPage />);

@@ -1,8 +1,8 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
 
-const clienteParaRol = (esEditor) =>
-  esEditor ? { select: { id: true, name: true, company: true } } : true;
+const clienteParaRol = (restringido) =>
+  restringido ? { select: { id: true, name: true, company: true } } : true;
 
 function ordenar(sort, order = 'asc') {
   if (!sort) return { updatedAt: 'desc' };
@@ -22,7 +22,7 @@ export async function list({
   order,
   role,
 }) {
-  const esEditor = role === 'EDITOR';
+  const restringido = role !== 'ADMIN';
   const safePage = page < 1 ? 1 : page;
   const safeLimit = limit < 1 ? 10 : Math.min(limit, 100);
   const skip = (safePage - 1) * safeLimit;
@@ -43,7 +43,7 @@ export async function list({
     const filtrosCliente = [
       { name: { contains: search, mode: 'insensitive' } },
     ];
-    if (!esEditor) {
+    if (!restringido) {
       filtrosCliente.push({ email: { contains: search, mode: 'insensitive' } });
     }
 
@@ -71,7 +71,7 @@ export async function list({
       skip,
       take: safeLimit,
       include: {
-        client: clienteParaRol(esEditor),
+        client: clienteParaRol(restringido),
         images: { orderBy: { order: 'asc' } },
       },
       // El desempate por id evita que un proyecto se repita o falte entre páginas.
@@ -102,11 +102,11 @@ export async function listOptions() {
 }
 
 export async function getById(id, { role } = {}) {
-  const esEditor = role === 'EDITOR';
+  const restringido = role !== 'ADMIN';
   const project = await prisma.project.findUnique({
     where: { id },
     include: {
-      client: clienteParaRol(esEditor),
+      client: clienteParaRol(restringido),
       images: { orderBy: { order: 'asc' } },
       sections: {
         orderBy: { order: 'asc' },
@@ -114,7 +114,7 @@ export async function getById(id, { role } = {}) {
           subsections: { orderBy: { order: 'asc' } },
         },
       },
-      ...(esEditor ? {} : { transactions: { orderBy: { date: 'desc' } } }),
+      ...(restringido ? {} : { transactions: { orderBy: { date: 'desc' } } }),
     },
   });
 
@@ -126,7 +126,7 @@ export async function getById(id, { role } = {}) {
 }
 
 export async function create(data, { role } = {}) {
-  const esEditor = role === 'EDITOR';
+  const restringido = role !== 'ADMIN';
   const {
     title,
     slug,
@@ -158,7 +158,7 @@ export async function create(data, { role } = {}) {
       category,
       status,
       featured: featured ?? false,
-      clientId: esEditor ? null : (clientId ?? null),
+      clientId: restringido ? null : (clientId ?? null),
       demoUrl: demoUrl ?? null,
       liveUrl: liveUrl ?? null,
       githubUrl: githubUrl ?? null,
@@ -187,7 +187,7 @@ export async function create(data, { role } = {}) {
           : undefined,
     },
     include: {
-      client: clienteParaRol(esEditor),
+      client: clienteParaRol(restringido),
       images: { orderBy: { order: 'asc' } },
       sections: { orderBy: { order: 'asc' } },
     },
@@ -195,7 +195,7 @@ export async function create(data, { role } = {}) {
 }
 
 export async function update(id, data, { role } = {}) {
-  const esEditor = role === 'EDITOR';
+  const restringido = role !== 'ADMIN';
   const {
     title,
     slug,
@@ -238,7 +238,7 @@ export async function update(id, data, { role } = {}) {
       category,
       status,
       featured: featured ?? false,
-      ...(!esEditor && clientId !== undefined ? { clientId } : {}),
+      ...(!restringido && clientId !== undefined ? { clientId } : {}),
       demoUrl: demoUrl ?? null,
       liveUrl: liveUrl ?? null,
       githubUrl: githubUrl ?? null,
@@ -267,7 +267,7 @@ export async function update(id, data, { role } = {}) {
         : undefined,
     },
     include: {
-      client: clienteParaRol(esEditor),
+      client: clienteParaRol(restringido),
       images: { orderBy: { order: 'asc' } },
       sections: { orderBy: { order: 'asc' } },
     },

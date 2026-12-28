@@ -9,6 +9,7 @@ import {
 } from "@jest/globals";
 import jwt from "jsonwebtoken";
 import { app } from "../src/app.js";
+import { getById } from "../src/services/project.service.js";
 import { prisma } from "../src/lib/prisma.js";
 import { logger } from "../src/lib/logger.js";
 
@@ -227,6 +228,16 @@ describe("Matriz de permisos por rol (#222)", () => {
       expect(project.create).not.toHaveBeenCalled();
       expect(project.update).not.toHaveBeenCalled();
       expect(project.delete).not.toHaveBeenCalled();
+    });
+
+    it("el servicio trata como restringido a cualquier rol que no sea ADMIN", async () => {
+      await getById("p1", { role: undefined });
+
+      const args = project.findUnique.mock.calls[0][0];
+      expect(args.include.client).toEqual({
+        select: { id: true, name: true, company: true },
+      });
+      expect(args.include).not.toHaveProperty("transactions");
     });
 
     it("sin token responde 401 UNAUTHORIZED", async () => {

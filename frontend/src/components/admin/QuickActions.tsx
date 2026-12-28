@@ -55,9 +55,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
 ]
 
 export function QuickActions({ role }: { role?: string }) {
-  const acciones = role
-    ? QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
-    : QUICK_ACTIONS
+  const acciones = QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
 
   return (
     <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl p-4 sm:p-6">
