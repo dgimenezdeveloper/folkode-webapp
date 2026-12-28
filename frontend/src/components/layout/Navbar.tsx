@@ -90,7 +90,7 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
 
       {/* Menú Mobile Desplegable */}
       {isMobileMenuOpen && (
-        <div id="menu-movil" className="lg:hidden bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-4">
+        <div id="menu-movil" className="lg:hidden max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain bg-[var(--color-bg-surface)] border-b border-[var(--color-border-subtle)] px-6 py-4">
           {navLinks.map((link) => (
             <Link
               key={link.href}

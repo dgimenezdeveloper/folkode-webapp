@@ -84,3 +84,11 @@ it('el desplazamiento deja libre el alto del menú fijo en las páginas pública
 
   expect(css).toMatch(/html:has\(#contenido\)\s*\{[^}]*scroll-padding-top:\s*6\.5rem/)
 })
+
+// En celular apaisado el menú no entra en la pantalla y, al ser fijo, la página no lo desplaza.
+it('el menú del celular se puede desplazar cuando no entra en la pantalla', async () => {
+  render(await Home({ params: Promise.resolve({ locale: 'es' }) }))
+  fireEvent.click(document.querySelector('[aria-controls="menu-movil"]')!)
+
+  expect(document.getElementById('menu-movil')).toHaveClass('max-h-[calc(100dvh-6.5rem)]', 'overflow-y-auto')
+})
