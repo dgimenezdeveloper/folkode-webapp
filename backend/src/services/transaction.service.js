@@ -220,12 +220,8 @@ export async function getReports({ from, to } = {}) {
       totalExpense = totalExpense.plus(amount);
     }
 
-    // Mes YYYY-MM en zona horaria Argentina
-    const monthKey = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'America/Argentina/Buenos_Aires',
-      year: 'numeric',
-      month: '2-digit',
-    }).format(tx.date);
+    // Las fechas se guardan y se filtran como medianoche UTC del día elegido.
+    const monthKey = tx.date.toISOString().slice(0, 7);
 
     if (!monthsMap.has(monthKey)) {
       monthsMap.set(monthKey, {

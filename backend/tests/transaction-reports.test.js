@@ -237,3 +237,81 @@ describe('GET /api/transactions/reports — Exportación a CSV (#245)', () => {
     expect(csvText).toMatch(/\$\s?150\.000/);
   });
 });
+
+const movimiento = (datos = {}) => ({
+  id: 'tx',
+  type: 'INCOME',
+  amount: new Prisma.Decimal('1000.00'),
+  date: new Date('2026-03-15T00:00:00.000Z'),
+  clientId: 'c1',
+  projectId: 'p1',
+  client: { id: 'c1', name: 'Cliente' },
+  project: { id: 'p1', title: 'Proyecto' },
+  ...datos,
+});
+
+const csvDe = async (...movimientos) => {
+  transactionStub.findMany.mockResolvedValueOnce(movimientos);
+  return (await pedir('?format=csv')).text();
+};
+
+describe('GET /api/transactions/reports — casos de borde (#245)', () => {
+  it('el día 1 pertenece a su mes, aunque en Argentina todavía sea el anterior', async () => {
+    transactionStub.findMany.mockResolvedValueOnce([
+      movimiento({ date: new Date('2026-02-01T00:00:00.000Z') }),
+    ]);
+    const { byMonth } = await (await pedir('')).json();
+    expect(byMonth.map((m) => m.month)).toEqual(['2026-02']);
+  });
+
+  it.each(['=1+1', '+54 11', '-cmd', '@SUM(A1)', '\tx'])(
+    'neutraliza el texto que Excel leería como fórmula: %j',
+    async (nombre) => {
+      const csv = await csvDe(
+        movimiento({ client: { id: 'c1', name: nombre }, project: { id: 'p1', title: nombre } }),
+      );
+      expect(csv).toContain(`'${nombre}`);
+      expect(csv.split('\r\n').filter((l) => l.startsWith(nombre))).toEqual([]);
+    },
+  );
+
+  it('no altera los importes negativos', async () => {
+    const csv = await csvDe(movimiento({ type: 'EXPENSE' }));
+    expect(csv).toMatch(/;-\$\s?1\.000,00/);
+  });
+
+  it('separa las columnas con punto y coma, el separador de Excel en es-AR', async () => {
+    const csv = await csvDe(movimiento({ client: { id: 'c1', name: 'Uno; Dos' } }));
+    expect(csv).toContain('Mes;Ingresos;Gastos;Balance');
+    expect(csv).toContain('"Uno; Dos";');
+  });
+
+  it('nombra el archivo con la fecha de Argentina', async () => {
+    jest.useFakeTimers({
+      now: new Date('2026-03-16T01:30:00.000Z'),
+      doNotFake: [
+        'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame',
+        'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'setImmediate',
+        'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout',
+      ],
+    });
+    try {
+      const res = await pedir('?format=csv');
+      expect(res.headers.get('content-disposition')).toContain('reporte-finanzas-2026-03-15.csv');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('ordena clientes y proyectos con las reglas del español', async () => {
+    const espia = jest.spyOn(String.prototype, 'localeCompare');
+    transactionStub.findMany.mockResolvedValueOnce([
+      movimiento(),
+      movimiento({ clientId: 'c2', projectId: 'p2', client: { id: 'c2', name: 'Ñandú' }, project: { id: 'p2', title: 'Ñ' } }),
+    ]);
+    await pedir('');
+    const locales = espia.mock.calls.map(([, locale]) => locale);
+    espia.mockRestore();
+    expect(locales.filter((l) => l === 'es-AR').length).toBeGreaterThanOrEqual(2);
+  });
+});
