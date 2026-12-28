@@ -63,10 +63,10 @@ export function QuickActions({ role }: { role?: string }) {
             href={href}
             className={`group flex flex-col items-center gap-3 sm:gap-4 p-4 sm:p-6 rounded-md border-2 border-border-default bg-surface-elevated transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
           >
-            <div className={`p-3 sm:p-4 rounded-md bg-[#1e2a3a] transition-colors ${iconBox}`}>
+            <div className={`p-3 sm:p-4 rounded-md bg-border-subtle transition-colors ${iconBox}`}>
               <Icon aria-hidden="true" className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: iconColor }} />
             </div>
-            <span className="text-sm sm:text-base font-bold text-text-primary group-hover:text-white group-focus-visible:text-white transition-colors text-center leading-snug">
+            <span className="text-sm sm:text-base font-bold text-text-primary text-center leading-snug">
               {label}
             </span>
           </Link>
