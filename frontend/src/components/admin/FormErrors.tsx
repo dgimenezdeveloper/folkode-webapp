@@ -67,9 +67,9 @@ export const FormErrorAlert = forwardRef<HTMLDivElement, FormErrorAlertProps>(
         ref={innerRef}
         tabIndex={-1}
         role="alert"
-        className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+        className="rounded-md border border-status-error/40 bg-status-error/10 p-4 text-sm text-status-error focus:outline-none focus-visible:ring-2 focus-visible:ring-status-error"
       >
-        <p className="font-medium">{message}</p>
+        <p className="font-medium text-text-primary">{message}</p>
         {details.length > 0 && (
           <ul className="mt-2 list-disc pl-5">
             {details.map((d, i) => (
@@ -87,7 +87,7 @@ export function FieldError({ name, errors }: { name: string; errors: Record<stri
   const message = errors[name]
   if (!message) return null
   return (
-    <p id={`${name}-error`} className="mt-1 text-sm text-red-700">
+    <p id={`${name}-error`} className="mt-1 text-sm text-status-error">
       {message}
     </p>
   )

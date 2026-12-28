@@ -54,7 +54,7 @@ describe('formulario de contacto (#213)', () => {
     render(<Contact />)
     completar()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('contactofolkode@gmail.com')
+    expect(await screen.findByRole('alert')).toHaveTextContent('contacto@folkode.com.ar')
   })
 
   it('muestra junto al campo los errores de validación del backend', async () => {

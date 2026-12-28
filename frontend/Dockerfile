@@ -6,7 +6,10 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # Las variables NEXT_PUBLIC_* se incrustan en el build: hay que pasarlas como argumento.
 ARG NEXT_PUBLIC_API_URL
+# URL canónica del sitio (canonical, sitemap, JSON-LD). Sin valor, la de producción.
+ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN test -n "$NEXT_PUBLIC_API_URL" || (echo "Falta --build-arg NEXT_PUBLIC_API_URL" && exit 1)
 RUN npm run build

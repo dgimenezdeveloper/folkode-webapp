@@ -5,14 +5,12 @@ import { loResuelveErrorHandler } from "../utils/erroresConocidos.js";
 
 export async function list(req, res, next) {
   try {
-    const { page = 1, limit = 10, status, search, category } = req.validated;
+    const { page = 1, limit = 10, ...filtros } = req.validated;
 
     const result = await projectService.list({
+      ...filtros,
       page,
       limit,
-      status,
-      search,
-      category,
       role: req.user?.role,
     });
     return res.json(result);
@@ -26,6 +24,25 @@ export async function list(req, res, next) {
         "Error interno al obtener proyectos",
         500,
         "PROJECT_FETCH_ERROR",
+      ),
+    );
+  }
+}
+
+export async function listOptions(req, res, next) {
+  try {
+    const options = await projectService.listOptions();
+    return res.json(options);
+  } catch (error) {
+    if (loResuelveErrorHandler(error)) {
+      return next(error);
+    }
+    logger.error({ err: error }, 'Error al obtener opciones de proyectos');
+    return next(
+      new AppError(
+        'Error al obtener opciones de proyectos',
+        500,
+        'PROJECT_OPTIONS_ERROR',
       ),
     );
   }

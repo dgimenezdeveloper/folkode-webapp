@@ -6,7 +6,7 @@ import {
   waitFor,
   fireEvent,
 } from "@testing-library/react";
-import AdminLayout from "@/app/admin/layout";
+import AdminLayout from "@/app/admin/Panel";
 import { QuickActions } from "@/components/admin/QuickActions";
 import NewProjectPage from "@/app/admin/proyectos/nuevo/page";
 import EditProjectPage from "@/app/admin/proyectos/[id]/editar/page";

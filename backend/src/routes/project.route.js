@@ -29,6 +29,8 @@ router.post(
   controller.create,
 );
 
+router.get("/options", soloAdmin, controller.listOptions);
+
 router.get("/:id", gestionProyectos, validarId, controller.getById);
 
 router.put(

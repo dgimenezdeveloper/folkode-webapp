@@ -1,20 +1,39 @@
 import { fetchApi } from './api'
-import { Transaction } from '@/lib/db/types'
+import { Transaction, TransactionType } from '@/lib/db/types'
+
+export interface PaginatedTransactions {
+    data: Transaction[]
+    pagination: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+    }
+}
+
+export interface GetTransactionsParams {
+    clientId?: string
+    projectId?: string
+    type?: TransactionType
+    search?: string
+    from?: string
+    to?: string
+    page?: number
+    limit?: number
+}
 
 export const transactionService = {
     /**
-     * Obtiene todas las transacciones, con filtros opcionales
+     * Obtiene las transacciones, con filtros y paginación opcionales
      */
-    async getTransactions(token?: string, clientId?: string, projectId?: string): Promise<Transaction[]> {
-        let url = '/api/transactions';
+    async getTransactions(token?: string, filtros: GetTransactionsParams = {}): Promise<Transaction[] | PaginatedTransactions> {
         const params = new URLSearchParams();
-        if (clientId) params.append('clientId', clientId);
-        if (projectId) params.append('projectId', projectId);
-        if (params.toString()) {
-            url += `?${params.toString()}`;
-        }
+        Object.entries(filtros).forEach(([nombre, valor]) => {
+            if (valor) params.append(nombre, String(valor));
+        });
+        const url = params.toString() ? `/api/transactions?${params.toString()}` : '/api/transactions';
 
-        return fetchApi<Transaction[]>(url, {
+        return fetchApi<Transaction[] | PaginatedTransactions>(url, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
     },

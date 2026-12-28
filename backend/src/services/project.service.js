@@ -4,9 +4,15 @@ import { AppError } from "../utils/AppError.js";
 const clienteParaRol = (esEditor) =>
   esEditor ? { select: { id: true, name: true, company: true } } : true;
 
-export async function list({ page, limit, status, search, category, role }) {
-  const esEditor = role === "EDITOR";
-  const safePage = page < 1 ? 1 : page;
+function ordenar(sort, order = 'asc') {
+  if (!sort) return { updatedAt: 'desc' };
+  if (sort === 'clientName') return { client: { name: order } };
+  return { [sort]: order };
+}
+
+export async function list({ page, limit, status, search, category, from, to, sort, order, role }) {
+
+  const esEditor = role === "EDITOR";  const safePage = page < 1 ? 1 : page;
   const safeLimit = limit < 1 ? 10 : Math.min(limit, 100);
   const skip = (safePage - 1) * safeLimit;
 
@@ -14,6 +20,13 @@ export async function list({ page, limit, status, search, category, role }) {
 
   if (status) where.status = status;
   if (category) where.category = category;
+
+  if (from || to) {
+    where.createdAt = {};
+    if (from) where.createdAt.gte = from;
+    // `to` es un día: entra completo.
+    if (to) where.createdAt.lte = new Date(new Date(to).setUTCHours(23, 59, 59, 999));
+  }
 
   if (search) {
     const filtrosCliente = [
@@ -50,8 +63,8 @@ export async function list({ page, limit, status, search, category, role }) {
         client: clienteParaRol(esEditor),
         images: { orderBy: { order: "asc" } },
       },
-      orderBy: { updatedAt: "desc" },
-    }),
+// El desempate por id evita que un proyecto se repita o falte entre páginas.
+      orderBy: [ordenar(sort, order), { id: 'asc' }],    }),
   ]);
 
   return {
@@ -65,10 +78,19 @@ export async function list({ page, limit, status, search, category, role }) {
   };
 }
 
-export async function getById(id, { role } = {}) {
-  const esEditor = role === "EDITOR";
+export async function listOptions() {
+  return prisma.project.findMany({
+    select: {
+      id: true,
+      title: true,
+      clientId: true,
+    },
+    orderBy: { title: 'asc' },
+  });
+}
 
-  const project = await prisma.project.findUnique({
+export async function getById(id, { role } = {}) {
+  const esEditor = role === "EDITOR";  const project = await prisma.project.findUnique({
     where: { id },
     include: {
       client: clienteParaRol(esEditor),

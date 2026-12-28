@@ -25,7 +25,7 @@ jest.mock('@/services/transactions.service', () => ({
   transactionService: { createTransaction: jest.fn() },
 }))
 jest.mock('@/services/project.service', () => ({
-  projectService: { getProjects: jest.fn(), getProject: jest.fn(), updateProject: jest.fn() },
+  projectService: { getProjects: jest.fn(), getProjectOptions: jest.fn(), getProject: jest.fn(), updateProject: jest.fn() },
 }))
 
 const errorDeValidacion = (field: string, message: string) =>
@@ -36,6 +36,7 @@ describe('errores de los formularios del admin (#217)', () => {
     jest.clearAllMocks()
     window.alert = jest.fn()
     ;(projectService.getProjects as jest.Mock).mockResolvedValue([])
+    ;(projectService.getProjectOptions as jest.Mock).mockResolvedValue([])
     ;(clientService.getClients as jest.Mock).mockResolvedValue([])
   })
 
@@ -78,7 +79,7 @@ describe('errores de los formularios del admin (#217)', () => {
       errorDeValidacion('amount', 'El monto debe ser mayor a 0'),
     )
     render(<NewTransactionPage />)
-    await waitFor(() => expect(projectService.getProjects).toHaveBeenCalled())
+    await waitFor(() => expect(projectService.getProjectOptions).toHaveBeenCalled())
     fireEvent.submit(screen.getByLabelText(/monto/i).closest('form')!)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Error de validación')

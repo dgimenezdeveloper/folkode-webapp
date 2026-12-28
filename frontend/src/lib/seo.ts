@@ -1,6 +1,11 @@
 // Datos de SEO compartidos: URL canónica del sitio y datos estructurados (JSON-LD).
 // La URL sale de NEXT_PUBLIC_SITE_URL para poder probar en previews; por defecto es la de producción.
 
+import type { Metadata } from 'next'
+import { textos } from '@/content/textos'
+import { rutaDe, type Locale } from '@/i18n/rutas'
+import { EMAIL_DE_CONTACTO } from '@/lib/contacto'
+
 const URL_POR_DEFECTO = 'https://www.folkode.com.ar'
 
 // Acepta solo un origen https (sin ruta, query, hash ni credenciales); si no, usa la URL de producción.
@@ -22,8 +27,11 @@ export function normalizarUrl(valor: string | undefined): string {
 
 export const SITE_URL = normalizarUrl(process.env.NEXT_PUBLIC_SITE_URL)
 export const SITE_NAME = 'Folkode'
-export const SITE_DESCRIPTION =
-  'Software factory colaborativa argentina. Desarrollamos aplicaciones web, plataformas de gestión, e-commerce y automatizaciones a la medida de tu proyecto.'
+export const SITE_DESCRIPTION = textos('es').seo.sitio.descripcion
+
+const OG_LOCALE: Record<Locale, string> = { es: 'es_AR', en: 'en_US' }
+const IDIOMA: Record<Locale, string> = { es: 'es-AR', en: 'en' }
+const imagenOg = (locale: Locale) => ({ ...OG_IMAGE, alt: textos(locale).nav.logo })
 
 // Imagen para compartir en redes (logo cuadrado de 512×512).
 export const OG_IMAGE = {
@@ -46,20 +54,22 @@ export function metadataCompartido({
   titulo,
   descripcion,
   ruta,
+  locale = 'es',
 }: {
   titulo: string
   descripcion: string
   ruta: string
+  locale?: Locale
 }) {
   return {
     openGraph: {
       type: 'website' as const,
-      locale: 'es_AR',
+      locale: OG_LOCALE[locale],
       siteName: SITE_NAME,
       title: titulo,
       description: descripcion,
       url: ruta,
-      images: [OG_IMAGE],
+      images: [imagenOg(locale)],
     },
     twitter: {
       card: 'summary' as const,
@@ -70,7 +80,7 @@ export function metadataCompartido({
   }
 }
 
-export function organizationJsonLd() {
+export function organizationJsonLd(locale: Locale = 'es') {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -79,22 +89,80 @@ export function organizationJsonLd() {
     alternateName: 'Folkode Group',
     url: SITE_URL,
     logo: `${SITE_URL}${OG_IMAGE.url}`,
-    description: SITE_DESCRIPTION,
-    email: 'contactofolkode@gmail.com',
+    description: textos(locale).seo.sitio.descripcion,
+    email: EMAIL_DE_CONTACTO,
     areaServed: 'AR',
-    knowsLanguage: 'es-AR',
+    knowsLanguage: ['es-AR', 'en'],
     sameAs: PERFILES,
   }
 }
 
-export function webSiteJsonLd() {
+export function webSiteJsonLd(locale: Locale = 'es') {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
     name: SITE_NAME,
     url: SITE_URL,
-    inLanguage: 'es-AR',
+    inLanguage: IDIOMA[locale],
     publisher: { '@id': `${SITE_URL}/#organization` },
+  }
+}
+
+/** Canonical y hreflang de una página; `ruta` es la interna (la del español). */
+export function alternativas(locale: Locale, ruta: string) {
+  return {
+    canonical: rutaDe(locale, ruta),
+    languages: { 'es-AR': ruta, en: rutaDe('en', ruta), 'x-default': ruta },
+  }
+}
+
+/** Metadata completa de una página pública. */
+export function metadataDeRuta(
+  locale: Locale,
+  ruta: string,
+  { titulo, descripcion, compartido }: { titulo: Metadata['title']; descripcion: string; compartido: string }
+): Metadata {
+  return {
+    title: titulo,
+    description: descripcion,
+    alternates: alternativas(locale, ruta),
+    ...metadataCompartido({ titulo: compartido, descripcion, ruta: rutaDe(locale, ruta), locale }),
+  }
+}
+
+export function metadataDe(locale: Locale, pagina: 'inicio' | 'nosotros' | 'proyectos'): Metadata {
+  const { titulo, descripcion } = textos(locale).seo[pagina]
+  const inicio = pagina === 'inicio'
+  return metadataDeRuta(locale, inicio ? '/' : `/${pagina}`, {
+    titulo: inicio ? { absolute: titulo } : titulo,
+    descripcion,
+    compartido: inicio ? titulo : `${titulo} | ${SITE_NAME}`,
+  })
+}
+
+/** Valores por defecto de los layouts raíz. */
+export function metadataRaiz(locale: Locale): Metadata {
+  const { titulo, descripcion } = textos(locale).seo.sitio
+  const inicio = rutaDe(locale, '/')
+  return {
+    title: { default: titulo, template: `%s | ${SITE_NAME}` },
+    description: descripcion,
+    metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
+    alternates: { canonical: inicio },
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: 'website',
+      locale: OG_LOCALE[locale],
+      siteName: SITE_NAME,
+      title: titulo,
+      description: descripcion,
+      url: inicio,
+      images: [imagenOg(locale)],
+    },
+    twitter: { card: 'summary', title: titulo, description: descripcion, images: [OG_IMAGE.url] },
+    icons: { icon: '/icon.png', shortcut: '/favicon-16x16.png', apple: '/apple-touch-icon.png' },
+    manifest: '/site.webmanifest',
   }
 }

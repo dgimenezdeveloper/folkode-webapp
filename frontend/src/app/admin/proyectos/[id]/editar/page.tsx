@@ -17,10 +17,11 @@ import { ProjectCategory, ProjectStatus } from "@/lib/db/types";
 import { useSession } from "next-auth/react";
 import { clientService } from "@/services/client.service";
 import { projectService } from "@/services/project.service";
-import { ApiErrorDetail } from "@/services/api";
+import { ApiErrorDetail, ApiError } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { FieldError, FormErrorAlert } from "@/components/admin/FormErrors";
 import { getAccessToken } from "@/lib/auth/getAccessToken";
+import { AvisoDeCarga } from "@/components/admin/AvisoDeCarga";
 
 interface Client {
   id: string;
@@ -114,6 +115,8 @@ export default function EditProjectPage({
   const { success } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  // Solo un 404 es «no existe»; cualquier otra falla de carga se avisa como error.
+  const [falla, setFalla] = useState<{ status?: number } | null>(null);
   const [clients, setClients] = useState<Client[]>([]);
   const [project, setProject] = useState<Project | null>(null);
   const [technologies, setTechnologies] = useState<string[]>([]);
@@ -184,6 +187,8 @@ export default function EditProjectPage({
       })
       .catch((error) => {
         console.error("Error fetching data:", error);
+        const status = error instanceof ApiError ? error.status : undefined;
+        if (status !== 404) setFalla({ status });
         setIsFetching(false);
       });
   }, [id, token, esEditor]);
@@ -345,18 +350,22 @@ export default function EditProjectPage({
   if (isFetching) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-moss" aria-hidden="true" />
       </div>
     );
+  }
+
+  if (falla && !project) {
+    return <AvisoDeCarga que="los datos del proyecto" status={falla.status} />;
   }
 
   if (!project) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500">Proyecto no encontrado</p>
+        <p className="text-text-muted">Proyecto no encontrado</p>
         <Link
           href="/admin/proyectos"
-          className="text-brand-moss hover:underline mt-2 inline-block"
+          className="text-brand-moss hover:underline mt-2 inline-block font-medium"
         >
           Volver a proyectos
         </Link>
@@ -369,13 +378,14 @@ export default function EditProjectPage({
       <div className="flex items-center gap-4 mb-6">
         <Link
           href={`/admin/proyectos/${id}`}
-          className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-sm border border-border-subtle transition-colors"
+          aria-label="Volver al detalle del proyecto"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Editar Proyecto</h1>
-          <p className="text-gray-600 mt-1">{project.title}</p>
+          <h1 className="text-2xl font-display font-bold text-text-primary m-0">Editar Proyecto</h1>
+          <p className="text-text-secondary mt-1 m-0">{project.title}</p>
         </div>
       </div>
 
@@ -387,15 +397,15 @@ export default function EditProjectPage({
         />
 
         {/* Basic Info */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+          <h2 className="text-lg font-display font-bold text-text-primary mb-4">
             Información básica
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label
                 htmlFor="title"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 Título del proyecto *
               </label>
@@ -406,14 +416,14 @@ export default function EditProjectPage({
                 {...fieldProps("title")}
                 required
                 defaultValue={project.title}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               />
               <FieldError name="title" errors={errors} />
             </div>
             <div>
               <label
                 htmlFor="slug"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 Slug (URL) *
               </label>
@@ -424,14 +434,14 @@ export default function EditProjectPage({
                 {...fieldProps("slug")}
                 required
                 defaultValue={project.slug}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               />
               <FieldError name="slug" errors={errors} />
             </div>
             <div className="md:col-span-2">
               <label
                 htmlFor="shortDesc"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 Descripción corta
               </label>
@@ -442,14 +452,14 @@ export default function EditProjectPage({
                 {...fieldProps("shortDesc")}
                 maxLength={160}
                 defaultValue={project.shortDesc || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               />
               <FieldError name="shortDesc" errors={errors} />
             </div>
             <div className="md:col-span-2">
               <label
                 htmlFor="description"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 Descripción completa *
               </label>
@@ -460,7 +470,7 @@ export default function EditProjectPage({
                 required
                 rows={4}
                 defaultValue={project.description}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors resize-none"
               />
               <FieldError name="description" errors={errors} />
             </div>
@@ -468,15 +478,15 @@ export default function EditProjectPage({
         </div>
 
         {/* Category & Status */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+          <h2 className="text-lg font-display font-bold text-text-primary mb-4">
             Clasificación
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label
                 htmlFor="category"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 Categoría *
               </label>
@@ -486,10 +496,10 @@ export default function EditProjectPage({
                 {...fieldProps("category")}
                 required
                 defaultValue={project.category}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               >
                 {categoryOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
+                  <option key={option.value} value={option.value} className="bg-surface-elevated text-text-primary">
                     {option.label}
                   </option>
                 ))}
@@ -499,7 +509,7 @@ export default function EditProjectPage({
             <div>
               <label
                 htmlFor="status"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 Estado *
               </label>
@@ -509,10 +519,10 @@ export default function EditProjectPage({
                 {...fieldProps("status")}
                 required
                 defaultValue={project.status}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               >
                 {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
+                  <option key={option.value} value={option.value} className="bg-surface-elevated text-text-primary">
                     {option.label}
                   </option>
                 ))}
@@ -523,7 +533,7 @@ export default function EditProjectPage({
               <div>
                 <label
                   htmlFor="clientId"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-sm font-medium text-text-secondary mb-2"
                 >
                   Cliente
                 </label>
@@ -532,11 +542,11 @@ export default function EditProjectPage({
                   name="clientId"
                   {...fieldProps("clientId")}
                   defaultValue={project.clientId || ""}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                  className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                 >
-                  <option value="">Sin cliente asignado</option>
+                  <option value="" className="bg-surface-elevated text-text-primary">Sin cliente asignado</option>
                   {clients.map((client) => (
-                    <option key={client.id} value={client.id}>
+                    <option key={client.id} value={client.id} className="bg-surface-elevated text-text-primary">
                       {client.name}
                     </option>
                   ))}
@@ -550,11 +560,11 @@ export default function EditProjectPage({
                 id="featured"
                 name="featured"
                 defaultChecked={project.featured}
-                className="w-4 h-4 text-brand-petrol border-gray-300 rounded focus:ring-brand-petrol"
+                className="w-4 h-4 accent-brand-moss rounded-sm border-border-default focus:ring-brand-moss"
               />
               <label
                 htmlFor="featured"
-                className="ml-2 text-sm font-medium text-gray-700"
+                className="ml-2 text-sm font-medium text-text-secondary"
               >
                 Proyecto destacado
               </label>
@@ -563,13 +573,13 @@ export default function EditProjectPage({
         </div>
 
         {/* URLs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Enlaces</h2>
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Enlaces</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label
                 htmlFor="liveUrl"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 URL del sitio
               </label>
@@ -579,14 +589,14 @@ export default function EditProjectPage({
                 name="liveUrl"
                 {...fieldProps("liveUrl")}
                 defaultValue={project.liveUrl || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               />
               <FieldError name="liveUrl" errors={errors} />
             </div>
             <div>
               <label
                 htmlFor="demoUrl"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 URL de demo
               </label>
@@ -596,14 +606,14 @@ export default function EditProjectPage({
                 name="demoUrl"
                 {...fieldProps("demoUrl")}
                 defaultValue={project.demoUrl || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               />
               <FieldError name="demoUrl" errors={errors} />
             </div>
             <div>
               <label
                 htmlFor="githubUrl"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-text-secondary mb-2"
               >
                 URL de GitHub
               </label>
@@ -613,7 +623,7 @@ export default function EditProjectPage({
                 name="githubUrl"
                 {...fieldProps("githubUrl")}
                 defaultValue={project.githubUrl || ""}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               />
               <FieldError name="githubUrl" errors={errors} />
             </div>
@@ -621,8 +631,8 @@ export default function EditProjectPage({
         </div>
 
         {/* Technologies */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+          <h2 className="text-lg font-display font-bold text-text-primary mb-4">
             Tecnologías
           </h2>
 
@@ -631,15 +641,16 @@ export default function EditProjectPage({
               {technologies.map((tech) => (
                 <span
                   key={tech}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-brand-petrol/10 text-brand-petrol rounded-full text-sm"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-surface-elevated text-text-primary border border-border-subtle rounded-sm text-sm"
                 >
                   {tech}
                   <button
                     type="button"
                     onClick={() => removeTechnology(tech)}
-                    className="hover:text-red-600 transition-colors"
+                    aria-label={`Quitar tecnología ${tech}`}
+                    className="hover:text-status-error transition-colors cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </span>
               ))}
@@ -657,15 +668,16 @@ export default function EditProjectPage({
                   addTechnology(newTech);
                 }
               }}
-              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+              className="flex-1 px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
               placeholder="Agregar tecnología..."
             />
             <button
               type="button"
               onClick={() => addTechnology(newTech)}
-              className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              aria-label="Agregar tecnología escrita"
+              className="px-4 py-2.5 bg-surface-elevated text-text-primary border border-border-subtle rounded-sm hover:bg-surface-hover transition-colors cursor-pointer"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -679,7 +691,7 @@ export default function EditProjectPage({
                   key={tech}
                   type="button"
                   onClick={() => addTechnology(tech)}
-                  className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-gray-200 transition-colors"
+                  className="px-3 py-1.5 bg-surface-elevated text-text-secondary border border-border-subtle rounded-sm text-sm hover:bg-surface-hover hover:text-text-primary transition-colors cursor-pointer"
                 >
                   + {tech}
                 </button>
@@ -688,28 +700,30 @@ export default function EditProjectPage({
         </div>
 
         {/* Images */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Imágenes</h2>
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Imágenes</h2>
           <div className="space-y-3">
             {imageUrls.map((url, index) => (
               <div key={index} className="flex gap-2">
                 <div className="flex-1 relative">
-                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
                   <input
                     type="url"
                     value={url}
                     onChange={(e) => updateImageUrl(index, e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                     placeholder="https://ejemplo.com/imagen.jpg"
+                    aria-label={`URL de imagen ${index + 1}`}
                   />
                 </div>
                 {imageUrls.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeImageUrl(index)}
-                    className="p-2.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    aria-label={`Eliminar imagen ${index + 1}`}
+                    className="p-2.5 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors cursor-pointer"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-5 h-5" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -717,20 +731,20 @@ export default function EditProjectPage({
             <button
               type="button"
               onClick={addImageUrl}
-              className="w-full py-2.5 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-brand-petrol hover:text-brand-petrol transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 border-2 border-dashed border-border-default text-text-secondary rounded-sm hover:border-brand-moss hover:text-brand-moss transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Plus className="w-5 h-5" />
-              Agregar otra imagen
+              <Plus className="w-5 h-5" aria-hidden="true" />
+              <span>Agregar otra imagen</span>
             </button>
           </div>
         </div>
 
         {/* Sections */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
+          <h2 className="text-lg font-display font-bold text-text-primary mb-4">
             Secciones Detalladas
           </h2>
-          <p className="text-sm text-gray-500 mb-6">
+          <p className="text-sm text-text-muted mb-6">
             Agrega y edita casos de estudio, explicaciones técnicas o
             características específicas de tu proyecto.
           </p>
@@ -739,56 +753,59 @@ export default function EditProjectPage({
             {sections.map((section, sIndex) => (
               <div
                 key={sIndex}
-                className="p-5 border border-gray-200 rounded-lg bg-gray-50 relative"
+                className="p-5 border border-border-subtle rounded-sm bg-surface-elevated relative"
               >
                 {sections.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeSection(sIndex)}
-                    className="absolute top-4 right-4 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    aria-label={`Eliminar sección ${sIndex + 1}`}
+                    className="absolute top-4 right-4 p-2 text-text-secondary hover:text-status-error hover:bg-status-error/10 rounded-sm transition-colors cursor-pointer"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-5 h-5" aria-hidden="true" />
                   </button>
                 )}
 
-                <h3 className="font-medium text-gray-700 mb-4 flex items-center gap-2">
-                  <AlignLeft className="w-4 h-4" />
-                  Sección {sIndex + 1}
+                <h3 className="font-medium text-text-primary mb-4 flex items-center gap-2 m-0">
+                  <AlignLeft className="w-4 h-4 text-brand-moss" aria-hidden="true" />
+                  <span>Sección {sIndex + 1}</span>
                 </h3>
 
                 <div className="grid grid-cols-1 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor={`section-title-${sIndex}`} className="block text-sm font-medium text-text-secondary mb-2">
                       Título de la sección
                     </label>
                     <input
+                      id={`section-title-${sIndex}`}
                       type="text"
                       value={section.title}
                       onChange={(e) =>
                         updateSection(sIndex, "title", e.target.value)
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors bg-white"
+                      className="w-full px-4 py-2 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                       placeholder="Ej. El Desafío Principal"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor={`section-description-${sIndex}`} className="block text-sm font-medium text-text-secondary mb-2">
                       Descripción
                     </label>
                     <textarea
+                      id={`section-description-${sIndex}`}
                       rows={3}
                       value={section.description}
                       onChange={(e) =>
                         updateSection(sIndex, "description", e.target.value)
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol focus:border-brand-petrol transition-colors resize-none bg-white"
+                      className="w-full px-4 py-2 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors resize-none"
                       placeholder="Explica este apartado del proyecto..."
                     />
                   </div>
 
                   {/* Section Images */}
                   <div className="mt-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2 text-brand-petrol">
+                    <label className="block text-sm font-medium text-text-secondary mb-2">
                       Imágenes de esta sección
                     </label>
                     <div className="space-y-2">
@@ -804,24 +821,27 @@ export default function EditProjectPage({
                                 e.target.value,
                               )
                             }
-                            className="flex-1 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-petrol bg-white"
+                            className="flex-1 px-4 py-2 text-sm bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss"
                             placeholder="Link de imagen"
+                            aria-label={`URL de imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
                           />
                           <button
                             type="button"
                             onClick={() => removeSectionImage(sIndex, imgIndex)}
-                            className="p-2 text-gray-400 hover:text-red-500 rounded transition-colors"
+                            aria-label={`Eliminar imagen ${imgIndex + 1} de la sección ${sIndex + 1}`}
+                            className="p-2 text-text-secondary hover:text-status-error rounded-sm transition-colors cursor-pointer"
                           >
-                            <X className="w-4 h-4" />
+                            <X className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       ))}
                       <button
                         type="button"
                         onClick={() => addSectionImage(sIndex)}
-                        className="text-sm font-medium text-brand-petrol hover:text-brand-petrol-hover transition-colors flex items-center gap-1"
+                        className="text-sm font-medium text-brand-moss hover:text-brand-moss-hover transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <Plus className="w-4 h-4" /> Agregar imagen a la sección
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        <span>Agregar imagen a la sección</span>
                       </button>
                     </div>
                   </div>
@@ -832,10 +852,10 @@ export default function EditProjectPage({
             <button
               type="button"
               onClick={addSection}
-              className="w-full py-3 border-2 border-dashed border-brand-petrol/30 text-brand-petrol bg-brand-petrol/5 rounded-lg hover:border-brand-petrol hover:bg-brand-petrol/10 transition-all flex items-center justify-center gap-2 font-medium"
+              className="w-full py-3 border-2 border-dashed border-brand-moss/30 text-brand-moss bg-brand-moss/5 rounded-sm hover:border-brand-moss hover:bg-brand-moss/10 transition-all flex items-center justify-center gap-2 font-medium cursor-pointer"
             >
-              <Plus className="w-5 h-5" />
-              Añadir bloque de sección
+              <Plus className="w-5 h-5" aria-hidden="true" />
+              <span>Añadir bloque de sección</span>
             </button>
           </div>
         </div>
@@ -844,7 +864,7 @@ export default function EditProjectPage({
         <div className="flex justify-end gap-4">
           <Link
             href={`/admin/proyectos/${id}`}
-            className="px-6 py-2.5 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+            className="btn btn-outline text-sm"
           >
             Cancelar
           </Link>
@@ -855,13 +875,13 @@ export default function EditProjectPage({
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Guardando...
+                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <span>Guardando...</span>
               </>
             ) : (
               <>
-                <Save className="w-5 h-5" />
-                Guardar cambios
+                <Save className="w-5 h-5" aria-hidden="true" />
+                <span>Guardar cambios</span>
               </>
             )}
           </button>

@@ -16,6 +16,10 @@ const allowedStatuses = [
   "PAUSED",
 ];
 
+// Solo AAAA-MM-DD y de un día que exista, como en los filtros de transacciones (#229).
+const fechaDeFiltro = (campo) =>
+  z.iso.date({ error: `${campo} debe ser una fecha válida` }).transform((fecha) => new Date(fecha));
+
 export const projectIdParamSchema = z.object({
   id: z.string().min(1, "El id es requerido"),
 });
@@ -26,6 +30,10 @@ export const projectsQuerySchema = z.object({
   status: z.enum(allowedStatuses).optional(),
   category: z.enum(allowedCategories).optional(),
   search: z.string().trim().min(1).optional(),
+  from: fechaDeFiltro('from').optional(),
+  to: fechaDeFiltro('to').optional(),
+  sort: z.enum(['title', 'category', 'status', 'createdAt', 'clientName']).optional(),
+  order: z.enum(['asc', 'desc']).optional(),
 });
 
 export const projectCreateSchema = z.object({

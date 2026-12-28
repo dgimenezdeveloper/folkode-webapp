@@ -5,6 +5,9 @@ import { LIMITE_DE_CONTACTO, almacenDeContacto } from '../src/middlewares/rateLi
 
 // Formulario de contacto público (#213). El límite por IP se prueba en contact-limite.test.js,
 // que tiene su propia instancia del limitador.
+// Sin clave no hay aviso por correo (#314): ninguna prueba sale a la red.
+delete process.env.BREVO_API_KEY;
+
 let server;
 let base;
 let contactMessage;

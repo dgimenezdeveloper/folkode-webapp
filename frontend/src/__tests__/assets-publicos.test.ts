@@ -53,7 +53,7 @@ describe('assets públicos (#237)', () => {
   })
 
   it('declara un apple-touch-icon de 180×180', () => {
-    expect(leer('app/layout.tsx')).toContain("apple: '/apple-touch-icon.png'")
+    expect(leer('lib/seo.ts')).toContain("apple: '/apple-touch-icon.png'")
     const png = fs.readFileSync(path.join(PUBLIC, 'apple-touch-icon.png'))
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180])
   })
@@ -68,12 +68,13 @@ describe('carga inicial (#237)', () => {
   )
 
   it('la primera captura de /proyectos, que es el LCP, carga con prioridad', () => {
-    expect(leer('app/proyectos/page.tsx')).toContain('priority={indice === 0}')
+    expect(leer('app/[locale]/proyectos/page.tsx')).toContain('prioridad={indice === 0}')
+    expect(leer('components/casos/TarjetaDeCaso.tsx')).toContain('priority={prioridad}')
   })
 
   // El titular (Montserrat) es lo primero que se pinta; precargar también el cuerpo retrasa el LCP.
   it('precarga solo la fuente de los titulares', () => {
-    const [titulares, cuerpo] = leer('app/layout.tsx').split('const plusJakartaSans')
+    const [titulares, cuerpo] = leer('app/fuentes.ts').split('const plusJakartaSans')
 
     expect(titulares).not.toContain('preload: false')
     expect(cuerpo.split('export const metadata')[0]).toContain('preload: false')

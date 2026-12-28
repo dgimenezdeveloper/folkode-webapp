@@ -231,6 +231,66 @@ describe('Validaciones de Transacciones (transaction.validation.js)', () => {
     expect(res.data.clientId).toBe('cl_1');
     expect(res.data.projectId).toBe('pr_2');
   });
+
+  it('valida filtros avanzados: type, search, from, to, page y limit (#229)', () => {
+    const valido = transactionsQuerySchema.safeParse({
+      type: 'INCOME',
+      search: '  hosting  ',
+      from: '2026-01-01',
+      to: '2026-12-31',
+      page: '2',
+      limit: '20',
+    });
+    expect(valido.success).toBe(true);
+    expect(valido.data.type).toBe('INCOME');
+    expect(valido.data.search).toBe('hosting');
+    expect(valido.data.from).toBeInstanceOf(Date);
+    expect(valido.data.to).toBeInstanceOf(Date);
+    expect(valido.data.page).toBe(2);
+    expect(valido.data.limit).toBe(20);
+  });
+
+  it('transforma strings vacíos de query params en undefined (#229)', () => {
+    const res = transactionsQuerySchema.safeParse({
+      type: '',
+      search: '   ',
+      from: '',
+      to: '',
+      page: '',
+      limit: '',
+      clientId: '',
+      projectId: '   ',
+    });
+    expect(res.success).toBe(true);
+    expect(res.data.type).toBeUndefined();
+    expect(res.data.search).toBeUndefined();
+    expect(res.data.from).toBeUndefined();
+    expect(res.data.to).toBeUndefined();
+    expect(res.data.page).toBeUndefined();
+    expect(res.data.limit).toBeUndefined();
+    expect(res.data.clientId).toBeUndefined();
+    expect(res.data.projectId).toBeUndefined();
+  });
+
+  it('rechaza type, fechas o límites inválidos en query params con mensajes claros (#229)', () => {
+    const resType = transactionsQuerySchema.safeParse({ type: 'OTRO' });
+    expect(resType.success).toBe(false);
+    expect(resType.error.issues[0].message).toBe(
+      'type inválido (debe ser INCOME o EXPENSE)',
+    );
+
+    const resFrom = transactionsQuerySchema.safeParse({
+      from: 'fecha-invalida',
+    });
+    expect(resFrom.success).toBe(false);
+    expect(resFrom.error.issues[0].message).toBe(
+      'from debe ser una fecha válida',
+    );
+
+    const resLimit = transactionsQuerySchema.safeParse({ limit: '150' });
+    expect(resLimit.success).toBe(false);
+    expect(resLimit.error.issues[0].message).toBe('limit no puede superar 100');
+  });
 });
 
 describe('Mensajes en español de campos faltantes y de tipo [RV284-M4][RV284-M5]', () => {

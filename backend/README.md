@@ -67,6 +67,21 @@
 - `SEED_ADMIN_PASSWORD`: contraseña del usuario admin; obligatoria para `npm run seed`.
 - `SEED_ROLES_PASSWORD`: opcional; si está, el seed crea los usuarios `EDITOR` y `VIEWER` (ver [Datos de prueba](#-datos-de-prueba)).
 
+### Aviso por correo de los mensajes de contacto
+
+Al guardar un mensaje del formulario, el backend avisa por correo con la [API de Brevo](https://developers.brevo.com/reference/send-transac-email). El correo trae los datos de la consulta y el enlace al panel, y al responderlo se le responde a quien escribió.
+
+| Variable | Obligatoria | Qué es |
+|---|---|---|
+| `BREVO_API_KEY` | Sí | Clave de **API** de Brevo (no es la clave SMTP). |
+| `CONTACT_NOTIFY_TO` | Sí | Casilla que recibe el aviso. |
+| `PANEL_URL` | Sí | URL pública del sitio, para el enlace a `/admin/mensajes/:id`. |
+| `CONTACT_NOTIFY_FROM` | No | Remitente; por defecto `contacto@folkode.com.ar`. |
+
+Si falta alguna obligatoria, el backend arranca, guarda los mensajes y lo avisa en el log. Si el envío falla, queda en el log con el id del mensaje y sin datos personales; no se reintenta.
+
+En Brevo hay que tener el dominio autenticado y el remitente verificado, y revisar que la restricción por IP autorizada no bloquee al servidor.
+
 ## Despliegue
 
 - Subir `/backend` como servicio independiente en Render (Node.js)
@@ -149,15 +164,16 @@ Además de los errores de cada endpoint, todos pueden responder `500 Internal Se
 ### Endpoints
 
 #### 1. GET `/api/projects` — Listar proyectos paginados y filtrados
-
-Obtiene el listado paginado de proyectos ordenados por fecha de actualización descendente (`updatedAt: desc`), incluyendo cliente e imágenes ordenadas.
-
+Obtiene el listado paginado de proyectos, incluyendo cliente e imágenes ordenadas. Sin `sort`, por fecha de actualización descendente (`updatedAt: desc`).
 - **Query Parameters (opcionales):**
   - `page`: Número de página (entero positivo, por defecto `1`).
   - `limit`: Cantidad por página (entero positivo máx. 100, por defecto `10`).
   - `status`: Filtro exacto por valor de `ProjectStatus`.
   - `category`: Filtro exacto por valor de `ProjectCategory`.
   - `search`: Búsqueda insensible a mayúsculas en el título del proyecto o en el nombre/email del cliente asociado.
+  - `from` / `to`: Rango de fecha de creación (`AAAA-MM-DD`); `to` incluye el día completo (en UTC).
+  - `sort`: `title`, `category`, `status`, `createdAt` o `clientName`. `category` y `status` siguen el orden en que están definidos sus valores.
+  - `order`: `asc` (por defecto) o `desc`. Solo se aplica junto con `sort`.
 
 - **Ejemplo Request:**
   `GET /api/projects?page=1&limit=2&status=COMPLETED&category=WEB`
@@ -221,6 +237,24 @@ Obtiene el listado paginado de proyectos ordenados por fecha de actualización d
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
   - `403 Forbidden` (`\FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `500 Internal Server Error` (`PROJECT_FETCH_ERROR`): Falla en la base de datos.
+
+---
+
+#### 1.1. GET `/api/projects/options` — Listar opciones de proyectos para selectores
+Obtiene la lista liviana sin paginar de todos los proyectos (`id`, `title` y `clientId`), ordenados alfabéticamente por título (`title: asc`). Diseñado para selectores y combos de búsqueda. Requiere rol `ADMIN`.
+
+- **Ejemplo Request:** `GET /api/projects/options`
+- **Ejemplo Response (200 OK):**
+```json
+[
+  { "id": "cuid-proj-01", "title": "Andet", "clientId": "cuid-client-01" },
+  { "id": "cuid-proj-02", "title": "Geomuseo", "clientId": null }
+]
+```
+- **Posibles errores:**
+  - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
+  - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
+  - `500 Internal Server Error` (`PROJECT_OPTIONS_ERROR`): Falla en la base de datos.
 
 ---
 
@@ -557,6 +591,28 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 - **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
+## 💰 Transacciones (`src/routes/transaction.route.js`)
+
+#### Filtros de `GET /api/transactions`
+
+Requiere rol `ADMIN`. Todos los parámetros son opcionales y uno vacío se ignora.
+
+| Parámetro | Valor |
+|---|---|
+| `type` | `INCOME` o `EXPENSE` |
+| `search` | Texto en la descripción o la categoría, sin distinguir mayúsculas |
+| `from`, `to` | Fecha `AAAA-MM-DD`; los dos días entran completos |
+| `clientId`, `projectId` | Id del cliente o del proyecto |
+| `page`, `limit` | Página (desde 1) y cantidad por página (hasta 100) |
+
+Sin `page` ni `limit` responde un array; con alguno, `{ data, pagination: { total, page, limit, totalPages } }`.
+
+## ✉️ Mensajes de contacto (`src/routes/contact.route.js`)
+- **`POST /api/contact`**: Público. Guarda un envío del formulario de contacto, con límite de envíos por IP.
+- **`GET /api/contact`**: Lista los mensajes, del más nuevo al más viejo. Sin parámetros devuelve la bandeja (todo menos `ARCHIVED`); `?status=PENDING|READ|REPLIED|ARCHIVED` filtra por estado. Requiere Bearer Token (Admin).
+- **`GET /api/contact/:id`**: Detalle de un mensaje. Requiere Bearer Token (Admin).
+- **`PATCH /api/contact/:id`**: Cambia el estado con `{ "status": "READ" }`; archivar es pasar a `ARCHIVED`. Requiere Bearer Token (Admin).
+
 ## 🌐 Módulo Público (`/api/public`)
 
 Endpoints de solo lectura para la landing page institucional. No requieren autenticación ni token JWT. Las respuestas exitosas (2xx) y las revalidaciones (`304`) devuelven la cabecera `Cache-Control: public, max-age=120, stale-while-revalidate=240` (las respuestas de error retornan `no-store`). Aplican una proyección estricta que **excluye** datos sensibles de clientes (`email`, `phone`, `notes`; de los proyectos no se expone el cliente) y transacciones financieras, y cuentan con límite de tasa de 100 peticiones por minuto por IP.
@@ -613,18 +669,16 @@ Obtiene únicamente los miembros activos (`active: true`) ordenados de forma asc
 
 ## Matriz de permisos por rol (RBAC)
 
-| Recurso / Endpoint                                        | Público | `VIEWER` | `EDITOR`                                                         | `ADMIN` |
-| --------------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------- | ------- |
-| `GET /api/health` · `POST /api/auth/login`                | ✓       | ✓        | ✓                                                                | ✓       |
-| `POST /api/contact`                                       | ✓       | ✓        | ✓                                                                | ✓       |
-| `GET /api/projects`, `GET /api/projects/:id`              | ✗ (401) | ✗ (403)  | ✓ _(sin `transactions`; `client`: solo `id`, `name`, `company`)_ | ✓       |
-| `POST /api/projects`, `PUT /api/projects/:id`             | ✗ (401) | ✗ (403)  | ✓ _(ignora `clientId`; `PUT` conserva el existente)_             | ✓       |
-| `DELETE /api/projects/:id`                                | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
-| `/api/clients/*`, `/api/transactions/*`, `GET /api/stats` | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
+| Recurso / Endpoint                                                                        | Público | `VIEWER` | `EDITOR`                                                         | `ADMIN` |
+| ----------------------------------------------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------- | ------- |
+| `GET /api/health` · `POST /api/auth/login`                                                | ✓       | ✓        | ✓                                                                | ✓       |
+| `POST /api/contact`                                                                       | ✓       | ✓        | ✓                                                                | ✓       |
+| `GET /api/projects`, `GET /api/projects/:id`                                              | ✗ (401) | ✗ (403)  | ✓ _(sin `transactions`; `client`: solo `id`, `name`, `company`)_ | ✓       |
+| `POST /api/projects`, `PUT /api/projects/:id`                                             | ✗ (401) | ✗ (403)  | ✓ _(ignora `clientId`; `PUT` conserva el existente)_             | ✓       |
+| `DELETE /api/projects/:id` · `GET /api/projects/options`                                  | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
+| `/api/clients/*`, `/api/transactions/*`, `GET /api/stats`, `GET/PATCH /api/contact(/...)` | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
 
-> **Alcance actual:** Los módulos administrativos de testimonios y equipo (#228) y la gestión administrativa de mensajes (#227) aún no están implementados (actualmente solo existen la lectura pública en `/api/public/*` y el envío público `POST /api/contact`).
-## Errores
-
+> **Alcance actual:** Los módulos administrativos de testimonios y equipo (#228) aún no están implementados (actualmente solo existe la lectura pública en `/api/public/*`).
 Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId" }`. Las de validación suman `details`: una lista de `{ "field", "message" }`.
 
 ```json
@@ -642,23 +696,24 @@ Toda respuesta de error tiene la forma `{ "error", "code", "status", "requestId"
 }
 ```
 
-| Estado | `code`                                                                                    | Cuándo                                                                                                                                                               |
-| ------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400    | `VALIDATION_ERROR`                                                                        | Los datos no cumplen el esquema                                                                                                                                      |
-| 400    | `INVALID_JSON`                                                                            | El cuerpo no es un JSON válido                                                                                                                                       |
-| 400    | `INVALID_REFERENCE`                                                                       | Transacción con un `clientId` o `projectId` inexistente                                                                                                              |
-| 400    | `BAD_REQUEST`                                                                             | Petición mal formada (por ejemplo, la URL mal codificada)                                                                                                            |
-| 401    | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS`                                    | Falta la sesión, el token no sirve o las credenciales son incorrectas                                                                                                |
-| 403    | `FORBIDDEN`                                                                               | El rol no alcanza                                                                                                                                                    |
-| 403    | `CORS_ERROR`                                                                              | El origen no está en `CORS_ORIGINS`                                                                                                                                  |
-| 404    | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND`             | La ruta o el registro no existe                                                                                                                                      |
-| 409    | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS`                   | Una regla impide la operación                                                                                                                                        |
-| 409    | `CONFLICT`                                                                                | Registro repetido, o un proyecto que referencia algo inexistente                                                                                                     |
-| 413    | `PAYLOAD_TOO_LARGE`                                                                       | El cuerpo supera el límite                                                                                                                                           |
-| 429    | `RATE_LIMIT`                                                                              | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
-| 500    | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor                                                                                                                                                   |
-| 500    | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR`              | Falla al listar, obtener, crear, actualizar o eliminar                                                                                                               |
-| 503    | `DB_UNAVAILABLE`                                                                          | `/api/health` no llega a la base                                                                                                                                     |
+| Estado | `code` | Cuándo |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Los datos no cumplen el esquema |
+| 400 | `INVALID_JSON` | El cuerpo no es un JSON válido |
+| 400 | `INVALID_REFERENCE` | Transacción con un `clientId` o `projectId` inexistente |
+| 400 | `CLIENT_PROJECT_MISMATCH` | El cliente de la transacción no es el de su proyecto |
+| 400 | `BAD_REQUEST` | Petición mal formada (por ejemplo, la URL mal codificada) |
+| 401 | `UNAUTHORIZED`, `INVALID_TOKEN`, `INVALID_CREDENTIALS` | Falta la sesión, el token no sirve o las credenciales son incorrectas |
+| 403 | `FORBIDDEN` | El rol no alcanza |
+| 403 | `CORS_ERROR` | El origen no está en `CORS_ORIGINS` |
+| 404 | `NOT_FOUND`, `CLIENT_NOT_FOUND`, `PROJECT_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `MESSAGE_NOT_FOUND` | La ruta o el registro no existe |
+| 409 | `CLIENT_HAS_PROJECTS`, `CLIENT_HAS_TESTIMONIALS`, `PROJECT_SLUG_EXISTS` | Una regla impide la operación |
+| 409 | `CONFLICT` | Registro repetido, o un proyecto que referencia algo inexistente |
+| 413 | `PAYLOAD_TOO_LARGE` | El cuerpo supera el límite |
+| 429 | `RATE_LIMIT` | Demasiados envíos del formulario de contacto, 5 logins rechazados en 15 minutos para una IP y un email, o más de 100 peticiones por minuto de una IP a `/api/public` |
+| 500 | `AUTH_CONFIG_ERROR`, `AUTH_ERROR`, `INTERNAL_ERROR`, `CONTACT_ERROR`, `STATS_FETCH_ERROR` | Falla del servidor |
+| 500 | `CLIENT_*_ERROR`, `PROJECT_*_ERROR`, `TRANSACTION_*_ERROR`, `PUBLIC_*_ERROR`, `MESSAGE_*_ERROR` | Falla al listar, obtener, crear, actualizar o eliminar |
+| 503 | `DB_UNAVAILABLE` | `/api/health` no llega a la base |
 
 En producción, los errores 500 responden con el mensaje «Error interno del servidor».
 
@@ -682,6 +737,7 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 ## API Endpoints
 
 - `GET /api/projects` — Lista todos los proyectos
+- `GET /api/projects/options` — Lista liviana de proyectos (id, title, clientId) para selectores
 - `GET /api/projects/:id` — Detalle de proyecto
 - `POST /api/projects` — Crear proyecto
 - `PUT /api/projects/:id` — Actualizar proyecto
@@ -691,6 +747,10 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 - `POST /api/clients` — Crear cliente
 - `PUT /api/clients/:id` — Actualizar cliente
 - `DELETE /api/clients/:id` — Eliminar cliente
+- `POST /api/contact` — Enviar el formulario de contacto (público)
+- `GET /api/contact` — Lista los mensajes (filtro opcional `?status=`)
+- `GET /api/contact/:id` — Detalle de un mensaje
+- `PATCH /api/contact/:id` — Cambiar el estado de un mensaje
 - `GET /api/health` — Endpoint de salud
 - `GET /api/public/projects` — Lista proyectos públicos (filtro opcional `?featured=true`)
 - `GET /api/public/projects/:slug` — Detalle público de un proyecto por slug
