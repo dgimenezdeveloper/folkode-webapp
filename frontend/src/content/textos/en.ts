@@ -32,7 +32,7 @@ export const en: Textos = {
     abrir: 'Open menu',
     cerrar: 'Close menu',
     logo: 'Folkode logo',
-    otroIdioma: 'Ver en español',
+    otroIdioma: 'ES: Ver en español',
   },
   hero: {
     antetitulo: 'Collaborative Software Factory · Argentina',

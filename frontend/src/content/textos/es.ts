@@ -35,7 +35,7 @@ export const es = {
     abrir: 'Abrir menú',
     cerrar: 'Cerrar menú',
     logo: 'Logo de Folkode',
-    otroIdioma: 'View in English',
+    otroIdioma: 'EN: View in English',
   },
   hero: {
     antetitulo: 'Software Factory Colaborativa · Argentina',

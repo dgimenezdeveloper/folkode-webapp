@@ -70,7 +70,7 @@ describe('rutas por idioma (#341)', () => {
   it('el botón del menú apunta a la misma página en el otro idioma', () => {
     jest.mocked(usePathname).mockReturnValue('/en/projects/margenx')
     render(<Navbar locale="en" />)
-    const boton = screen.getByRole('link', { name: 'Ver en español' })
+    const boton = screen.getByRole('link', { name: 'ES: Ver en español' })
     expect(boton).toHaveAttribute('href', '/proyectos/margenx')
     expect(boton).toHaveAttribute('hreflang', 'es')
   })

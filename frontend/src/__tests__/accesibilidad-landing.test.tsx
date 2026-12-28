@@ -3,6 +3,7 @@
  * control use una clase que garantiza los 44 px; la medida real se hace en el navegador.
  */
 import { fireEvent, render, screen, cleanup } from '@testing-library/react'
+import { usePathname } from 'next/navigation'
 import { readFileSync } from 'fs'
 import path from 'path'
 import Home from '@/app/[locale]/page'
@@ -91,4 +92,15 @@ it('el menú del celular se puede desplazar cuando no entra en la pantalla', asy
   fireEvent.click(document.querySelector('[aria-controls="menu-movil"]')!)
 
   expect(document.getElementById('menu-movil')).toHaveClass('max-h-[calc(100dvh-6.5rem)]', 'overflow-y-auto')
+})
+
+it.each([
+  ['es', 'EN'],
+  ['en', 'ES'],
+] as const)('el nombre del botón de idioma empieza con el texto que se ve en %s', async (locale, sigla) => {
+  jest.mocked(usePathname).mockReturnValueOnce(locale === 'en' ? '/en' : '/')
+  render(await Home({ params: Promise.resolve({ locale }) }))
+
+  const boton = screen.getByRole('link', { name: new RegExp(`^${sigla}: `) })
+  expect(boton).toHaveTextContent(sigla)
 })
