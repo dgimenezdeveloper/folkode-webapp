@@ -3,8 +3,10 @@
 ## [Unreleased]
 
 ### Security
-
-- Matriz de permisos por rol (`ADMIN`, `EDITOR`, `VIEWER`) en backend y panel de administración: `/api/projects` habilita `EDITOR` en `GET`, `POST` y `PUT` (omitiendo `transactions`, limitando `client` a `id`, `name` y `company`, ignorando `clientId` en `POST` y preservando el existente en `PUT`) mientras `DELETE /api/projects/:id`, `/api/clients/*`, `/api/transactions/*` y `GET /api/stats` quedan solo para `ADMIN`; el proxy, menú lateral, acciones rápidas y vistas de `/admin/proyectos` redirigen a `EDITOR` a `/admin/proyectos` (política de lista blanca), ocultan clientes, finanzas, mensajes, configuración y borrado de proyectos, y mantienen el bloqueo a `VIEWER`, con matriz documentada en `README.md` y `backend/README.md` (#222, #133).
+- Permisos por rol (`ADMIN`, `EDITOR`, `VIEWER`) en la API y el panel (#222):
+  - `EDITOR` lista, ve, crea y edita proyectos. Borrarlos, la lista de opciones, clientes, transacciones, estadísticas y mensajes quedan solo para `ADMIN`.
+  - Para `EDITOR`, `/api/projects` no devuelve `transactions`, reduce `client` a `id`, `name` y `company`, no busca por email y no cambia el cliente del proyecto. Un `PUT` sin `clientId` conserva el cliente, también para `ADMIN`.
+  - En el panel, `EDITOR` entra a `/admin/proyectos` y no puede abrir otras secciones; `VIEWER` sigue sin acceso. La matriz está en `README.md` y `backend/README.md`.
 - Frontend: se actualizan las dependencias de desarrollo con alertas: se quita `sharp` de `devDependencies` (Next trae el suyo), `overrides` de `glob`, `minimatch` y `parse5`, y `brace-expansion` y `semver` actualizados; `npm audit` queda en 0 (#319).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
@@ -22,7 +24,6 @@
 - Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).
 
 ### Fixed
-
 - Finanzas: al crear una transacción, o al cambiar su proyecto o su cliente, ya no se acepta un cliente distinto del del proyecto. Si no se indica cliente, toma el del proyecto, y el formulario lo selecciona al elegirlo. Las transacciones ya cargadas no se modifican, tampoco al cambiar después el cliente de un proyecto (#310).
 - Listado de proyectos del admin: se puede llegar a todos desde el paginador (la segunda página salía vacía) y la búsqueda de la URL se aplica y se ve en el campo. El filtro por fecha y el orden por columna pasan a `GET /api/projects` (`from`, `to`, `sort`, `order`) para que abarquen todo el listado. Cambiar un filtro mientras carga ya no descarta lo pedido, reordenar vuelve a la primera página, el paginador envuelve, los filtros inválidos de la URL se ignoran, y los filtros tienen nombre accesible y el buscador muestra el foco (#307).
 - Frontend: la pantalla de finanzas (`/admin/finanzas`) delega los filtros de búsqueda y tipo a la API de transacciones eliminando el filtrado en memoria, y el selector de proyectos carga todas las opciones disponibles mediante `/api/projects/options`, también en el alta y la edición de transacciones, que mostraban solo 10. «Limpiar filtros» vacía los campos, la búsqueda trata `%` y `_` como texto y las fechas inexistentes se rechazan (#229).
@@ -51,7 +52,6 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
-
 - Versión en inglés de las páginas públicas bajo `/en`, con botón `EN`/`ES` en el menú; las direcciones en español no cambian (#341).
 - Landing: casos de estudio en el inicio, con página propia en `/proyectos/[slug]`; el equipo pasa a `/nosotros`, que el menú y el pie llaman «Nosotros»; menú plegado en tablet y correo del pie sin cortes; textos en español también en la página no encontrada y en la de error (#238).
 - Backups de producción: copia externa cifrada en Cloudflare R2 con `rclone` después de cada dump, con aviso por correo si falla (#337).
