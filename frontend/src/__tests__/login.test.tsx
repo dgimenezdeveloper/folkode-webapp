@@ -240,7 +240,7 @@ describe('Pantalla de Login (/admin/login)', () => {
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
-  it('redirige directo a /admin/proyectos cuando inicia sesión un EDITOR sin callbackUrl [RV-M3]', async () => {
+  it('redirige directo a /admin/proyectos cuando inicia sesión un EDITOR sin callbackUrl', async () => {
     ;(signIn as jest.Mock).mockResolvedValue({ ok: true, error: null })
     const fetchPrevio = global.fetch
     global.fetch = jest.fn().mockResolvedValue({
