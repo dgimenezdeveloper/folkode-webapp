@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import authConfig from '@/lib/auth/auth.config'
+import { destinoSeguro } from '@/lib/destino'
 
 const { session: armarSesion, authorized } =
   authConfig.callbacks as unknown as {
@@ -87,5 +88,15 @@ describe('El ingreso con sesión iniciada (#188)', () => {
     expect(respuesta.headers.get('location')).toBe(
       'http://localhost/admin/proyectos',
     )
+  })
+})
+
+describe('El destino después del ingreso (#222)', () => {
+  it('no manda a EDITOR a una sección que no puede ver', () => {
+    expect(destinoSeguro('/admin/finanzas', 'EDITOR')).toBe('/admin/proyectos')
+  })
+
+  it('respeta una ruta de proyectos para EDITOR', () => {
+    expect(destinoSeguro('/admin/proyectos/nuevo', 'EDITOR')).toBe('/admin/proyectos/nuevo')
   })
 })

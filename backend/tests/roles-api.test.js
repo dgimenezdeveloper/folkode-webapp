@@ -240,6 +240,23 @@ describe("Matriz de permisos por rol (#222)", () => {
       expect(args.include).not.toHaveProperty("transactions");
     });
 
+    it("EDITOR recibe 403 en GET /api/projects/options", async () => {
+      conRol("EDITOR");
+
+      expect((await req("/projects/options")).status).toBe(403);
+      expect(project.findMany).not.toHaveBeenCalled();
+    });
+
+    it("POST y PUT responden a EDITOR con el cliente reducido", async () => {
+      conRol("EDITOR");
+      await req("/projects", { method: "POST", body: proyectoValido });
+      await req("/projects/p1", { method: "PUT", body: proyectoValido });
+
+      const reducido = { select: { id: true, name: true, company: true } };
+      expect(project.create.mock.calls[0][0].include.client).toEqual(reducido);
+      expect(project.update.mock.calls[0][0].include.client).toEqual(reducido);
+    });
+
     it("sin token responde 401 UNAUTHORIZED", async () => {
       const res = await req("/projects", { auth: false });
       expect(res.status).toBe(401);
