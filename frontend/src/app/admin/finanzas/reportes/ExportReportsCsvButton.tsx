@@ -22,11 +22,10 @@ export function ExportReportsCsvButton({
   const handleDownload = async () => {
     setLoading(true);
     try {
-      const csv = await transactionService.exportReportsCsv(token, {
+      const blob = await transactionService.exportReportsCsv(token, {
         from,
         to,
       });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

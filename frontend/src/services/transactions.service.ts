@@ -1,4 +1,5 @@
 import { fetchApi, API_URL } from './api'
+import { cerrarSesionVencida } from '@/lib/auth/cerrarSesionVencida'
 import { Transaction, TransactionType } from '@/lib/db/types'
 
 export interface PaginatedTransactions {
@@ -109,7 +110,7 @@ export const transactionService = {
     /**
      * Exporta los reportes a formato CSV con los mismos filtros
      */
-    async exportReportsCsv(token?: string, params: GetReportsParams = {}): Promise<string> {
+    async exportReportsCsv(token?: string, params: GetReportsParams = {}): Promise<Blob> {
         const searchParams = new URLSearchParams();
         searchParams.append('format', 'csv');
         if (params.from) searchParams.append('from', params.from);
@@ -121,9 +122,12 @@ export const transactionService = {
         })
 
         if (!response.ok) {
+            // Un 401 con token significa que la sesión ya no sirve.
+            if (response.status === 401 && token) void cerrarSesionVencida()
             throw new Error(`Error al exportar CSV (${response.status})`)
         }
 
-        return response.text()
+        // Sin decodificar: `text()` descarta el BOM que Excel necesita.
+        return response.blob()
     }
 }
