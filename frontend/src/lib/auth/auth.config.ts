@@ -1,5 +1,10 @@
 import type { NextAuthConfig } from 'next-auth'
 import type { Role } from '@/lib/db/types'
+import {
+  puedeAccederAlAdmin,
+  puedeVerRutaAdmin,
+  rutaInicioAdmin,
+} from '@/lib/auth/permisos'
 import { DURACION_SESION, tokenVencido } from './vencimiento'
 
 // This configuration is used in the middleware (Edge Runtime)
@@ -36,10 +41,12 @@ export default {
 
       if (isAdminRoute && !isLoginPage) {
         if (isLoggedIn) {
-          // Check for VIEWER role restriction
-          const user = auth?.user
-          if (user?.role === 'VIEWER') {
+          const role = auth?.user?.role
+          if (!puedeAccederAlAdmin(role)) {
             return Response.redirect(new URL('/', nextUrl))
+          }
+          if (!puedeVerRutaAdmin(nextUrl.pathname, role)) {
+            return Response.redirect(new URL(rutaInicioAdmin(role), nextUrl))
           }
           return true
         }
@@ -47,13 +54,14 @@ export default {
       } else if (
         isLoginPage &&
         isLoggedIn &&
-        auth?.user?.role !== 'VIEWER' &&
+        puedeAccederAlAdmin(auth?.user?.role) &&
         nextUrl.searchParams.get('error') !== 'SesionVencida'
       ) {
         // Si el cierre falló, redirigir desde el aviso haría un bucle.
         // A VIEWER no se lo redirige: /admin lo saca a "/" y no podría cambiar de usuario.
-        // Redirect logged in users away from login page
-        return Response.redirect(new URL('/admin', nextUrl))
+        return Response.redirect(
+          new URL(rutaInicioAdmin(auth?.user?.role), nextUrl),
+        )
       }
       return true
     },

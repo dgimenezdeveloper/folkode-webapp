@@ -1,13 +1,28 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
 
+const clienteParaRol = (restringido) =>
+  restringido ? { select: { id: true, name: true, company: true } } : true;
+
 function ordenar(sort, order = 'asc') {
   if (!sort) return { updatedAt: 'desc' };
   if (sort === 'clientName') return { client: { name: order } };
   return { [sort]: order };
 }
 
-export async function list({ page, limit, status, search, category, from, to, sort, order }) {
+export async function list({
+  page,
+  limit,
+  status,
+  search,
+  category,
+  from,
+  to,
+  sort,
+  order,
+  role,
+}) {
+  const restringido = role !== 'ADMIN';
   const safePage = page < 1 ? 1 : page;
   const safeLimit = limit < 1 ? 10 : Math.min(limit, 100);
   const skip = (safePage - 1) * safeLimit;
@@ -25,6 +40,13 @@ export async function list({ page, limit, status, search, category, from, to, so
   }
 
   if (search) {
+    const filtrosCliente = [
+      { name: { contains: search, mode: 'insensitive' } },
+    ];
+    if (!restringido) {
+      filtrosCliente.push({ email: { contains: search, mode: 'insensitive' } });
+    }
+
     where.OR = [
       {
         title: {
@@ -35,20 +57,7 @@ export async function list({ page, limit, status, search, category, from, to, so
       {
         client: {
           is: {
-            OR: [
-              {
-                name: {
-                  contains: search,
-                  mode: 'insensitive',
-                },
-              },
-              {
-                email: {
-                  contains: search,
-                  mode: 'insensitive',
-                },
-              },
-            ],
+            OR: filtrosCliente,
           },
         },
       },
@@ -62,7 +71,7 @@ export async function list({ page, limit, status, search, category, from, to, so
       skip,
       take: safeLimit,
       include: {
-        client: true,
+        client: clienteParaRol(restringido),
         images: { orderBy: { order: 'asc' } },
       },
       // El desempate por id evita que un proyecto se repita o falte entre páginas.
@@ -92,11 +101,12 @@ export async function listOptions() {
   });
 }
 
-export async function getById(id) {
+export async function getById(id, { role } = {}) {
+  const restringido = role !== 'ADMIN';
   const project = await prisma.project.findUnique({
     where: { id },
     include: {
-      client: true,
+      client: clienteParaRol(restringido),
       images: { orderBy: { order: 'asc' } },
       sections: {
         orderBy: { order: 'asc' },
@@ -104,7 +114,7 @@ export async function getById(id) {
           subsections: { orderBy: { order: 'asc' } },
         },
       },
-      transactions: { orderBy: { date: 'desc' } },
+      ...(restringido ? {} : { transactions: { orderBy: { date: 'desc' } } }),
     },
   });
 
@@ -115,7 +125,8 @@ export async function getById(id) {
   return project;
 }
 
-export async function create(data) {
+export async function create(data, { role } = {}) {
+  const restringido = role !== 'ADMIN';
   const {
     title,
     slug,
@@ -147,7 +158,7 @@ export async function create(data) {
       category,
       status,
       featured: featured ?? false,
-      clientId: clientId ?? null,
+      clientId: restringido ? null : (clientId ?? null),
       demoUrl: demoUrl ?? null,
       liveUrl: liveUrl ?? null,
       githubUrl: githubUrl ?? null,
@@ -176,14 +187,15 @@ export async function create(data) {
           : undefined,
     },
     include: {
-      client: true,
+      client: clienteParaRol(restringido),
       images: { orderBy: { order: 'asc' } },
       sections: { orderBy: { order: 'asc' } },
     },
   });
 }
 
-export async function update(id, data) {
+export async function update(id, data, { role } = {}) {
+  const restringido = role !== 'ADMIN';
   const {
     title,
     slug,
@@ -226,7 +238,7 @@ export async function update(id, data) {
       category,
       status,
       featured: featured ?? false,
-      clientId: clientId ?? null,
+      ...(!restringido && clientId !== undefined ? { clientId } : {}),
       demoUrl: demoUrl ?? null,
       liveUrl: liveUrl ?? null,
       githubUrl: githubUrl ?? null,
@@ -255,7 +267,7 @@ export async function update(id, data) {
         : undefined,
     },
     include: {
-      client: true,
+      client: clienteParaRol(restringido),
       images: { orderBy: { order: 'asc' } },
       sections: { orderBy: { order: 'asc' } },
     },

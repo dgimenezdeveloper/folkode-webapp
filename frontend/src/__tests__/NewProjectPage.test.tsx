@@ -29,7 +29,7 @@ jest.mock('next/link', () => {
 
 jest.mock('next-auth/react', () => ({
   useSession: () => ({
-    data: { accessToken: 'token-admin-test' },
+    data: { accessToken: 'token-admin-test', user: { role: 'ADMIN' } },
     status: 'authenticated',
   }),
 }))

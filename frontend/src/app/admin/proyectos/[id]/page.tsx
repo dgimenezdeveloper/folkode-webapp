@@ -2,6 +2,10 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
+  puedeEliminarProyectos,
+  puedeVerClientesYFinanzas,
+} from '@/lib/auth/permisos'
+import {
   ArrowLeft,
   Edit2,
   ExternalLink,
@@ -50,6 +54,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const { id } = await params
   const session = await auth()
   const token = getAccessToken(session)
+  const role = session?.user?.role
+  const mostrarClientesYFinanzas = puedeVerClientesYFinanzas(role)
+  const puedeEliminar = puedeEliminarProyectos(role)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let project: any = null
@@ -121,12 +128,14 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <Edit2 className="w-4 h-4" aria-hidden="true" />
             <span>Editar</span>
           </Link>
-          <DeleteProjectButton
-            projectId={project.id}
-            projectTitle={project.title}
-            redirectTo="/admin/proyectos"
-            styles="px-4 border border-border-subtle text-text-secondary hover:text-status-error"
-          />
+          {puedeEliminar && (
+            <DeleteProjectButton
+              projectId={project.id}
+              projectTitle={project.title}
+              redirectTo="/admin/proyectos"
+              styles="px-4 border border-border-subtle text-text-secondary hover:text-status-error"
+            />
+          )}
         </div>
       </div>
 
@@ -256,12 +265,18 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   </div>
                   <div>
                     <p className="text-sm mb-0 text-text-muted">Cliente</p>
-                    <Link
-                      href={`/admin/clientes/${project.client.id}`}
-                      className="font-medium text-brand-moss hover:underline mt-0.5 block"
-                    >
-                      {project.client.name}
-                    </Link>
+                    {mostrarClientesYFinanzas ? (
+                      <Link
+                        href={`/admin/clientes/${project.client.id}`}
+                        className="font-medium text-brand-moss hover:underline mt-0.5 block"
+                      >
+                        {project.client.name}
+                      </Link>
+                    ) : (
+                      <p className="font-medium text-text-primary mt-0.5">
+                        {project.client.name}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -336,34 +351,36 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
 
           {/* Transactions */}
-          {project.transactions.length > 0 && (
-            <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-              <div className="p-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
-              </div>
-              <div className="divide-y divide-border-subtle">
-                {project.transactions.map((transaction: import('@/types').TransactionData) => (
-                  <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
-                      <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>
+          {mostrarClientesYFinanzas &&
+            Array.isArray(project.transactions) &&
+            project.transactions.length > 0 && (
+              <div className="bg-surface rounded-md shadow-card border border-border-subtle">
+                <div className="p-5 border-b border-border-subtle">
+                  <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
+                </div>
+                <div className="divide-y divide-border-subtle">
+                  {project.transactions.map((transaction: import('@/types').TransactionData) => (
+                    <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
+                      <div>
+                        <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
+                        <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>
+                      </div>
+                      <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>
+                        {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
+                      </span>
                     </div>
-                    <span className={`font-semibold ${transaction.type === 'INCOME' ? 'text-status-success' : 'text-status-error'}`}>
-                      {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                <div className="p-4 border-t border-border-subtle">
+                  <Link
+                    href={`/admin/finanzas?projectId=${project.id}`}
+                    className="block text-center text-sm text-brand-moss hover:underline font-medium"
+                  >
+                    Ver todas las transacciones
+                  </Link>
+                </div>
               </div>
-              <div className="p-4 border-t border-border-subtle">
-                <Link
-                  href={`/admin/finanzas?projectId=${project.id}`}
-                  className="block text-center text-sm text-brand-moss hover:underline font-medium"
-                >
-                  Ver todas las transacciones
-                </Link>
-              </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
     </section>

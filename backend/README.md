@@ -119,7 +119,7 @@ Sin `SEED_ROLES_PASSWORD` no se crean `EDITOR` ni `VIEWER`.
 
 ## 📁 Módulo de Proyectos (`/api/projects`)
 
-Todos los endpoints de proyectos son privados y requieren autenticación mediante JSON Web Token con rol de administrador (`ADMIN`).
+Todos los endpoints de proyectos son privados y requieren autenticación mediante JSON Web Token. `GET`, `POST` y `PUT` permiten los roles `ADMIN` y `EDITOR`; `DELETE /api/projects/:id` y `GET /api/projects/options` son solo para `ADMIN`. Para `EDITOR`, las respuestas omiten `transactions` y devuelven de `client` solo `id`, `name` y `company`, y `POST` y `PUT` ignoran `clientId`.
 
 ### Headers comunes para rutas protegidas
 - `Authorization: Bearer <token_jwt>`
@@ -225,7 +225,7 @@ Obtiene el listado paginado de proyectos, incluyendo cliente e imágenes ordenad
 - **Posibles errores:**
   - `400 Bad Request` (`VALIDATION_ERROR`): Parámetros de query fuera de rango, `status` o `category` que no están en el enum, o `search` en blanco.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol diferente a `ADMIN`.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `500 Internal Server Error` (`PROJECT_FETCH_ERROR`): Falla en la base de datos.
 
 ---
@@ -317,7 +317,7 @@ Recupera la entidad completa por su CUID, resolviendo cliente, galería de imág
 
 - **Posibles errores:**
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos suficientes.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto inexistente para el ID dado.
   - `500 Internal Server Error` (`PROJECT_GET_ERROR`): Error interno.
 
@@ -435,7 +435,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `400 Bad Request` (`VALIDATION_ERROR`): Faltan campos requeridos o tipos incorrectos.
   - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol no autorizado.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): Ya existe un proyecto con ese `slug`.
   - `409 Conflict` (`CONFLICT`): El `clientId` no corresponde a ningún cliente.
   - `413 Payload Too Large` (`PAYLOAD_TOO_LARGE`): El cuerpo supera los 100 kB.
@@ -447,7 +447,8 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
 **Reemplaza** el proyecto: no es una actualización parcial. Hay que enviar todos los datos que se quieran conservar.
 
 - `title`, `slug`, `description`, `category` y `status` son siempre obligatorios.
-- Los opcionales que se omitan se pisan: `shortDesc`, `clientId`, `demoUrl`, `liveUrl` y `githubUrl` quedan en `null`, `featured` en `false` y `technologies` en `[]`.
+- Los opcionales que se omitan se pisan: `shortDesc`, `demoUrl`, `liveUrl` y `githubUrl` quedan en `null`, `featured` en `false` y `technologies` en `[]`.
+- La excepción es `clientId`: si se omite, o si quien edita es `EDITOR`, el proyecto conserva su cliente. Con `ADMIN`, `null` lo desasigna.
 - `images` y `sections` omitidas se conservan. Si se envían, reemplazan la colección completa (`[]` la vacía).
 - Enviar `sections` borra en cascada las subsecciones de las anteriores, y este endpoint no permite volver a crearlas.
 
@@ -534,7 +535,7 @@ Registra un nuevo proyecto validando la unicidad del `slug` y las listas anidada
   - `400 Bad Request` (`VALIDATION_ERROR`): Datos inválidos en el cuerpo.
   - `400 Bad Request` (`INVALID_JSON`): El cuerpo no es un JSON válido.
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos (requiere `ADMIN` o `EDITOR`).
   - `404 Not Found` (`PROJECT_NOT_FOUND`): El proyecto con ese `id` no existe.
   - `409 Conflict` (`PROJECT_SLUG_EXISTS`): El nuevo `slug` colisiona con otro proyecto existente.
   - `409 Conflict` (`CONFLICT`): El `clientId` no corresponde a ningún cliente.
@@ -563,7 +564,7 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 
 - **Posibles errores:**
   - `401 Unauthorized` (`UNAUTHORIZED` / `INVALID_TOKEN`): Falta token o no es válido.
-  - `403 Forbidden` (`FORBIDDEN`): Permiso denegado.
+  - `403 Forbidden` (`FORBIDDEN`): Rol sin permisos (requiere `ADMIN`).
   - `404 Not Found` (`PROJECT_NOT_FOUND`): Proyecto no encontrado.
   - `500 Internal Server Error` (`PROJECT_DELETE_ERROR`): Error durante la eliminación.
 
@@ -647,6 +648,19 @@ Obtiene únicamente los miembros activos (`active: true`) ordenados de forma asc
   - `500 Internal Server Error` (`PUBLIC_TEAM_ERROR`): Error interno.
 
 ---
+
+## Matriz de permisos por rol (RBAC)
+
+| Recurso / Endpoint                                                                        | Público | `VIEWER` | `EDITOR`                                                         | `ADMIN` |
+| ----------------------------------------------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------- | ------- |
+| `GET /api/health` · `POST /api/auth/login`                                                | ✓       | ✓        | ✓                                                                | ✓       |
+| `POST /api/contact`                                                                       | ✓       | ✓        | ✓                                                                | ✓       |
+| `GET /api/projects`, `GET /api/projects/:id`                                              | ✗ (401) | ✗ (403)  | ✓ _(sin `transactions`; `client`: solo `id`, `name`, `company`)_ | ✓       |
+| `POST /api/projects`, `PUT /api/projects/:id`                                             | ✗ (401) | ✗ (403)  | ✓ _(ignora `clientId`; `PUT` conserva el existente)_             | ✓       |
+| `DELETE /api/projects/:id` · `GET /api/projects/options`                                  | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
+| `/api/clients/*`, `/api/transactions/*`, `GET /api/stats`, `GET/PATCH /api/contact(/...)` | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
+
+> **Alcance actual:** Los módulos administrativos de testimonios y equipo (#228) aún no están implementados (actualmente solo existe la lectura pública en `/api/public/*`).
 
 ## Errores
 

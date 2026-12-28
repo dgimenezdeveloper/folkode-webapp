@@ -57,7 +57,7 @@ export const es = {
     lista: [
       { titulo: 'Desarrollo Web & Plataformas', detalle: 'Aplicaciones web modernas, intuitivas y optimizadas para conversión desarrolladas con React, Next.js y TypeScript.' },
       { titulo: 'Sistemas de Gestión (ERP / CRM)', detalle: 'Automatización de flujos de trabajo, control de stock, facturación y paneles operativos diseñados para tu dinámica diaria.' },
-      { titulo: 'E-commerce & Transacciones', detalle: 'Tiendas online de alto rendimiento con pasarelas de pago integradas, gestión de pedidos y sincronización de inventario.' },
+      { titulo: 'E-commerce & Transacciones', detalle: 'Tiendas online con pagos integrados, gestión de pedidos y stock sincronizado.' },
       { titulo: 'Integraciones & Automatización', detalle: 'Conexión segura entre sistemas mediante APIs REST, sincronización de bases de datos y modernización de herramientas legadas.' },
     ],
   },
@@ -133,7 +133,7 @@ export const es = {
     nombre: {
       titulo: 'Nuestro Nombre',
       fol: { titulo: '«Fol» (Folclore)', detalle: 'Evoca la riqueza cultural, la diversidad y las raíces que atraviesan nuestra identidad. Es el reflejo de las historias, saberes y tradiciones que nos conectan con nuestra tierra y con las personas.' },
-      kode: { titulo: '«Kode» (Code)', detalle: 'El lenguaje universal de la tecnología y la innovación: la herramienta con la que transformamos ideas en soluciones digitales confiables, ordenadas y de alto impacto.' },
+      kode: { titulo: '«Kode» (Code)', detalle: 'El lenguaje universal de la tecnología y la innovación: la herramienta con la que transformamos ideas en soluciones digitales que la gente usa todos los días.' },
     },
     cruz: {
       titulo: 'Simbología: La Cruz Pampa',
@@ -150,7 +150,7 @@ export const es = {
   equipo: {
     antetitulo: 'El Equipo',
     titulo: 'Quiénes hacemos Folkode',
-    bajada: 'Un equipo de desarrollo y testing con pasión por la excelencia técnica y el trabajo colaborativo.',
+    bajada: 'Desarrollo y testing en un mismo equipo: quien te escucha es quien construye.',
     de: (red: string, nombre: string) => `${red} de ${nombre}`,
   },
   proyectos: {

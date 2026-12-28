@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Folder, Users, DollarSign, MessageSquare, type LucideIcon } from 'lucide-react'
+import { puedeVerRutaAdmin } from '@/lib/auth/permisos'
 
 interface QuickAction {
   href: string
@@ -47,14 +48,14 @@ export const QUICK_ACTIONS: QuickAction[] = [
   },
 ]
 
-export function QuickActions() {
+export function QuickActions({ role }: { role?: string }) {
+  const acciones = QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
+
   return (
-    <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-5 sm:p-6 md:p-8">
-      <h3 className="font-display font-bold text-lg sm:text-xl text-text-primary mb-6 sm:mb-8">
-        Acciones Rápidas
-      </h3>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {QUICK_ACTIONS.map(({ href, label, Icon, iconColor, link, iconBox }) => (
+    <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl p-4 sm:p-6">
+      <h3 className="font-bold text-base sm:text-lg text-white mb-4 sm:mb-6">Acciones Rápidas</h3>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+        {acciones.map(({ href, label, Icon, iconColor, link, iconBox }) => (
           <Link
             key={href}
             href={href}
