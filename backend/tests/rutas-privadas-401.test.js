@@ -67,7 +67,8 @@ afterAll(() => {
 describe('Seguridad: todas las rutas /api no públicas exigen autenticación (#223)', () => {
   it('descubre todas las rutas privadas esperadas en app.js', () => {
     const firmas = rutasPrivadas.map(({ metodo, ruta }) => `${metodo} ${ruta}`).sort();
-    expect(firmas).toEqual([
+    // Piso mínimo, no lista exacta: cada ruta nueva se prueba abajo sin tener que anotarla acá.
+    expect(firmas).toEqual(expect.arrayContaining([
       'DELETE /api/clients/:id',
       'DELETE /api/projects/:id',
       'DELETE /api/transactions/:id',
@@ -88,7 +89,7 @@ describe('Seguridad: todas las rutas /api no públicas exigen autenticación (#2
       'PUT /api/clients/:id',
       'PUT /api/projects/:id',
       'PUT /api/transactions/:id',
-    ]);
+    ]));
   });
 
   it.each(rutasPrivadas)(
