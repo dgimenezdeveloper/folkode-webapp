@@ -152,7 +152,7 @@
     transition: color 0.2s ease;
   }
 
-  /* Foco de teclado igual en toda la página; las utilidades `outline-*` y `ring-*` lo reemplazan. */
+  /* Foco de teclado igual en toda la página; las utilidades `outline-*` lo reemplazan y `ring-*` se suma. */
   :focus-visible {
     outline: 2px solid var(--color-brand-green);
     outline-offset: 2px;
