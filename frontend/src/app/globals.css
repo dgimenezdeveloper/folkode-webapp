@@ -115,6 +115,11 @@
     color: var(--color-text-primary);
   }
 
+  /* Deja libre el menú fijo de las páginas públicas al saltar a un ancla o mover el foco. */
+  html:has(#contenido) {
+    scroll-padding-top: 6.5rem;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-canvas);

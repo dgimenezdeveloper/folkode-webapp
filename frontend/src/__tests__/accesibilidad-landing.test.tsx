@@ -77,3 +77,10 @@ it.each(['es', 'en'] as const)('los enlaces de texto del menú y del pie tienen 
   expect(enlaces.length).toBeGreaterThan(0)
   for (const enlace of enlaces) expect(enlace).toHaveClass('min-w-11')
 })
+
+// Sin este margen, al retroceder con Shift+Tab el control enfocado queda detrás del menú fijo (WCAG 2.4.11).
+it('el desplazamiento deja libre el alto del menú fijo en las páginas públicas', () => {
+  const css = readFileSync(path.resolve(__dirname, '../app/globals.css'), 'utf8')
+
+  expect(css).toMatch(/html:has\(#contenido\)\s*\{[^}]*scroll-padding-top:\s*6\.5rem/)
+})
