@@ -45,7 +45,7 @@ describe('acciones rápidas del panel [#125]', () => {
 
 describe('espaciado y jerarquía visual [#123]', () => {
   it('el título usa tipografía display, peso bold y mayor separación con las acciones', () => {
-    render(<QuickActions />)
+    render(<QuickActions role="ADMIN" />)
     const titulo = screen.getByRole('heading', { level: 3, name: 'Acciones Rápidas' })
     expect(titulo).toHaveClass('font-display', 'font-bold')
     expect(titulo.className).toMatch(/text-(lg|xl)/)
@@ -53,13 +53,13 @@ describe('espaciado y jerarquía visual [#123]', () => {
   })
 
   it('la cuadrícula mejora la separación entre las acciones rápidas', () => {
-    const { container } = render(<QuickActions />)
+    const { container } = render(<QuickActions role="ADMIN" />)
     const grilla = container.querySelector('.grid')
     expect(grilla?.className).toMatch(/gap-(4|5|6)/)
   })
 
   it('las etiquetas de los botones tienen peso bold y tamaño legible para mayor claridad', () => {
-    render(<QuickActions />)
+    render(<QuickActions role="ADMIN" />)
     for (const a of QUICK_ACTIONS) {
       const etiqueta = screen.getByText(a.label)
       expect(etiqueta).toHaveClass('font-bold')
