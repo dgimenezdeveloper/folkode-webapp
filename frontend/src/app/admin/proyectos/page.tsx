@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/admin/EmptyState'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { ApiError } from '@/services/api'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
+import { puedeEliminarProyectos } from '@/lib/auth/permisos'
 
 type SortableProjectFields =
   | 'title'
@@ -79,6 +80,7 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
 
   const session = await auth()
   const token = getAccessToken(session)
+  const puedeEliminar = puedeEliminarProyectos(session?.user?.role)
 
   const pedir = async (page: number) => {
     const response = await projectService.getProjects({ ...query, page }, token)
@@ -257,7 +259,13 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                     >
                       <Edit2 className="w-4 h-4" aria-label="Editar proyecto" />
                     </Link>
-                    <DeleteProjectButton projectId={project.id} projectTitle={project.title} styles="hover:bg-status-error/10 text-text-secondary" />
+                    {puedeEliminar && (
+                      <DeleteProjectButton
+                        projectId={project.id}
+                        projectTitle={project.title}
+                        styles="hover:bg-status-error/10 text-text-secondary"
+                      />
+                    )}
                   </div>
                   <details className="relative xl:hidden flex items-center justify-center">
                     <summary
@@ -292,12 +300,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                         <Edit2 className="w-4 h-4" />Editar
                       </Link>
 
-                      <DeleteProjectButton
-                        projectId={project.id}
-                        projectTitle={project.title}
-                        text="Eliminar"
-                        styles="text-brand-moss text-base hover:bg-brand-moss/10 w-full justify-start"
-                      />
+                      {puedeEliminar && (
+                        <DeleteProjectButton
+                          projectId={project.id}
+                          projectTitle={project.title}
+                          text="Eliminar"
+                          styles="text-brand-moss text-base hover:bg-brand-moss/10 w-full justify-start"
+                        />
+                      )}
                     </div>
                   </details>
                 </td>
@@ -370,12 +380,14 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
                           <Edit2 className="w-4 h-4" />Editar
                         </Link>
 
-                        <DeleteProjectButton
-                          projectId={project.id}
-                          projectTitle={project.title}
-                          text="Eliminar"
-                          styles="text-brand-moss text-base px-2 py-2 w-full justify-start hover:bg-brand-moss/10"
-                        />
+                        {puedeEliminar && (
+                          <DeleteProjectButton
+                            projectId={project.id}
+                            projectTitle={project.title}
+                            text="Eliminar"
+                            styles="text-brand-moss text-base px-2 py-2 w-full justify-start hover:bg-brand-moss/10"
+                          />
+                        )}
                       </div>
                     </details>
                   </div>

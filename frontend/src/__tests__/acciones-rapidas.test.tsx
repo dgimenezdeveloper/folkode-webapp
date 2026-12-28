@@ -13,7 +13,7 @@ function contraste(a: string, b: string) {
 
 describe('acciones rápidas del panel [#125]', () => {
   it('son enlaces con nombre accesible y rutas del admin', () => {
-    render(<QuickActions />)
+    render(<QuickActions role="ADMIN" />)
     const enlaces = screen.getAllByRole('link')
     expect(enlaces.map((e) => e.getAttribute('href'))).toEqual([
       '/admin/proyectos/nuevo',
@@ -25,7 +25,7 @@ describe('acciones rápidas del panel [#125]', () => {
   })
 
   it('tienen foco visible y feedback en hover, foco y pulsado', () => {
-    render(<QuickActions />)
+    render(<QuickActions role="ADMIN" />)
     for (const enlace of screen.getAllByRole('link')) {
       const clases = enlace.className
       expect(clases).toMatch(/focus-visible:outline-2/)

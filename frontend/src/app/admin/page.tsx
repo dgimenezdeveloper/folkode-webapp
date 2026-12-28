@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import {
   Folder,
   Users,
@@ -99,13 +100,19 @@ function formatDate(date: Date) {
 
 async function DashboardContent() {
   const session = await auth()
+  const role = session?.user?.role
+
+  if (role === 'EDITOR') {
+    redirect('/admin/proyectos')
+  }
+
   const { data: stats, error } = await getStats(getAccessToken(session))
 
   if (!stats) {
     return (
       <div className="space-y-12">
         <AvisoDeCarga que="las estadísticas" status={error} />
-        <QuickActions />
+        <QuickActions role={role} />
       </div>
     )
   }
@@ -291,7 +298,7 @@ async function DashboardContent() {
         </div>
       </div>
 
-      <QuickActions />
+      <QuickActions role={role} />
     </div>
   )
 }

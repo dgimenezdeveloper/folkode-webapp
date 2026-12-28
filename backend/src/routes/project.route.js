@@ -11,35 +11,36 @@ import {
 } from '../validations/project.validation.js';
 
 const router = Router();
-const admin = [authMiddleware, requireRole('ADMIN')];
+const gestionProyectos = [authMiddleware, requireRole('ADMIN', 'EDITOR')];
+const soloAdmin = [authMiddleware, requireRole('ADMIN')];
 const validarId = validate(projectIdParamSchema, (req) => req.params);
 
 router.get(
   '/',
-  admin,
+  gestionProyectos,
   validate(projectsQuerySchema, (req) => req.query),
   controller.list,
 );
 
 router.post(
   '/',
-  admin,
+  gestionProyectos,
   validate(projectCreateSchema, (req) => req.body),
   controller.create,
 );
 
-router.get('/options', admin, controller.listOptions);
+router.get('/options', soloAdmin, controller.listOptions);
 
-router.get('/:id', admin, validarId, controller.getById);
+router.get('/:id', gestionProyectos, validarId, controller.getById);
 
 router.put(
   '/:id',
-  admin,
+  gestionProyectos,
   validarId,
   validate(projectUpdateSchema, (req) => req.body),
   controller.update,
 );
 
-router.delete('/:id', admin, validarId, controller.remove);
+router.delete('/:id', soloAdmin, validarId, controller.remove);
 
 export default router;

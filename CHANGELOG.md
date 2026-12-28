@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Security
+- Permisos por rol (`ADMIN`, `EDITOR`, `VIEWER`) en la API y el panel (#222):
+  - `EDITOR` lista, ve, crea y edita proyectos. Borrarlos, la lista de opciones, clientes, transacciones, estadísticas y mensajes quedan solo para `ADMIN`.
+  - Para `EDITOR`, `/api/projects` no devuelve `transactions`, reduce `client` a `id`, `name` y `company`, no busca por email y no cambia el cliente del proyecto. Un `PUT` sin `clientId` conserva el cliente, también para `ADMIN`.
+  - En el panel, `EDITOR` entra a `/admin/proyectos` y no puede abrir otras secciones; `VIEWER` sigue sin acceso. La matriz está en `README.md` y `backend/README.md`.
 - Frontend: se actualizan las dependencias de desarrollo con alertas: se quita `sharp` de `devDependencies` (Next trae el suyo), `overrides` de `glob`, `minimatch` y `parse5`, y `brace-expansion` y `semver` actualizados; `npm audit` queda en 0 (#319).
 - Endurecimiento HTTP del backend con `helmet`, CORS limitado a los orígenes de `CORS_ORIGINS` y límite de intentos de login: 5 credenciales rechazadas cada 15 minutos por IP y email, con aviso en la pantalla de ingreso. `override` de `mysql2` (GHSA-f763-mv98-7rv9) (#216).
 - Backend: `prisma` y `@prisma/client` pasan a 7.10 con `@prisma/adapter-pg` y `override` de `effect` (3.22.6); `npm audit --omit=dev` queda en 0 vulnerabilidades (antes 4 altas en la CLI de Prisma). La URL de la base sale de `schema.prisma` y vive en `prisma.config.ts`; `src/lib/prisma.js` y `seed.ts` crean el cliente con el adapter de Postgres (#276).
