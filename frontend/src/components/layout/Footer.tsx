@@ -37,11 +37,11 @@ export default function Footer({ locale = 'es' }: { locale?: Locale }) {
               {t.navegacion}
             </h3>
             <ul className="text-sm text-[var(--color-text-secondary)]">
-              <li><Link href={rutaDe(locale, '/#inicio')} className="inline-flex min-h-11 items-center hover:text-[var(--color-brand-green)]">{nav.inicio}</Link></li>
-              <li><Link href={rutaDe(locale, '/proyectos')} className="inline-flex min-h-11 items-center hover:text-[var(--color-brand-green)]">{nav.proyectos}</Link></li>
-              <li><Link href={rutaDe(locale, '/#servicios')} className="inline-flex min-h-11 items-center hover:text-[var(--color-brand-green)]">{nav.servicios}</Link></li>
-              <li><Link href={rutaDe(locale, '/nosotros')} className="inline-flex min-h-11 items-center hover:text-[var(--color-brand-green)]">{t.historia}</Link></li>
-              <li><Link href={rutaDe(locale, '/#contacto')} className="inline-flex min-h-11 items-center hover:text-[var(--color-brand-green)]">{nav.contacto}</Link></li>
+              <li><Link href={rutaDe(locale, '/#inicio')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.inicio}</Link></li>
+              <li><Link href={rutaDe(locale, '/proyectos')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.proyectos}</Link></li>
+              <li><Link href={rutaDe(locale, '/#servicios')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.servicios}</Link></li>
+              <li><Link href={rutaDe(locale, '/nosotros')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{t.historia}</Link></li>
+              <li><Link href={rutaDe(locale, '/#contacto')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.contacto}</Link></li>
             </ul>
           </div>
 

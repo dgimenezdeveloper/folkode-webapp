@@ -49,7 +49,7 @@ export default function Navbar({ locale = 'es' }: { locale?: Locale }) {
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-brand-green)] transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-brand-green)] transition-colors"
             >
               {link.label}
             </Link>

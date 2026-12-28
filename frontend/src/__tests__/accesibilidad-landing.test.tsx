@@ -67,3 +67,13 @@ it('el foco de teclado se ve igual en enlaces y botones, sin pisar las utilidade
 
   expect(capaBase).toMatch(/:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-brand-green\)/)
 })
+
+// Una palabra corta («Inicio», «Home») no llega a 44 px de ancho solo con el alto mínimo.
+it.each(['es', 'en'] as const)('los enlaces de texto del menú y del pie tienen ancho mínimo en %s', async (locale) => {
+  render(await Home({ params: Promise.resolve({ locale }) }))
+
+  const nombre = locale === 'es' ? 'Inicio' : 'Home'
+  const enlaces = screen.getAllByRole('link', { name: nombre })
+  expect(enlaces.length).toBeGreaterThan(0)
+  for (const enlace of enlaces) expect(enlace).toHaveClass('min-w-11')
+})
