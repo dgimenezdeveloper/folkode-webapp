@@ -277,7 +277,7 @@ describe('GET /api/transactions/reports — casos de borde (#245)', () => {
 
   it('no altera los importes negativos', async () => {
     const csv = await csvDe(movimiento({ type: 'EXPENSE' }));
-    expect(csv).toMatch(/;-\$\s?1\.000,00/);
+    expect(csv).toMatch(/;"-\$\s?1\.000,00"/);
   });
 
   it('separa las columnas con punto y coma, el separador de Excel en es-AR', async () => {
