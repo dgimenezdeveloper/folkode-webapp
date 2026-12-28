@@ -21,6 +21,7 @@ import { projectService } from "@/services/project.service";
 import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { puedeVerClientesYFinanzas } from '@/lib/auth/permisos'
 
 interface Client {
   id: string;
@@ -142,10 +143,10 @@ export default function NewProjectPage() {
 
   const { data: session } = useSession();
   const token = getAccessToken(session);
-  const esEditor = session?.user?.role === "EDITOR";
+  const puedeVerClientes = puedeVerClientesYFinanzas(session?.user?.role);
 
   useEffect(() => {
-    if (token && !esEditor) {
+    if (token && puedeVerClientes) {
       clientService
         .getClients(token)
         .then((data) => {
@@ -153,7 +154,7 @@ export default function NewProjectPage() {
         })
         .catch(console.error);
     }
-  }, [token, esEditor]);
+  }, [token, puedeVerClientes]);
 
   const clearServerError = (field: string) => {
     setServerErrors((prev) => {
@@ -657,7 +658,7 @@ export default function NewProjectPage() {
                   </p>
                 )}
               </div>
-              {!esEditor && (
+              {puedeVerClientes && (
                 <div>
                   <label
                     htmlFor="clientId"
@@ -672,18 +673,20 @@ export default function NewProjectPage() {
                     className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
                     onChange={(e) => validateField("clientId", e.target.value)}
                   >
-                    <option value="">Sin cliente asignado</option>
+                    <option value="">
+                      Sin cliente asignado
+                    </option>
                     {clients.map((client) => (
-                      <option key={client.id} value={client.id}>
+                      <option
+                        key={client.id}
+                        value={client.id}
+                      >
                         {client.name}
                       </option>
                     ))}
                   </select>
                   {errors.clientId && (
-                    <p
-                      role="alert"
-                      className="text-sm text-status-error mt-1 mb-0"
-                    >
+                    <p role="alert" className="text-sm text-status-error mt-1 mb-0">
                       {errors.clientId}
                     </p>
                   )}
