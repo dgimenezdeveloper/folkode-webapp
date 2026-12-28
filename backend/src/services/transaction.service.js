@@ -153,9 +153,16 @@ function formatArs(monto) {
     .replace(/\u00A0/g, ' ');
 }
 
+// Excel en es-AR separa las columnas con punto y coma.
+const SEPARADOR = ';';
+
+// Un texto que empieza así se evalúa como fórmula al abrir el archivo (CWE-1236).
+const sinFormula = (texto) => (/^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto);
+
 function escapeCsvField(val) {
   const str = String(val ?? '');
   if (
+    str.includes(SEPARADOR) ||
     str.includes(',') ||
     str.includes('"') ||
     str.includes('\n') ||
@@ -323,21 +330,21 @@ export function generateReportsCsv(reportData) {
 
   // Resumen
   lines.push('# RESUMEN GENERAL');
-  lines.push('Métrica,Monto');
+  lines.push('Métrica;Monto');
   lines.push(
-    `Ingresos Totales,${escapeCsvField(formatArs(reportData.summary.totalIncome))}`,
+    `Ingresos Totales;${escapeCsvField(formatArs(reportData.summary.totalIncome))}`,
   );
   lines.push(
-    `Gastos Totales,${escapeCsvField(formatArs(reportData.summary.totalExpense))}`,
+    `Gastos Totales;${escapeCsvField(formatArs(reportData.summary.totalExpense))}`,
   );
   lines.push(
-    `Balance Neto,${escapeCsvField(formatArs(reportData.summary.netBalance))}`,
+    `Balance Neto;${escapeCsvField(formatArs(reportData.summary.netBalance))}`,
   );
   lines.push('');
 
   // Totales por Mes
   lines.push('# TOTALES POR MES');
-  lines.push('Mes,Ingresos,Gastos,Balance');
+  lines.push('Mes;Ingresos;Gastos;Balance');
   for (const m of reportData.byMonth) {
     lines.push(
       [
@@ -345,37 +352,37 @@ export function generateReportsCsv(reportData) {
         escapeCsvField(formatArs(m.income)),
         escapeCsvField(formatArs(m.expense)),
         escapeCsvField(formatArs(m.balance)),
-      ].join(','),
+      ].join(SEPARADOR),
     );
   }
   lines.push('');
 
   // Totales por Cliente
   lines.push('# TOTALES POR CLIENTE');
-  lines.push('Cliente,Ingresos,Gastos,Balance');
+  lines.push('Cliente;Ingresos;Gastos;Balance');
   for (const c of reportData.byClient) {
     lines.push(
       [
-        escapeCsvField(c.clientName),
+        escapeCsvField(sinFormula(c.clientName)),
         escapeCsvField(formatArs(c.income)),
         escapeCsvField(formatArs(c.expense)),
         escapeCsvField(formatArs(c.balance)),
-      ].join(','),
+      ].join(SEPARADOR),
     );
   }
   lines.push('');
 
   // Totales por Proyecto
   lines.push('# TOTALES POR PROYECTO');
-  lines.push('Proyecto,Ingresos,Gastos,Balance');
+  lines.push('Proyecto;Ingresos;Gastos;Balance');
   for (const p of reportData.byProject) {
     lines.push(
       [
-        escapeCsvField(p.projectTitle),
+        escapeCsvField(sinFormula(p.projectTitle)),
         escapeCsvField(formatArs(p.income)),
         escapeCsvField(formatArs(p.expense)),
         escapeCsvField(formatArs(p.balance)),
-      ].join(','),
+      ].join(SEPARADOR),
     );
   }
 
