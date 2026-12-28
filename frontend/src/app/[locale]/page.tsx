@@ -34,7 +34,7 @@ export default async function Home({ params }: Props) {
       <JsonLd data={organizationJsonLd(locale)} />
       <JsonLd data={webSiteJsonLd(locale)} />
       <Navbar locale={locale} />
-      <main>
+      <main id="contenido" tabIndex={-1}>
         {/* 1. Hero */}
         <Hero locale={locale} />
         {/* 2. Casos de estudio */}

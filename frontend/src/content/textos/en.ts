@@ -28,10 +28,11 @@ export const en: Textos = {
     historia: 'About us',
     contacto: 'Contact',
     cta: 'Tell us about your project',
+    saltar: 'Skip to content',
     abrir: 'Open menu',
     cerrar: 'Close menu',
     logo: 'Folkode logo',
-    otroIdioma: 'Ver en español',
+    otroIdioma: 'ES: Ver en español',
   },
   hero: {
     antetitulo: 'Collaborative Software Factory · Argentina',
@@ -148,7 +149,7 @@ export const en: Textos = {
     bajada: 'Explore the digital solutions and systems we have built, both custom and our own.',
     mas: 'More projects',
     visitar: 'Visit site',
-    visitarDe: (nombre: string) => `Visit the ${nombre} site`,
+    visitarDe: (nombre: string) => `Visit site: ${nombre}`,
   },
   caso: {
     volver: 'Back to projects',

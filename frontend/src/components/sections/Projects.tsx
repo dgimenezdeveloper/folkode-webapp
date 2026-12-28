@@ -17,7 +17,7 @@ export default function Projects({ locale = 'es' }: { locale?: Locale }) {
           </h2>
           <Link
             href={rutaDe(locale, '/proyectos')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-green)] hover:text-[var(--color-brand-green-hover)] transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-green)] hover:text-[var(--color-brand-green-hover)] transition-colors"
           >
             {t.verTodos}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -115,6 +115,11 @@
     color: var(--color-text-primary);
   }
 
+  /* Deja libre el menú fijo de las páginas públicas al saltar a un ancla o mover el foco. */
+  html:has(#contenido) {
+    scroll-padding-top: 6.5rem;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
@@ -145,6 +150,12 @@
     color: inherit;
     text-decoration: none;
     transition: color 0.2s ease;
+  }
+
+  /* Foco de teclado igual en toda la página; las utilidades `outline-*` lo reemplazan y `ring-*` se suma. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-green);
+    outline-offset: 2px;
   }
 
   input.autofill-oscuro:-webkit-autofill,
