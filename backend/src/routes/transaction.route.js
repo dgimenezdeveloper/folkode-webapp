@@ -8,6 +8,7 @@ import {
   transactionCreateSchema,
   transactionUpdateSchema,
   transactionsQuerySchema,
+  transactionReportsQuerySchema,
 } from '../validations/transaction.validation.js';
 
 const router = Router();
@@ -19,6 +20,12 @@ router.get(
   admin,
   validate(transactionsQuerySchema, (req) => req.query),
   controller.list,
+);
+router.get(
+  '/reports',
+  admin,
+  validate(transactionReportsQuerySchema, (req) => req.query),
+  controller.getReports,
 );
 router.get('/:id', admin, validarId, controller.getById);
 router.post(

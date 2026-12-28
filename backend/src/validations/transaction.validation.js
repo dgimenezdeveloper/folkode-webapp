@@ -15,7 +15,9 @@ const opcionalVacio = (schema) =>
 
 // Solo AAAA-MM-DD y de un día que exista: Date aceptaría «1» o correría el 31 de febrero a marzo.
 const fechaDeFiltro = (campo) =>
-  z.iso.date({ error: `${campo} debe ser una fecha válida` }).transform((fecha) => new Date(fecha));
+  z.iso
+    .date({ error: `${campo} debe ser una fecha válida` })
+    .transform((fecha) => new Date(fecha));
 
 export const transactionsQuerySchema = z.object({
   clientId: opcionalVacio(texto('clientId').trim()),
@@ -89,6 +91,16 @@ export const transactionCreateSchema = z.object({
   clientId: z.preprocess(
     preprocessEmpty,
     texto('clientId').nullable().optional(),
+  ),
+});
+
+export const transactionReportsQuerySchema = z.object({
+  from: opcionalVacio(fechaDeFiltro('from')),
+  to: opcionalVacio(fechaDeFiltro('to')),
+  format: opcionalVacio(
+    z.enum(['json', 'csv'], {
+      error: 'format inválido (debe ser json o csv)',
+    }),
   ),
 });
 
