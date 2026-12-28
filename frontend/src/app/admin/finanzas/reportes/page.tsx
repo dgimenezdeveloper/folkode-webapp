@@ -60,7 +60,7 @@ export default async function FinancialReportsPage({
         backHref="/admin/finanzas"
         backLabel="Volver a finanzas"
       >
-        <ExportReportsCsvButton from={from} to={to} />
+        {reportData && <ExportReportsCsvButton from={from} to={to} />}
       </PageHeader>
 
       {/* Filtros de Fecha */}
@@ -206,7 +206,7 @@ export default async function FinancialReportsPage({
           </div>
 
           {/* 1. Totales por Mes */}
-          <section className="space-y-3">
+          <section className="flex flex-col gap-3">
             <h2 className="text-xl font-bold font-display text-text-primary m-0">
               Totales por Mes
             </h2>
@@ -215,7 +215,7 @@ export default async function FinancialReportsPage({
               data={reportData.byMonth}
               keyExtractor={(item) => item.month}
               emptyState={
-                <p className="p-6 text-center text-text-muted m-0">
+                <p className="bg-surface rounded-md border border-border-subtle p-6 text-center text-text-muted m-0">
                   No hay transacciones registradas en este período.
                 </p>
               }
@@ -270,8 +270,8 @@ export default async function FinancialReportsPage({
           </section>
 
           {/* 2. Totales por Cliente */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold font-display text-text-primary m-0 mb-2">
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold font-display text-text-primary m-0">
               Totales por Cliente
             </h2>
             <DataTable
@@ -281,7 +281,7 @@ export default async function FinancialReportsPage({
                 item.clientId ?? `cliente-${index}`
               }
               emptyState={
-                <p className="p-6 text-center text-text-muted m-0">
+                <p className="bg-surface rounded-md border border-border-subtle p-6 text-center text-text-muted m-0">
                   No hay clientes con transacciones en este período.
                 </p>
               }
@@ -336,7 +336,7 @@ export default async function FinancialReportsPage({
           </section>
 
           {/* 3. Totales por Proyecto */}
-          <section className="space-y-3">
+          <section className="flex flex-col gap-3">
             <h2 className="text-xl font-bold font-display text-text-primary m-0">
               Totales por Proyecto
             </h2>
@@ -347,7 +347,7 @@ export default async function FinancialReportsPage({
                 item.projectId ?? `proyecto-${index}`
               }
               emptyState={
-                <p className="p-6 text-center text-text-muted m-0">
+                <p className="bg-surface rounded-md border border-border-subtle p-6 text-center text-text-muted m-0">
                   No hay proyectos con transacciones en este período.
                 </p>
               }
