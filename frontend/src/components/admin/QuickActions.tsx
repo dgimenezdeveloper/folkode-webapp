@@ -49,19 +49,21 @@ export const QUICK_ACTIONS: QuickAction[] = [
 
 export function QuickActions() {
   return (
-    <div className="bg-[#10182a] rounded-3xl border-2 border-[#1e2a3a] shadow-xl p-4 sm:p-6">
-      <h3 className="font-bold text-base sm:text-lg text-white mb-4 sm:mb-6">Acciones Rápidas</h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+    <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-5 sm:p-6 md:p-8">
+      <h3 className="font-display font-bold text-lg sm:text-xl text-text-primary mb-6 sm:mb-8">
+        Acciones Rápidas
+      </h3>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {QUICK_ACTIONS.map(({ href, label, Icon, iconColor, link, iconBox }) => (
           <Link
             key={href}
             href={href}
-            className={`group flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-6 rounded-xl border-2 border-[#2b3a4f] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
+            className={`group flex flex-col items-center gap-3 sm:gap-4 p-4 sm:p-6 rounded-md border-2 border-border-default bg-surface-elevated transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
           >
-            <div className={`p-2 sm:p-4 rounded-xl bg-[#1e2a3a] transition-colors ${iconBox}`}>
-              <Icon aria-hidden="true" className="w-5 h-5 sm:w-7 sm:h-7" style={{ color: iconColor }} />
+            <div className={`p-3 sm:p-4 rounded-md bg-[#1e2a3a] transition-colors ${iconBox}`}>
+              <Icon aria-hidden="true" className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: iconColor }} />
             </div>
-            <span className="text-xs sm:text-sm font-semibold text-gray-300 group-hover:text-white group-focus-visible:text-white transition-colors text-center">
+            <span className="text-sm sm:text-base font-bold text-text-primary group-hover:text-white group-focus-visible:text-white transition-colors text-center leading-snug">
               {label}
             </span>
           </Link>
