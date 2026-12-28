@@ -1,5 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { QuickActions, QUICK_ACTIONS } from '@/components/admin/QuickActions'
+import { puedeVerRutaAdmin } from '@/lib/auth/permisos'
+
+jest.mock('@/lib/auth/permisos', () => {
+  const real = jest.requireActual('@/lib/auth/permisos')
+  return { ...real, puedeVerRutaAdmin: jest.fn(real.puedeVerRutaAdmin) }
+})
 
 function luminancia(hex: string) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -39,6 +45,40 @@ describe('acciones rápidas del panel [#125]', () => {
   it('los íconos tienen contraste de al menos 3:1 sobre su fondo', () => {
     for (const a of QUICK_ACTIONS) {
       expect(contraste(a.iconColor, '#1e2a3a')).toBeGreaterThanOrEqual(3)
+    }
+  })
+})
+
+describe('permisos de las acciones rápidas [#222]', () => {
+  it('las acciones visibles salen de la matriz central de permisos', () => {
+    const mock = jest.mocked(puedeVerRutaAdmin)
+    const real = mock.getMockImplementation()!
+    mock.mockImplementation((ruta) => ruta !== '/admin/clientes/nuevo')
+    render(<QuickActions role="ADMIN" />)
+    expect(screen.queryByRole('link', { name: 'Nuevo Cliente' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+    mock.mockImplementation(real)
+  })
+})
+
+describe('espaciado y jerarquía visual [#123]', () => {
+  it('el título usa tipografía display, peso bold y mayor separación con las acciones', () => {
+    render(<QuickActions role="ADMIN" />)
+    const titulo = screen.getByRole('heading', { level: 3, name: 'Acciones Rápidas' })
+    expect(titulo).toHaveClass('font-display', 'font-bold', 'text-lg', 'sm:text-xl', 'mb-6', 'sm:mb-8')
+  })
+
+  it('la cuadrícula mejora la separación entre las acciones rápidas', () => {
+    const { container } = render(<QuickActions role="ADMIN" />)
+    const grilla = container.querySelector('.grid')
+    expect(grilla).toHaveClass('grid-cols-2', 'lg:grid-cols-4', 'gap-4', 'sm:gap-6')
+  })
+
+  it('las etiquetas de los botones tienen peso bold y tamaño legible para mayor claridad', () => {
+    render(<QuickActions role="ADMIN" />)
+    for (const a of QUICK_ACTIONS) {
+      const etiqueta = screen.getByText(a.label)
+      expect(etiqueta).toHaveClass('font-bold', 'text-sm', 'sm:text-base')
     }
   })
 })
