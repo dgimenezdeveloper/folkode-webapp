@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { getAccessToken } from '@/lib/auth/getAccessToken';
+import { ZONA_ARGENTINA } from '@/lib/utils';
 import { transactionService } from '@/services/transactions.service';
 import { useToast } from '@/components/admin/Toast';
 
@@ -29,7 +30,7 @@ export function ExportReportsCsvButton({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `reporte-finanzas-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `reporte-finanzas-${new Intl.DateTimeFormat('en-CA', { timeZone: ZONA_ARGENTINA }).format(new Date())}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

@@ -102,6 +102,9 @@ export async function remove(req, res, next) {
   }
 }
 
+const fechaDeHoyEnArgentina = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+
 export async function getReports(req, res, next) {
   try {
     const { from, to, format = 'json' } = req.validated ?? {};
@@ -112,7 +115,7 @@ export async function getReports(req, res, next) {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader(
         'Content-Disposition',
-        `attachment; filename="reporte-finanzas-${new Date().toISOString().slice(0, 10)}.csv"`,
+        `attachment; filename="reporte-finanzas-${fechaDeHoyEnArgentina()}.csv"`,
       );
       return res.status(200).send(csv);
     }
