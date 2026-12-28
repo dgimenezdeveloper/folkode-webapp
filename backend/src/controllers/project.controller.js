@@ -11,6 +11,7 @@ export async function list(req, res, next) {
       ...filtros,
       page,
       limit,
+      role: req.user?.role,
     });
     return res.json(result);
   } catch (error) {
@@ -49,7 +50,9 @@ export async function listOptions(req, res, next) {
 
 export async function getById(req, res, next) {
   try {
-    const project = await projectService.getById(req.params.id);
+    const project = await projectService.getById(req.params.id, {
+      role: req.user?.role,
+    });
     return res.json(project);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
@@ -64,7 +67,9 @@ export async function getById(req, res, next) {
 
 export async function create(req, res, next) {
   try {
-    const created = await projectService.create(req.validated);
+    const created = await projectService.create(req.validated, {
+      role: req.user?.role,
+    });
     return res.status(201).json(created);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {
@@ -79,7 +84,9 @@ export async function create(req, res, next) {
 
 export async function update(req, res, next) {
   try {
-    const updated = await projectService.update(req.params.id, req.validated);
+    const updated = await projectService.update(req.params.id, req.validated, {
+      role: req.user?.role,
+    });
     return res.json(updated);
   } catch (error) {
     if (loResuelveErrorHandler(error)) {

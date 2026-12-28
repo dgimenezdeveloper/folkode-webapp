@@ -16,10 +16,23 @@ import {
   ArrowLeft,
 } from 'lucide-react'
 
+async function leerRolDeSesion(): Promise<string | undefined> {
+  try {
+    if (typeof fetch !== 'function') return undefined
+    const res = await fetch('/api/auth/session', { cache: 'no-store' })
+    if (!res.ok) return undefined
+    const data = await res.json()
+    return typeof data?.user?.role === 'string' ? data.user.role : undefined
+  } catch {
+    return undefined
+  }
+}
+
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = destinoSeguro(searchParams.get('callbackUrl'))
+  const rawCallbackUrl = searchParams.get('callbackUrl')
+  const callbackUrl = destinoSeguro(rawCallbackUrl)
   const error = searchParams.get('error')
 
   const [email, setEmail] = useState('')
@@ -95,8 +108,11 @@ function LoginForm() {
         return
       }
 
+      const role = await leerRolDeSesion()
+      const destino = destinoSeguro(rawCallbackUrl, role)
+
       // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
-      router.replace(callbackUrl)
+      router.replace(destino)
       router.refresh()
     } catch {
       setLoginError('Ocurrió un error. Intenta de nuevo.')

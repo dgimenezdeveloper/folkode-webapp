@@ -21,6 +21,7 @@ import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { FieldError, FormErrorAlert } from "@/components/admin/FormErrors";
 import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { puedeVerClientesYFinanzas } from '@/lib/auth/permisos'
 import { ApiError } from '@/services/api'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
@@ -133,6 +134,7 @@ export default function EditProjectPage({
 
   const { data: session } = useSession();
   const token = getAccessToken(session);
+  const puedeVerClientes = puedeVerClientesYFinanzas(session?.user?.role);
 
   const clearFieldError = (field: string) => {
     setErrors((prev) => {
@@ -152,7 +154,7 @@ export default function EditProjectPage({
   useEffect(() => {
     if (!token) return;
     Promise.all([
-      clientService.getClients(token),
+      puedeVerClientes ? clientService.getClients(token) : Promise.resolve([]),
       projectService.getProject(id, token),
     ])
       .then(([clientsData, projectData]) => {
@@ -191,7 +193,7 @@ export default function EditProjectPage({
         if (status !== 404) setFalla({ status })
         setIsFetching(false);
       });
-  }, [id, token]);
+  }, [id, token, puedeVerClientes]);
 
   // --- Manejo de Secciones ---
   const addSection = () => {
@@ -297,7 +299,9 @@ export default function EditProjectPage({
       demoUrl: (formData.get("demoUrl") as string) || null,
       liveUrl: (formData.get("liveUrl") as string) || null,
       githubUrl: (formData.get("githubUrl") as string) || null,
-      clientId: (formData.get("clientId") as string) || null,
+      ...(puedeVerClientes
+        ? { clientId: (formData.get("clientId") as string) || null }
+        : {}),
       technologies,
       images: imageUrls
         .filter((url) => url.trim() !== "")
@@ -527,29 +531,31 @@ export default function EditProjectPage({
               </select>
               <FieldError name="status" errors={errors} />
             </div>
-            <div>
-              <label
-                htmlFor="clientId"
-                className="block text-sm font-medium text-text-secondary mb-2"
-              >
-                Cliente
-              </label>
-              <select
-                id="clientId"
-                name="clientId"
-                {...fieldProps("clientId")}
-                defaultValue={project.clientId || ""}
-                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
-              >
-                <option value="" className="bg-surface-elevated text-text-primary">Sin cliente asignado</option>
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id} className="bg-surface-elevated text-text-primary">
-                    {client.name}
-                  </option>
-                ))}
-              </select>
-              <FieldError name="clientId" errors={errors} />
-            </div>
+            {puedeVerClientes && (
+              <div>
+                <label
+                  htmlFor="clientId"
+                  className="block text-sm font-medium text-text-secondary mb-2"
+                >
+                  Cliente
+                </label>
+                <select
+                  id="clientId"
+                  name="clientId"
+                  {...fieldProps("clientId")}
+                  defaultValue={project.clientId || ""}
+                  className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                >
+                  <option value="" className="bg-surface-elevated text-text-primary">Sin cliente asignado</option>
+                  {clients.map((client) => (
+                    <option key={client.id} value={client.id} className="bg-surface-elevated text-text-primary">
+                      {client.name}
+                    </option>
+                  ))}
+                </select>
+                <FieldError name="clientId" errors={errors} />
+              </div>
+            )}
             <div className="flex items-center">
               <input
                 type="checkbox"

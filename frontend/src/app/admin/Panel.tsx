@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { ToastProvider } from '@/components/admin/Toast';
+import { puedeVerRutaAdmin, rutaInicioAdmin } from '@/lib/auth/permisos';
 
 interface NavItem {
   name: string;
@@ -96,6 +97,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   if (pathname === '/admin/login') return <>{children}</>;
   if (status === 'loading') return null;
 
+  const role = session?.user?.role;
+  const visibleNavigation = navigation.filter((item) =>
+    puedeVerRutaAdmin(item.href, role),
+  );
+
   return (
     <div className="min-h-screen bg-[#060912] flex font-sans selection:bg-[#86A869]/30">
       {sidebarOpen && (
@@ -115,7 +121,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       >
         <div className="h-20 lg:h-24 flex items-center justify-between px-4 md:px-5 lg:px-8">
           <Link
-            href="/admin"
+            href={rutaInicioAdmin(role)}
             onClick={closeSidebar}
             className="flex items-center gap-3 lg:gap-4 group"
           >
@@ -150,7 +156,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
         <nav className="flex-1 overflow-y-auto px-2 md:px-3 lg:px-4 py-4 md:py-6 lg:py-8 border-b border-[#1e2a3a]">
           <ul className="space-y-3 md:space-y-4 lg:space-y-5">
-            {navigation.map((item) => {
+            {visibleNavigation.map((item) => {
               const active = isActive(item.href);
               return (
                 <li key={item.name} className="relative group/item">
@@ -295,7 +301,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                   <span
                     className={`capitalize font-bold tracking-tight ${i === pathSegments.length - 2 ? 'text-[#86A869]' : 'text-gray-300'}`}
                   >
-                    {/* El detalle de un mensaje no muestra su identificador interno. */}
                     {pathSegments[i] === 'mensajes'
                       ? 'Detalle'
                       : segment.replace(/-/g, ' ')}

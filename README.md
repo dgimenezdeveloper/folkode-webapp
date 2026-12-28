@@ -151,6 +151,19 @@ The `/admin` portal provides the team with full operational control through a un
 - **Financial Module:** Bookkeeping interface to log client payments (incomes) or cloud hosting/tool expenses (AWS, Vercel, Figma licenses), filtered by client and project.
 - **Role-Based Permissions (RBAC):** Middleware checks verify user claims; `VIEWER` accounts are automatically redirected away from data-modifying actions.
 
+**Role Permissions Matrix:**
+
+| Area / Capability                                                                  | `VIEWER`                | `EDITOR`                                                                  | `ADMIN`     |
+| ---------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------- | ----------- |
+| `/admin` dashboard & `/api/stats`                                                  | Redirected to `/` · 403 | Redirected to `/admin/proyectos` · 403                                    | Full access |
+| Projects (`GET`, `POST`, `PUT` `/api/projects`)                                    | Redirected to `/` · 403 | Allowed _(no `transactions`, reduced `client`, cannot change `clientId`)_ | Full access |
+| Delete Projects (`DELETE /api/projects/:id`)                                       | 403                     | Hidden in UI · 403                                                        | Allowed     |
+| Clients (`/admin/clientes`, `/api/clients`)                                        | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
+| Finances (`/admin/finanzas`, `/api/transactions`)                                  | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
+| Messages & Settings (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
+
+> **Current scope:** Administrative CRUD screens and endpoints for testimonials/team (#228) are not implemented yet (only public read-only `/api/public/*` exist); `/admin/configuracion` and `/admin/usuarios` routes are also restricted by the proxy ahead of their implementation.
+
 ---
 
 ### 5. Automated Agile Governance & CI/CD
@@ -275,6 +288,19 @@ El repositorio implementa una arquitectura desacoplada que separa la interfaz de
 - **`backend/`:** Servidor Node.js con Express 4.18, validación con esquemas Zod, autenticación JWT Bearer, hashing con bcryptjs y ORM Prisma 7 conectado a PostgreSQL 16. Corre en el puerto `4000`.
 - **`frontend/`:** Aplicación Next.js 16 (App Router + Turbopack), React 19, estilos con Tailwind CSS v4 y animaciones con Motion. Corre en el puerto `3000`.
 - **Scripts Automatizados:** Scripts `.sh` y `.bat` en la raíz para iniciar ambos entornos con un solo comando, gestionando automáticamente la creación del cliente Prisma según el sistema operativo.
+
+**Matriz de permisos por rol (RBAC):**
+
+| Sección / Capacidad                                                                     | `VIEWER`               | `EDITOR`                                                                       | `ADMIN`         |
+| --------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------ | --------------- |
+| Panel `/admin` y `GET /api/stats`                                                       | Redirigido a `/` · 403 | Redirigido a `/admin/proyectos` · 403                                          | Acceso completo |
+| Proyectos (`GET`, `POST`, `PUT` `/api/projects`)                                        | Redirigido a `/` · 403 | Permitido _(sin `transactions`, `client` reducido y sin modificar `clientId`)_ | Acceso completo |
+| Eliminar proyectos (`DELETE /api/projects/:id`)                                         | 403                    | Oculto en UI · 403                                                             | Permitido       |
+| Clientes (`/admin/clientes`, `/api/clients`)                                            | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
+| Finanzas (`/admin/finanzas`, `/api/transactions`)                                       | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
+| Mensajes y Configuración (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
+
+> **Alcance actual:** El CRUD administrativo de testimonios/equipo (#228) todavía no existe (hoy solo hay lectura pública en `/api/public/*`); las rutas `/admin/configuracion` y `/admin/usuarios` quedan igualmente protegidas por el proxy.
 
 ---
 

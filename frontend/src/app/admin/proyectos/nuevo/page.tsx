@@ -21,6 +21,7 @@ import { projectService } from "@/services/project.service";
 import { ApiErrorDetail } from "@/services/api";
 import { extractFormErrors } from "@/lib/form-errors";
 import { getAccessToken } from '@/lib/auth/getAccessToken'
+import { puedeVerClientesYFinanzas } from '@/lib/auth/permisos'
 
 interface Client {
   id: string;
@@ -142,9 +143,10 @@ export default function NewProjectPage() {
 
   const { data: session } = useSession();
   const token = getAccessToken(session);
+  const puedeVerClientes = puedeVerClientesYFinanzas(session?.user?.role);
 
   useEffect(() => {
-    if (token) {
+    if (token && puedeVerClientes) {
       clientService
         .getClients(token)
         .then((data) => {
@@ -152,7 +154,7 @@ export default function NewProjectPage() {
         })
         .catch(console.error);
     }
-  }, [token]);
+  }, [token, puedeVerClientes]);
 
   const clearServerError = (field: string) => {
     setServerErrors((prev) => {
@@ -656,38 +658,40 @@ export default function NewProjectPage() {
                   </p>
                 )}
               </div>
-              <div>
-                <label
-                  htmlFor="clientId"
-                  className="block text-sm font-medium text-text-secondary mb-2"
-                >
-                  Cliente
-                </label>
-                <select
-                  id="clientId"
-                  name="clientId"
-                  aria-invalid={!!errors.clientId}
-                  className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
-                  onChange={(e) => validateField("clientId", e.target.value)}
-                >
-                  <option value="">
-                    Sin cliente asignado
-                  </option>
-                  {clients.map((client) => (
-                    <option
-                      key={client.id}
-                      value={client.id}
-                    >
-                      {client.name}
+              {puedeVerClientes && (
+                <div>
+                  <label
+                    htmlFor="clientId"
+                    className="block text-sm font-medium text-text-secondary mb-2"
+                  >
+                    Cliente
+                  </label>
+                  <select
+                    id="clientId"
+                    name="clientId"
+                    aria-invalid={!!errors.clientId}
+                    className="w-full px-4 py-2.5 bg-canvas text-text-primary placeholder:text-text-muted border border-border-default rounded-sm focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                    onChange={(e) => validateField("clientId", e.target.value)}
+                  >
+                    <option value="">
+                      Sin cliente asignado
                     </option>
-                  ))}
-                </select>
-                {errors.clientId && (
-                  <p role="alert" className="text-sm text-status-error mt-1 mb-0">
-                    {errors.clientId}
-                  </p>
-                )}
-              </div>
+                    {clients.map((client) => (
+                      <option
+                        key={client.id}
+                        value={client.id}
+                      >
+                        {client.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.clientId && (
+                    <p role="alert" className="text-sm text-status-error mt-1 mb-0">
+                      {errors.clientId}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="flex items-center">
                 <input
                   type="checkbox"
