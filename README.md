@@ -163,7 +163,7 @@ The `/admin` portal provides the team with full operational control through a un
 | Finances (`/admin/finanzas`, `/api/transactions`)                                  | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
 | Messages & Settings (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
 
-> **Current scope:** Administrative CRUD screens and endpoints for testimonials/team (#228) and contact message management (#227) are not implemented yet (only public read-only `/api/public/*` and public `POST /api/contact` exist); `/admin/configuracion` and `/admin/usuarios` routes are also restricted by the proxy ahead of their implementation.
+> **Current scope:** Administrative CRUD screens and endpoints for testimonials/team (#228) are not implemented yet (only public read-only `/api/public/*` exist); `/admin/configuracion` and `/admin/usuarios` routes are also restricted by the proxy ahead of their implementation.
 ---
 
 ### 5. Automated Agile Governance & CI/CD
@@ -311,7 +311,7 @@ El repositorio implementa una arquitectura desacoplada que separa la interfaz de
 | Finanzas (`/admin/finanzas`, `/api/transactions`)                                       | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
 | Mensajes y Configuración (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
 
-> **Alcance actual:** El CRUD administrativo de testimonios/equipo (#228) y la gestión administrativa de mensajes (#227) todavía no existen (hoy solo hay lectura pública en `/api/public/*` y alta pública en `POST /api/contact`); las rutas `/admin/configuracion` y `/admin/usuarios` quedan igualmente protegidas por el proxy.
+> **Alcance actual:** El CRUD administrativo de testimonios/equipo (#228) todavía no existe (hoy solo hay lectura pública en `/api/public/*`); las rutas `/admin/configuracion` y `/admin/usuarios` quedan igualmente protegidas por el proxy.
 ---
 
 ### 3. Modelo de Datos Relacional y Dominios Principales
