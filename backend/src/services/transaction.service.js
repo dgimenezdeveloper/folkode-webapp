@@ -6,12 +6,7 @@ import { AppError } from '../utils/AppError.js';
 async function conClienteDelProyecto(data, anterior) {
   const { projectId, clientId } = data;
   if (!projectId) return data;
-  if (
-    anterior &&
-    anterior.projectId === projectId &&
-    anterior.clientId === clientId
-  )
-    return data;
+  if (anterior && anterior.projectId === projectId && anterior.clientId === clientId) return data;
 
   const project = await prisma.project.findUnique({
     where: { id: projectId },
@@ -22,9 +17,7 @@ async function conClienteDelProyecto(data, anterior) {
 
   if (clientId && clientId !== project.clientId) {
     const message = 'El cliente no coincide con el del proyecto';
-    throw new AppError(message, 400, 'CLIENT_PROJECT_MISMATCH', [
-      { field: 'clientId', message },
-    ]);
+    throw new AppError(message, 400, 'CLIENT_PROJECT_MISMATCH', [{ field: 'clientId', message }]);
   }
   return { ...data, clientId: project.clientId };
 }
@@ -60,8 +53,7 @@ export async function list({
     where.date = {};
     if (from) where.date.gte = from;
     // `to` es un día: entra completo.
-    if (to)
-      where.date.lte = new Date(new Date(to).setUTCHours(23, 59, 59, 999));
+    if (to) where.date.lte = new Date(new Date(to).setUTCHours(23, 59, 59, 999));
   }
 
   if (search) {
