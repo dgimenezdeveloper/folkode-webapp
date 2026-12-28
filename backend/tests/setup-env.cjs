@@ -1,21 +1,20 @@
-const { existsSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const dotenv = require('dotenv');
 
-const raizBackend = resolve(__dirname, '..');
-
-// Carga .env.test si existe y luego .env, sin pisar variables ya definidas (CI / devcontainer).
-const envTest = resolve(raizBackend, '.env.test');
-if (existsSync(envTest)) {
-  dotenv.config({ path: envTest, override: false, quiet: true });
+// De .env.test y .env solo se toma TEST_DATABASE_URL, sin pisar lo ya definido (CI / devcontainer):
+// las claves y la base de desarrollo no entran en las pruebas.
+function cargarEntornoDePruebas(raiz, env = process.env) {
+  for (const archivo of ['.env.test', '.env']) {
+    const ruta = resolve(raiz, archivo);
+    if (env.TEST_DATABASE_URL || !existsSync(ruta)) continue;
+    const url = dotenv.parse(readFileSync(ruta)).TEST_DATABASE_URL;
+    if (url) env.TEST_DATABASE_URL = url;
+  }
+  // Las pruebas usan la base de pruebas como DATABASE_URL para no tocar desarrollo.
+  if (env.TEST_DATABASE_URL) env.DATABASE_URL = env.TEST_DATABASE_URL;
 }
 
-const env = resolve(raizBackend, '.env');
-if (existsSync(env)) {
-  dotenv.config({ path: env, override: false, quiet: true });
-}
+module.exports = { cargarEntornoDePruebas };
 
-// Si hay TEST_DATABASE_URL, las pruebas la usan como DATABASE_URL para no tocar desarrollo.
-if (process.env.TEST_DATABASE_URL) {
-  process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-}
+cargarEntornoDePruebas(resolve(__dirname, '..'));
