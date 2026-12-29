@@ -36,12 +36,12 @@ export default function Footer({ locale = 'es' }: { locale?: Locale }) {
             <h3 className="text-sm font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-4">
               {t.navegacion}
             </h3>
-            <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-              <li><Link href={rutaDe(locale, '/#inicio')} className="hover:text-[var(--color-brand-green)]">{nav.inicio}</Link></li>
-              <li><Link href={rutaDe(locale, '/proyectos')} className="hover:text-[var(--color-brand-green)]">{nav.proyectos}</Link></li>
-              <li><Link href={rutaDe(locale, '/#servicios')} className="hover:text-[var(--color-brand-green)]">{nav.servicios}</Link></li>
-              <li><Link href={rutaDe(locale, '/nosotros')} className="hover:text-[var(--color-brand-green)]">{t.historia}</Link></li>
-              <li><Link href={rutaDe(locale, '/#contacto')} className="hover:text-[var(--color-brand-green)]">{nav.contacto}</Link></li>
+            <ul className="text-sm text-[var(--color-text-secondary)]">
+              <li><Link href={rutaDe(locale, '/#inicio')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.inicio}</Link></li>
+              <li><Link href={rutaDe(locale, '/proyectos')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.proyectos}</Link></li>
+              <li><Link href={rutaDe(locale, '/#servicios')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.servicios}</Link></li>
+              <li><Link href={rutaDe(locale, '/nosotros')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{t.historia}</Link></li>
+              <li><Link href={rutaDe(locale, '/#contacto')} className="inline-flex min-h-11 min-w-11 items-center hover:text-[var(--color-brand-green)]">{nav.contacto}</Link></li>
             </ul>
           </div>
 
@@ -49,27 +49,27 @@ export default function Footer({ locale = 'es' }: { locale?: Locale }) {
             <h3 className="text-sm font-bold text-[var(--color-text-primary)] uppercase tracking-wider mb-4">
               {t.canales}
             </h3>
-            <ul className="space-y-3 text-sm text-[var(--color-text-secondary)]">
+            <ul className="text-sm text-[var(--color-text-secondary)]">
               <li>
-                <a href={`mailto:${EMAIL_DE_CONTACTO}`} className="flex items-center gap-2 hover:text-[var(--color-brand-green)]">
+                <a href={`mailto:${EMAIL_DE_CONTACTO}`} className="flex min-h-11 items-center gap-2 hover:text-[var(--color-brand-green)]">
                   <MdEmail className="w-4 h-4 text-[var(--color-brand-green)]" />
                   <span className="break-all">{EMAIL_DE_CONTACTO}</span>
                 </a>
               </li>
               <li>
-                <a href="https://wa.me/541162193426" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-[var(--color-brand-green)]">
+                <a href="https://wa.me/541162193426" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 hover:text-[var(--color-brand-green)]">
                   <FaWhatsapp className="w-4 h-4 text-[var(--color-brand-green)]" />
                   <span>+54 11 6219-3426</span>
                 </a>
               </li>
             </ul>
 
-            <div className="flex gap-3 mt-4">
+            <div className="flex gap-2 mt-3">
               <a
                 href="https://github.com/FolkodeGroup"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                className="grid h-11 min-w-11 place-items-center rounded bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                 aria-label="GitHub"
               >
                 <FaGithub size={16} />
@@ -78,7 +78,7 @@ export default function Footer({ locale = 'es' }: { locale?: Locale }) {
                 href="https://www.linkedin.com/in/folkode"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                className="grid h-11 min-w-11 place-items-center rounded bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                 aria-label="LinkedIn"
               >
                 <FaLinkedin size={16} />
@@ -87,7 +87,7 @@ export default function Footer({ locale = 'es' }: { locale?: Locale }) {
                 href="https://www.instagram.com/fol.kode"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                className="grid h-11 min-w-11 place-items-center rounded bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                 aria-label="Instagram"
               >
                 <FaInstagram size={16} />

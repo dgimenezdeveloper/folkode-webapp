@@ -99,3 +99,6 @@ repomix-output.xml
 # Skills y configuración local de Claude Code (CLAUDE.md sí se versiona)
 .claude/*
 !.claude/commands/
+
+# Informes de cobertura
+coverage/

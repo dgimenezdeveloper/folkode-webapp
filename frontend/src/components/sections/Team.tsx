@@ -106,13 +106,13 @@ export default function Team({ locale = 'es' }: { locale?: Locale }) {
                 {member.role[locale]}
               </p>
 
-              <div className="flex gap-2.5 mt-auto">
+              <div className="flex gap-1 mt-auto">
                 {member.github && (
                   <a
                     href={member.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors p-1"
+                    className="grid h-11 min-w-11 place-items-center text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
                     aria-label={t.de('GitHub', member.name)}
                   >
                     <FaGithub size={16} />
@@ -123,7 +123,7 @@ export default function Team({ locale = 'es' }: { locale?: Locale }) {
                     href={member.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors p-1"
+                    className="grid h-11 min-w-11 place-items-center text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
                     aria-label={t.de('LinkedIn', member.name)}
                   >
                     <FaLinkedin size={16} />

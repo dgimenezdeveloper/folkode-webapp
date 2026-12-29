@@ -20,11 +20,13 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Changed
+- Landing accesible: enlace «Saltar al contenido», áreas táctiles de 44 px como mínimo, foco de teclado unificado, que ya no queda detrás del menú fijo, y ningún texto de menos de 12 px; en celular apaisado el menú se puede desplazar (#236).
 - Landing: se reemplazan las frases hechas que quedaban (e-commerce, significado de «Kode» y presentación del equipo) en español y en inglés (#233).
 - Frontend: el sitio publica `contacto@folkode.com.ar` en lugar de la casilla de Gmail (contacto, pie, aviso de error del formulario y datos estructurados) (#314).
 - Rendimiento y assets: `public/` pasa de 45 a menos de 8 MB (capturas en WebP, fotos aligeradas y sueltos sin uso borrados), se agrega el `apple-touch-icon`, se genera el favicon que estaba vacío, se quita el `service-worker.js`, y solo la imagen LCP se carga con prioridad y solo se precarga la fuente de los titulares (#237).
 
 ### Fixed
+- Frontend: ajuste de espaciado, separación entre tarjetas y jerarquía visual (tipografía display, mayor separación del título y etiquetas en negrita) en las acciones rápidas del panel de administración (`/admin`) (#123).
 - Finanzas: al crear una transacción, o al cambiar su proyecto o su cliente, ya no se acepta un cliente distinto del del proyecto. Si no se indica cliente, toma el del proyecto, y el formulario lo selecciona al elegirlo. Las transacciones ya cargadas no se modifican, tampoco al cambiar después el cliente de un proyecto (#310).
 - Listado de proyectos del admin: se puede llegar a todos desde el paginador (la segunda página salía vacía) y la búsqueda de la URL se aplica y se ve en el campo. El filtro por fecha y el orden por columna pasan a `GET /api/projects` (`from`, `to`, `sort`, `order`) para que abarquen todo el listado. Cambiar un filtro mientras carga ya no descarta lo pedido, reordenar vuelve a la primera página, el paginador envuelve, los filtros inválidos de la URL se ignoran, y los filtros tienen nombre accesible y el buscador muestra el foco (#307).
 - Frontend: la pantalla de finanzas (`/admin/finanzas`) delega los filtros de búsqueda y tipo a la API de transacciones eliminando el filtrado en memoria, y el selector de proyectos carga todas las opciones disponibles mediante `/api/projects/options`, también en el alta y la edición de transacciones, que mostraban solo 10. «Limpiar filtros» vacía los campos, la búsqueda trata `%` y `_` como texto y las fechas inexistentes se rechazan (#229).
@@ -54,6 +56,7 @@
 
 ### Added
 - Finanzas: reportes de ingresos y egresos agregados por mes, cliente y proyecto con filtros de rango de fechas y exportación a CSV con montos formateados en ARS (#245).
+- Backend: pruebas de integración reales con `supertest` contra base PostgreSQL aislada (`*_test`), recorrido automático de todas las rutas privadas bajo `/api` verificando `401` sin token o con token inválido, permisos por rol y cobertura mínima del 60 % configurada en Jest; en una máquina sin base de pruebas las de integración se omiten y en CI son obligatorias (#223).
 - Versión en inglés de las páginas públicas bajo `/en`, con botón `EN`/`ES` en el menú; las direcciones en español no cambian (#341).
 - Landing: casos de estudio en el inicio, con página propia en `/proyectos/[slug]`; el equipo pasa a `/nosotros`, que el menú y el pie llaman «Nosotros»; menú plegado en tablet y correo del pie sin cortes; textos en español también en la página no encontrada y en la de error (#238).
 - Backups de producción: copia externa cifrada en Cloudflare R2 con `rclone` después de cada dump, con aviso por correo si falla (#337).

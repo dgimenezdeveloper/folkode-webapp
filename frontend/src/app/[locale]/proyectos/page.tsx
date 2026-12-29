@@ -74,12 +74,12 @@ export default async function ProyectosPage({ params }: Props) {
   return (
     <>
       <Navbar locale={locale} />
-      <main className="pt-32 pb-24 bg-[var(--color-bg-base)]">
+      <main id="contenido" tabIndex={-1} className="pt-32 pb-24 bg-[var(--color-bg-base)]">
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
           <div className="mb-12">
             <Link
               href={rutaDe(locale, '/')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-brand-green)] hover:underline mb-6"
+              className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-[var(--color-brand-green)] hover:underline mb-3"
             >
               <ArrowLeft className="w-4 h-4" />
               {textos(locale).volverAlInicio}
@@ -123,7 +123,7 @@ export default async function ProyectosPage({ params }: Props) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={t.visitarDe(project.title)}
-                    className="md:col-span-2 md:justify-self-end inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
+                    className="md:col-span-2 md:justify-self-end inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-brand-green)]"
                   >
                     {t.visitar}
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
