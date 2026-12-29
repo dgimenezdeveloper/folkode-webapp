@@ -163,6 +163,5 @@ export function metadataRaiz(locale: Locale): Metadata {
     },
     twitter: { card: 'summary', title: titulo, description: descripcion, images: [OG_IMAGE.url] },
     icons: { icon: '/icon.png', shortcut: '/favicon-16x16.png', apple: '/apple-touch-icon.png' },
-    manifest: '/site.webmanifest',
   }
 }
