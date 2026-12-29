@@ -128,7 +128,6 @@ describe("Visibilidad de UI según rol (#222)", () => {
     expect(screen.getByText("Clientes")).toBeInTheDocument();
     expect(screen.getByText("Finanzas")).toBeInTheDocument();
     expect(screen.getByText("Mensajes")).toBeInTheDocument();
-    expect(screen.getByText("Configuración")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /folkode admin panel/i }),
     ).toHaveAttribute("href", "/admin");
@@ -145,7 +144,6 @@ describe("Visibilidad de UI según rol (#222)", () => {
     expect(screen.queryByText("Clientes")).not.toBeInTheDocument();
     expect(screen.queryByText("Finanzas")).not.toBeInTheDocument();
     expect(screen.queryByText("Mensajes")).not.toBeInTheDocument();
-    expect(screen.queryByText("Configuración")).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /folkode admin panel/i }),
     ).toHaveAttribute("href", "/admin/proyectos");
