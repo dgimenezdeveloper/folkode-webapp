@@ -38,7 +38,15 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [plegado, alternarPlegado] = useMenuPlegado()
-  const [pista, setPista] = useState<{ texto: string; top: number } | null>(null)
+  const [pista, setPista] = useState<{ texto: string; top: number; saliendo?: boolean } | null>(null)
+  // La pista se oculta con demora, para que el mouse llegue del ícono a ella sin que desaparezca.
+  const conservarPista = () => setPista((actual) => actual && { ...actual, saliendo: false })
+  const soltarPista = () => setPista((actual) => actual && { ...actual, saliendo: true })
+  useEffect(() => {
+    if (!pista?.saliendo) return
+    const espera = setTimeout(() => setPista(null), 150)
+    return () => clearTimeout(espera)
+  }, [pista])
   useDeslizarParaAbrir(useCallback(() => setSidebarOpen(true), []), pathname !== '/admin/login')
 
   useEffect(() => {
@@ -81,7 +89,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       setPista({ texto, top: top + height / 2 })
     }
     const ocultar = () => setPista(null)
-    return { 'aria-label': texto, onMouseEnter: mostrar, onFocus: mostrar, onMouseLeave: ocultar, onBlur: ocultar }
+    return { 'aria-label': texto, onMouseEnter: mostrar, onFocus: mostrar, onMouseLeave: soltarPista, onBlur: ocultar }
   }
   const oculto = plegado ? 'lg:hidden' : ''
   const centrado = plegado ? 'lg:justify-center lg:px-0' : ''
@@ -191,7 +199,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         <div
           role="tooltip"
           style={{ top: pista.top }}
-          className="pointer-events-none fixed left-[5.5rem] z-50 hidden lg:block -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#1e2a3a] bg-[#10182a] px-3 py-1.5 text-sm text-white shadow-xl"
+          onMouseEnter={conservarPista}
+          onMouseLeave={soltarPista}
+          className="fixed left-[5.5rem] z-50 hidden lg:block -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#1e2a3a] bg-[#10182a] px-3 py-1.5 text-sm text-white shadow-xl"
         >
           {pista.texto}
         </div>

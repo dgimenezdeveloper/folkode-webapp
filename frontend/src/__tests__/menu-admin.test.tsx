@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import AdminLayout from '@/app/admin/Panel'
 
 let rol = 'ADMIN'
@@ -34,7 +34,10 @@ function deslizar(el: Element, desde: [number, number], hasta: [number, number])
 
 const ancho = (px: number) => Object.defineProperty(window, 'innerWidth', { value: px, configurable: true })
 
+afterEach(() => jest.useRealTimers())
+
 beforeEach(() => {
+  jest.useFakeTimers()
   rol = 'ADMIN'
   ruta = '/admin/proyectos/nuevo'
   localStorage.clear()
@@ -106,6 +109,23 @@ describe('menú lateral del admin (#331)', () => {
     fireEvent.mouseEnter(enlace)
     expect(screen.getByRole('tooltip').textContent).toBe('Finanzas')
     fireEvent.mouseLeave(enlace)
+    act(() => jest.runOnlyPendingTimers())
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('el nombre no se oculta si el mouse pasa del ícono a él (WCAG 1.4.13)', () => {
+    montar()
+    fireEvent.click(menu().getByRole('button', { name: 'Plegar menú' }))
+    const enlace = menu().getByRole('link', { name: 'Finanzas' })
+
+    fireEvent.mouseEnter(enlace)
+    fireEvent.mouseLeave(enlace)
+    fireEvent.mouseEnter(screen.getByRole('tooltip'))
+    act(() => jest.runOnlyPendingTimers())
+    expect(screen.getByRole('tooltip').textContent).toBe('Finanzas')
+
+    fireEvent.mouseLeave(screen.getByRole('tooltip'))
+    act(() => jest.runOnlyPendingTimers())
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
