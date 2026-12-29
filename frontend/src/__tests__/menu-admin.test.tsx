@@ -84,6 +84,15 @@ describe('menú lateral del admin (#331)', () => {
     expect(menu().getByRole('button', { name: 'Desplegar menú' })).toBeTruthy()
   })
 
+  it('plegado, la cabecera no conserva el margen ancho que aplastaba el logo', () => {
+    montar()
+    fireEvent.click(menu().getByRole('button', { name: 'Plegar menú' }))
+    const cabecera = menu().getByRole('link', { name: 'Inicio del panel' }).parentElement!
+
+    expect(cabecera.className).toContain('lg:px-0')
+    expect(cabecera.className).not.toContain('lg:px-8')
+  })
+
   it('plegado, muestra el nombre al enfocar o pasar el mouse, y Escape lo oculta', () => {
     montar()
     fireEvent.click(menu().getByRole('button', { name: 'Plegar menú' }))
