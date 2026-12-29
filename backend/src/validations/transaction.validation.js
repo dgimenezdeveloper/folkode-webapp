@@ -92,4 +92,14 @@ export const transactionCreateSchema = z.object({
   ),
 });
 
+export const transactionReportsQuerySchema = z.object({
+  from: opcionalVacio(fechaDeFiltro('from')),
+  to: opcionalVacio(fechaDeFiltro('to')),
+  format: opcionalVacio(
+    z.enum(['json', 'csv'], {
+      error: 'format inválido (debe ser json o csv)',
+    }),
+  ),
+});
+
 export const transactionUpdateSchema = transactionCreateSchema;

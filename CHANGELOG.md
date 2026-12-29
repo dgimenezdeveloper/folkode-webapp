@@ -55,6 +55,7 @@
 - Frontend: textos legibles en el panel, la lista, los filtros y el error de proyectos; el rótulo del buscador ya no queda tapado y los enlaces y transacciones del detalle se ven sobre blanco (#232).
 
 ### Added
+- Finanzas: reportes de ingresos y egresos agregados por mes, cliente y proyecto con filtros de rango de fechas y exportación a CSV con montos formateados en ARS (#245).
 - Backend: pruebas de integración reales con `supertest` contra base PostgreSQL aislada (`*_test`), recorrido automático de todas las rutas privadas bajo `/api` verificando `401` sin token o con token inválido, permisos por rol y cobertura mínima del 60 % configurada en Jest; en una máquina sin base de pruebas las de integración se omiten y en CI son obligatorias (#223).
 - Versión en inglés de las páginas públicas bajo `/en`, con botón `EN`/`ES` en el menú; las direcciones en español no cambian (#341).
 - Landing: casos de estudio en el inicio, con página propia en `/proyectos/[slug]`; el equipo pasa a `/nosotros`, que el menú y el pie llaman «Nosotros»; menú plegado en tablet y correo del pie sin cortes; textos en español también en la página no encontrada y en la de error (#238).

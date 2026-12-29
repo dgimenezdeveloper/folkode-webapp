@@ -56,6 +56,7 @@ const navigation: NavItem[] = [
     icon: DollarSign,
     children: [
       { name: 'Transacciones', href: '/admin/finanzas' },
+      { name: 'Reportes', href: '/admin/finanzas/reportes' },
       { name: 'Nueva transacción', href: '/admin/finanzas/nueva' },
     ]
   },

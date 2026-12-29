@@ -101,3 +101,32 @@ export async function remove(req, res, next) {
     );
   }
 }
+
+const fechaDeHoyEnArgentina = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+
+export async function getReports(req, res, next) {
+  try {
+    const { from, to, format = 'json' } = req.validated ?? {};
+    const reportData = await transactionService.getReports({ from, to });
+
+    if (format === 'csv') {
+      const csv = transactionService.generateReportsCsv(reportData);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="reporte-finanzas-${fechaDeHoyEnArgentina()}.csv"`,
+      );
+      return res.status(200).send(csv);
+    }
+
+    return res.json(reportData);
+  } catch (error) {
+    return fallar(
+      next,
+      error,
+      'Error al generar reportes de finanzas',
+      'TRANSACTION_REPORTS_ERROR',
+    );
+  }
+}

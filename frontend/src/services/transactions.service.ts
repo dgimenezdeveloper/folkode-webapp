@@ -1,4 +1,5 @@
-import { fetchApi } from './api'
+import { fetchApi, API_URL } from './api'
+import { cerrarSesionVencida } from '@/lib/auth/cerrarSesionVencida'
 import { Transaction, TransactionType } from '@/lib/db/types'
 
 export interface PaginatedTransactions {
@@ -9,6 +10,18 @@ export interface PaginatedTransactions {
         limit: number
         totalPages: number
     }
+}
+
+export interface FinancialReportData {
+    summary: { totalIncome: number; totalExpense: number; netBalance: number }
+    byMonth: { month: string; income: number; expense: number; balance: number }[]
+    byClient: { clientId: string | null; clientName: string; income: number; expense: number; balance: number }[]
+    byProject: { projectId: string | null; projectTitle: string; income: number; expense: number; balance: number }[]
+}
+
+export interface GetReportsParams {
+    from?: string
+    to?: string
 }
 
 export interface GetTransactionsParams {
@@ -77,5 +90,44 @@ export const transactionService = {
             method: 'DELETE',
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
+    },
+
+    /**
+     * Obtiene los reportes agregados por mes, cliente y proyecto
+     */
+    async getReports(token?: string, params: GetReportsParams = {}): Promise<FinancialReportData> {
+        const searchParams = new URLSearchParams();
+        if (params.from) searchParams.append('from', params.from);
+        if (params.to) searchParams.append('to', params.to);
+        const qs = searchParams.toString();
+
+        return fetchApi<FinancialReportData>(`/api/transactions/reports${qs ? `?${qs}` : ''}`, {
+            cache: 'no-store',
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        })
+    },
+
+    /**
+     * Exporta los reportes a formato CSV con los mismos filtros
+     */
+    async exportReportsCsv(token?: string, params: GetReportsParams = {}): Promise<Blob> {
+        const searchParams = new URLSearchParams();
+        searchParams.append('format', 'csv');
+        if (params.from) searchParams.append('from', params.from);
+        if (params.to) searchParams.append('to', params.to);
+
+        const response = await fetch(`${API_URL}/api/transactions/reports?${searchParams.toString()}`, {
+            cache: 'no-store',
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        })
+
+        if (!response.ok) {
+            // Un 401 con token significa que la sesión ya no sirve.
+            if (response.status === 401 && token) void cerrarSesionVencida()
+            throw new Error(`Error al exportar CSV (${response.status})`)
+        }
+
+        // Sin decodificar: `text()` descarta el BOM que Excel necesita.
+        return response.blob()
     }
 }

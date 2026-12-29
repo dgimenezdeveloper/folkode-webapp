@@ -7,7 +7,8 @@ import {
   TrendingUp,
   TrendingDown,
   DollarSign,
-  Calendar
+  Calendar,
+  BarChart3,
 } from 'lucide-react'
 import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
@@ -261,13 +262,22 @@ export default async function FinancesPage({
         title="Finanzas"
         description="Gestiona los ingresos y gastos de Folkode"
       >
-        <Link
-          href="/admin/finanzas/nueva"
-          className="btn btn-primary text-sm"
-        >
-          <Plus className="w-5 h-5" />
-          Nueva Transacción
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/finanzas/reportes"
+            className="btn btn-outline text-sm"
+          >
+            <BarChart3 className="w-4 h-4" aria-hidden="true" />
+            <span>Reportes</span>
+          </Link>
+          <Link
+            href="/admin/finanzas/nueva"
+            className="btn btn-primary text-sm"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Nueva Transacción</span>
+          </Link>
+        </div>
       </PageHeader>
 
       {filterData.error !== undefined && <AvisoDeCarga que="los filtros" status={filterData.error} />}
