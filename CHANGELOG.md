@@ -20,6 +20,7 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Changed
+- App instalable: solo se instala el panel, como «Folkode Admin», y abre en `/admin`; el sitio público deja de ofrecerse como app. Ícono nuevo con el símbolo sin texto sobre fondo oscuro, con versiones `any` y `maskable`, favicon e ícono de iOS (#335).
 - Landing accesible: enlace «Saltar al contenido», áreas táctiles de 44 px como mínimo, foco de teclado unificado, que ya no queda detrás del menú fijo, y ningún texto de menos de 12 px; en celular apaisado el menú se puede desplazar (#236).
 - Landing: se reemplazan las frases hechas que quedaban (e-commerce, significado de «Kode» y presentación del equipo) en español y en inglés (#233).
 - Frontend: el sitio publica `contacto@folkode.com.ar` en lugar de la casilla de Gmail (contacto, pie, aviso de error del formulario y datos estructurados) (#314).
