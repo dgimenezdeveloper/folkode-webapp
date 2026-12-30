@@ -111,8 +111,8 @@ async function DashboardContent() {
   if (!stats) {
     return (
       <div className="space-y-12">
-        <AvisoDeCarga que="las estadísticas" status={error} />
         <QuickActions role={role} />
+        <AvisoDeCarga que="las estadísticas" status={error} />
       </div>
     )
   }
@@ -120,6 +120,9 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-12">
+      {/* Acciones Rápidas al inicio de la vista */}
+      <QuickActions role={role} />
+
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 py-4">
         <StatCard
@@ -297,8 +300,6 @@ async function DashboardContent() {
           </div>
         </div>
       </div>
-
-      <QuickActions role={role} />
     </div>
   )
 }

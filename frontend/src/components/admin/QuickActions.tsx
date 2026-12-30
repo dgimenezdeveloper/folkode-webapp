@@ -52,7 +52,7 @@ export function QuickActions({ role }: { role?: string }) {
   const acciones = QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
 
   return (
-    <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-5 sm:p-6 md:p-8">
+    <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-4 sm:p-6 md:p-8">
       <h3 className="font-display font-bold text-lg sm:text-xl text-text-primary mb-6 sm:mb-8">
         Acciones Rápidas
       </h3>
@@ -61,12 +61,12 @@ export function QuickActions({ role }: { role?: string }) {
           <Link
             key={href}
             href={href}
-            className={`group flex flex-col items-center gap-3 sm:gap-4 p-4 sm:p-6 rounded-md border-2 border-border-default bg-surface-elevated transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
+            className={`group flex flex-col items-center gap-3 sm:gap-4 p-3.5 sm:p-6 min-w-0 rounded-md border-2 border-border-default bg-surface-elevated transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
           >
-            <div className={`p-3 sm:p-4 rounded-md bg-border-subtle transition-colors ${iconBox}`}>
+            <div className={`p-3 sm:p-4 rounded-md bg-border-subtle shrink-0 transition-colors ${iconBox}`}>
               <Icon aria-hidden="true" className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: iconColor }} />
             </div>
-            <span className="text-sm sm:text-base font-bold text-text-primary text-center leading-snug">
+            <span className="text-sm sm:text-base font-bold text-text-primary text-center leading-snug break-words w-full">
               {label}
             </span>
           </Link>
