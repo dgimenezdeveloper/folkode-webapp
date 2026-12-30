@@ -5,6 +5,7 @@ import { testimonialService } from '@/services/testimonial.service'
 import { teamService } from '@/services/team.service'
 import TestimoniosPage from '@/app/admin/testimonios/page'
 import NuevoTestimonioPage from '@/app/admin/testimonios/nuevo/page'
+import EditarTestimonioPage from '@/app/admin/testimonios/[id]/editar/page'
 import EquipoPage from '@/app/admin/equipo/page'
 import NuevoMiembroPage from '@/app/admin/equipo/nuevo/page'
 import EditarMiembroPage from '@/app/admin/equipo/[id]/editar/page'
@@ -92,6 +93,21 @@ describe('testimonios y equipo en el admin (#228)', () => {
     render(<NuevoTestimonioPage />)
 
     expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument()
+  })
+
+  it('no quita en silencio el proyecto que pasó a ser de otro cliente', async () => {
+    mock(testimonialService.get).mockResolvedValue({
+      id: 't1', content: 'Bien', rating: 5, featured: false, order: 0, active: true, clientId: 'c1', projectId: 'p2',
+    })
+    mock(testimonialService.options).mockResolvedValue({
+      clients: [{ id: 'c1', name: 'Ana', company: null }],
+      projects: [{ id: 'p2', title: 'Ahora de otro', clientId: 'c2' }],
+    })
+    await act(async () => {
+      render(<Suspense><EditarTestimonioPage params={Promise.resolve({ id: 't1' })} /></Suspense>)
+    })
+
+    expect(await screen.findByLabelText(/^proyecto/i)).toHaveValue('p2')
   })
 
   it('el alta de miembro muestra el error en su campo', async () => {

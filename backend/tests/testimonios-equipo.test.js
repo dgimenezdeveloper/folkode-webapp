@@ -137,6 +137,12 @@ import {
     expect([...new Set(res.body.details.map((d) => d.field))].sort()).toEqual(campos);
   });
 
+  it.each(['/\\otro.test/a.png', '//otro.test/a.png'])('equipo rechaza la foto %s', async (image) => {
+    const res = await pedir('post', '/api/team').send({ name: 'Ada', role: 'Dev', image });
+    expect(res.status).toBe(400);
+    expect(res.body.details[0].field).toBe('image');
+  });
+
   it('equipo acepta una foto del propio sitio y guarda los vacíos como null', async () => {
     const res = await pedir('post', '/api/team').send({ name: 'Ada', role: 'Dev', image: '/team/ada.webp', bio: ' ' });
     expect(res.body).toMatchObject({ image: '/team/ada.webp', bio: null });

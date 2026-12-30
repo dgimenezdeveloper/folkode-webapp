@@ -23,8 +23,11 @@ export function CamposDeTestimonio({ errores, opciones, inicial }: {
 }) {
   const [clientId, setClientId] = useState(inicial?.clientId ?? '')
   const [projectId, setProjectId] = useState(inicial?.projectId ?? '')
-  // Solo los proyectos del cliente elegido, o los que no tienen cliente.
-  const proyectos = opciones.projects.filter((p) => !p.clientId || p.clientId === clientId)
+  // Solo los proyectos del cliente elegido, o los que no tienen cliente. El ya guardado se muestra
+  // aunque haya cambiado de cliente, para que la API lo avise en vez de quitarlo sin decir nada.
+  const proyectos = opciones.projects.filter(
+    (p) => !p.clientId || p.clientId === clientId || p.id === projectId,
+  )
 
   return (
     <>

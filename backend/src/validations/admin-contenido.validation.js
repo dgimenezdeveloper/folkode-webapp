@@ -40,7 +40,7 @@ export const teamMemberCreateSchema = z.object({
   bio: opcional(texto('bio')),
   // La foto puede ser una dirección http(s) o un archivo del propio sitio (`/...`).
   image: opcional(
-    texto('image').regex(/^(https?:\/\/|\/(?!\/))[^\s]+$/i, 'La foto debe ser una URL o una ruta que empiece con /'),
+    texto('image').regex(/^(https?:\/\/|\/(?![/\\]))[^\s]+$/i, 'La foto debe ser una URL o una ruta que empiece con /'),
   ),
   github: enlace('github'),
   linkedin: enlace('linkedin'),
