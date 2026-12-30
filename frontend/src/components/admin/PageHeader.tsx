@@ -25,7 +25,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 ${className}`}
     >
       <div className="flex items-start gap-4">
         {backHref && (
@@ -39,7 +39,7 @@ export function PageHeader({
         )}
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-text-primary m-0">
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-text-primary m-0">
               {title}
             </h1>
             {badge}

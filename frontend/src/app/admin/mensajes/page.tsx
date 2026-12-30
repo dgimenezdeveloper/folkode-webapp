@@ -79,7 +79,7 @@ export default async function MessagesPage({
     <div>
       <PageHeader title="Mensajes" description="Consultas recibidas desde el formulario de contacto" />
 
-      <nav aria-label="Filtrar por estado" className="mb-6 flex flex-wrap gap-2">
+      <nav aria-label="Filtrar por estado" className="mb-4 flex flex-wrap gap-2">
         {FILTROS.map((filtro) => {
           const activo = filtro.status === status
           return (

@@ -94,10 +94,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   }
 
   return (
-    <section className="p-5">
+    <section className="p-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-        <div className="flex items-center gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+        <div className="flex items-center gap-4 mb-4">
           <Link
             href="/admin/proyectos"
             className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-sm border border-border-subtle transition-colors inline-flex items-center mb-0 gap-2 font-medium"
@@ -107,7 +107,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </Link>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-4xl sm:text-5xl font-display font-bold text-text-primary m-0">{project.title}</h1>
+              <h1 className="text-2xl font-display font-bold text-text-primary m-0">{project.title}</h1>
               <span className={`px-2.5 py-1 text-xs font-medium rounded-full flex justify-center items-center ${statusColors[project.status as ProjectStatus]}`}>
                 {statusLabels[project.status as ProjectStatus]}
               </span>
@@ -139,9 +139,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           {/* Images Gallery */}
           {project.images.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle overflow-hidden">
@@ -154,7 +154,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 />
               </div>
               {project.images.length > 1 && (
-                <div className="p-5 border-t border-border-subtle">
+                <div className="p-4 border-t border-border-subtle">
                   <p className="text-sm font-medium text-text-muted mb-3">Más imágenes</p>
                   <div className="grid grid-cols-4 gap-3">
                     {project.images.slice(1).map((image: { id: string; url: string; alt?: string }, index: number) => (
@@ -175,10 +175,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           {/* Description */}
           <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-            <div className="px-6 py-5 border-b border-border-subtle">
-              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Descripción</h2>
+            <div className="px-4 py-5 border-b border-border-subtle">
+              <h2 className="text-base font-display font-semibold text-text-primary m-0">Descripción</h2>
             </div>
-            <div className="px-6 py-5">
+            <div className="px-4 py-5">
               <p className="text-text-secondary whitespace-pre-wrap leading-relaxed m-0">{project.description}</p>
             </div>
           </div>
@@ -186,10 +186,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {/* Technologies */}
           {technologies.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-              <div className="px-6 py-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Tecnologías</h2>
+              <div className="px-4 py-5 border-b border-border-subtle">
+                <h2 className="text-base font-display font-semibold text-text-primary m-0">Tecnologías</h2>
               </div>
-              <div className="px-6 py-5">
+              <div className="px-4 py-5">
                 <div className="flex flex-wrap gap-2">
                   {technologies.map((tech: string) => (
                     <span
@@ -207,14 +207,14 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {/* Sections */}
           {project.sections.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-              <div className="px-6 py-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Secciones del proyecto</h2>
+              <div className="px-4 py-5 border-b border-border-subtle">
+                <h2 className="text-base font-display font-semibold text-text-primary m-0">Secciones del proyecto</h2>
               </div>
-              <div className="p-6 space-y-6">
+              <div className="p-4 space-y-4">
                 {project.sections.map((section: { key?: string, title: string, description: string, images?: string[] }, idx: number) => {
                   const parsedImages = section.images ?? []
                   return (
-                    <div key={section.key || idx} className="border border-border-subtle rounded-sm p-5 bg-surface-elevated">
+                    <div key={section.key || idx} className="border border-border-subtle rounded-sm p-4 bg-surface-elevated">
                       <h3 className="font-medium text-text-primary m-0">{section.title}</h3>
                       <p className="text-text-secondary mt-2 whitespace-pre-wrap leading-relaxed m-0">{section.description}</p>
 
@@ -241,13 +241,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Project Info */}
           <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-            <div className="p-5 border-b border-border-subtle">
-              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Información</h2>
+            <div className="p-4 border-b border-border-subtle">
+              <h2 className="text-base font-display font-semibold text-text-primary m-0">Información</h2>
             </div>
-            <div className="p-5 space-y-6">
+            <div className="p-4 space-y-4">
               <div className="flex items-center gap-4">
                 <div className="p-2.5 bg-surface-elevated rounded-sm border border-border-subtle">
                   <Folder className="w-5 h-5 text-brand-moss" aria-hidden="true" />
@@ -306,10 +306,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {/* Links */}
           {(project.liveUrl || project.demoUrl || project.githubUrl) && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-              <div className="p-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Enlaces</h2>
+              <div className="p-4 border-b border-border-subtle">
+                <h2 className="text-base font-display font-semibold text-text-primary m-0">Enlaces</h2>
               </div>
-              <div className="p-5 space-y-3">
+              <div className="p-4 space-y-3">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
@@ -355,12 +355,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             Array.isArray(project.transactions) &&
             project.transactions.length > 0 && (
               <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-                <div className="p-5 border-b border-border-subtle">
-                  <h2 className="text-lg font-display font-semibold text-text-primary m-0">Transacciones</h2>
+                <div className="p-4 border-b border-border-subtle">
+                  <h2 className="text-base font-display font-semibold text-text-primary m-0">Transacciones</h2>
                 </div>
                 <div className="divide-y divide-border-subtle">
                   {project.transactions.map((transaction: import('@/types').TransactionData) => (
-                    <div key={transaction.id} className="flex items-center justify-between px-5 py-4">
+                    <div key={transaction.id} className="flex items-center justify-between px-5 py-3">
                       <div>
                         <p className="text-sm font-medium text-text-primary m-0">{transaction.description}</p>
                         <p className="text-xs text-text-muted mt-1 m-0">{formatDate(transaction.date)}</p>

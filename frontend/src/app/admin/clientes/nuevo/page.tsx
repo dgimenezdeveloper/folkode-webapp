@@ -59,12 +59,12 @@ export default function NewClientPage() {
         backLabel="Volver a clientes"
       />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <FormErrorAlert message={errores.message} details={errores.details} />
 
         {/* Basic Info */}
-        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
-          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Información básica</h2>
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
+          <h2 className="text-base font-display font-bold text-text-primary mb-4">Información básica</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-text-secondary mb-2">
@@ -78,7 +78,7 @@ export default function NewClientPage() {
                   name="firstName"
                   {...errores.fieldProps('firstName')}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors truncate"
+                  className="campo pl-10 truncate"
                   placeholder="Juan"
                 />
               </div>
@@ -96,7 +96,7 @@ export default function NewClientPage() {
                   name="lastName"
                   {...errores.fieldProps('lastName')}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors truncate"
+                  className="campo pl-10 truncate"
                   placeholder="Pérez"
                 />
               </div>
@@ -113,7 +113,7 @@ export default function NewClientPage() {
                   id="company"
                   name="company"
                   {...errores.fieldProps('company')}
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-10"
                   placeholder="Empresa S.A."
                 />
               </div>
@@ -123,8 +123,8 @@ export default function NewClientPage() {
         </div>
 
         {/* Contact Info */}
-        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
-          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Información de contacto</h2>
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
+          <h2 className="text-base font-display font-bold text-text-primary mb-4">Información de contacto</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-text-secondary mb-2">
@@ -137,7 +137,7 @@ export default function NewClientPage() {
                   id="email"
                   name="email"
                   {...errores.fieldProps('email')}
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-10"
                   placeholder="cliente@ejemplo.com"
                 />
               </div>
@@ -154,7 +154,7 @@ export default function NewClientPage() {
                   id="phone"
                   name="phone"
                   {...errores.fieldProps('phone')}
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-10"
                   placeholder="+54 9 11 1234-5678"
                 />
               </div>
@@ -171,7 +171,7 @@ export default function NewClientPage() {
                   id="website"
                   name="website"
                   {...errores.fieldProps('website')}
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-10"
                   placeholder="https://ejemplo.com"
                 />
               </div>
@@ -188,7 +188,7 @@ export default function NewClientPage() {
                   id="avatar"
                   name="avatar"
                   {...errores.fieldProps('avatar')}
-                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-10"
                   placeholder="https://ejemplo.com/avatar.jpg"
                 />
               </div>
@@ -198,14 +198,14 @@ export default function NewClientPage() {
         </div>
 
         {/* Notes */}
-        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
-          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Notas adicionales</h2>
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
+          <h2 className="text-base font-display font-bold text-text-primary mb-4">Notas adicionales</h2>
           <textarea
             id="notes"
             name="notes"
             {...errores.fieldProps('notes')}
             rows={4}
-            className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors resize-none"
+            className="campo resize-none"
             placeholder="Cualquier información adicional sobre el cliente..."
           />
           <FieldError name="notes" errors={errores.fieldErrors} />
@@ -215,14 +215,14 @@ export default function NewClientPage() {
         <div className="flex justify-end gap-4">
           <Link
             href="/admin/clientes"
-            className="btn btn-outline text-sm"
+            className="btn btn-sm btn-outline"
           >
             Cancelar
           </Link>
           <button
             type="submit"
             disabled={isLoading}
-            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
+            className="btn btn-sm btn-primary cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>

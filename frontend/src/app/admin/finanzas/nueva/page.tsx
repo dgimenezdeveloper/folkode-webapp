@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { Save, Loader2, DollarSign, Calendar } from 'lucide-react'
+import { Save, Loader2, Calendar } from 'lucide-react'
 import { TransactionType } from '@/lib/db/types'
 import { transactionService } from '@/services/transactions.service'
 import { projectService, type ProjectOption } from '@/services/project.service'
@@ -14,6 +14,7 @@ import { FormErrorAlert, FieldError, useFormErrors } from '@/components/admin/Fo
 import { useToast } from '@/components/admin/Toast'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { SelectorDeTipo } from '@/components/admin/SelectorDeTipo'
 
 interface Client {
   id: string
@@ -101,89 +102,21 @@ export default function NewTransactionPage() {
         backLabel="Volver a finanzas"
       />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <FormErrorAlert message={errores.message} details={errores.details} />
 
         {/* Type Selection */}
-        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
-          <h2 className="text-lg font-display font-bold text-text-primary mb-4">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
+          <h2 className="text-base font-display font-bold text-text-primary mb-4">
             Tipo de transacción
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label
-              className={`relative flex flex-col items-center p-4 border-2 rounded-md cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-brand-moss truncate ${
-                transactionType === 'INCOME'
-                  ? 'border-status-success bg-status-success/10'
-                  : 'border-border-subtle bg-surface-elevated hover:border-border-default'
-              }`}
-            >
-              <input
-                type="radio"
-                name="type"
-                value="INCOME"
-                checked={transactionType === 'INCOME'}
-                onChange={(e) => setTransactionType(e.target.value as TransactionType)}
-                className="sr-only"
-              />
-              <div
-                className={`p-3 rounded-full mb-2 ${
-                  transactionType === 'INCOME'
-                    ? 'bg-status-success/20 text-status-success'
-                    : 'bg-surface text-text-muted'
-                }`}
-              >
-                <DollarSign className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <span
-                className={`font-medium ${
-                  transactionType === 'INCOME' ? 'text-status-success' : 'text-text-primary'
-                }`}
-              >
-                Ingreso
-              </span>
-              <span className="text-sm text-text-muted mt-1 truncate">Dinero que entra</span>
-            </label>
-
-            <label
-              className={`relative flex flex-col items-center p-4 border-2 rounded-md cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-brand-moss ${
-                transactionType === 'EXPENSE'
-                  ? 'border-status-error bg-status-error/10'
-                  : 'border-border-subtle bg-surface-elevated hover:border-border-default'
-              }`}
-            >
-              <input
-                type="radio"
-                name="type"
-                value="EXPENSE"
-                checked={transactionType === 'EXPENSE'}
-                onChange={(e) => setTransactionType(e.target.value as TransactionType)}
-                className="sr-only"
-              />
-              <div
-                className={`p-3 rounded-full mb-2 ${
-                  transactionType === 'EXPENSE'
-                    ? 'bg-status-error/20 text-status-error'
-                    : 'bg-surface text-text-muted'
-                }`}
-              >
-                <DollarSign className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <span
-                className={`font-medium ${
-                  transactionType === 'EXPENSE' ? 'text-status-error' : 'text-text-primary'
-                }`}
-              >
-                Gasto
-              </span>
-              <span className="text-sm text-text-muted mt-1 truncate">Dinero que sale</span>
-            </label>
-          </div>
+          <SelectorDeTipo valor={transactionType} onChange={setTransactionType} />
         </div>
 
         {/* Details */}
-        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
-          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Detalles</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
+          <h2 className="text-base font-display font-bold text-text-primary mb-4">Detalles</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <label htmlFor="description" className="block text-sm font-medium text-text-secondary mb-2">
                 Descripción *
@@ -194,7 +127,7 @@ export default function NewTransactionPage() {
                 name="description"
                 {...errores.fieldProps('description')}
                 required
-                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="campo"
                 placeholder="Ej: Pago por desarrollo de landing page"
               />
               <FieldError name="description" errors={errores.fieldErrors} />
@@ -213,7 +146,7 @@ export default function NewTransactionPage() {
                   required
                   min="0"
                   step="0.01"
-                  className="w-full pl-8 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-8"
                   placeholder="0.00"
                 />
               </div>
@@ -232,7 +165,7 @@ export default function NewTransactionPage() {
                   {...errores.fieldProps('date')}
                   required
                   defaultValue={new Date().toISOString().split('T')[0]}
-                  className="[color-scheme:dark] w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                  className="campo pl-10 [color-scheme:dark]"
                 />
               </div>
               <FieldError name="date" errors={errores.fieldErrors} />
@@ -245,7 +178,7 @@ export default function NewTransactionPage() {
                 id="category"
                 name="category"
                 {...errores.fieldProps('category')}
-                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="campo"
               >
                 <option value="" className="bg-surface-elevated text-text-primary">Seleccionar categoría</option>
                 {commonCategories.map((cat) => (
@@ -260,9 +193,9 @@ export default function NewTransactionPage() {
         </div>
 
         {/* Relations */}
-        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6">
-          <h2 className="text-lg font-display font-bold text-text-primary mb-4">Relaciones (opcional)</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
+          <h2 className="text-base font-display font-bold text-text-primary mb-4">Relaciones (opcional)</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="projectId" className="block text-sm font-medium text-text-secondary mb-2">
                 Proyecto relacionado
@@ -275,7 +208,7 @@ export default function NewTransactionPage() {
                   clienteCompletado.current = completarCliente(e.target, projects, clienteCompletado.current)
                   errores.clearFieldError('clientId')
                 }}
-                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="campo"
               >
                 <option value="" className="bg-surface-elevated text-text-primary">Sin proyecto</option>
                 {projects.map((project) => (
@@ -294,7 +227,7 @@ export default function NewTransactionPage() {
                 id="clientId"
                 name="clientId"
                 {...errores.fieldProps('clientId')}
-                className="w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="campo"
               >
                 <option value="" className="bg-surface-elevated text-text-primary">Sin cliente</option>
                 {clients.map((client) => (
@@ -312,14 +245,14 @@ export default function NewTransactionPage() {
         <div className="flex justify-end gap-4">
           <Link
             href="/admin/finanzas"
-            className="btn btn-outline text-sm"
+            className="btn btn-sm btn-outline"
           >
             Cancelar
           </Link>
           <button
             type="submit"
             disabled={isLoading}
-            className="btn btn-primary text-sm cursor-pointer disabled:opacity-50"
+            className="btn btn-sm btn-primary cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>
