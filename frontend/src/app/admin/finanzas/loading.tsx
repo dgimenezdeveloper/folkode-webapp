@@ -1,8 +1,8 @@
 export default function FinancesLoading() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header Skeleton */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
         <div className="space-y-2">
           <div className="h-8 w-48 bg-surface-elevated rounded-sm animate-pulse" />
           <div className="h-4 w-64 bg-surface-elevated/70 rounded-sm animate-pulse" />
@@ -11,7 +11,7 @@ export default function FinancesLoading() {
       </div>
 
       {/* Summary Cards Skeleton */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
@@ -29,7 +29,7 @@ export default function FinancesLoading() {
       </div>
 
       {/* Filter Form Skeleton */}
-      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-4">
         <div className="flex flex-col md:flex-row md:flex-wrap gap-4 animate-pulse">
           <div className="flex-1 md:min-w-64 h-10 bg-surface-elevated rounded-sm" />
           <div className="w-full md:w-40 h-10 bg-surface-elevated rounded-sm" />
@@ -46,7 +46,7 @@ export default function FinancesLoading() {
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="h-16 px-6 py-4 border-b border-border-subtle/50 flex items-center gap-4"
+              className="h-16 px-4 py-3 border-b border-border-subtle/50 flex items-center gap-4"
             >
               <div className="w-9 h-9 bg-surface-hover rounded-sm shrink-0" />
               <div className="flex-1 space-y-2">

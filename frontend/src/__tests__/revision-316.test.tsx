@@ -62,7 +62,8 @@ it('[RV316-I2] el tipo de transacción muestra el foco del teclado', () => {
   for (const radio of screen.getAllByRole('radio')) {
     expect(radio.closest('label')!.className).toContain('focus-within:ring-2')
   }
-  expect(fuente('finanzas/[id]/editar/page.tsx').match(/focus-within:ring-2/g)).toHaveLength(2)
+  // La edición usa el mismo selector (#332).
+  expect(fuente('finanzas/[id]/editar/page.tsx')).toContain('<SelectorDeTipo ')
 })
 
 it.each([

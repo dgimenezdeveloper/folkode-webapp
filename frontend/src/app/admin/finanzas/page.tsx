@@ -20,6 +20,7 @@ import { DataTable } from '@/components/admin/DataTable'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
+import { FiltrosPlegables } from '@/components/admin/FiltrosPlegables'
 
 interface SearchParams {
   search?: string
@@ -134,6 +135,7 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
 
   return (
     <DataTable<TransactionWithRelations>
+      tarjetas
       caption="Transacciones"
       data={transactions}
       keyExtractor={(transaction) => transaction.id}
@@ -265,14 +267,14 @@ export default async function FinancesPage({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/finanzas/reportes"
-            className="btn btn-outline text-sm"
+            className="btn btn-sm btn-outline"
           >
             <BarChart3 className="w-4 h-4" aria-hidden="true" />
             <span>Reportes</span>
           </Link>
           <Link
             href="/admin/finanzas/nueva"
-            className="btn btn-primary text-sm"
+            className="btn btn-sm btn-primary"
           >
             <Plus className="w-5 h-5" />
             <span>Nueva Transacción</span>
@@ -284,7 +286,7 @@ export default async function FinancesPage({
       {summary.error !== undefined ? (
         <AvisoDeCarga que="las estadísticas" status={summary.error} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-status-success/10 rounded-sm text-status-success">
@@ -323,7 +325,10 @@ export default async function FinancesPage({
         </div>
       )}
 
-      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-4">
+        <FiltrosPlegables
+          activos={[params.search, params.type, params.projectId, params.clientId, params.from || params.to].filter(Boolean).length}
+        >
         {/* La clave recrea los campos al cambiar los filtros: «Limpiar filtros» navega sin recargar. */}
         <form key={JSON.stringify(params)} className="flex flex-col md:flex-row md:flex-wrap gap-4">
           {/* El rango de fechas todavía no tiene campos: se conserva el de la URL. */}
@@ -337,14 +342,14 @@ export default async function FinancesPage({
               aria-label="Buscar transacciones"
               defaultValue={params.search}
               placeholder="Buscar transacciones..."
-              className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+              className="campo pl-10"
             />
           </div>
           <select
             name="type"
             aria-label="Filtrar por tipo"
             defaultValue={params.type}
-            className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+            className="campo md:w-auto"
           >
             <option value="" className="bg-surface-elevated text-text-primary">Todos los tipos</option>
             <option value="INCOME" className="bg-surface-elevated text-text-primary">Ingresos</option>
@@ -354,7 +359,7 @@ export default async function FinancesPage({
             name="projectId"
             aria-label="Filtrar por proyecto"
             defaultValue={params.projectId}
-            className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+            className="campo md:w-auto"
           >
             <option value="" className="bg-surface-elevated text-text-primary">Todos los proyectos</option>
             {(filterData.projects as Array<{ id: string, title: string }>).map((project) => (
@@ -365,7 +370,7 @@ export default async function FinancesPage({
             name="clientId"
             aria-label="Filtrar por cliente"
             defaultValue={params.clientId}
-            className="px-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+            className="campo md:w-auto"
           >
             <option value="" className="bg-surface-elevated text-text-primary">Todos los clientes</option>
             {(filterData.clients as Array<{ id: string, name: string }>).map((client) => (
@@ -374,19 +379,20 @@ export default async function FinancesPage({
           </select>
           <button
             type="submit"
-            className="px-6 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
+            className="px-4 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
           >
-            Filtrar
+            Aplicar filtros
           </button>
           {hasActiveFilters && (
             <Link
               href="/admin/finanzas"
-              className="px-6 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border-subtle rounded-sm transition-colors font-medium inline-flex items-center justify-center text-center"
+              className="px-4 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border-subtle rounded-sm transition-colors font-medium inline-flex items-center justify-center text-center"
             >
               Limpiar filtros
             </Link>
           )}
         </form>
+        </FiltrosPlegables>
       </div>
 
       <Suspense fallback={<LoadingTable />}>

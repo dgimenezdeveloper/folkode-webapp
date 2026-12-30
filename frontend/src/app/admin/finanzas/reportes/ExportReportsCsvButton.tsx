@@ -48,7 +48,7 @@ export function ExportReportsCsvButton({
       type="button"
       onClick={handleDownload}
       disabled={loading}
-      className="btn btn-outline text-sm inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+      className="btn btn-sm btn-outline inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
     >
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

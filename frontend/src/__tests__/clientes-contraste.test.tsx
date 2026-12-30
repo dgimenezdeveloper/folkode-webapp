@@ -35,7 +35,8 @@ describe('contraste del listado de clientes (#219, #240)', () => {
     expect(clase(html, /<h1 class="([^"]*)"/)).toContain('text-text-primary')
     expect(clase(html, /<p class="([^"]*)">Gestiona/)).toContain('text-text-secondary')
     const buscador = html.match(/<input[^>]*>/g)?.find((campo) => campo.includes('name="search"')) ?? ''
-    expect(clase(buscador, /class="([^"]*)"/)).toContain('text-text-primary placeholder:text-text-muted')
+    // `.campo` pone los tokens de texto, fondo y placeholder (globals.css, #332).
+    expect(clase(buscador, /class="([^"]*)"/)).toMatch(/^campo /)
     expect(html).not.toContain('bg-white')
     expect(html).not.toContain('text-gray-900')
   })

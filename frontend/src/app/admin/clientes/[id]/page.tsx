@@ -67,7 +67,7 @@ export default async function ClientDetailPage({ params }: PageProps) {
   return (
     <div>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
         <div className="flex items-start gap-4">
           <Link
             href="/admin/clientes"
@@ -87,13 +87,13 @@ export default async function ClientDetailPage({ params }: PageProps) {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-brand-moss font-semibold text-2xl">
+                <span className="text-brand-moss font-semibold text-xl">
                   {client.name.charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-text-primary m-0">{client.name}</h1>
+              <h1 className="text-xl font-display font-bold text-text-primary m-0">{client.name}</h1>
               {client.company && (
                 <p className="text-text-secondary mt-1 flex items-center gap-2 m-0">
                   <Briefcase className="w-4 h-4 text-text-muted" aria-hidden="true" />
@@ -115,15 +115,15 @@ export default async function ClientDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           {/* Notes */}
           <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-            <div className="px-6 py-5 border-b border-border-subtle">
-              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Notas sobre el cliente</h2>
+            <div className="px-4 py-5 border-b border-border-subtle">
+              <h2 className="text-base font-display font-semibold text-text-primary m-0">Notas sobre el cliente</h2>
             </div>
-            <div className="px-6 py-5">
+            <div className="px-4 py-5">
               {client.notes ? (
                 <p className="text-text-secondary whitespace-pre-wrap leading-relaxed m-0">{client.notes}</p>
               ) : (
@@ -135,14 +135,14 @@ export default async function ClientDetailPage({ params }: PageProps) {
           {/* Projects associated */}
           {client.projects && client.projects.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-              <div className="px-6 py-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-text-primary m-0">
+              <div className="px-4 py-5 border-b border-border-subtle">
+                <h2 className="text-base font-display font-semibold text-text-primary m-0">
                   Proyectos asociados ({client.projects.length})
                 </h2>
               </div>
               <div className="divide-y divide-border-subtle">
                 {client.projects.map((project: { id: string; title: string; category: string }) => (
-                  <div key={project.id} className="p-5 flex items-center justify-between">
+                  <div key={project.id} className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-status-info/10 text-status-info rounded-sm">
                         <Folder className="w-5 h-5" aria-hidden="true" />
@@ -166,13 +166,13 @@ export default async function ClientDetailPage({ params }: PageProps) {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Contact Info */}
           <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-            <div className="p-5 border-b border-border-subtle">
-              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Contacto</h2>
+            <div className="p-4 border-b border-border-subtle">
+              <h2 className="text-base font-display font-semibold text-text-primary m-0">Contacto</h2>
             </div>
-            <div className="p-5 space-y-4">
+            <div className="p-4 space-y-4">
               {client.email && (
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-surface-elevated border border-border-subtle rounded-sm text-text-muted">
@@ -222,10 +222,10 @@ export default async function ClientDetailPage({ params }: PageProps) {
 
           {/* Quick Stats */}
           <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-            <div className="p-5 border-b border-border-subtle">
-              <h2 className="text-lg font-display font-semibold text-text-primary m-0">Resumen</h2>
+            <div className="p-4 border-b border-border-subtle">
+              <h2 className="text-base font-display font-semibold text-text-primary m-0">Resumen</h2>
             </div>
-            <div className="p-5 space-y-5">
+            <div className="p-4 space-y-5">
               <div className="flex items-center gap-4">
                 <div className="p-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-brand-moss">
                   <Calendar className="w-5 h-5" aria-hidden="true" />
@@ -241,8 +241,8 @@ export default async function ClientDetailPage({ params }: PageProps) {
           {/* Transactions */}
           {client.transactions && client.transactions.length > 0 && (
             <div className="bg-surface rounded-md shadow-card border border-border-subtle">
-              <div className="p-5 border-b border-border-subtle">
-                <h2 className="text-lg font-display font-semibold text-text-primary m-0">Últimas transacciones</h2>
+              <div className="p-4 border-b border-border-subtle">
+                <h2 className="text-base font-display font-semibold text-text-primary m-0">Últimas transacciones</h2>
               </div>
               <div className="divide-y divide-border-subtle">
                 {client.transactions.slice(0, 5).map((transaction: { id: string; description: string; date: string | Date; type: 'INCOME' | 'EXPENSE'; amount: number }) => (

@@ -51,7 +51,7 @@ export function ListaDeContenido<T extends Item>(props: ListaProps<T>) {
   return (
     <div>
       <PageHeader title={titulo} description={descripcion}>
-        <Link href={`${base}/nuevo`} className="btn btn-primary text-sm">
+        <Link href={`${base}/nuevo`} className="btn btn-sm btn-primary">
           <Plus className="w-5 h-5" aria-hidden="true" />
           {nuevo}
         </Link>

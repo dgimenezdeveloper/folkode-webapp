@@ -113,6 +113,8 @@
     scroll-behavior: smooth;
     background-color: var(--color-canvas);
     color: var(--color-text-primary);
+    /* Listas desplegables, fechas y barras nativas en oscuro (#332). */
+    color-scheme: dark;
   }
 
   /* Deja libre el menú fijo de las páginas públicas al saltar a un ancla o mover el foco. */
@@ -217,6 +219,43 @@
 .btn-outline:hover {
   border-color: var(--color-brand-moss);
   background-color: rgba(163, 177, 138, 0.08);
+}
+
+/* Botón compacto del panel (#332). Va después de `.btn` para ganarle: las utilidades no pueden. */
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Campo de formulario del panel. En capa, para que las utilidades puedan sumarle `pl-10` y similares.
+   16 px hasta escritorio: con menos, iOS hace zoom al enfocar. */
+@layer components {
+  .campo {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .campo::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .campo:focus {
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 2px var(--color-brand-moss);
+  }
+
+  @media (min-width: 64rem) {
+    .campo {
+      font-size: 0.875rem;
+    }
+  }
 }
 
 /* ============================================================

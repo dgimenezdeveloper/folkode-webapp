@@ -35,17 +35,20 @@ describe('acciones rápidas del panel [#125]', () => {
     for (const enlace of screen.getAllByRole('link')) {
       const clases = enlace.className
       expect(clases).toMatch(/focus-visible:outline-2/)
-      expect(clases).toMatch(/focus-visible:outline-\[#86A869\]/)
+      expect(clases).toMatch(/focus-visible:outline-brand-moss/)
       expect(clases).toMatch(/hover:/)
       expect(clases).toMatch(/active:/)
       expect(enlace.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     }
   })
 
-  it('los íconos tienen contraste de al menos 3:1 sobre su fondo', () => {
-    for (const a of QUICK_ACTIONS) {
-      expect(contraste(a.iconColor, '#1e2a3a')).toBeGreaterThanOrEqual(3)
+  it('los íconos usan el verde de marca, con contraste de al menos 3:1 sobre su fondo', () => {
+    render(<QuickActions role="ADMIN" />)
+    for (const enlace of screen.getAllByRole('link')) {
+      expect(enlace.querySelector('svg')).toHaveClass('text-brand-moss')
     }
+    // --color-brand-moss sobre --color-surface-elevated
+    expect(contraste('#a3b18a', '#161f30')).toBeGreaterThanOrEqual(3)
   })
 })
 
@@ -65,20 +68,20 @@ describe('espaciado y jerarquía visual [#123]', () => {
   it('el título usa tipografía display, peso bold y mayor separación con las acciones', () => {
     render(<QuickActions role="ADMIN" />)
     const titulo = screen.getByRole('heading', { level: 3, name: 'Acciones Rápidas' })
-    expect(titulo).toHaveClass('font-display', 'font-bold', 'text-lg', 'sm:text-xl', 'mb-6', 'sm:mb-8')
+    expect(titulo).toHaveClass('font-display', 'font-bold', 'text-base', 'mb-3')
   })
 
   it('la cuadrícula mejora la separación entre las acciones rápidas', () => {
     const { container } = render(<QuickActions role="ADMIN" />)
     const grilla = container.querySelector('.grid')
-    expect(grilla).toHaveClass('grid-cols-2', 'lg:grid-cols-4', 'gap-4', 'sm:gap-6')
+    expect(grilla).toHaveClass('grid-cols-2', 'lg:grid-cols-4', 'gap-3')
   })
 
   it('las etiquetas de los botones tienen peso bold y tamaño legible para mayor claridad', () => {
     render(<QuickActions role="ADMIN" />)
     for (const a of QUICK_ACTIONS) {
       const etiqueta = screen.getByText(a.label)
-      expect(etiqueta).toHaveClass('font-bold', 'text-sm', 'sm:text-base')
+      expect(etiqueta).toHaveClass('font-bold', 'text-sm')
     }
   })
 })

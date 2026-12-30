@@ -7,8 +7,7 @@ import { Loader2, Save } from 'lucide-react'
 import { FieldError, FormErrorAlert, useFormErrors } from '@/components/admin/FormErrors'
 import { useToast } from '@/components/admin/Toast'
 
-export const claseDeCampo =
-  'w-full px-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors'
+export const claseDeCampo = 'campo'
 
 export type Errores = ReturnType<typeof useFormErrors>
 
@@ -67,16 +66,16 @@ export function Formulario({ guardar, volverA, exito, children }: {
   }
 
   return (
-    <form onSubmit={enviar} className="space-y-6">
+    <form onSubmit={enviar} className="space-y-4">
       <FormErrorAlert message={errores.message} details={errores.details} />
-      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-6 space-y-4">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 space-y-4">
         {children(errores)}
       </div>
       <div className="flex justify-end gap-4">
-        <Link href={volverA} className="btn btn-outline text-sm">
+        <Link href={volverA} className="btn btn-sm btn-outline">
           Cancelar
         </Link>
-        <button type="submit" disabled={guardando} className="btn btn-primary text-sm cursor-pointer disabled:opacity-50">
+        <button type="submit" disabled={guardando} className="btn btn-sm btn-primary cursor-pointer disabled:opacity-50">
           {guardando ? (
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
           ) : (

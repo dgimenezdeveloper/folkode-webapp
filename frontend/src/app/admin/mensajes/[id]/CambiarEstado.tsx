@@ -55,7 +55,7 @@ export default function CambiarEstado({ id, status }: { id: string; status: Mess
           type="button"
           disabled={guardando}
           onClick={() => cambiar(accion.status)}
-          className="btn btn-outline text-sm px-4 py-2 cursor-pointer disabled:opacity-50"
+          className="btn btn-sm btn-outline cursor-pointer disabled:opacity-50"
         >
           {accion.texto}
         </button>

@@ -16,6 +16,8 @@ export interface DataTableProps<T> {
   emptyState?: React.ReactNode
   caption?: string
   className?: string
+  /** Debajo de `md` muestra cada fila como tarjeta, sin desplazamiento horizontal. */
+  tarjetas?: boolean
 }
 
 export function DataTable<T>({
@@ -26,6 +28,7 @@ export function DataTable<T>({
   emptyState,
   caption,
   className = '',
+  tarjetas = false,
 }: DataTableProps<T>) {
   if (isLoading) {
     return (
@@ -35,7 +38,7 @@ export function DataTable<T>({
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="h-16 px-6 py-4 border-b border-border-subtle/50 flex items-center gap-4"
+              className="h-16 px-4 py-3 border-b border-border-subtle/50 flex items-center gap-4"
             >
               <div className="w-8 h-8 bg-surface-hover rounded-sm shrink-0" />
               <div className="flex-1 space-y-2">
@@ -53,9 +56,13 @@ export function DataTable<T>({
     return <>{emptyState}</>
   }
 
-  return (
+  const celda = (col: Column<T>, item: T, index: number) =>
+    col.render ? col.render(item, index) : String((item as Record<string, unknown>)[col.key] ?? '')
+  const [principal, ...resto] = columns
+
+  const tabla = (
     <div
-      className={`w-full overflow-x-auto rounded-md border border-border-subtle bg-surface shadow-card ${className}`}
+      className={`${tarjetas ? 'hidden md:block ' : ''}w-full overflow-x-auto rounded-md border border-border-subtle bg-surface shadow-card ${className}`}
     >
       <table className="w-full border-collapse text-left">
         {caption && <caption className="sr-only">{caption}</caption>}
@@ -72,7 +79,7 @@ export function DataTable<T>({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-4 sm:px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-text-secondary ${alignClass} ${col.className || ''}`}
+                  className={`px-4 sm:px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-text-secondary ${alignClass} ${col.className || ''}`}
                 >
                   {col.header}
                 </th>
@@ -96,11 +103,9 @@ export function DataTable<T>({
                 return (
                   <td
                     key={`${keyExtractor(item, index)}-${col.key}`}
-                    className={`px-4 sm:px-6 py-4 text-sm text-text-primary ${alignClass} ${col.className || ''}`}
+                    className={`px-4 sm:px-4 py-3 text-sm text-text-primary ${alignClass} ${col.className || ''}`}
                   >
-                    {col.render
-                      ? col.render(item, index)
-                      : String((item as Record<string, unknown>)[col.key] ?? '')}
+                    {celda(col, item, index)}
                   </td>
                 )
               })}
@@ -109,5 +114,35 @@ export function DataTable<T>({
         </tbody>
       </table>
     </div>
+  )
+
+  if (!tarjetas || !principal) return tabla
+
+  return (
+    <>
+      <ul aria-label={caption} className="md:hidden space-y-3">
+        {data.map((item, index) => (
+          <li
+            key={keyExtractor(item, index)}
+            className="rounded-md border border-border-subtle bg-surface shadow-card p-4 text-sm text-text-primary break-words"
+          >
+            {celda(principal, item, index)}
+            {resto.map((col) =>
+              col.key === 'actions' ? (
+                <div key={col.key} className="flex justify-end mt-2">
+                  {celda(col, item, index)}
+                </div>
+              ) : (
+                <div key={col.key} className="flex items-start justify-between gap-3 mt-2">
+                  <span className="text-xs text-text-secondary shrink-0">{col.header}</span>
+                  <div className="min-w-0 text-right">{celda(col, item, index)}</div>
+                </div>
+              ),
+            )}
+          </li>
+        ))}
+      </ul>
+      {tabla}
+    </>
   )
 }
