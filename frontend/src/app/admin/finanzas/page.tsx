@@ -169,19 +169,36 @@ async function TransactionsTable({ searchParams }: { searchParams: SearchParams 
         {
           key: 'related',
           header: 'Relacionado',
-          render: (transaction) => (
-            <div className="text-sm">
-              {transaction.projectId && (
-                <Link href={`/admin/proyectos/${transaction.projectId}`} className="text-brand-moss hover:underline">
-                  Proyecto
-                </Link>
-              )}
-              {transaction.clientId && <span className="text-text-secondary">Cliente</span>}
-              {!transaction.projectId && !transaction.clientId && (
-                <span className="text-text-muted">—</span>
-              )}
-            </div>
-          ),
+          render: (transaction) => {
+            const projectTitle =
+              transaction.project?.title ||
+              (transaction.projectId ? 'Proyecto' : null)
+            const clientName =
+              transaction.client?.name ||
+              (transaction.clientId ? 'Cliente' : null)
+            const projectId = transaction.projectId || transaction.project?.id
+
+            return (
+              <div className="text-sm space-y-0.5 min-w-0 max-w-xs break-words">
+                {projectId && projectTitle && (
+                  <Link
+                    href={`/admin/proyectos/${projectId}`}
+                    className="text-brand-moss hover:underline block break-words"
+                  >
+                    {projectTitle}
+                  </Link>
+                )}
+                {clientName && (
+                  <span className="text-text-secondary block break-words">
+                    {clientName}
+                  </span>
+                )}
+                {!projectTitle && !clientName && (
+                  <span className="text-text-muted">—</span>
+                )}
+              </div>
+            )
+          },
         },
         {
           key: 'category',
