@@ -31,7 +31,7 @@ export function QuickActions({ role }: { role?: string }) {
             className="flex items-center gap-2 p-3 min-w-0 rounded-sm border border-border-default bg-surface-elevated transition-colors hover:border-brand-moss hover:bg-brand-moss/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss active:bg-brand-moss/20"
           >
             <Icon aria-hidden="true" className="w-5 h-5 shrink-0 text-brand-moss" />
-            <span className="text-sm font-bold text-text-primary leading-snug min-w-0 break-words">
+            <span className="text-sm font-bold text-text-primary leading-snug min-w-0 break-words w-full">
               {label}
             </span>
           </Link>
