@@ -22,7 +22,7 @@
 ### Added
 - Admin: entrar con huella, rostro o el PIN del dispositivo (passkeys), activarlo y darlo de baja desde «Seguridad», y pedirlo cada vez que se abre la app. Suma una migración (#359).
 - La sesión del panel dura 21 días en lugar de 7, y dar de baja un dispositivo cierra las sesiones abiertas (#359).
-- Admin: al entrar con contraseña por primera vez en un dispositivo con huella o rostro, la app ofrece activarlo en ese momento (#359).
+- Admin: al entrar con contraseña por primera vez en un dispositivo con huella o rostro, la app ofrece activar en ese momento el desbloqueo del dispositivo (huella, rostro, PIN, patrón o contraseña de pantalla) (#359).
 
 ### Changed
 - Admin: en el celular, las listas desplegables con nombres largos ya no se salen de la pantalla, un correo largo ya no ensancha las tarjetas de Clientes, y Proyectos usa el mismo título y margen que las demás secciones (#332).

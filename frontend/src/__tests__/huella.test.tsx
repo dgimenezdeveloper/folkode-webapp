@@ -160,7 +160,7 @@ describe('bloqueo al abrir la app (#359)', () => {
 describe('ingreso con huella (#359)', () => {
   it('entra sin correo ni contraseña y recuerda el dispositivo', async () => {
     render(<LoginPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Entrar con huella o rostro' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Entrar con desbloqueo del dispositivo' }))
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/admin'))
     expect(signIn).toHaveBeenCalledWith('passkey', expect.objectContaining({ respuesta: '{"id":"llave-1"}' }))
     expect(JSON.parse(localStorage.getItem(CLAVE_DEL_DISPOSITIVO)!)).toEqual({ id: 'llave-1', userId: 'u1' })
@@ -170,7 +170,7 @@ describe('ingreso con huella (#359)', () => {
   it('no ofrece la huella si el navegador no la admite', () => {
     jest.mocked(browserSupportsWebAuthn).mockReturnValue(false)
     render(<LoginPage />)
-    expect(screen.queryByRole('button', { name: 'Entrar con huella o rostro' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Entrar con desbloqueo del dispositivo' })).toBeNull()
   })
 })
 
@@ -181,10 +181,10 @@ describe('ofrecer la huella al entrar con contraseña (#359)', () => {
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta' } })
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
   }
-  const activar = () => screen.findByRole('button', { name: 'Activar huella o rostro' })
+  const activar = () => screen.findByRole('button', { name: 'Activar desbloqueo del dispositivo' })
   const sinOferta = async () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalled())
-    expect(screen.queryByRole('button', { name: 'Activar huella o rostro' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Activar desbloqueo del dispositivo' })).toBeNull()
   }
 
   it('la primera vez la ofrece y la activa sin volver a pedir la contraseña', async () => {

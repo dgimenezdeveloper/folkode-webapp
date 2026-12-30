@@ -68,13 +68,13 @@ export default function SeguridadPage() {
 
   return (
     <div>
-      <PageHeader title="Seguridad" description="Entrá con huella, rostro o el PIN de tu dispositivo" />
+      <PageHeader title="Seguridad" description="Entrá con el mismo desbloqueo de tu dispositivo" />
 
       {falla && <AvisoDeCarga que="tus dispositivos" status={falla.status} />}
 
       <form onSubmit={activar} className="bg-surface rounded-md border border-border-subtle shadow-card p-4 mb-4 flex flex-col gap-3 max-w-xl" noValidate>
         <p className="text-sm text-text-secondary m-0">
-          Al activarlo, la app pide tu huella cada vez que la abrís en este dispositivo. Tu huella y tu cara no salen de él.
+          Al activarlo, la app te pide desbloquear cada vez que la abrís: con huella, rostro, PIN, patrón o contraseña de pantalla. Esos datos no salen del dispositivo.
         </p>
         {!admite && <p role="alert" className="text-sm text-text-primary m-0">Este navegador no admite entrar con huella.</p>}
         <FormField id="nombre" label="Nombre del dispositivo">

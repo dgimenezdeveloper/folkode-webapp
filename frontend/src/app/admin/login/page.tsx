@@ -247,12 +247,12 @@ function LoginForm() {
           {oferta ? (
             <div className="flex flex-col gap-4 text-center">
               <Fingerprint className="w-14 h-14 mx-auto text-brand-moss" aria-hidden="true" />
-              <h2 className="text-lg font-display font-bold text-text-primary m-0">¿Entrar con huella o rostro?</h2>
+              <h2 className="text-lg font-display font-bold text-text-primary m-0">¿Entrar con desbloqueo del dispositivo?</h2>
               <p className="text-sm text-text-secondary m-0">
-                La próxima vez entrás sin contraseña, y la app te la pide al abrirla en este dispositivo.
+                Usá lo que ya tengas: huella, rostro, PIN, patrón o contraseña de pantalla. La app te lo pide al abrirla.
               </p>
               <button type="button" autoFocus onClick={activarHuella} disabled={isLoading} className="btn btn-primary w-full h-12 disabled:opacity-50">
-                Activar huella o rostro
+                Activar desbloqueo del dispositivo
               </button>
               <button type="button" onClick={dejarParaDespues} disabled={isLoading} className="btn btn-outline w-full h-12 disabled:opacity-50">
                 Ahora no
@@ -401,7 +401,7 @@ function LoginForm() {
               {admiteHuella && (
                 <button type="button" onClick={handleHuella} disabled={isLoading} className="btn btn-outline w-full h-12 disabled:opacity-50">
                   <Fingerprint className="w-5 h-5" aria-hidden="true" />
-                  Entrar con huella o rostro
+                  Entrar con desbloqueo del dispositivo
                 </button>
               )}
             </form>
