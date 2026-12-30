@@ -30,6 +30,13 @@ describe('marca y tamaños del admin (#332)', () => {
     expect(css).toMatch(/\.campo \{[^}]*font-size: 1rem;/)
   })
 
+  it('las listas desplegables del panel las dibuja la página, con el verde de marca', () => {
+    const css = leer('app/globals.css')
+    expect(css).toMatch(/\[data-panel\] select::picker\(select\) \{\s*appearance: base-select;/)
+    expect(css).toMatch(/\[data-panel\] option:checked \{[^}]*background-color: var\(--color-brand-moss\);/)
+    expect(leer('app/admin/Panel.tsx')).toContain('data-panel')
+  })
+
   it('la tabla con tarjetas repite cada dato con su encabezado, para el celular', () => {
     render(
       <DataTable
