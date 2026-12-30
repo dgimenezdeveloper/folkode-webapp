@@ -44,6 +44,10 @@ describe('El proxy y los roles (#220, #222)', () => {
     '/admin/proyectos',
     '/admin/proyectos/nuevo',
     '/admin/proyectos/p1/editar',
+    '/admin/testimonios',
+    '/admin/testimonios/nuevo',
+    '/admin/equipo',
+    '/admin/equipo/m1/editar',
   ])('deja pasar a EDITOR a %s', (ruta) => {
     expect(navegar('EDITOR', ruta)).toBe(true)
   })
@@ -57,8 +61,7 @@ describe('El proxy y los roles (#220, #222)', () => {
     '/admin/mensajes',
     '/admin/configuracion',
     '/admin/usuarios',
-    '/admin/testimonios',
-    '/admin/equipo',
+    '/admin/equipo-extra',
     '/admin/proyectos-extra',
   ])('redirige a EDITOR desde %s hacia /admin/proyectos', (ruta) => {
     const respuesta = navegar('EDITOR', ruta) as Response

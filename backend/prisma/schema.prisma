@@ -78,6 +78,7 @@ model Project {
   sections     ProjectSection[]
   /// Un proyecto tiene muchas transacciones. Al borrarlo, quedan sin proyecto (SetNull).
   transactions Transaction[]
+  testimonials Testimonial[]
 
   @@index([clientId])
   @@index([status])
@@ -169,11 +170,18 @@ model Testimonial {
   rating    Int      @default(5)
   featured  Boolean  @default(false)
   clientId  String
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  projectId String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   client    Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
 
+  /// Proyecto del que habla. Al borrarlo, el testimonio queda sin proyecto (SetNull).
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
   @@index([clientId])
+  @@index([projectId])
 }
 
 model ContactMessage {

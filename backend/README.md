@@ -639,7 +639,7 @@ Obtiene el detalle completo de un proyecto por su slug, incluyendo imágenes, se
   - `500 Internal Server Error` (`PUBLIC_PROJECT_GET_ERROR`): Error interno.
 
 #### 3. GET `/api/public/testimonials` — Testimonios de clientes
-Obtiene los testimonios institucionales con datos públicos del cliente (`name`, `company`, `avatar`).
+Obtiene los testimonios visibles (`active: true`), ordenados por `order`, con datos públicos del cliente (`name`, `company`, `avatar`).
 
 - **Query Parameters (opcional):**
   - `featured`: Booleano (`true`, `false`, `1`, `0`).
@@ -669,8 +669,9 @@ Obtiene únicamente los miembros activos (`active: true`) ordenados de forma asc
 | `POST /api/projects`, `PUT /api/projects/:id`                                             | ✗ (401) | ✗ (403)  | ✓ _(ignora `clientId`; `PUT` conserva el existente)_             | ✓       |
 | `DELETE /api/projects/:id` · `GET /api/projects/options`                                  | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
 | `/api/clients/*`, `/api/transactions/*`, `GET /api/stats`, `GET/PATCH /api/contact(/...)` | ✗ (401) | ✗ (403)  | ✗ (403)                                                          | ✓       |
+| `/api/testimonials/*`, `/api/team/*`                                                      | ✗ (401) | ✗ (403)  | ✓ _(del cliente solo `id`, `name`, `company`)_                   | ✓       |
 
-> **Alcance actual:** Los módulos administrativos de testimonios y equipo (#228) aún no están implementados (actualmente solo existe la lectura pública en `/api/public/*`).
+> Testimonios y equipo no tienen `DELETE`: se desactivan con `active: false` (#228).
 
 ## Errores
 
@@ -749,5 +750,8 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 - `GET /api/health` — Endpoint de salud
 - `GET /api/public/projects` — Lista proyectos públicos (filtro opcional `?featured=true`)
 - `GET /api/public/projects/:slug` — Detalle público de un proyecto por slug
-- `GET /api/public/testimonials` — Lista testimonios públicos
+- `GET /api/testimonials` · `GET /api/testimonials/:id` · `POST /api/testimonials` · `PUT /api/testimonials/:id` — Gestión de testimonios (`content`, `clientId`, y opcionales `projectId`, `rating` 1 a 5, `featured`, `order`, `active`)
+- `GET /api/testimonials/options` — Clientes y proyectos para el formulario
+- `GET /api/team` · `GET /api/team/:id` · `POST /api/team` · `PUT /api/team/:id` — Gestión del equipo (`name`, `role`, y opcionales `bio`, `image`, `github`, `linkedin`, `twitter`, `order`, `active`)
+- `GET /api/public/testimonials` — Lista testimonios públicos visibles, ordenados
 - `GET /api/public/team` — Lista miembros de equipo activos ordenados

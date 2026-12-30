@@ -161,8 +161,9 @@ The `/admin` portal provides the team with full operational control through a un
 | Clients (`/admin/clientes`, `/api/clients`)                                        | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
 | Finances (`/admin/finanzas`, `/api/transactions`)                                  | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
 | Messages & Settings (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
+| Testimonials & Team (`/admin/testimonios`, `/admin/equipo`, `/api/testimonials`, `/api/team`) | 403 | Allowed _(only client name and company)_ | Full access |
 
-> **Current scope:** Administrative CRUD screens and endpoints for testimonials/team (#228) are not implemented yet (only public read-only `/api/public/*` exist); `/admin/configuracion` and `/admin/usuarios` routes are also restricted by the proxy ahead of their implementation.
+> **Current scope:** testimonials and team members are created, edited, ordered and deactivated from the admin (#228); the landing page does not read them yet (#235). `/admin/configuracion` and `/admin/usuarios` are restricted by the proxy ahead of their implementation.
 
 ---
 
@@ -299,8 +300,9 @@ El repositorio implementa una arquitectura desacoplada que separa la interfaz de
 | Clientes (`/admin/clientes`, `/api/clients`)                                            | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
 | Finanzas (`/admin/finanzas`, `/api/transactions`)                                       | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
 | Mensajes y Configuración (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
+| Testimonios y equipo (`/admin/testimonios`, `/admin/equipo`, `/api/testimonials`, `/api/team`) | 403 | Permitido _(del cliente solo ve nombre y empresa)_ | Acceso completo |
 
-> **Alcance actual:** El CRUD administrativo de testimonios/equipo (#228) todavía no existe (hoy solo hay lectura pública en `/api/public/*`); las rutas `/admin/configuracion` y `/admin/usuarios` quedan igualmente protegidas por el proxy.
+> **Alcance actual:** los testimonios y el equipo se crean, editan, ordenan y desactivan desde el panel (#228); la landing todavía no los lee (#235). Las rutas `/admin/configuracion` y `/admin/usuarios` quedan protegidas por el proxy.
 
 ---
 

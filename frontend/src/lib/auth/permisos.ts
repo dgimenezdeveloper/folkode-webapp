@@ -1,6 +1,10 @@
 // Reglas de visibilidad y acceso del panel por rol (#222).
-// Política fail-closed: EDITOR solo gestiona /admin/proyectos; toda ruta nueva bajo /admin queda restringida a ADMIN.
-const RUTAS_PERMITIDAS_EDITOR = ["/admin/proyectos"] as const;
+// Política fail-closed: EDITOR solo gestiona proyectos, testimonios y equipo (#222, #228); toda ruta nueva bajo /admin queda restringida a ADMIN.
+const RUTAS_PERMITIDAS_EDITOR = [
+  "/admin/proyectos",
+  "/admin/testimonios",
+  "/admin/equipo",
+] as const;
 
 export function puedeAccederAlAdmin(role?: string | null): boolean {
   return role === "ADMIN" || role === "EDITOR";
