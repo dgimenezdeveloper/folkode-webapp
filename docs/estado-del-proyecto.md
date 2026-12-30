@@ -3,12 +3,12 @@
 Lo actualiza el Tech Lead con `/actualizar-estado`.
 
 ## 1. Última verificación
-mié 30/12/2026, después de fusionar #355 (e28214b).
+mié 30/12/2026, después de fusionar #356 (04d3290).
 
 - `verificar-cambios.sh` con build sobre la rama del ajuste de listas desplegables. Las pruebas de `scripts/` se corrieron por última vez el 29/12.
 - Antes del PR del ajuste de listas desplegables no había PR pendientes.
-- El despliegue de `develop` e28214b a dev terminó bien. El Tech Lead probó dev hasta #331 y vio en #332 las listas desplegables con colores del sistema (en corrección). Producción no se volvió a probar.
-- `develop` (e28214b) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas.
+- El despliegue de `develop` 04d3290 a dev terminó bien. El admin se revisó con capturas en el devcontainer a 360 px y 1920×1080; de ahí salió un ajuste de #332, todavía sin publicar. Producción no se volvió a probar.
+- `develop` (04d3290) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas.
 
 ## 2. Hito y sprint en curso
 
