@@ -42,7 +42,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
   return (
     <div className="max-w-3xl">
       {encabezado}
-      <article className="rounded-md border border-border-subtle bg-surface p-4 sm:p-4 shadow-card">
+      <article className="rounded-md border border-border-subtle bg-surface p-4 shadow-card">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-base font-display font-bold text-text-primary break-words min-w-0">{message.name}</h2>
           <EstadoDeMensaje status={message.status} />

@@ -79,7 +79,7 @@ export function DataTable<T>({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-4 sm:px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-text-secondary ${alignClass} ${col.className || ''}`}
+                  className={`px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-text-secondary ${alignClass} ${col.className || ''}`}
                 >
                   {col.header}
                 </th>
@@ -103,7 +103,7 @@ export function DataTable<T>({
                 return (
                   <td
                     key={`${keyExtractor(item, index)}-${col.key}`}
-                    className={`px-4 sm:px-4 py-3 text-sm text-text-primary ${alignClass} ${col.className || ''}`}
+                    className={`px-4 py-3 text-sm text-text-primary ${alignClass} ${col.className || ''}`}
                   >
                     {celda(col, item, index)}
                   </td>

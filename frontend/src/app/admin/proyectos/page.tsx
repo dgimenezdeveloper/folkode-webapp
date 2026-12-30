@@ -163,41 +163,41 @@ async function ProjectsTable({ searchParams }: { searchParams: SearchParams }) {
           </caption>
           <thead className="border-b border-border-subtle text-left">
             <tr className="border-b border-border-subtle bg-surface-elevated">
-              <th className="flex-1 px-4 py-3 font-semibold text-text-secondary text-[1.2rem]"
+              <th className="flex-1 px-4 py-3 font-semibold text-text-secondary text-sm"
                 scope="col"
                 aria-sort={ariaSort('title')}>
                 <Link href={createSortLink('title')} className="text-text-secondary hover:text-text-primary">
                   Proyecto
                 </Link>
               </th>
-              <th className="px-4 py-3 font-semibold text-text-secondary text-[1.2rem]"
+              <th className="px-4 py-3 font-semibold text-text-secondary text-sm"
                 scope="col"
                 aria-sort={ariaSort('clientName')}>
                 <Link href={createSortLink('clientName')} className="text-text-secondary hover:text-text-primary">
                   Cliente
                 </Link>
               </th>
-              <th className="px-4 py-3 font-semibold text-text-secondary text-[1.2rem] md:hidden lg:table-cell"
+              <th className="px-4 py-3 font-semibold text-text-secondary text-sm md:hidden lg:table-cell"
                 scope="col"
                 aria-sort={ariaSort('category')}>
                 <Link href={createSortLink('category')} className="text-text-secondary hover:text-text-primary">
                   Categoría
                 </Link>
               </th>
-              <th className="px-4 py-3 font-semibold text-text-secondary text-[1.2rem]"
+              <th className="px-4 py-3 font-semibold text-text-secondary text-sm"
                 scope="col"
                 aria-sort={ariaSort('status')}>
                 <Link href={createSortLink('status')} className="text-text-secondary hover:text-text-primary">
                   Estado
                 </Link>
               </th>
-              <th className="text-center px-4 py-3 font-bold text-text-secondary text-[1.2rem]">Acciones</th>
+              <th className="text-center px-4 py-3 font-bold text-text-secondary text-sm">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-subtle">
             {projects.map((project) => (
               <tr key={project.id} className="hover:bg-surface-hover/50 transition-colors border-border-subtle flex flex-wrap sm:table-row">
-                <td className="px-2.5 md:px-3 lg:px-4 py-8 w-full sm:w-auto lg:w-fit">
+                <td className="px-2.5 md:px-3 lg:px-4 py-3 w-full sm:w-auto lg:w-fit">
                   <div className="flex items-center gap-3 w-fit">
                     <div className="w-12 h-12 bg-surface-elevated border border-border-subtle rounded-sm overflow-hidden flex-shrink-0">
                       {project.images && project.images[0] ? (

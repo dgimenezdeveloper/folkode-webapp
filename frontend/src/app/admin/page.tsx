@@ -49,11 +49,11 @@ function StatCard({
   href?: string
 }) {
   const content = (
-    <div className="bg-surface rounded-md p-4 sm:p-4 md:p-4 border border-border-subtle h-full shadow-card hover:border-brand-moss/40 transition-all duration-300 group">
+    <div className="bg-surface rounded-md p-4 md:p-4 border border-border-subtle h-full shadow-card hover:border-brand-moss/40 transition-all duration-300 group">
       <div className="flex flex-col sm:flex-row items-start sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div className="w-full sm:flex-1">
           <p className="text-xs sm:text-sm font-medium text-text-secondary truncate m-0">{title}</p>
-          <p className="text-xl sm:text-xl md:text-2xl font-display font-bold text-text-primary mt-1 sm:mt-2 break-words m-0">{value}</p>
+          <p className="text-xl md:text-2xl font-display font-bold text-text-primary mt-1 sm:mt-2 break-words m-0">{value}</p>
           {change && (
             <div className={`flex items-center gap-1 sm:gap-1.5 mt-2 sm:mt-3 text-xs sm:text-sm font-medium ${
               changeType === 'positive'
@@ -121,7 +121,7 @@ async function DashboardContent() {
   return (
     <div className="space-y-12">
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-4 lg:gap-5 py-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 py-3">
         <StatCard
           title="Proyectos Totales"
           value={stats.totalProjects}
@@ -158,7 +158,7 @@ async function DashboardContent() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 lg:gap-10">
         {/* Recent Projects */}
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
-          <div className="px-4 sm:px-4 md:px-8 py-3 sm:py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h3 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Proyectos Recientes</h3>
             <Link
               href="/admin/proyectos"
@@ -179,7 +179,7 @@ async function DashboardContent() {
                 <Link
                   key={project.id}
                   href={`/admin/proyectos/${project.id}`}
-                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 gap-x-3 sm:gap-x-5 lg:gap-4 px-4 sm:px-4 md:px-8 py-5 hover:bg-surface-hover/50 transition-colors"
+                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 gap-x-3 sm:gap-x-5 lg:gap-4 px-4 md:px-4 py-5 hover:bg-surface-hover/50 transition-colors"
                 >
                   <div className={`p-2 sm:p-2.5 rounded-full flex-shrink-0 ${
                     project.status === 'COMPLETED'
@@ -222,7 +222,7 @@ async function DashboardContent() {
                 </Link>
               ))
             ) : (
-              <div className="px-8 py-12 text-center">
+              <div className="px-4 py-12 text-center">
                 <div className="w-14 h-14 mx-auto mb-4 rounded-md bg-surface-elevated border border-border-subtle flex items-center justify-center">
                   <Folder className="w-7 h-7 text-text-muted" aria-hidden="true" />
                 </div>
@@ -237,7 +237,7 @@ async function DashboardContent() {
 
         {/* Recent Transactions */}
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
-          <div className="px-4 sm:px-4 md:px-8 py-3 sm:py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h3 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Transacciones Recientes</h3>
             <Link
               href="/admin/finanzas"
@@ -259,7 +259,7 @@ async function DashboardContent() {
               }) => (
                 <div
                   key={transaction.id}
-                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 md:flex-row gap-x-3 sm:gap-x-5 lg:gap-4 px-4 sm:px-4 md:px-8 py-5"
+                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 md:flex-row gap-x-3 sm:gap-x-5 lg:gap-4 px-4 md:px-4 py-5"
                 >
                   <div className={`p-2 sm:p-2.5 rounded-sm flex-shrink-0 ${
                     transaction.type === 'INCOME' ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'
@@ -284,7 +284,7 @@ async function DashboardContent() {
                 </div>
               ))
             ) : (
-              <div className="px-8 py-12 text-center">
+              <div className="px-4 py-12 text-center">
                 <div className="w-14 h-14 mx-auto mb-4 rounded-md bg-surface-elevated border border-border-subtle flex items-center justify-center">
                   <DollarSign className="w-7 h-7 text-text-muted" aria-hidden="true" />
                 </div>

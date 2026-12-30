@@ -107,7 +107,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </Link>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl sm:text-2xl font-display font-bold text-text-primary m-0">{project.title}</h1>
+              <h1 className="text-2xl font-display font-bold text-text-primary m-0">{project.title}</h1>
               <span className={`px-2.5 py-1 text-xs font-medium rounded-full flex justify-center items-center ${statusColors[project.status as ProjectStatus]}`}>
                 {statusLabels[project.status as ProjectStatus]}
               </span>
