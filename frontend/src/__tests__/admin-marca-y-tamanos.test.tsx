@@ -37,6 +37,20 @@ describe('marca y tamaños del admin (#332)', () => {
     expect(leer('app/admin/Panel.tsx')).toContain('data-panel')
   })
 
+  it('la lista abierta no se sale de la pantalla con nombres largos', () => {
+    const css = leer('app/globals.css')
+    expect(css).toMatch(/select::picker\(select\) \{[^}]*max-width: calc\(100vw - 1rem\);/)
+    expect(css).toMatch(/\[data-panel\] option \{[^}]*overflow-wrap: anywhere;/)
+  })
+
+  it.each(['app/admin/proyectos/page.tsx', 'app/admin/proyectos/[id]/page.tsx'])(
+    '%s usa el mismo título y margen que las demás pantallas',
+    (ruta) => {
+      expect(leer(ruta)).toContain('<h1 className="text-xl sm:text-2xl ')
+      expect(leer(ruta)).not.toContain('<section className="p-4')
+    },
+  )
+
   it('la tabla con tarjetas repite cada dato con su encabezado, para el celular', () => {
     render(
       <DataTable
@@ -56,6 +70,8 @@ describe('marca y tamaños del admin (#332)', () => {
     expect(tarjeta).toHaveTextContent('Correoana@acme.test')
     expect(within(tarjeta).getByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(tarjeta).not.toHaveTextContent('Acciones')
+    // `break-words` no achica un hijo flex: un correo largo ensanchaba la pantalla.
+    expect(tarjeta).toHaveClass('[overflow-wrap:anywhere]')
     expect(screen.getByRole('table').parentElement).toHaveClass('hidden', 'md:block')
   })
 

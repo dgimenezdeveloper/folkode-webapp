@@ -124,7 +124,7 @@ export function DataTable<T>({
         {data.map((item, index) => (
           <li
             key={keyExtractor(item, index)}
-            className="rounded-md border border-border-subtle bg-surface shadow-card p-4 text-sm text-text-primary break-words"
+            className="rounded-md border border-border-subtle bg-surface shadow-card p-4 text-sm text-text-primary [overflow-wrap:anywhere] [&_svg]:shrink-0"
           >
             {celda(principal, item, index)}
             {resto.map((col) =>
