@@ -8,14 +8,15 @@ mié 30/12/2026, sobre `develop` be33368 y la rama de #359.
 - `verificar-cambios.sh` con build y pruebas con base sobre la rama de #359. Las pruebas de `scripts/` se corrieron por última vez el 29/12.
 - Antes del PR del ajuste de listas desplegables no había PR pendientes.
 - El despliegue de `develop` be33368 a dev terminó bien. El admin se revisó con capturas en el devcontainer a 360 px y 1920×1080. Producción no se volvió a probar.
-- `develop` (be33368) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas. #359 suma otra migración.
+- `develop` (7eb98f6) está delante de `main` con tres migraciones de Prisma (#334, #228 y #359) y sin variables de entorno nuevas conocidas.
+- #359 (entrar con el desbloqueo del dispositivo) está en `develop` y en dev (#361 y #362). El Tech Lead la probó en su teléfono y la cerró.
 
 ## 2. Hito y sprint en curso
 
 - F1 · Seguridad y leads: cerrado y publicado en `main`.
 - F2 · Backend sólido (vence el 16/1/2027): sin issues abiertas. Falta publicarlo en `main`.
 - Producción: frontend y backend corren en la VPS (#327). Los backups de producción se copian cifrados a Cloudflare R2 (#337: copia y restauración probadas a mano).
-- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335 y #341. #359 en curso (entrar con huella).
+- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335, #341 y #359.
 - Publicación `develop` → `main`: pospuesta por el Tech Lead. Antes hay que probar dev (clientes, testimonios, equipo, inglés, usuario EDITOR, reportes y CSV en Excel: no verificado). El despliegue a producción hace un backup antes de migrar.
 
 ### Cola de issues
@@ -25,7 +26,8 @@ Orden propuesto, sin confirmar: #333 → #329 → #235 → #325 → #324 → #24
 | Issues | Responsable | Nota |
 |---|---|---|
 | #333 (P2) | sin asignar | Incluye #124 (FedericoPaal) |
-| #330, #124 (P2) | FedericoPaal | Sin rama |
+| #330 (P2) | FedericoPaal | Sin rama |
+| #124 (P2) | FedericoPaal | PR #357 en revisión |
 | #241 (P2) | SashaPorchia | Sin rama |
 
 #272 (P3) es el registro de hallazgos.
@@ -34,6 +36,7 @@ Orden propuesto, sin confirmar: #333 → #329 → #235 → #325 → #324 → #24
 
 - #235 y #242 quedaron destrabadas al fusionar #228 (#354).
 - #334 (fusionada en #353): después de publicar, revisar los nombres repartidos con `backend/prisma/revisar-nombres-clientes.sql`.
+- #359: antes de publicar en `main`, falta una revisión desde una sesión nueva porque toca el acceso al panel.
 - #335 (fusionada en #350): la app instalada funciona en el celular del Tech Lead; falta probar la otra plataforma (Android o iOS). En producción sigue instalándose la landing hasta publicar en `main`.
 - #186 está cerrada y figura en TO-DO en el tablero.
 - Falta dar de baja Vercel; #327 está cerrada y ninguna issue abierta lo sigue.
