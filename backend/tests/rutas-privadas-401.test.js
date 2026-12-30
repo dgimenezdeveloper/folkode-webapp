@@ -5,6 +5,9 @@ import { app } from '../src/app.js';
 const RUTAS_PUBLICAS = new Set([
   'GET /api/health',
   'POST /api/auth/login',
+  // Ingreso con huella (#359): la firma del dispositivo es la credencial.
+  'POST /api/auth/passkeys/opciones-de-ingreso',
+  'POST /api/auth/passkeys/ingresar',
   'POST /api/contact',
   'GET /api/public/projects',
   'GET /api/public/projects/:slug',

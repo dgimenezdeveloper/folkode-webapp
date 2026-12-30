@@ -15,7 +15,7 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(mockQuery),
 }))
 
-const SIETE_DIAS = 7 * 24 * 60 * 60
+const VEINTIUN_DIAS = 21 * 24 * 60 * 60
 // Token de prueba sin firma válida: solo importa su `exp`.
 const tokenQueVence = (enSegundos: number) =>
   `x.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + enSegundos })).toString('base64url')}.x`
@@ -31,7 +31,7 @@ const DESTINO = { callbackUrl: '/admin/login?error=SesionVencida' }
 
 describe('duración de la sesión (#219)', () => {
   it('dura lo mismo que el JWT del backend', () => {
-    expect(authConfig.session).toEqual({ strategy: 'jwt', maxAge: SIETE_DIAS })
+    expect(authConfig.session).toEqual({ strategy: 'jwt', maxAge: VEINTIUN_DIAS })
   })
 
   it('guarda los datos del usuario al ingresar', () => {

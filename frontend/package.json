@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "@simplewebauthn/browser": "^14.2.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.563.0",
     "motion": "^12.29.0",
@@ -59,6 +60,12 @@
     "source-map-js": "^1.2.2",
     "glob": "^15.0.9",
     "parse5": "^8.1.1",
-    "minimatch@^10": "^11.0.19"
+    "minimatch@^10": "^11.0.19",
+    "next-auth": {
+      "@simplewebauthn/browser": "$@simplewebauthn/browser"
+    },
+    "@auth/core": {
+      "@simplewebauthn/browser": "$@simplewebauthn/browser"
+    }
   }
 }

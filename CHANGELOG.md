@@ -19,6 +19,10 @@
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
+### Added
+- Admin: entrar con huella, rostro o el PIN del dispositivo (passkeys), activarlo y darlo de baja desde «Seguridad», y pedirlo cada vez que se abre la app. Suma una migración (#359).
+- La sesión del panel dura 21 días en lugar de 7, y dar de baja un dispositivo cierra las sesiones abiertas (#359).
+
 ### Changed
 - Admin: en el celular, las listas desplegables con nombres largos ya no se salen de la pantalla, un correo largo ya no ensancha las tarjetas de Clientes, y Proyectos usa el mismo título y margen que las demás secciones (#332).
 - Admin: las listas desplegables abiertas usan los colores de la marca, también en Android, en los navegadores que lo admiten (#332).

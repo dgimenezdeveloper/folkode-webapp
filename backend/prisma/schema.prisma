@@ -19,6 +19,32 @@ model User {
   updatedAt     DateTime  @updatedAt
   accounts      Account[]
   sessions      Session[]
+  // Sube al dar de baja un dispositivo: los tokens anteriores dejan de valer.
+  tokenVersion  Int       @default(0)
+  passkeys      Passkey[]
+}
+
+// Llave de un dispositivo para entrar con huella, rostro o PIN (WebAuthn).
+model Passkey {
+  id         String    @id
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  publicKey  Bytes
+  counter    BigInt    @default(0)
+  transports String[]
+  name       String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
+// Desafío de un solo uso de WebAuthn.
+model WebAuthnChallenge {
+  challenge String   @id
+  purpose   String
+  userId    String?
+  expiresAt DateTime
 }
 
 model Account {
