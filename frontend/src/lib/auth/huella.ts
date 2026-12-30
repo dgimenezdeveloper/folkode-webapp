@@ -1,12 +1,15 @@
 // Ingreso con huella, rostro o PIN (passkeys). La verificación la hace el backend.
 import { signIn } from 'next-auth/react'
-import { startAuthentication } from '@simplewebauthn/browser'
+import { platformAuthenticatorIsAvailable, startAuthentication, startRegistration } from '@simplewebauthn/browser'
 import { ApiError, fetchApi } from '@/services/api'
+import { passkeyService } from '@/services/passkey.service'
 
 export const CLAVE_DEL_DISPOSITIVO = 'folkode:huella'
 /** En sessionStorage: se borra al cerrar la app, y entonces se vuelve a pedir la huella. */
 export const CLAVE_ABIERTO = 'folkode:abierto'
 export const CLAVE_OCULTA = 'folkode:oculta'
+/** Quién contestó «Ahora no»: no se le vuelve a ofrecer en este dispositivo. */
+const CLAVE_NO_OFRECER = 'folkode:huella-no'
 
 export interface Dispositivo {
   id: string
@@ -67,4 +70,43 @@ export async function entrarConHuella(redirectTo?: string) {
     ...(redirectTo ? { redirectTo } : {}),
   })
   return { id: respuesta.id, error: resultado?.error ? (resultado.code ?? resultado.error) : null }
+}
+
+export const nombreSugerido = () =>
+  /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Celular Android' : 'Computadora'
+
+export function mensajeDeActivacion(error: unknown) {
+  if (error instanceof ApiError) return error.message
+  const nombre = error instanceof Error ? error.name : ''
+  if (nombre === 'InvalidStateError') return 'Este dispositivo ya está activado.'
+  if (nombre === 'NotAllowedError') return 'Se canceló la verificación.'
+  return 'No se pudo activar este dispositivo.'
+}
+
+export async function activarDispositivo(datos: { password: string; nombre: string; token: string; userId: string }) {
+  const optionsJSON = await passkeyService.registerOptions(datos.password, datos.token)
+  const respuesta = await startRegistration({ optionsJSON })
+  const llave = await passkeyService.register(datos.nombre, respuesta, datos.token)
+  recordarDispositivo({ id: respuesta.id, userId: datos.userId })
+  marcarAbierto()
+  return llave
+}
+
+/** Si tras entrar con contraseña conviene ofrecer la huella en este dispositivo. */
+export async function convieneOfrecerHuella(userId: string) {
+  try {
+    if (dispositivoActivado()?.userId === userId) return false
+    if (localStorage.getItem(CLAVE_NO_OFRECER) === userId) return false
+    return await platformAuthenticatorIsAvailable()
+  } catch {
+    return false
+  }
+}
+
+export function noOfrecerMas(userId: string) {
+  try {
+    localStorage.setItem(CLAVE_NO_OFRECER, userId)
+  } catch {
+    // Sin almacenamiento se vuelve a ofrecer la próxima vez.
+  }
 }

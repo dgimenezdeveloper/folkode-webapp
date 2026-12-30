@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import { signOut, useSession } from 'next-auth/react'
-import { browserSupportsWebAuthn, startRegistration } from '@simplewebauthn/browser'
+import { browserSupportsWebAuthn } from '@simplewebauthn/browser'
 import { Trash2 } from 'lucide-react'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
@@ -10,23 +10,18 @@ import { Cargando } from '@/components/admin/contenido/Cargando'
 import { useDatos } from '@/components/admin/contenido/useDatos'
 import { FormField } from '@/components/admin/FormField'
 import { PageHeader } from '@/components/admin/PageHeader'
-import { dispositivoActivado, marcarAbierto, olvidarDispositivo, recordarDispositivo } from '@/lib/auth/huella'
+import {
+  activarDispositivo,
+  dispositivoActivado,
+  mensajeDeActivacion,
+  nombreSugerido,
+  olvidarDispositivo,
+} from '@/lib/auth/huella'
 import { ApiError } from '@/services/api'
 import { passkeyService, type Llave } from '@/services/passkey.service'
 import { formatDate } from '@/lib/utils'
 
-const nombreSugerido = () =>
-  /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Celular Android' : 'Computadora'
-
 const sinCambios = () => () => {}
-
-function mensajeDe(error: unknown) {
-  if (error instanceof ApiError) return error.message
-  const nombre = error instanceof Error ? error.name : ''
-  if (nombre === 'InvalidStateError') return 'Este dispositivo ya está activado.'
-  if (nombre === 'NotAllowedError') return 'Se canceló la verificación.'
-  return 'No se pudo activar este dispositivo.'
-}
 
 export default function SeguridadPage() {
   const userId = useSession().data?.user?.id
@@ -47,15 +42,11 @@ export default function SeguridadPage() {
     setOcupado(true)
     setError('')
     try {
-      const optionsJSON = await passkeyService.registerOptions(password, token)
-      const respuesta = await startRegistration({ optionsJSON })
-      const llave = await passkeyService.register((nombre ?? sugerido).trim() || 'Dispositivo', respuesta, token)
-      recordarDispositivo({ id: respuesta.id, userId })
-      marcarAbierto()
+      const llave = await activarDispositivo({ password, token, userId, nombre: (nombre ?? sugerido).trim() || 'Dispositivo' })
       setDatos((actuales) => [llave, ...(actuales ?? [])])
       setPassword('')
     } catch (causa) {
-      setError(mensajeDe(causa))
+      setError(mensajeDeActivacion(causa))
     } finally {
       setOcupado(false)
     }
@@ -77,13 +68,13 @@ export default function SeguridadPage() {
 
   return (
     <div>
-      <PageHeader title="Seguridad" description="Entrá con huella, rostro o el PIN de tu dispositivo" />
+      <PageHeader title="Seguridad" description="Entrá con el mismo desbloqueo de tu dispositivo" />
 
       {falla && <AvisoDeCarga que="tus dispositivos" status={falla.status} />}
 
       <form onSubmit={activar} className="bg-surface rounded-md border border-border-subtle shadow-card p-4 mb-4 flex flex-col gap-3 max-w-xl" noValidate>
         <p className="text-sm text-text-secondary m-0">
-          Al activarlo, la app pide tu huella cada vez que la abrís en este dispositivo. Tu huella y tu cara no salen de él.
+          Al activarlo, la app te pide desbloquear cada vez que la abrís: con huella, rostro, PIN, patrón o contraseña de pantalla. Esos datos no salen del dispositivo.
         </p>
         {!admite && <p role="alert" className="text-sm text-text-primary m-0">Este navegador no admite entrar con huella.</p>}
         <FormField id="nombre" label="Nombre del dispositivo">

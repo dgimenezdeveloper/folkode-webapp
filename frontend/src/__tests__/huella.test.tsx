@@ -1,6 +1,11 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react'
 import { signIn, signOut, useSession } from 'next-auth/react'
-import { startAuthentication, startRegistration, browserSupportsWebAuthn } from '@simplewebauthn/browser'
+import {
+  startAuthentication,
+  startRegistration,
+  browserSupportsWebAuthn,
+  platformAuthenticatorIsAvailable,
+} from '@simplewebauthn/browser'
 import LoginPage from '@/app/admin/login/page'
 import SeguridadPage from '@/app/admin/seguridad/page'
 import { BloqueoConHuella } from '@/components/admin/BloqueoConHuella'
@@ -12,6 +17,7 @@ jest.mock('@simplewebauthn/browser', () => ({
   startAuthentication: jest.fn(),
   startRegistration: jest.fn(),
   browserSupportsWebAuthn: jest.fn(),
+  platformAuthenticatorIsAvailable: jest.fn(),
 }))
 const mockReplace = jest.fn()
 jest.mock('next/navigation', () => ({
@@ -23,6 +29,7 @@ const sesion = { user: { id: 'u1', role: 'ADMIN' }, accessToken: 'token' }
 const marca = () => localStorage.setItem(CLAVE_DEL_DISPOSITIVO, JSON.stringify({ id: 'llave-1', userId: 'u1' }))
 const llamadas: [string, RequestInit | undefined][] = []
 let llaves: unknown[] = []
+let rol = 'ADMIN'
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -30,15 +37,17 @@ beforeEach(() => {
   sessionStorage.clear()
   llamadas.length = 0
   llaves = []
+  rol = 'ADMIN'
   jest.mocked(useSession).mockReturnValue({ data: sesion, status: 'authenticated' } as never)
   jest.mocked(browserSupportsWebAuthn).mockReturnValue(true)
+  jest.mocked(platformAuthenticatorIsAvailable).mockResolvedValue(true)
   jest.mocked(startAuthentication).mockResolvedValue({ id: 'llave-1' } as never)
   jest.mocked(startRegistration).mockResolvedValue({ id: 'llave-1' } as never)
   jest.mocked(signIn).mockResolvedValue({ ok: true } as never)
   global.fetch = jest.fn(async (url: string, opciones?: RequestInit) => {
     llamadas.push([String(url), opciones])
     const cuerpo = String(url).endsWith('/api/auth/session')
-      ? { user: { id: 'u1', role: 'ADMIN' } }
+      ? { user: { id: 'u1', role: rol }, accessToken: 'token' }
       : String(url).endsWith('/passkeys') && !opciones?.method
         ? llaves
         : String(url).endsWith('/passkeys')
@@ -151,7 +160,7 @@ describe('bloqueo al abrir la app (#359)', () => {
 describe('ingreso con huella (#359)', () => {
   it('entra sin correo ni contraseña y recuerda el dispositivo', async () => {
     render(<LoginPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Entrar con huella o rostro' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Entrar con desbloqueo del dispositivo' }))
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/admin'))
     expect(signIn).toHaveBeenCalledWith('passkey', expect.objectContaining({ respuesta: '{"id":"llave-1"}' }))
     expect(JSON.parse(localStorage.getItem(CLAVE_DEL_DISPOSITIVO)!)).toEqual({ id: 'llave-1', userId: 'u1' })
@@ -161,7 +170,64 @@ describe('ingreso con huella (#359)', () => {
   it('no ofrece la huella si el navegador no la admite', () => {
     jest.mocked(browserSupportsWebAuthn).mockReturnValue(false)
     render(<LoginPage />)
-    expect(screen.queryByRole('button', { name: 'Entrar con huella o rostro' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Entrar con desbloqueo del dispositivo' })).toBeNull()
+  })
+})
+
+describe('ofrecer la huella al entrar con contraseña (#359)', () => {
+  const entrarConContrasena = () => {
+    render(<LoginPage />)
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'a@folkode.com.ar' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+  }
+  const activar = () => screen.findByRole('button', { name: 'Activar desbloqueo del dispositivo' })
+  const sinOferta = async () => {
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled())
+    expect(screen.queryByRole('button', { name: 'Activar desbloqueo del dispositivo' })).toBeNull()
+  }
+
+  it('la primera vez la ofrece y la activa sin volver a pedir la contraseña', async () => {
+    entrarConContrasena()
+    const boton = await activar()
+    expect(mockReplace).not.toHaveBeenCalled()
+
+    fireEvent.click(boton)
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/admin'))
+    const opciones = llamadas.find(([url]) => url.endsWith('/opciones-de-registro'))!
+    expect(JSON.parse(String(opciones[1]?.body))).toEqual({ password: 'secreta' })
+    expect(JSON.parse(localStorage.getItem(CLAVE_DEL_DISPOSITIVO)!)).toEqual({ id: 'llave-1', userId: 'u1' })
+  })
+
+  it('con «Ahora no» entra y no vuelve a ofrecerla', async () => {
+    entrarConContrasena()
+    fireEvent.click(await screen.findByRole('button', { name: 'Ahora no' }))
+    expect(mockReplace).toHaveBeenCalledWith('/admin')
+    expect(startRegistration).not.toHaveBeenCalled()
+
+    cleanup()
+    mockReplace.mockClear()
+    entrarConContrasena()
+    await sinOferta()
+  })
+
+  it('si se cancela la huella avisa y deja seguir', async () => {
+    jest.mocked(startRegistration).mockRejectedValue(Object.assign(new Error(), { name: 'NotAllowedError' }))
+    entrarConContrasena()
+    fireEvent.click(await activar())
+    expect(await screen.findByRole('alert')).toHaveTextContent('Se canceló la verificación.')
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Ahora no' })).toBeEnabled()
+  })
+
+  it.each([
+    ['el dispositivo ya la tiene activada', () => marca()],
+    ['el equipo no tiene huella ni rostro', () => jest.mocked(platformAuthenticatorIsAvailable).mockResolvedValue(false)],
+    ['el rol no usa el panel', () => void (rol = 'VIEWER')],
+  ])('no la ofrece si %s', async (_caso, preparar) => {
+    preparar()
+    entrarConContrasena()
+    await sinOferta()
   })
 })
 
