@@ -1,11 +1,23 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useSyncExternalStore, Suspense } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { destinoSeguro } from '@/lib/destino'
+import { browserSupportsWebAuthn } from '@simplewebauthn/browser'
+import {
+  activarDispositivo,
+  convieneOfrecerHuella,
+  entrarConHuella,
+  marcarAbierto,
+  mensajeDeActivacion,
+  noOfrecerMas,
+  nombreSugerido,
+  olvidarDispositivo,
+  recordarDispositivo,
+} from '@/lib/auth/huella'
 import {
   Mail,
   Lock,
@@ -14,17 +26,24 @@ import {
   Eye,
   EyeOff,
   ArrowLeft,
+  Fingerprint,
 } from 'lucide-react'
 
-async function leerRolDeSesion(): Promise<string | undefined> {
+const sinCambios = () => () => {}
+
+async function leerUsuarioDeSesion(): Promise<{ id?: string; role?: string; token?: string }> {
   try {
-    if (typeof fetch !== 'function') return undefined
+    if (typeof fetch !== 'function') return {}
     const res = await fetch('/api/auth/session', { cache: 'no-store' })
-    if (!res.ok) return undefined
-    const data = await res.json()
-    return typeof data?.user?.role === 'string' ? data.user.role : undefined
+    if (!res.ok) return {}
+    const { user, accessToken } = (await res.json()) ?? {}
+    return {
+      id: typeof user?.id === 'string' ? user.id : undefined,
+      role: typeof user?.role === 'string' ? user.role : undefined,
+      token: typeof accessToken === 'string' ? accessToken : undefined,
+    }
   } catch {
-    return undefined
+    return {}
   }
 }
 
@@ -38,6 +57,10 @@ function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  // En el servidor no se sabe: el botón aparece en el navegador que lo admite.
+  const admiteHuella = useSyncExternalStore(sinCambios, browserSupportsWebAuthn, () => false)
+
+  const [oferta, setOferta] = useState<{ userId: string; role: string; token: string } | null>(null)
 
   const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
@@ -74,6 +97,68 @@ function LoginForm() {
     setPasswordError(validatePassword(newValue))
   }
 
+  const irAlPanel = (role?: string) => {
+    // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
+    router.replace(destinoSeguro(rawCallbackUrl, role))
+    router.refresh()
+  }
+
+  const entrar = async (credentialId?: string) => {
+    const { id, role, token } = await leerUsuarioDeSesion()
+    if (credentialId && id) recordarDispositivo({ id: credentialId, userId: id })
+    marcarAbierto()
+
+    const usaElPanel = role === 'ADMIN' || role === 'EDITOR'
+    if (!credentialId && usaElPanel && id && token && (await convieneOfrecerHuella(id))) {
+      setOferta({ userId: id, role, token })
+      setIsLoading(false)
+      return
+    }
+    irAlPanel(role)
+  }
+
+  const activarHuella = async () => {
+    if (!oferta) return
+    setIsLoading(true)
+    setLoginError(null)
+    try {
+      await activarDispositivo({ password, nombre: nombreSugerido(), token: oferta.token, userId: oferta.userId })
+      irAlPanel(oferta.role)
+    } catch (causa) {
+      setLoginError(mensajeDeActivacion(causa))
+      setIsLoading(false)
+    }
+  }
+
+  const dejarParaDespues = () => {
+    if (!oferta) return
+    noOfrecerMas(oferta.userId)
+    setIsLoading(true)
+    irAlPanel(oferta.role)
+  }
+
+  const handleHuella = async () => {
+    setIsLoading(true)
+    setLoginError(null)
+    try {
+      const { id, error } = await entrarConHuella(callbackUrl)
+      if (error) {
+        if (error === 'huella_dada_de_baja') olvidarDispositivo()
+        setLoginError(
+          error === 'huella_dada_de_baja'
+            ? 'Este dispositivo fue dado de baja. Entrá con tu contraseña.'
+            : 'No se pudo verificar. Entrá con tu contraseña.'
+        )
+        setIsLoading(false)
+        return
+      }
+      await entrar(id)
+    } catch {
+      setLoginError('No se completó la verificación. Probá de nuevo o entrá con tu contraseña.')
+      setIsLoading(false)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -108,12 +193,7 @@ function LoginForm() {
         return
       }
 
-      const role = await leerRolDeSesion()
-      const destino = destinoSeguro(rawCallbackUrl, role)
-
-      // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
-      router.replace(destino)
-      router.refresh()
+      await entrar()
     } catch {
       setLoginError('Ocurrió un error. Intenta de nuevo.')
       setIsLoading(false)
@@ -148,7 +228,7 @@ function LoginForm() {
             Panel de Administración
           </h1>
           <p className="text-text-secondary text-sm">
-            Ingresá tus credenciales para continuar
+            {oferta ? 'Ya iniciaste sesión' : 'Ingresá tus credenciales para continuar'}
           </p>
         </div>
 
@@ -164,145 +244,168 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-            {/* Correo electrónico */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="email" className="text-sm font-medium text-text-secondary">
-                Correo electrónico
-              </label>
-              <div
-                className={`group flex items-stretch h-12 bg-surface-elevated border rounded-sm overflow-hidden transition-colors ${
-                  emailError
-                    ? 'border-status-error focus-within:ring-2 focus-within:ring-status-error/30'
-                    : 'border-border-default hover:border-border-focus/60 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-brand-moss/30'
-                }`}
-              >
-                <div className="flex items-center justify-center pl-3.5 pr-3">
-                  <Mail
-                    className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
-                      emailError
-                        ? 'text-status-error'
-                        : 'text-text-muted group-focus-within:text-brand-moss'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </div>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  autoComplete="email"
-                  required
-                  aria-required="true"
-                  aria-invalid={!!emailError}
-                  aria-describedby={emailError ? 'email-error' : undefined}
-                  value={email}
-                  onChange={handleEmailChange}
-                  onBlur={() => setEmailError(validateEmail(email))}
-                  disabled={isLoading}
-                  className="autofill-oscuro flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted pr-3.5"
-                  placeholder="nombre@folkode.com.ar"
-                />
-              </div>
-              {emailError && (
-                <p
-                  id="email-error"
-                  className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
-                  role="alert"
-                >
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{emailError}</span>
-                </p>
-              )}
+          {oferta ? (
+            <div className="flex flex-col gap-4 text-center">
+              <Fingerprint className="w-14 h-14 mx-auto text-brand-moss" aria-hidden="true" />
+              <h2 className="text-lg font-display font-bold text-text-primary m-0">¿Entrar con desbloqueo del dispositivo?</h2>
+              <p className="text-sm text-text-secondary m-0">
+                Usá lo que ya tengas: huella, rostro, PIN, patrón o contraseña de pantalla. La app te lo pide al abrirla.
+              </p>
+              <button type="button" autoFocus onClick={activarHuella} disabled={isLoading} className="btn btn-primary w-full h-12 disabled:opacity-50">
+                Activar desbloqueo del dispositivo
+              </button>
+              <button type="button" onClick={dejarParaDespues} disabled={isLoading} className="btn btn-outline w-full h-12 disabled:opacity-50">
+                Ahora no
+              </button>
+              <p className="text-xs text-text-secondary m-0">Podés cambiarlo cuando quieras en «Seguridad».</p>
             </div>
-
-            {/* Contraseña */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="password" className="text-sm font-medium text-text-secondary">
-                Contraseña
-              </label>
-              <div
-                className={`group flex items-stretch h-12 bg-surface-elevated border rounded-sm overflow-hidden transition-colors ${
-                  passwordError
-                    ? 'border-status-error focus-within:ring-2 focus-within:ring-status-error/30'
-                    : 'border-border-default hover:border-border-focus/60 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-brand-moss/30'
-                }`}
-              >
-                <div className="flex items-center justify-center pl-3.5 pr-3">
-                  <Lock
-                    className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
-                      passwordError
-                        ? 'text-status-error'
-                        : 'text-text-muted group-focus-within:text-brand-moss'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  id="password"
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  aria-required="true"
-                  aria-invalid={!!passwordError}
-                  aria-describedby={passwordError ? 'password-error' : undefined}
-                  value={password}
-                  onChange={handlePasswordChange}
-                  onBlur={() => setPasswordError(validatePassword(password))}
-                  disabled={isLoading}
-                  className={`autofill-oscuro flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted ${
-                    password && !showPassword ? 'tracking-widest' : ''
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+              {/* Correo electrónico */}
+              <div className="flex flex-col gap-2">
+                <label htmlFor="email" className="text-sm font-medium text-text-secondary">
+                  Correo electrónico
+                </label>
+                <div
+                  className={`group flex items-stretch h-12 bg-surface-elevated border rounded-sm overflow-hidden transition-colors ${
+                    emailError
+                      ? 'border-status-error focus-within:ring-2 focus-within:ring-status-error/30'
+                      : 'border-border-default hover:border-border-focus/60 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-brand-moss/30'
                   }`}
-                  placeholder="Ingresá tu contraseña"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  disabled={isLoading || !password}
-                  className="flex items-center justify-center px-3.5 bg-transparent text-text-muted hover:text-text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-moss disabled:opacity-40 disabled:cursor-not-allowed"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  aria-pressed={showPassword}
-                  aria-controls="password"
-                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-                  ) : (
-                    <Eye className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-                  )}
-                </button>
+                  <div className="flex items-center justify-center pl-3.5 pr-3">
+                    <Mail
+                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
+                        emailError
+                          ? 'text-status-error'
+                          : 'text-text-muted group-focus-within:text-brand-moss'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!emailError}
+                    aria-describedby={emailError ? 'email-error' : undefined}
+                    value={email}
+                    onChange={handleEmailChange}
+                    onBlur={() => setEmailError(validateEmail(email))}
+                    disabled={isLoading}
+                    className="autofill-oscuro flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted pr-3.5"
+                    placeholder="nombre@folkode.com.ar"
+                  />
+                </div>
+                {emailError && (
+                  <p
+                    id="email-error"
+                    className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
+                    role="alert"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{emailError}</span>
+                  </p>
+                )}
               </div>
-              {passwordError && (
-                <p
-                  id="password-error"
-                  className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
-                  role="alert"
-                >
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{passwordError}</span>
-                </p>
-              )}
-            </div>
 
-            {/* Botón principal */}
-            <button
-              type="submit"
-              disabled={isLoading || !!emailError || !!passwordError}
-              className="btn btn-primary w-full h-12 mt-1 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" aria-hidden="true" />
-                  <span>Iniciando sesión...</span>
-                </>
-              ) : (
-                'Iniciar sesión'
+              {/* Contraseña */}
+              <div className="flex flex-col gap-2">
+                <label htmlFor="password" className="text-sm font-medium text-text-secondary">
+                  Contraseña
+                </label>
+                <div
+                  className={`group flex items-stretch h-12 bg-surface-elevated border rounded-sm overflow-hidden transition-colors ${
+                    passwordError
+                      ? 'border-status-error focus-within:ring-2 focus-within:ring-status-error/30'
+                      : 'border-border-default hover:border-border-focus/60 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-brand-moss/30'
+                  }`}
+                >
+                  <div className="flex items-center justify-center pl-3.5 pr-3">
+                    <Lock
+                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
+                        passwordError
+                          ? 'text-status-error'
+                          : 'text-text-muted group-focus-within:text-brand-moss'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    name="password"
+                    autoComplete="current-password"
+                    required
+                    aria-required="true"
+                    aria-invalid={!!passwordError}
+                    aria-describedby={passwordError ? 'password-error' : undefined}
+                    value={password}
+                    onChange={handlePasswordChange}
+                    onBlur={() => setPasswordError(validatePassword(password))}
+                    disabled={isLoading}
+                    className={`autofill-oscuro flex-1 w-full h-full bg-transparent border-none outline-none focus:ring-0 text-base sm:text-sm text-text-primary placeholder:text-text-muted ${
+                      password && !showPassword ? 'tracking-widest' : ''
+                    }`}
+                    placeholder="Ingresá tu contraseña"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    disabled={isLoading || !password}
+                    className="flex items-center justify-center px-3.5 bg-transparent text-text-muted hover:text-text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-moss disabled:opacity-40 disabled:cursor-not-allowed"
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showPassword}
+                    aria-controls="password"
+                    title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {passwordError && (
+                  <p
+                    id="password-error"
+                    className="text-status-error text-xs flex items-center gap-1.5 font-medium m-0"
+                    role="alert"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{passwordError}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Botón principal */}
+              <button
+                type="submit"
+                disabled={isLoading || !!emailError || !!passwordError}
+                className="btn btn-primary w-full h-12 mt-1 disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" aria-hidden="true" />
+                    <span>Iniciando sesión...</span>
+                  </>
+                ) : (
+                  'Iniciar sesión'
+                )}
+              </button>
+              {admiteHuella && (
+                <button type="button" onClick={handleHuella} disabled={isLoading} className="btn btn-outline w-full h-12 disabled:opacity-50">
+                  <Fingerprint className="w-5 h-5" aria-hidden="true" />
+                  Entrar con desbloqueo del dispositivo
+                </button>
               )}
-            </button>
-          </form>
+            </form>
+          )}
 
           {/* Volver al sitio */}
           <div className="mt-6 pt-5 border-t border-border-subtle text-center">

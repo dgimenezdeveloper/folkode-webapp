@@ -3,29 +3,28 @@
 Lo actualiza el Tech Lead con `/actualizar-estado`.
 
 ## 1. Última verificación
-mié 30/12/2026, después de fusionar #354 (a8be127), y sobre la rama de #332.
+mié 30/12/2026, sobre `develop` be33368 y la rama de #359.
 
-- `verificar-cambios.sh` con build sobre la rama de #332. Las pruebas de `scripts/` se corrieron por última vez el 29/12.
-- Antes del PR de #332 no se abrió ningún otro PR pendiente.
-- El despliegue de `develop` a8be127 a dev terminó bien. El Tech Lead probó dev hasta #331; #334 y #228 no están probadas en pantalla. Producción no se volvió a probar.
-- `develop` (a8be127) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas.
+- `verificar-cambios.sh` con build y pruebas con base sobre la rama de #359. Las pruebas de `scripts/` se corrieron por última vez el 29/12.
+- Antes del PR del ajuste de listas desplegables no había PR pendientes.
+- El despliegue de `develop` be33368 a dev terminó bien. El admin se revisó con capturas en el devcontainer a 360 px y 1920×1080. Producción no se volvió a probar.
+- `develop` (be33368) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas. #359 suma otra migración.
 
 ## 2. Hito y sprint en curso
 
 - F1 · Seguridad y leads: cerrado y publicado en `main`.
 - F2 · Backend sólido (vence el 16/1/2027): sin issues abiertas. Falta publicarlo en `main`.
 - Producción: frontend y backend corren en la VPS (#327). Los backups de producción se copian cifrados a Cloudflare R2 (#337: copia y restauración probadas a mano).
-- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #334, #335 y #341. #332 en curso.
+- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335 y #341. #359 en curso (entrar con huella).
 - Publicación `develop` → `main`: pospuesta por el Tech Lead. Antes hay que probar dev (clientes, testimonios, equipo, inglés, usuario EDITOR, reportes y CSV en Excel: no verificado). El despliegue a producción hace un backup antes de migrar.
 
 ### Cola de issues
 
-Orden propuesto, sin confirmar: #332 → #333 → #329 → #235 → #325 → #324 → #243 → #242 → #311, #321, #272 → #246.
+Orden propuesto, sin confirmar: #333 → #329 → #235 → #325 → #324 → #243 → #242 → #311, #321, #272 → #246.
 
 | Issues | Responsable | Nota |
 |---|---|---|
-| #332 (P2) | dgimenezdeveloper | En revisión |
-| #333 (P2) | sin asignar | Después de #332. Incluye #124 (FedericoPaal) |
+| #333 (P2) | sin asignar | Incluye #124 (FedericoPaal) |
 | #330, #124 (P2) | FedericoPaal | Sin rama |
 | #241 (P2) | SashaPorchia | Sin rama |
 
@@ -33,7 +32,7 @@ Orden propuesto, sin confirmar: #332 → #333 → #329 → #235 → #325 → #32
 
 ## 3. Alertas y bloqueos
 
-- #333 ← #332. #235 y #242 quedaron destrabadas al fusionar #228 (#354).
+- #235 y #242 quedaron destrabadas al fusionar #228 (#354).
 - #334 (fusionada en #353): después de publicar, revisar los nombres repartidos con `backend/prisma/revisar-nombres-clientes.sql`.
 - #335 (fusionada en #350): la app instalada funciona en el celular del Tech Lead; falta probar la otra plataforma (Android o iOS). En producción sigue instalándose la landing hasta publicar en `main`.
 - #186 está cerrada y figura en TO-DO en el tablero.

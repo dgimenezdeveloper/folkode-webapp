@@ -7,6 +7,7 @@ import { AppError } from './utils/AppError.js';
 import { prisma } from './lib/prisma.js';
 import { logger } from './lib/logger.js';
 import authRoutes from './routes/auth.route.js';
+import passkeyRoutes from './routes/passkey.route.js';
 import statsRoutes from './routes/stats.route.js';
 import clientRoutes from './routes/client.route.js';
 import projectRoutes from './routes/project.route.js';
@@ -32,6 +33,7 @@ app.use(helmet());
 app.use(corsMiddleware());
 app.use(express.json({ limit: '100kb' }));
 
+app.use('/api/auth/passkeys', passkeyRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/clients', clientRoutes);

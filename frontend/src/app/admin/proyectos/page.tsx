@@ -461,10 +461,10 @@ export default async function ProjectsPage({
   )
 
   return (
-    <section className="p-4">
+    <section>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-text-primary">Proyectos</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-text-primary">Proyectos</h1>
           <p className="text-text-secondary mt-1">Gestiona todos los proyectos de Folkode</p>
         </div>
         <Link

@@ -19,7 +19,14 @@
 - Frontend: el proxy vuelve a ver el rol de la sesión y saca del admin a las cuentas `VIEWER` (#220).
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
+### Added
+- Admin: entrar con huella, rostro o el PIN del dispositivo (passkeys), activarlo y darlo de baja desde «Seguridad», y pedirlo cada vez que se abre la app. Suma una migración (#359).
+- La sesión del panel dura 21 días en lugar de 7, y dar de baja un dispositivo cierra las sesiones abiertas (#359).
+- Admin: al entrar con contraseña por primera vez en un dispositivo con huella o rostro, la app ofrece activar en ese momento el desbloqueo del dispositivo (huella, rostro, PIN, patrón o contraseña de pantalla) (#359).
+
 ### Changed
+- Admin: en el celular, las listas desplegables con nombres largos ya no se salen de la pantalla, un correo largo ya no ensancha las tarjetas de Clientes, y Proyectos usa el mismo título y margen que las demás secciones (#332).
+- Admin: las listas desplegables abiertas usan los colores de la marca, también en Android, en los navegadores que lo admiten (#332).
 - Admin: textos, botones, campos y tarjetas más compactos; los colores salen de los tokens de la landing, sin degradados; las listas nativas respetan el tema oscuro; en el celular, Clientes y Finanzas se ven como tarjetas y los filtros de Finanzas se pliegan en «Filtrar»; ingreso o gasto se elige en una fila (#332).
 - Clientes: nombre y apellido por separado, los dos obligatorios. La búsqueda encuentra por cualquiera de los dos o por ambos. Una migración reparte los nombres existentes; con una sola palabra el apellido queda vacío y se completa al editar. `POST` y `PUT /api/clients` piden `firstName` y `lastName` en lugar de `name`, que se sigue devolviendo (#334).
 - Admin: el menú lateral queda fijo al alto de la pantalla, es plano (sin submenús «Crear…» ni «Configuración», que daba 404), en escritorio se pliega a íconos y recuerda la elección, y en celular y tablet también se abre deslizando hacia la derecha (#331).

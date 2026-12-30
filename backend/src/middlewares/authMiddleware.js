@@ -25,14 +25,20 @@ export async function authMiddleware(req, res, next) {
   try {
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, email: true, role: true },
+      select: { id: true, email: true, role: true, tokenVersion: true },
     });
 
     if (!user) {
       return next(new AppError('Usuario no encontrado', 401, 'UNAUTHORIZED'));
     }
 
-    req.user = user;
+    // Un token sin versión es anterior a ella y vale como 0.
+    const { tokenVersion, ...datos } = user;
+    if ((payload.tv ?? 0) !== (tokenVersion ?? 0)) {
+      return next(new AppError('La sesión se cerró', 401, 'SESSION_REVOKED'));
+    }
+
+    req.user = datos;
     next();
   } catch (error) {
     logger.error({ err: error }, 'Error al validar la sesión');

@@ -13,6 +13,7 @@ import {
   MessageSquare,
   MessageSquareQuote,
   UsersRound,
+  ShieldCheck,
   LogOut,
   Menu,
   X,
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { ToastProvider } from '@/components/admin/Toast'
+import { BloqueoConHuella } from '@/components/admin/BloqueoConHuella'
 import { useDeslizarParaAbrir, useMenuPlegado } from '@/components/admin/useMenuLateral'
 import { puedeVerRutaAdmin, rutaInicioAdmin } from '@/lib/auth/permisos'
 
@@ -34,6 +36,7 @@ const navigation = [
   { name: 'Mensajes', href: '/admin/mensajes', icon: MessageSquare },
   { name: 'Testimonios', href: '/admin/testimonios', icon: MessageSquareQuote },
   { name: 'Equipo', href: '/admin/equipo', icon: UsersRound },
+  { name: 'Seguridad', href: '/admin/seguridad', icon: ShieldCheck },
 ]
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
@@ -99,7 +102,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const centrado = plegado ? 'lg:justify-center lg:px-0' : ''
 
   return (
-    <div className="min-h-screen bg-canvas flex font-sans selection:bg-brand-moss/30">
+    <BloqueoConHuella>
+    <div data-panel className="min-h-screen bg-canvas flex font-sans selection:bg-brand-moss/30">
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
@@ -250,6 +254,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </BloqueoConHuella>
   )
 }
 
