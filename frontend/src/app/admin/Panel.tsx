@@ -11,6 +11,8 @@ import {
   Users,
   DollarSign,
   MessageSquare,
+  MessageSquareQuote,
+  UsersRound,
   LogOut,
   Menu,
   X,
@@ -30,6 +32,8 @@ const navigation = [
   { name: 'Clientes', href: '/admin/clientes', icon: Users },
   { name: 'Finanzas', href: '/admin/finanzas', icon: DollarSign },
   { name: 'Mensajes', href: '/admin/mensajes', icon: MessageSquare },
+  { name: 'Testimonios', href: '/admin/testimonios', icon: MessageSquareQuote },
+  { name: 'Equipo', href: '/admin/equipo', icon: UsersRound },
 ]
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {

@@ -13,6 +13,7 @@ import projectRoutes from './routes/project.route.js';
 import transactionRoutes from './routes/transaction.route.js';
 import contactRoutes from './routes/contact.route.js';
 import publicRoutes from './routes/public.route.js';
+import { testimonialRoutes, teamRoutes } from './routes/contenido.route.js';
 import { leerTrustProxy } from './utils/trustProxy.js';
 
 export const app = express();
@@ -38,6 +39,8 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/team', teamRoutes);
 
 // Espera máxima a la base antes de dar el servicio por caído.
 const ESPERA_BASE_MS = 3000;

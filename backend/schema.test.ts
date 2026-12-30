@@ -152,6 +152,7 @@ describe("schema de Prisma frente a los tipos que lo reflejan (#184)", () => {
     ["ProjectSection", "projectId"],
     ["ProjectSubsection", "sectionId"],
     ["Testimonial", "clientId"],
+    ["Testimonial", "projectId"],
     ["Transaction", "date"],
     ["Transaction", "projectId"],
     ["Transaction", "clientId"],
@@ -164,6 +165,7 @@ describe("schema de Prisma frente a los tipos que lo reflejan (#184)", () => {
     ["Transaction", "client", "SetNull"],
     ["Transaction", "project", "SetNull"],
     ["Testimonial", "client", "Restrict"],
+    ["Testimonial", "project", "SetNull"],
     ["ProjectImage", "project", "Cascade"],
     ["ProjectSection", "project", "Cascade"],
     ["ProjectSubsection", "section", "Cascade"],
@@ -178,6 +180,7 @@ describe("schema de Prisma frente a los tipos que lo reflejan (#184)", () => {
     ["Client", "projects", "Project[]"],
     ["Client", "transactions", "Transaction[]"],
     ["Project", "transactions", "Transaction[]"],
+    ["Project", "testimonials", "Testimonial[]"],
   ])("%s tiene la relación inversa %s como %s (#185)", (modelo, campo, tipo) => {
     expect(modelosPrisma.get(modelo) ?? "").toMatch(new RegExp(`${campo}\\s+${tipo.replace("[]", "\\[\\]")}`));
   });

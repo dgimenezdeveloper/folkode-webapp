@@ -92,14 +92,14 @@ export async function getProjectBySlug(slug) {
 }
 
 export async function listTestimonials({ featured } = {}) {
-  const where = {};
+  const where = { active: true };
   if (typeof featured === 'boolean') {
     where.featured = featured;
   }
 
   return prisma.testimonial.findMany({
     where,
-    orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+    orderBy: [{ order: 'asc' }, { featured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
     select: {
       id: true,
       content: true,

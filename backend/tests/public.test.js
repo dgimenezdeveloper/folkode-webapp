@@ -348,9 +348,12 @@ describe('Endpoints Públicos para la Landing (#226)', () => {
           avatar: true,
         },
       });
+      expect(queryArgs.where).toEqual({ active: true });
       expect(queryArgs.orderBy).toEqual([
+        { order: 'asc' },
         { featured: 'desc' },
         { createdAt: 'desc' },
+        { id: 'asc' },
       ]);
     });
 
@@ -365,7 +368,7 @@ describe('Endpoints Públicos para la Landing (#226)', () => {
         await fetch(`${base}/testimonials?featured=${param}`);
         expect(testimonialMock.findMany).toHaveBeenCalledWith(
           expect.objectContaining({
-            where: { featured: esperado },
+            where: { active: true, featured: esperado },
           }),
         );
       },

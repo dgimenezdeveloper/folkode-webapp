@@ -164,6 +164,9 @@ export interface Testimonial {
   rating: number
   featured: boolean
   clientId: string
+  order: number
+  active: boolean
+  projectId: string | null
   createdAt: Date
   updatedAt: Date
 }

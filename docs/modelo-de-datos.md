@@ -21,9 +21,9 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 | `ProjectSection`, `ProjectSubsection` | Secciones del modal de detalle de un proyecto | Detalle del proyecto |
 | `Client` | Clientes | `/admin/clientes` |
 | `Transaction` | Ingresos (`INCOME`) y egresos (`EXPENSE`) en ARS | `/admin/finanzas` y el resumen del panel |
-| `Testimonial` | Testimonios de clientes | Lectura pública en `GET /api/public/testimonials` (consumo en la landing en #235); el CRUD administrativo va en #228 |
+| `Testimonial` | Testimonios de clientes | Lectura pública en `GET /api/public/testimonials` (consumo en la landing en #235); se administra en `/admin/testimonios` (#228) |
 | `ContactMessage` | Mensajes del formulario de contacto | Alta pública con `POST /api/contact` (estado `PENDING`); se listan y gestionan en `/admin/mensajes` con `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) |
-| `TeamMember` | Integrantes del equipo | Lectura pública en `GET /api/public/team` (consumo en la landing en #235); el CRUD administrativo va en #228 |
+| `TeamMember` | Integrantes del equipo | Lectura pública en `GET /api/public/team` (consumo en la landing en #235); se administra en `/admin/equipo` (#228) |
 
 ## Relaciones
 
@@ -34,6 +34,7 @@ Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Pri
 | `Client` → `Project` (`Project.clientId`, opcional) | uno a muchos | `SET NULL` en la base; la API no deja borrar un cliente con proyectos (409 `CLIENT_HAS_PROJECTS`) |
 | `Client` → `Transaction` (`Transaction.clientId`, opcional) | uno a muchos | `SET NULL` |
 | `Project` → `Transaction` (`Transaction.projectId`, opcional) | uno a muchos | `SET NULL` |
+| `Project` → `Testimonial` (`Testimonial.projectId`, opcional) | uno a muchos | `SET NULL`; la API rechaza un proyecto de otro cliente |
 | `Client` → `Testimonial` (`Testimonial.clientId`, obligatorio) | uno a muchos | `RESTRICT`: no se puede borrar un cliente con testimonios; `DELETE /api/clients/:id` responde 409 `CLIENT_HAS_TESTIMONIALS` |
 | `Project` → `ProjectImage` y `ProjectSection` | uno a muchos | `CASCADE` |
 | `ProjectSection` → `ProjectSubsection` | uno a muchos | `CASCADE` |
@@ -68,4 +69,3 @@ Necesitan migración, así que quedan para la #186 o para issues propias:
 
 - **Tablas de NextAuth sin uso** (`Account`, `Session`, `VerificationToken`, `User.emailVerified` y `User.image`): se pueden borrar si no se planea usar el adaptador de Prisma.
 - **Falta un índice en `Project.category`** (se filtra por categoría en el admin).
-- **`Testimonial` no se relaciona con `Project`**, aunque la sección pública muestra el nombre del proyecto.
