@@ -82,3 +82,27 @@ describe('espaciado y jerarquía visual [#123]', () => {
     }
   })
 })
+
+describe('adaptación responsiva y prevención de desbordes [#124]', () => {
+  it('el contenedor ajusta el relleno en pantallas móviles (p-4 sm:p-6 md:p-8)', () => {
+    const { container } = render(<QuickActions role="ADMIN" />)
+    const wrapper = container.firstChild as HTMLElement
+    expect(wrapper).toHaveClass('p-4', 'sm:p-6', 'md:p-8')
+  })
+
+  it('cada botón cuenta con min-w-0 y etiqueta con break-words para evitar desbordes en 360 px', () => {
+    render(<QuickActions role="ADMIN" />)
+    const enlaces = screen.getAllByRole('link')
+    for (const enlace of enlaces) {
+      expect(enlace).toHaveClass('min-w-0')
+      const etiqueta = enlace.querySelector('span')
+      expect(etiqueta).toHaveClass('break-words', 'w-full')
+    }
+  })
+
+  it('los contenedores de íconos no se comprimen en pantallas estrechas', () => {
+    const { container } = render(<QuickActions role="ADMIN" />)
+    const cajasDeIconos = container.querySelectorAll('.shrink-0')
+    expect(cajasDeIconos.length).toBeGreaterThanOrEqual(4)
+  })
+})
