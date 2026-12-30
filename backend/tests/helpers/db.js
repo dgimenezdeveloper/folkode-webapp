@@ -65,6 +65,7 @@ export async function limpiarBase() {
     prisma.session.deleteMany(),
     prisma.account.deleteMany(),
     prisma.verificationToken.deleteMany(),
+    prisma.webAuthnChallenge.deleteMany(),
     prisma.user.deleteMany(),
   ]);
 }

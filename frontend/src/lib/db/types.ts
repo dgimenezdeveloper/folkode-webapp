@@ -47,6 +47,25 @@ export interface User {
   role: Role
   createdAt: Date
   updatedAt: Date
+  tokenVersion: number
+}
+
+export interface Passkey {
+  id: string
+  userId: string
+  publicKey: Uint8Array
+  counter: bigint
+  transports: string[]
+  name: string
+  createdAt: Date
+  lastUsedAt: Date | null
+}
+
+export interface WebAuthnChallenge {
+  challenge: string
+  purpose: string
+  userId: string | null
+  expiresAt: Date
 }
 
 export interface Account {

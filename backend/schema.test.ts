@@ -56,6 +56,8 @@ function camposDeInterfaz(fuente: string, nombre: string): string[] {
 const TIPOS_TS: Record<string, string> = {
   String: "string",
   Int: "number",
+  BigInt: "bigint",
+  Bytes: "Uint8Array",
   Float: "number",
   Decimal: "number",
   Boolean: "boolean",

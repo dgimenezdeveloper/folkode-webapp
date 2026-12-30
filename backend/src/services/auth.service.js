@@ -16,16 +16,22 @@ export async function login(email, password) {
     return { error: 'INVALID_CREDENTIALS' };
   }
 
-  const { password: _, ...userWithoutPassword } = user;
+  return emitirSesion(user);
+}
+
+// La usan el ingreso con contraseña y el ingreso con huella.
+export function emitirSesion(user) {
+  const { password: _, tokenVersion, passkeys: __, ...publico } = user;
 
   const authSecret = process.env.AUTH_SECRET;
   if (!authSecret) {
     return { error: 'NO_SECRET' };
   }
 
-  const token = jwt.sign({ userId: user.id, role: user.role }, authSecret, {
-    expiresIn: '7d',
+  // Igual que DURACION_SESION del frontend (vencimiento.ts).
+  const token = jwt.sign({ userId: user.id, role: user.role, tv: tokenVersion ?? 0 }, authSecret, {
+    expiresIn: '21d',
   });
 
-  return { user: userWithoutPassword, token };
+  return { user: publico, token };
 }

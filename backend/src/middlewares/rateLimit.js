@@ -72,3 +72,32 @@ export const limiteDePublico = rateLimit({
       ),
     ),
 });
+
+// Huella, rostro o PIN (#359). El ingreso llega desde el servidor de Next, así que por IP se
+// bloquearía a todos: se cuenta por llave. Las opciones las pide el navegador, por IP.
+export const LIMITE_DE_CLAVE_AL_ACTIVAR = 5;
+export const almacenesDeHuella = [new MemoryStore(), new MemoryStore(), new MemoryStore()];
+
+const limiteDeAcceso = (store, limit, keyGenerator, fallo) =>
+  rateLimit({
+    store,
+    windowMs: VENTANA_DE_LOGIN_MS,
+    limit,
+    ...(fallo
+      ? { skipSuccessfulRequests: true, requestWasSuccessful: (req, res) => res.statusCode !== fallo }
+      : {}),
+    ...(keyGenerator ? { keyGenerator } : {}),
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res, next) =>
+      next(new AppError('Demasiados intentos. Probá de nuevo en 15 minutos.', 429, 'RATE_LIMIT')),
+  });
+
+export const limiteDeOpciones = limiteDeAcceso(almacenesDeHuella[0], 100);
+export const limiteDeHuella = limiteDeAcceso(almacenesDeHuella[1], 10, (req) => req.validated.respuesta.id, 401);
+export const limiteDeClaveAlActivar = limiteDeAcceso(
+  almacenesDeHuella[2],
+  LIMITE_DE_CLAVE_AL_ACTIVAR,
+  (req) => req.user.id,
+  403,
+);
