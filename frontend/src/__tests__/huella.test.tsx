@@ -85,7 +85,23 @@ describe('bloqueo al abrir la app (#359)', () => {
     expect(tapado()).toBe(true)
     await waitFor(() => expect(tapado()).toBe(false))
     expect(JSON.parse(String(llamadas[0][1]?.body))).toEqual({ credentialId: 'llave-1' })
-    expect(signIn).toHaveBeenCalledWith('passkey', expect.objectContaining({ redirect: false }))
+    expect(llamadas[1][0]).toContain('/api/auth/passkeys/ingresar')
+    // Renovar la sesión recargaba las pantallas de edición y pisaba lo que se estaba cambiando.
+    expect(signIn).not.toHaveBeenCalled()
+  })
+
+  it('cancelar no vuelve a pedir la huella sola al recuperar la pantalla', async () => {
+    marca()
+    jest.mocked(startAuthentication).mockRejectedValue(new Error())
+    render(contenido())
+    await screen.findByRole('alert')
+
+    ocultarYVolver(2_000)
+    expect(startAuthentication).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Desbloquear' })).toHaveFocus()
+
+    ocultarYVolver(61_000)
+    await waitFor(() => expect(startAuthentication).toHaveBeenCalledTimes(2))
   })
 
   it('si se cancela queda bloqueado, con botón para reintentar y salida por contraseña', async () => {
@@ -121,7 +137,11 @@ describe('bloqueo al abrir la app (#359)', () => {
 
   it('si el dispositivo fue dado de baja, borra la marca y cierra la sesión', async () => {
     marca()
-    jest.mocked(signIn).mockResolvedValue({ error: 'CredentialsSignin', code: 'huella_dada_de_baja' } as never)
+    global.fetch = jest.fn(async (url: string) =>
+      String(url).endsWith('/ingresar')
+        ? { ok: false, status: 401, json: async () => ({ code: 'UNKNOWN_PASSKEY', error: 'Dado de baja' }) }
+        : { ok: true, status: 200, json: async () => ({ challenge: 'x' }) },
+    ) as never
     render(contenido())
     await waitFor(() => expect(signOut).toHaveBeenCalled())
     expect(localStorage.getItem(CLAVE_DEL_DISPOSITIVO)).toBeNull()

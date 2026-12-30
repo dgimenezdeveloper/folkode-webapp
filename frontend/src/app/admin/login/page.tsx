@@ -98,7 +98,7 @@ function LoginForm() {
     setIsLoading(true)
     setLoginError(null)
     try {
-      const { id, error } = await entrarConHuella(undefined, callbackUrl)
+      const { id, error } = await entrarConHuella(callbackUrl)
       if (error) {
         if (error === 'huella_dada_de_baja') olvidarDispositivo()
         setLoginError(

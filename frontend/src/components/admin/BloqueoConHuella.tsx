@@ -7,9 +7,9 @@ import {
   CLAVE_ABIERTO,
   CLAVE_OCULTA,
   dispositivoActivado,
-  entrarConHuella,
   marcarAbierto,
   olvidarDispositivo,
+  verificarHuella,
 } from '@/lib/auth/huella'
 
 /** Tiempo fuera de la app a partir del cual se vuelve a pedir la huella. */
@@ -30,6 +30,8 @@ export function BloqueoConHuella({ children }: { children: React.ReactNode }) {
   const [estado, setEstado] = useState<'decidiendo' | 'libre' | 'bloqueado'>('decidiendo')
   const [aviso, setAviso] = useState('')
   const pidiendo = useRef(false)
+  // Para pedir la huella sola una vez por bloqueo: mostrarla puede ocultar la página y volver.
+  const bloqueado = useRef(false)
 
   const desbloquear = useCallback(async () => {
     const dispositivo = dispositivoActivado()
@@ -37,16 +39,12 @@ export function BloqueoConHuella({ children }: { children: React.ReactNode }) {
     pidiendo.current = true
     setAviso('')
     try {
-      const { error } = await entrarConHuella(dispositivo.id)
-      if (error === 'huella_dada_de_baja') {
+      if ((await verificarHuella(dispositivo.id)) === 'dada-de-baja') {
         olvidarDispositivo()
         salir()
         return
       }
-      if (error) {
-        setAviso('No se pudo verificar la huella. Probá de nuevo.')
-        return
-      }
+      bloqueado.current = false
       marcarAbierto()
       sessionStorage.removeItem(CLAVE_OCULTA)
       setEstado('libre')
@@ -65,7 +63,8 @@ export function BloqueoConHuella({ children }: { children: React.ReactNode }) {
       return desde > 0 && Date.now() - desde > ESPERA_PARA_BLOQUEAR_MS
     }
     const revisar = () => {
-      const bloquear = activado() && (sessionStorage.getItem(CLAVE_ABIERTO) !== '1' || demorado())
+      const volvioTarde = demorado()
+      const bloquear = activado() && (sessionStorage.getItem(CLAVE_ABIERTO) !== '1' || volvioTarde)
       sessionStorage.removeItem(CLAVE_OCULTA)
       if (!bloquear) {
         setEstado((actual) => (actual === 'bloqueado' ? actual : 'libre'))
@@ -73,7 +72,9 @@ export function BloqueoConHuella({ children }: { children: React.ReactNode }) {
       }
       sessionStorage.removeItem(CLAVE_ABIERTO)
       setEstado('bloqueado')
-      void desbloquear()
+      const reciente = bloqueado.current && !volvioTarde
+      bloqueado.current = true
+      if (!reciente) void desbloquear()
     }
     const alCambiar = () => {
       if (document.visibilityState === 'hidden') sessionStorage.setItem(CLAVE_OCULTA, String(Date.now()))
@@ -108,7 +109,7 @@ export function BloqueoConHuella({ children }: { children: React.ReactNode }) {
               {aviso}
             </p>
           )}
-          <button type="button" onClick={() => void desbloquear()} className="btn btn-primary w-full max-w-xs">
+          <button type="button" autoFocus onClick={() => void desbloquear()} className="btn btn-primary w-full max-w-xs">
             Desbloquear
           </button>
           <button type="button" onClick={salir} className="btn btn-sm btn-outline w-full max-w-xs">

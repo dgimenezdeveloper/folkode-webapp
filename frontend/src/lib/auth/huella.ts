@@ -1,7 +1,7 @@
 // Ingreso con huella, rostro o PIN (passkeys). La verificación la hace el backend.
 import { signIn } from 'next-auth/react'
 import { startAuthentication } from '@simplewebauthn/browser'
-import { fetchApi } from '@/services/api'
+import { ApiError, fetchApi } from '@/services/api'
 
 export const CLAVE_DEL_DISPOSITIVO = 'folkode:huella'
 /** En sessionStorage: se borra al cerrar la app, y entonces se vuelve a pedir la huella. */
@@ -35,13 +35,32 @@ export function marcarAbierto() {
   sessionStorage.setItem(CLAVE_ABIERTO, '1')
 }
 
-/** Pide la huella y abre (o renueva) la sesión. Con `credentialId`, solo la llave de este dispositivo. */
-export async function entrarConHuella(credentialId?: string, redirectTo?: string) {
+async function pedirFirma(credentialId?: string) {
   const optionsJSON = await fetchApi<Parameters<typeof startAuthentication>[0]['optionsJSON']>(
     '/api/auth/passkeys/opciones-de-ingreso',
     { method: 'POST', body: JSON.stringify({ credentialId }) },
   )
-  const respuesta = await startAuthentication({ optionsJSON })
+  return startAuthentication({ optionsJSON })
+}
+
+/**
+ * Comprueba la huella para desbloquear. No toca la sesión: cambiar el token haría que las pantallas
+ * de edición volvieran a cargar y pisaran lo que se está escribiendo.
+ */
+export async function verificarHuella(credentialId: string): Promise<'ok' | 'dada-de-baja'> {
+  const respuesta = await pedirFirma(credentialId)
+  try {
+    await fetchApi('/api/auth/passkeys/ingresar', { method: 'POST', body: JSON.stringify({ respuesta }) })
+    return 'ok'
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'UNKNOWN_PASSKEY') return 'dada-de-baja'
+    throw error
+  }
+}
+
+/** Pide la huella y abre la sesión. */
+export async function entrarConHuella(redirectTo?: string) {
+  const respuesta = await pedirFirma()
   const resultado = await signIn('passkey', {
     respuesta: JSON.stringify(respuesta),
     redirect: false,
