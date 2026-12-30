@@ -3,19 +3,19 @@
 Lo actualiza el Tech Lead con `/actualizar-estado`.
 
 ## 1. Última verificación
-mié 30/12/2026, después de fusionar #356 (04d3290).
+mié 30/12/2026, sobre `develop` be33368 y la rama de #359.
 
-- `verificar-cambios.sh` con build sobre la rama del ajuste de listas desplegables. Las pruebas de `scripts/` se corrieron por última vez el 29/12.
+- `verificar-cambios.sh` con build y pruebas con base sobre la rama de #359. Las pruebas de `scripts/` se corrieron por última vez el 29/12.
 - Antes del PR del ajuste de listas desplegables no había PR pendientes.
-- El despliegue de `develop` 04d3290 a dev terminó bien. El admin se revisó con capturas en el devcontainer a 360 px y 1920×1080; de ahí salió un ajuste de #332 (listas largas, tarjetas de Clientes y márgenes de Proyectos). Producción no se volvió a probar.
-- `develop` (04d3290) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas.
+- El despliegue de `develop` be33368 a dev terminó bien. El admin se revisó con capturas en el devcontainer a 360 px y 1920×1080. Producción no se volvió a probar.
+- `develop` (be33368) está delante de `main` con dos migraciones de Prisma (#334 y #228) y sin variables de entorno nuevas conocidas. #359 suma otra migración.
 
 ## 2. Hito y sprint en curso
 
 - F1 · Seguridad y leads: cerrado y publicado en `main`.
 - F2 · Backend sólido (vence el 16/1/2027): sin issues abiertas. Falta publicarlo en `main`.
 - Producción: frontend y backend corren en la VPS (#327). Los backups de producción se copian cifrados a Cloudflare R2 (#337: copia y restauración probadas a mano).
-- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335 y #341.
+- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335 y #341. #359 en curso (entrar con huella).
 - Publicación `develop` → `main`: pospuesta por el Tech Lead. Antes hay que probar dev (clientes, testimonios, equipo, inglés, usuario EDITOR, reportes y CSV en Excel: no verificado). El despliegue a producción hace un backup antes de migrar.
 
 ### Cola de issues
