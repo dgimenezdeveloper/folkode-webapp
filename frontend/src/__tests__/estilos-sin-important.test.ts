@@ -43,14 +43,14 @@ describe('Saneamiento de especificidad y remoción de !important (#232)', () => 
     expect(totalOcurrencias).toBeLessThan(20)
   })
 
-  it('mantiene las cinco cabeceras de la tabla de proyectos en 1.2rem', () => {
+  it('mantiene las cinco cabeceras de la tabla de proyectos en el tamaño de texto del admin (#332)', () => {
     const pagina = readFileSync(path.join(FRONTEND_SRC, 'app', 'admin', 'proyectos', 'page.tsx'), 'utf8')
     const cabeceras = [...pagina.matchAll(/<th className="([^"]*)"/g)].map((m) => m[1])
 
     expect(cabeceras).toHaveLength(5)
     for (const clases of cabeceras) {
-      expect(clases).toContain('text-[1.2rem]')
-      expect(clases).not.toMatch(/(^|\s)text-(sm|base|lg|xl)(\s|$)/)
+      expect(clases).toContain('text-sm')
+      expect(clases).not.toMatch(/(^|\s)text-(base|lg|xl)(\s|$)/)
     }
   })
 

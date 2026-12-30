@@ -64,7 +64,7 @@ export default async function FinancialReportsPage({
       </PageHeader>
 
       {/* Filtros de Fecha */}
-      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-4">
         <form
           key={JSON.stringify({ from, to })}
           className="flex flex-col sm:flex-row items-end gap-4"
@@ -86,7 +86,7 @@ export default async function FinancialReportsPage({
                 id="filtro-from"
                 name="from"
                 defaultValue={from}
-                className="[color-scheme:dark] w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="campo pl-10 [color-scheme:dark]"
               />
             </div>
           </div>
@@ -108,7 +108,7 @@ export default async function FinancialReportsPage({
                 id="filtro-to"
                 name="to"
                 defaultValue={to}
-                className="[color-scheme:dark] w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+                className="campo pl-10 [color-scheme:dark]"
               />
             </div>
           </div>
@@ -116,14 +116,14 @@ export default async function FinancialReportsPage({
           <div className="flex gap-2 w-full sm:w-auto">
             <button
               type="submit"
-              className="px-6 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
+              className="px-4 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
             >
               Filtrar
             </button>
             {hasActiveFilters && (
               <Link
                 href="/admin/finanzas/reportes"
-                className="px-6 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border-subtle rounded-sm transition-colors font-medium inline-flex items-center justify-center text-center"
+                className="px-4 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border-subtle rounded-sm transition-colors font-medium inline-flex items-center justify-center text-center"
               >
                 Limpiar
               </Link>
@@ -135,10 +135,10 @@ export default async function FinancialReportsPage({
       {errorStatus !== undefined || !reportData ? (
         <AvisoDeCarga que="los reportes de finanzas" status={errorStatus} />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5">
           {/* Tarjetas de Resumen General */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-surface rounded-md shadow-card border border-border-subtle p-5">
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-status-success/10 rounded-sm text-status-success">
                   <TrendingUp
@@ -150,14 +150,14 @@ export default async function FinancialReportsPage({
                   <p className="text-sm text-text-secondary m-0">
                     Ingresos Totales
                   </p>
-                  <p className="text-2xl font-bold font-display text-status-success m-0">
+                  <p className="text-xl font-bold font-display text-status-success m-0">
                     {formatCurrency(reportData.summary.totalIncome)}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-surface rounded-md shadow-card border border-border-subtle p-5">
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-status-error/10 rounded-sm text-status-error">
                   <TrendingDown
@@ -169,14 +169,14 @@ export default async function FinancialReportsPage({
                   <p className="text-sm text-text-secondary m-0">
                     Gastos Totales
                   </p>
-                  <p className="text-2xl font-bold font-display text-status-error m-0">
+                  <p className="text-xl font-bold font-display text-status-error m-0">
                     {formatCurrency(reportData.summary.totalExpense)}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-surface rounded-md shadow-card border border-border-subtle p-5">
+            <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4">
               <div className="flex items-center gap-3">
                 <div
                   className={`p-3 rounded-sm ${
@@ -192,7 +192,7 @@ export default async function FinancialReportsPage({
                     Balance Neto
                   </p>
                   <p
-                    className={`text-2xl font-bold font-display m-0 ${
+                    className={`text-xl font-bold font-display m-0 ${
                       reportData.summary.netBalance >= 0
                         ? 'text-status-success'
                         : 'text-status-warning'
@@ -211,11 +211,12 @@ export default async function FinancialReportsPage({
               Totales por Mes
             </h2>
             <DataTable
+              tarjetas
               caption="Totales por Mes"
               data={reportData.byMonth}
               keyExtractor={(item) => item.month}
               emptyState={
-                <p className="bg-surface rounded-md border border-border-subtle p-6 text-center text-text-muted m-0">
+                <p className="bg-surface rounded-md border border-border-subtle p-4 text-center text-text-muted m-0">
                   No hay transacciones registradas en este período.
                 </p>
               }
@@ -275,13 +276,14 @@ export default async function FinancialReportsPage({
               Totales por Cliente
             </h2>
             <DataTable
+              tarjetas
               caption="Totales por Cliente"
               data={reportData.byClient}
               keyExtractor={(item, index) =>
                 item.clientId ?? `cliente-${index}`
               }
               emptyState={
-                <p className="bg-surface rounded-md border border-border-subtle p-6 text-center text-text-muted m-0">
+                <p className="bg-surface rounded-md border border-border-subtle p-4 text-center text-text-muted m-0">
                   No hay clientes con transacciones en este período.
                 </p>
               }
@@ -341,13 +343,14 @@ export default async function FinancialReportsPage({
               Totales por Proyecto
             </h2>
             <DataTable
+              tarjetas
               caption="Totales por Proyecto"
               data={reportData.byProject}
               keyExtractor={(item, index) =>
                 item.projectId ?? `proyecto-${index}`
               }
               emptyState={
-                <p className="bg-surface rounded-md border border-border-subtle p-6 text-center text-text-muted m-0">
+                <p className="bg-surface rounded-md border border-border-subtle p-4 text-center text-text-muted m-0">
                   No hay proyectos con transacciones en este período.
                 </p>
               }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import FinancialReportsPage from '@/app/admin/finanzas/reportes/page';
 import { ExportReportsCsvButton } from '@/app/admin/finanzas/reportes/ExportReportsCsvButton';
 import { auth } from '@/lib/auth/auth';
@@ -97,6 +97,9 @@ describe('Página de Reportes de Finanzas (/admin/finanzas/reportes) (#245)', ()
     expect(screen.getByText('Gastos Totales')).toBeInTheDocument();
     expect(screen.getByText('Balance Neto')).toBeInTheDocument();
 
+    // Cada dato está además en las tarjetas del celular: acá se miran las tablas.
+    const tablas = screen.getAllByRole('table').map((t) => within(t));
+    const enTabla = (texto: string) => tablas.flatMap((t) => t.queryAllByText(texto));
     // Encabezados de las tres tablas
     expect(
       screen.getByRole('heading', { level: 2, name: 'Totales por Mes' }),
@@ -109,9 +112,9 @@ describe('Página de Reportes de Finanzas (/admin/finanzas/reportes) (#245)', ()
     ).toBeInTheDocument();
 
     // Datos renderizados
-    expect(screen.getByText('2026-01')).toBeInTheDocument();
-    expect(screen.getByText('Cliente A')).toBeInTheDocument();
-    expect(screen.getByText('Proyecto Alfa')).toBeInTheDocument();
+    expect(enTabla('2026-01')).toHaveLength(1);
+    expect(enTabla('Cliente A')).toHaveLength(1);
+    expect(enTabla('Proyecto Alfa')).toHaveLength(1);
   });
 
   it('solicita la API con los filtros de fecha de la URL y el Bearer token', async () => {

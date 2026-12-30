@@ -26,18 +26,18 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`bg-surface rounded-md border border-border-subtle shadow-card p-8 sm:p-12 flex flex-col items-center justify-center text-center ${className}`}
+      className={`bg-surface rounded-md border border-border-subtle shadow-card p-5 sm:p-8 flex flex-col items-center justify-center text-center ${className}`}
     >
       {Icon && (
         <div className="w-14 h-14 rounded-md bg-surface-elevated border border-border-default flex items-center justify-center text-text-muted mb-4">
           <Icon className="w-7 h-7" aria-hidden="true" />
         </div>
       )}
-      <h3 className="text-lg font-display font-bold text-text-primary mb-2">
+      <h3 className="text-base font-display font-bold text-text-primary mb-2">
         {title}
       </h3>
       {description && (
-        <p className="text-sm text-text-secondary max-w-md mx-auto mb-6 leading-relaxed">
+        <p className="text-sm text-text-secondary max-w-md mx-auto mb-4 leading-relaxed">
           {description}
         </p>
       )}
@@ -46,7 +46,7 @@ export function EmptyState({
           {action.href ? (
             <Link
               href={action.href}
-              className="btn btn-primary text-sm inline-flex items-center gap-2"
+              className="btn btn-sm btn-primary inline-flex items-center gap-2"
             >
               {action.icon && <action.icon className="w-4 h-4" aria-hidden="true" />}
               <span>{action.label}</span>
@@ -55,7 +55,7 @@ export function EmptyState({
             <button
               type="button"
               onClick={action.onClick}
-              className="btn btn-primary text-sm inline-flex items-center gap-2 cursor-pointer"
+              className="btn btn-sm btn-primary inline-flex items-center gap-2 cursor-pointer"
             >
               {action.icon && <action.icon className="w-4 h-4" aria-hidden="true" />}
               <span>{action.label}</span>

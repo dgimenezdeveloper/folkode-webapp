@@ -134,7 +134,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
-        className="relative bg-surface rounded-md border border-border-default shadow-elevated max-w-md w-full p-6 text-text-primary"
+        className="relative bg-surface rounded-md border border-border-default shadow-elevated max-w-md w-full p-4 text-text-primary"
       >
         <button
           type="button"
@@ -155,7 +155,7 @@ export function ConfirmDialog({
           <div>
             <h2
               id="confirm-dialog-title"
-              className="text-lg font-display font-bold text-text-primary m-0"
+              className="text-base font-display font-bold text-text-primary m-0"
             >
               {title}
             </h2>
@@ -184,7 +184,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="btn btn-outline text-sm px-4 py-2 cursor-pointer disabled:opacity-50"
+            className="btn btn-sm btn-outline cursor-pointer disabled:opacity-50"
           >
             {cancelText}
           </button>

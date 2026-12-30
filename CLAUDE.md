@@ -47,9 +47,10 @@ CI (`.github/workflows/ci.yml`) corre en PRs a `develop` y `main` (job `Lint, Ty
 
 ## Accesibilidad (criterios de los PRs #209 y #210)
 
-- Contraste WCAG AA mínimo (4.5:1 texto normal, 3:1 texto grande e íconos significativos). Sobre los fondos oscuros del admin (`#0f1520`, `#0d1421`), el texto secundario usa como mínimo `text-gray-300`; no usar `gray-400/500/700` para texto legible.
+- Contraste WCAG AA mínimo (4.5:1 texto normal, 3:1 texto grande e íconos significativos). Sobre los fondos oscuros del admin, el texto secundario usa como mínimo `text-gray-300`; no usar `gray-400/500/700` para texto legible.
 - Todo botón que sea solo ícono lleva `aria-label` descriptivo en español.
-- Paleta del admin unificada: superficies `#0f1520`, bordes `#1e2a3a`, acento `#86A869`. No introducir nuevos colores hardcodeados; preferir variables CSS de `globals.css`.
+- El admin usa los tokens de `globals.css`, igual que la landing: superficies `surface`, bordes `border-subtle` y acento `brand-moss`. El verde del logo queda solo para el logo y el ícono, y el petróleo, solo para fondos. Sin colores fijos ni degradados.
+- Escala del admin (#332): título `text-xl sm:text-2xl`, secciones `text-base`, texto `text-sm` y nunca menos de 12 px; tarjetas `p-4`. Los campos usan la clase `.campo` (16 px en el celular) y los botones, `btn btn-sm`.
 - Foco visible en todo elemento interactivo; imágenes con `alt` significativo (o `alt=""` si son decorativas).
 - Verificar antes de cerrar: `npm run lint` sin errores y `npm run build` exitoso.
 

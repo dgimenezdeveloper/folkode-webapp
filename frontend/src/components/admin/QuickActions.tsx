@@ -6,67 +6,32 @@ interface QuickAction {
   href: string
   label: string
   Icon: LucideIcon
-  /** Color del ícono (contraste ≥ 3:1 sobre #1e2a3a). */
-  iconColor: string
-  /** Clases completas (Tailwind necesita verlas enteras) para hover, foco y pulsado. */
-  link: string
-  iconBox: string
 }
 
 export const QUICK_ACTIONS: QuickAction[] = [
-  {
-    href: '/admin/proyectos/nuevo',
-    label: 'Nuevo Proyecto',
-    Icon: Folder,
-    iconColor: '#86A869',
-    link: 'hover:border-[#86A869]/70 hover:bg-[#86A869]/10 focus-visible:border-[#86A869]/70 focus-visible:bg-[#86A869]/10 active:bg-[#86A869]/20',
-    iconBox: 'group-hover:bg-[#86A869]/20 group-focus-visible:bg-[#86A869]/20',
-  },
-  {
-    href: '/admin/clientes/nuevo',
-    label: 'Nuevo Cliente',
-    Icon: Users,
-    iconColor: '#5BA4D6',
-    link: 'hover:border-[#5BA4D6]/70 hover:bg-[#5BA4D6]/10 focus-visible:border-[#5BA4D6]/70 focus-visible:bg-[#5BA4D6]/10 active:bg-[#5BA4D6]/20',
-    iconBox: 'group-hover:bg-[#5BA4D6]/20 group-focus-visible:bg-[#5BA4D6]/20',
-  },
-  {
-    href: '/admin/finanzas/nueva',
-    label: 'Nueva Transacción',
-    Icon: DollarSign,
-    iconColor: '#4ADE80',
-    link: 'hover:border-[#4ADE80]/70 hover:bg-[#4ADE80]/10 focus-visible:border-[#4ADE80]/70 focus-visible:bg-[#4ADE80]/10 active:bg-[#4ADE80]/20',
-    iconBox: 'group-hover:bg-[#4ADE80]/20 group-focus-visible:bg-[#4ADE80]/20',
-  },
-  {
-    href: '/admin/mensajes',
-    label: 'Ver Mensajes',
-    Icon: MessageSquare,
-    iconColor: '#C084FC',
-    link: 'hover:border-[#C084FC]/70 hover:bg-[#C084FC]/10 focus-visible:border-[#C084FC]/70 focus-visible:bg-[#C084FC]/10 active:bg-[#C084FC]/20',
-    iconBox: 'group-hover:bg-[#C084FC]/20 group-focus-visible:bg-[#C084FC]/20',
-  },
+  { href: '/admin/proyectos/nuevo', label: 'Nuevo Proyecto', Icon: Folder },
+  { href: '/admin/clientes/nuevo', label: 'Nuevo Cliente', Icon: Users },
+  { href: '/admin/finanzas/nueva', label: 'Nueva Transacción', Icon: DollarSign },
+  { href: '/admin/mensajes', label: 'Ver Mensajes', Icon: MessageSquare },
 ]
 
 export function QuickActions({ role }: { role?: string }) {
   const acciones = QUICK_ACTIONS.filter((a) => puedeVerRutaAdmin(a.href, role))
 
   return (
-    <div className="bg-surface rounded-lg border border-border-subtle shadow-card p-4 sm:p-6 md:p-8">
-      <h3 className="font-display font-bold text-lg sm:text-xl text-text-primary mb-6 sm:mb-8">
+    <div className="bg-surface rounded-md border border-border-subtle shadow-card p-4">
+      <h3 className="font-display font-bold text-base text-text-primary mb-3">
         Acciones Rápidas
       </h3>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {acciones.map(({ href, label, Icon, iconColor, link, iconBox }) => (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {acciones.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
-            className={`group flex flex-col items-center gap-3 sm:gap-4 p-3.5 sm:p-6 min-w-0 rounded-md border-2 border-border-default bg-surface-elevated transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#86A869] ${link}`}
+            className="flex items-center gap-2 p-3 min-w-0 rounded-sm border border-border-default bg-surface-elevated transition-colors hover:border-brand-moss hover:bg-brand-moss/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss active:bg-brand-moss/20"
           >
-            <div className={`p-3 sm:p-4 rounded-md bg-border-subtle shrink-0 transition-colors ${iconBox}`}>
-              <Icon aria-hidden="true" className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: iconColor }} />
-            </div>
-            <span className="text-sm sm:text-base font-bold text-text-primary text-center leading-snug break-words w-full">
+            <Icon aria-hidden="true" className="w-5 h-5 shrink-0 text-brand-moss" />
+            <span className="text-sm font-bold text-text-primary leading-snug min-w-0 break-words">
               {label}
             </span>
           </Link>

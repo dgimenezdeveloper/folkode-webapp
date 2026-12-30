@@ -120,8 +120,8 @@ describe('contraste de finanzas sobre el fondo oscuro (#212, #240)', () => {
     expect(salida).toContain('<p class="text-text-secondary text-sm mt-1 m-0">')
     const campos = salida.match(/<(input|select)[^>]*>/g)!
     expect(campos).toHaveLength(4)
-    for (const campo of campos) expect(campo).toContain('text-text-primary')
-    expect(campos[0]).toContain('placeholder:text-text-muted')
+    // `.campo` pone los tokens de texto, fondo y placeholder (globals.css, #332).
+    for (const campo of campos) expect(campo).toMatch(/class="campo[ "]/)
     expect(salida).not.toContain('bg-white')
     expect(salida).not.toContain('text-gray-900')
   })

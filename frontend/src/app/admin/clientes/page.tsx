@@ -55,6 +55,7 @@ async function ClientsTable({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <DataTable<ClientRow>
+      tarjetas
       caption="Clientes"
       data={clients}
       keyExtractor={(client) => client.id}
@@ -186,7 +187,7 @@ export default async function ClientsPage({
       >
         <Link
           href="/admin/clientes/nuevo"
-          className="btn btn-primary text-sm"
+          className="btn btn-sm btn-primary"
         >
           <Plus className="w-5 h-5" />
           Nuevo Cliente
@@ -194,7 +195,7 @@ export default async function ClientsPage({
       </PageHeader>
 
       {/* Search */}
-      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-6">
+      <div className="bg-surface rounded-md shadow-card border border-border-subtle p-4 mb-4">
         <form className="flex gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
@@ -204,12 +205,12 @@ export default async function ClientsPage({
               aria-label="Buscar clientes"
               defaultValue={params.search}
               placeholder="Buscar clientes por nombre, email o empresa..."
-              className="w-full pl-10 pr-4 py-2.5 bg-surface-elevated border border-border-subtle rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors"
+              className="campo pl-10"
             />
           </div>
           <button
             type="submit"
-            className="px-6 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
+            className="px-4 py-2.5 bg-surface-elevated hover:bg-surface-hover text-text-primary border border-border-subtle rounded-sm transition-colors font-medium cursor-pointer"
           >
             Buscar
           </button>
