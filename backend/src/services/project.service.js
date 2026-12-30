@@ -1,6 +1,6 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
-import { filtroPorNombre, ordenPorNombre } from '../utils/nombreDeCliente.js';
+import { comoTexto, filtroPorNombre, ordenPorNombre } from '../utils/nombreDeCliente.js';
 
 const clienteParaRol = (restringido) =>
   restringido ? { select: { id: true, name: true, company: true } } : true;
@@ -41,15 +41,16 @@ export async function list({
   }
 
   if (search) {
-    const filtrosCliente = [filtroPorNombre(search)];
+    const texto = comoTexto(search);
+    const filtrosCliente = [filtroPorNombre(texto)];
     if (!restringido) {
-      filtrosCliente.push({ email: { contains: search, mode: 'insensitive' } });
+      filtrosCliente.push({ email: { contains: texto, mode: 'insensitive' } });
     }
 
     where.OR = [
       {
         title: {
-          contains: search,
+          contains: texto,
           mode: 'insensitive',
         },
       },

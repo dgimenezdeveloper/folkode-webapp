@@ -110,6 +110,17 @@ import {
     expect(res.body).toEqual([]);
   });
 
+  it.each(['%', '_'])('«%s» se busca como texto, no como comodín', async (comodin) => {
+    const juan = await alta('Juan', 'Pérez', { company: 'Acme', email: 'juan@acme.test' });
+    await proyecto('web-juan', juan.body.id);
+    const texto = encodeURIComponent(comodin);
+
+    const clientes = await pedir('get', `/api/clients?search=${texto}`);
+    expect(clientes.body).toEqual([]);
+    const proyectos = await pedir('get', `/api/projects?search=${texto}`);
+    expect(proyectos.body.data).toEqual([]);
+  });
+
   it('sigue buscando por empresa y por correo', async () => {
     await alta('Ana', 'Gómez', { company: 'Norte Sur', email: 'hola@norte.test' });
     for (const texto of ['norte sur', 'hola@norte']) {

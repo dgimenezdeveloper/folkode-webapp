@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { comoTexto } from '../utils/nombreDeCliente.js';
 
 // Paga el cliente del proyecto (#310). Al editar solo se revisa si cambian el proyecto o el cliente.
 async function conClienteDelProyecto(data, anterior) {
@@ -57,8 +58,7 @@ export async function list({
   }
 
   if (search) {
-    // Prisma no escapa los comodines de LIKE: sin esto, «%» y «_» encuentran cualquier cosa.
-    const texto = search.replace(/[\\%_]/g, '\\$&');
+    const texto = comoTexto(search);
     where.OR = [
       { description: { contains: texto, mode: 'insensitive' } },
       { category: { contains: texto, mode: 'insensitive' } },
