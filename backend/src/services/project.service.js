@@ -1,13 +1,14 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { comoTexto, filtroPorNombre, ordenPorNombre } from '../utils/nombreDeCliente.js';
 
 const clienteParaRol = (restringido) =>
   restringido ? { select: { id: true, name: true, company: true } } : true;
 
 function ordenar(sort, order = 'asc') {
-  if (!sort) return { updatedAt: 'desc' };
-  if (sort === 'clientName') return { client: { name: order } };
-  return { [sort]: order };
+  if (!sort) return [{ updatedAt: 'desc' }];
+  if (sort === 'clientName') return ordenPorNombre(order).map((client) => ({ client }));
+  return [{ [sort]: order }];
 }
 
 export async function list({
@@ -40,17 +41,16 @@ export async function list({
   }
 
   if (search) {
-    const filtrosCliente = [
-      { name: { contains: search, mode: 'insensitive' } },
-    ];
+    const texto = comoTexto(search);
+    const filtrosCliente = [filtroPorNombre(texto)];
     if (!restringido) {
-      filtrosCliente.push({ email: { contains: search, mode: 'insensitive' } });
+      filtrosCliente.push({ email: { contains: texto, mode: 'insensitive' } });
     }
 
     where.OR = [
       {
         title: {
-          contains: search,
+          contains: texto,
           mode: 'insensitive',
         },
       },
@@ -75,7 +75,7 @@ export async function list({
         images: { orderBy: { order: 'asc' } },
       },
       // El desempate por id evita que un proyecto se repita o falte entre páginas.
-      orderBy: [ordenar(sort, order), { id: 'asc' }],
+      orderBy: [...ordenar(sort, order), { id: 'asc' }],
     }),
   ]);
 

@@ -47,7 +47,7 @@ const proyectoValido = {
   status: "COMPLETED",
 };
 
-const clienteValido = { name: "Cliente Test" };
+const clienteValido = { firstName: "Cliente", lastName: "Test" };
 const transaccionValida = {
   type: "INCOME",
   amount: 1000,

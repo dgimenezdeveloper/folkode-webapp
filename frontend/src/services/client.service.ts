@@ -1,13 +1,13 @@
 import { fetchApi } from './api'
-import { Client } from '@/lib/db/types'
+import { ClientConNombre } from '@/lib/db/types'
 
 export const clientService = {
     /**
      * Obtiene todos los clientes registrados
      */
-    async getClients(token?: string, search?: string): Promise<Client[]> {
+    async getClients(token?: string, search?: string): Promise<ClientConNombre[]> {
         const url = search ? `/api/clients?search=${encodeURIComponent(search)}` : '/api/clients';
-        return fetchApi<Client[]>(url, {
+        return fetchApi<ClientConNombre[]>(url, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
     },
@@ -15,8 +15,8 @@ export const clientService = {
     /**
      * Obtiene un cliente por ID
      */
-    async getClientById(id: string, token?: string): Promise<Client> {
-        return fetchApi<Client>(`/api/clients/${id}`, {
+    async getClientById(id: string, token?: string): Promise<ClientConNombre> {
+        return fetchApi<ClientConNombre>(`/api/clients/${id}`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
     },
@@ -24,8 +24,8 @@ export const clientService = {
     /**
      * Crea un nuevo cliente
      */
-    async createClient(data: Partial<Client>, token?: string): Promise<Client> {
-        return fetchApi<Client>('/api/clients', {
+    async createClient(data: Partial<ClientConNombre>, token?: string): Promise<ClientConNombre> {
+        return fetchApi<ClientConNombre>('/api/clients', {
             method: 'POST',
             headers: token ? { Authorization: `Bearer ${token}` } : {},
             body: JSON.stringify(data)
@@ -35,8 +35,8 @@ export const clientService = {
     /**
      * Actualiza un cliente existente
      */
-    async updateClient(id: string, data: Partial<Client>, token?: string): Promise<Client> {
-        return fetchApi<Client>(`/api/clients/${id}`, {
+    async updateClient(id: string, data: Partial<ClientConNombre>, token?: string): Promise<ClientConNombre> {
+        return fetchApi<ClientConNombre>(`/api/clients/${id}`, {
             method: 'PUT',
             headers: token ? { Authorization: `Bearer ${token}` } : {},
             body: JSON.stringify(data)

@@ -10,10 +10,14 @@ export const clientsQuerySchema = z.object({
 });
 
 export const clientCreateSchema = z.object({
-  name: z
+  firstName: z
     .string({ error: 'El nombre es requerido' })
     .trim()
     .min(1, 'El nombre es requerido'),
+  lastName: z
+    .string({ error: 'El apellido es requerido' })
+    .trim()
+    .min(1, 'El apellido es requerido'),
   email: z.preprocess(
     preprocessEmpty,
     texto('email').email('Email inválido').nullable().optional(),

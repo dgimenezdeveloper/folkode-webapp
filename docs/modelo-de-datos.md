@@ -43,6 +43,8 @@ Todas declaran `onDelete` en el schema (en la #185 se hizo explícito lo que Pri
 
 ## Convenciones
 
+- El cliente guarda `firstName` y `lastName` de la persona de contacto, los dos obligatorios al crear y editar; la empresa es opcional (#334). `name` no existe en la base: lo arma `backend/src/lib/prisma.js` y la API lo sigue devolviendo. Para buscar, ordenar o guardar se usan los dos campos (`backend/src/utils/nombreDeCliente.js`).
+- La migración de #334 repartió los nombres anteriores (primera palabra y resto). `backend/prisma/revisar-nombres-clientes.sql` lista cómo quedaron, con los dudosos primero.
 - Los ids son `cuid()` en texto. `Project.slug` y `User.email` son únicos.
 - Todos los modelos editables tienen `createdAt` y `updatedAt`.
 - `Project.technologies`, `ProjectSection.images` y `ProjectSubsection.images` son `String[]` (vacío por defecto). La API los recibe y devuelve como arreglos; nadie hace `JSON.parse` ni `JSON.stringify` (#225).

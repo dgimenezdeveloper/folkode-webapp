@@ -1,20 +1,22 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { comoTexto, filtroPorNombre, ordenPorNombre } from '../utils/nombreDeCliente.js';
 
 export function list(search) {
+  const texto = search && comoTexto(search);
   const where = search
     ? {
         OR: [
-          { name: { contains: search, mode: 'insensitive' } },
-          { email: { contains: search, mode: 'insensitive' } },
-          { company: { contains: search, mode: 'insensitive' } },
+          filtroPorNombre(texto),
+          { email: { contains: texto, mode: 'insensitive' } },
+          { company: { contains: texto, mode: 'insensitive' } },
         ],
       }
     : {};
 
   return prisma.client.findMany({
     where,
-    orderBy: { name: 'asc' },
+    orderBy: ordenPorNombre(),
     include: { projects: true, transactions: true },
   });
 }

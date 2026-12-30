@@ -184,7 +184,7 @@ describe('FormErrors [RV285-M5] y limpieza [RV285-M3]', () => {
       errorDeValidacion({ field: 'email', message: 'Email inválido' }),
     )
     render(<NewClientPage />)
-    fireEvent.change(screen.getByLabelText(/nombre completo/i), { target: { value: 'Ana' } })
+    fireEvent.change(screen.getByLabelText(/^nombre/i), { target: { value: 'Ana' } })
     fireEvent.submit(screen.getByRole('button', { name: /crear cliente/i }).closest('form')!)
 
     const email = await screen.findByLabelText(/correo electrónico/i)

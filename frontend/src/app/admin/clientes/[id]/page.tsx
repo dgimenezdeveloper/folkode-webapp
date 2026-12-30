@@ -14,7 +14,7 @@ import {
 import { auth } from '@/lib/auth/auth'
 import { clientService } from '@/services/client.service'
 import DeleteClientButton from '../DeleteClientButton'
-import { Client } from '@/lib/db/types'
+import { ClientConNombre as Client } from '@/lib/db/types'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { ApiError } from '@/services/api'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
