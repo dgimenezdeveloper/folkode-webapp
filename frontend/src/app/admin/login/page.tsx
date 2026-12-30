@@ -1,11 +1,13 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useSyncExternalStore, Suspense } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { destinoSeguro } from '@/lib/destino'
+import { browserSupportsWebAuthn } from '@simplewebauthn/browser'
+import { entrarConHuella, marcarAbierto, olvidarDispositivo, recordarDispositivo } from '@/lib/auth/huella'
 import {
   Mail,
   Lock,
@@ -14,17 +16,23 @@ import {
   Eye,
   EyeOff,
   ArrowLeft,
+  Fingerprint,
 } from 'lucide-react'
 
-async function leerRolDeSesion(): Promise<string | undefined> {
+const sinCambios = () => () => {}
+
+async function leerUsuarioDeSesion(): Promise<{ id?: string; role?: string }> {
   try {
-    if (typeof fetch !== 'function') return undefined
+    if (typeof fetch !== 'function') return {}
     const res = await fetch('/api/auth/session', { cache: 'no-store' })
-    if (!res.ok) return undefined
-    const data = await res.json()
-    return typeof data?.user?.role === 'string' ? data.user.role : undefined
+    if (!res.ok) return {}
+    const { user } = (await res.json()) ?? {}
+    return {
+      id: typeof user?.id === 'string' ? user.id : undefined,
+      role: typeof user?.role === 'string' ? user.role : undefined,
+    }
   } catch {
-    return undefined
+    return {}
   }
 }
 
@@ -38,6 +46,8 @@ function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  // En el servidor no se sabe: el botón aparece en el navegador que lo admite.
+  const admiteHuella = useSyncExternalStore(sinCambios, browserSupportsWebAuthn, () => false)
 
   const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
@@ -74,6 +84,38 @@ function LoginForm() {
     setPasswordError(validatePassword(newValue))
   }
 
+  const entrar = async (credentialId?: string) => {
+    const { id, role } = await leerUsuarioDeSesion()
+    if (credentialId && id) recordarDispositivo({ id: credentialId, userId: id })
+    marcarAbierto()
+
+    // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
+    router.replace(destinoSeguro(rawCallbackUrl, role))
+    router.refresh()
+  }
+
+  const handleHuella = async () => {
+    setIsLoading(true)
+    setLoginError(null)
+    try {
+      const { id, error } = await entrarConHuella(undefined, callbackUrl)
+      if (error) {
+        if (error === 'huella_dada_de_baja') olvidarDispositivo()
+        setLoginError(
+          error === 'huella_dada_de_baja'
+            ? 'Este dispositivo fue dado de baja. Entrá con tu contraseña.'
+            : 'No se pudo verificar. Entrá con tu contraseña.'
+        )
+        setIsLoading(false)
+        return
+      }
+      await entrar(id)
+    } catch {
+      setLoginError('No se completó la verificación. Probá de nuevo o entrá con tu contraseña.')
+      setIsLoading(false)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -108,12 +150,7 @@ function LoginForm() {
         return
       }
 
-      const role = await leerRolDeSesion()
-      const destino = destinoSeguro(rawCallbackUrl, role)
-
-      // `replace`: con "Atrás" no se vuelve al aviso de sesión vencida.
-      router.replace(destino)
-      router.refresh()
+      await entrar()
     } catch {
       setLoginError('Ocurrió un error. Intenta de nuevo.')
       setIsLoading(false)
@@ -302,6 +339,12 @@ function LoginForm() {
                 'Iniciar sesión'
               )}
             </button>
+            {admiteHuella && (
+              <button type="button" onClick={handleHuella} disabled={isLoading} className="btn btn-outline w-full h-12 disabled:opacity-50">
+                <Fingerprint className="w-5 h-5" aria-hidden="true" />
+                Entrar con huella o rostro
+              </button>
+            )}
           </form>
 
           {/* Volver al sitio */}
