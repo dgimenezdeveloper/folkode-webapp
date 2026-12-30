@@ -3,6 +3,7 @@
 import { use, useCallback } from 'react'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { Cargando } from '@/components/admin/contenido/Cargando'
 import { CamposDeTestimonio, datosDeTestimonio } from '@/components/admin/contenido/CamposDeTestimonio'
 import { Formulario } from '@/components/admin/contenido/Formulario'
 import { useDatos } from '@/components/admin/contenido/useDatos'
@@ -20,6 +21,7 @@ export default function EditarTestimonioPage({ params }: { params: Promise<{ id:
     <div>
       <PageHeader title="Editar testimonio" backHref="/admin/testimonios" backLabel="Volver a testimonios" />
       {falla && <AvisoDeCarga que="los datos del testimonio" status={falla.status} />}
+      {!datos && !falla && <Cargando />}
       {datos && (
         <Formulario
           volverA="/admin/testimonios"

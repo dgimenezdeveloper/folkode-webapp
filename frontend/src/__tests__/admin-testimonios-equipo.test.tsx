@@ -87,6 +87,13 @@ describe('testimonios y equipo en el admin (#228)', () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/testimonios'))
   })
 
+  it('avisa que está cargando mientras llegan los datos del formulario', () => {
+    mock(testimonialService.options).mockReturnValue(new Promise(() => {}))
+    render(<NuevoTestimonioPage />)
+
+    expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument()
+  })
+
   it('el alta de miembro muestra el error en su campo', async () => {
     mock(teamService.create).mockRejectedValue(new ApiError('Error de validación', 400, 'VALIDATION_ERROR', [
       { field: 'github', message: 'github debe empezar con http:// o https://' },

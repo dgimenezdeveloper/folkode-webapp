@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Edit2, Eye, EyeOff, Loader2, Plus, type LucideIcon } from 'lucide-react'
+import { Edit2, Eye, EyeOff, Plus, type LucideIcon } from 'lucide-react'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { useToast } from '@/components/admin/Toast'
+import { Cargando } from './Cargando'
 import { useDatos } from './useDatos'
 
 type Item = { id: string; order: number; active: boolean }
@@ -59,9 +60,7 @@ export function ListaDeContenido<T extends Item>(props: ListaProps<T>) {
       {falla ? (
         <AvisoDeCarga que={que} status={falla.status} />
       ) : !datos ? (
-        <div role="status" aria-label="Cargando" className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-brand-moss" aria-hidden="true" />
-        </div>
+        <Cargando />
       ) : datos.length === 0 ? (
         <EmptyState icon={icono} title={vacio} action={{ label: nuevo, href: `${base}/nuevo`, icon: Plus }} />
       ) : (

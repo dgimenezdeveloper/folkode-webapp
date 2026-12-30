@@ -3,6 +3,7 @@
 import { use, useCallback } from 'react'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { Cargando } from '@/components/admin/contenido/Cargando'
 import { CamposDeMiembro, datosDeMiembro } from '@/components/admin/contenido/CamposDeMiembro'
 import { Formulario } from '@/components/admin/contenido/Formulario'
 import { useDatos } from '@/components/admin/contenido/useDatos'
@@ -17,6 +18,7 @@ export default function EditarMiembroPage({ params }: { params: Promise<{ id: st
     <div>
       <PageHeader title="Editar miembro" backHref="/admin/equipo" backLabel="Volver al equipo" />
       {falla && <AvisoDeCarga que="los datos del miembro" status={falla.status} />}
+      {!datos && !falla && <Cargando />}
       {datos && (
         <Formulario
           volverA="/admin/equipo"
