@@ -581,10 +581,10 @@ Elimina de forma permanente el proyecto. Se aplica borrado en cascada (`CASCADE`
 ---
 
 ## 👥 Clientes (`src/routes/client.route.js`)
-- **`GET /api/clients`**: Devuelve una lista con todos los clientes activos. Ahora soporta búsqueda opcional por nombre, email o empresa (`?search=texto`). Requiere Bearer Token (Admin).
+- **`GET /api/clients`**: Devuelve una lista con todos los clientes activos. Ahora soporta búsqueda opcional por nombre, apellido (o ambos), email o empresa (`?search=texto`). Requiere Bearer Token (Admin).
 - **`GET /api/clients/:id`**: Obtiene el detalle de un cliente específico por su ID, relacionando también sus transacciones y proyectos asociados. Requiere Bearer Token (Admin).
-- **`POST /api/clients`**: Crea un nuevo cliente. Valida que el nombre sea obligatorio. Requiere Bearer Token (Admin).
-- **`PUT /api/clients/:id`**: Actualiza los datos de un cliente existente. Requiere Bearer Token (Admin).
+- **`POST /api/clients`**: Crea un nuevo cliente. Pide `firstName` y `lastName` (obligatorios); la respuesta trae además `name`, ya armado. Requiere Bearer Token (Admin).
+- **`PUT /api/clients/:id`**: Actualiza un cliente existente; `firstName` y `lastName` también son obligatorios. Requiere Bearer Token (Admin).
 - **`DELETE /api/clients/:id`**: Elimina un cliente por su ID de forma permanente. Requiere Bearer Token (Admin).
 
 ## 💰 Transacciones (`src/routes/transaction.route.js`)
