@@ -70,6 +70,8 @@ describe('marca y tamaños del admin (#332)', () => {
     expect(tarjeta).toHaveTextContent('Correoana@acme.test')
     expect(within(tarjeta).getByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(tarjeta).not.toHaveTextContent('Acciones')
+    // `break-words` no achica un hijo flex: un correo largo ensanchaba la pantalla.
+    expect(tarjeta).toHaveClass('[overflow-wrap:anywhere]')
     expect(screen.getByRole('table').parentElement).toHaveClass('hidden', 'md:block')
   })
 
