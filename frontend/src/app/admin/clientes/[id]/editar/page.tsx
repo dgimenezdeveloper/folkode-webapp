@@ -15,6 +15,8 @@ import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 
 interface Client {
   id: string
+  firstName: string
+  lastName: string
   name: string
   email: string | null
   phone: string | null
@@ -62,7 +64,8 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
     const formData = new FormData(e.currentTarget)
 
     const data = {
-      name: formData.get('name') as string,
+      firstName: formData.get('firstName') as string,
+      lastName: formData.get('lastName') as string,
       email: (formData.get('email') as string) || null,
       phone: (formData.get('phone') as string) || null,
       company: (formData.get('company') as string) || null,
@@ -125,22 +128,40 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
           <h2 className="text-lg font-display font-bold text-text-primary mb-4">Información básica</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-text-secondary mb-2">
-                Nombre completo *
+              <label htmlFor="firstName" className="block text-sm font-medium text-text-secondary mb-2">
+                Nombre *
               </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
                 <input
                   type="text"
-                  id="name"
-                  name="name"
-                  {...errores.fieldProps('name')}
+                  id="firstName"
+                  name="firstName"
+                  {...errores.fieldProps('firstName')}
                   required
-                  defaultValue={client.name}
+                  defaultValue={client.firstName}
                   className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors truncate"
                 />
               </div>
-              <FieldError name="name" errors={errores.fieldErrors} />
+              <FieldError name="firstName" errors={errores.fieldErrors} />
+            </div>
+            <div>
+              <label htmlFor="lastName" className="block text-sm font-medium text-text-secondary mb-2">
+                Apellido *
+              </label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted w-5 h-5" aria-hidden="true" />
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  {...errores.fieldProps('lastName')}
+                  required
+                  defaultValue={client.lastName}
+                  className="w-full pl-10 pr-4 py-2.5 bg-canvas border border-border-default rounded-sm text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-moss focus:border-border-focus transition-colors truncate"
+                />
+              </div>
+              <FieldError name="lastName" errors={errores.fieldErrors} />
             </div>
             <div>
               <label htmlFor="company" className="block text-sm font-medium text-text-secondary mb-2">

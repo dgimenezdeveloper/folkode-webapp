@@ -130,7 +130,8 @@ export interface ProjectSubsection {
 
 export interface Client {
   id: string
-  name: string
+  firstName: string
+  lastName: string
   email: string | null
   phone: string | null
   company: string | null
@@ -140,6 +141,9 @@ export interface Client {
   createdAt: Date
   updatedAt: Date
 }
+
+// Lo que devuelve la API: además trae el nombre completo ya armado (#334).
+export type ClientConNombre = Client & { name: string }
 
 export interface Transaction {
   id: string

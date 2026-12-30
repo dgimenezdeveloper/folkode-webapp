@@ -5,7 +5,7 @@ import { Plus, Search, Edit2, Mail, Phone, Users, ExternalLink } from 'lucide-re
 import DeleteClientButton from './DeleteClientButton'
 import { clientService } from '@/services/client.service'
 import { auth } from '@/lib/auth/auth'
-import { Client, Project } from '@/lib/db/types'
+import { ClientConNombre as Client, Project } from '@/lib/db/types'
 import { DataTable } from '@/components/admin/DataTable'
 import { EmptyState } from '@/components/admin/EmptyState'
 import { PageHeader } from '@/components/admin/PageHeader'

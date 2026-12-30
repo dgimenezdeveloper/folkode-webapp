@@ -180,7 +180,7 @@ if (!conBase) {
       it('EDITOR puede listar, ver, crear y editar proyectos con restricciones de #222, pero recibe 403 en DELETE y /options', async () => {
         const { adminToken, editorToken } = await prepararUsuarios();
         const cliente = await prisma.client.create({
-          data: { name: 'Cliente Confidencial', email: 'privado@cliente.test', company: 'Acme' },
+          data: { firstName: 'Cliente', lastName: 'Confidencial', email: 'privado@cliente.test', company: 'Acme' },
         });
 
         const creadoAdmin = await request(app)
@@ -313,7 +313,7 @@ if (!conBase) {
         const c1 = await request(app)
           .post('/api/clients')
           .set('Authorization', `Bearer ${adminToken}`)
-          .send({ name: 'Ana Gómez', email: 'ana@empresa.test', company: 'Norte S.A.' });
+          .send({ firstName: 'Ana', lastName: 'Gómez', email: 'ana@empresa.test', company: 'Norte S.A.' });
         expect(c1.status).toBe(201);
 
         // Búsqueda insensible a mayúsculas
@@ -327,7 +327,7 @@ if (!conBase) {
         const upd = await request(app)
           .put(`/api/clients/${c1.body.id}`)
           .set('Authorization', `Bearer ${adminToken}`)
-          .send({ name: 'Ana Gómez Actualizada' });
+          .send({ firstName: 'Ana', lastName: 'Gómez Actualizada' });
         expect(upd.status).toBe(200);
         expect(upd.body.email).toBe('ana@empresa.test');
 
@@ -349,7 +349,7 @@ if (!conBase) {
         expect(delConProyecto.body.code).toBe('CLIENT_HAS_PROJECTS');
 
         // Cliente con testimonio (FK RESTRICT) -> 409 CLIENT_HAS_TESTIMONIALS
-        const c2 = await prisma.client.create({ data: { name: 'Laura Testimonio' } });
+        const c2 = await prisma.client.create({ data: { firstName: 'Laura', lastName: 'Testimonio' } });
         await prisma.testimonial.create({ data: { content: 'Excelente', clientId: c2.id } });
         const delConTestimonio = await request(app)
           .delete(`/api/clients/${c2.id}`)
@@ -358,7 +358,7 @@ if (!conBase) {
         expect(delConTestimonio.body.code).toBe('CLIENT_HAS_TESTIMONIALS');
 
         // Cliente sin relaciones -> 204
-        const c3 = await prisma.client.create({ data: { name: 'Cliente Borrable' } });
+        const c3 = await prisma.client.create({ data: { firstName: 'Cliente', lastName: 'Borrable' } });
         const delOk = await request(app)
           .delete(`/api/clients/${c3.id}`)
           .set('Authorization', `Bearer ${adminToken}`);
@@ -375,8 +375,8 @@ if (!conBase) {
           .set('Authorization', `Bearer ${editorToken}`);
         expect(resEditor.status).toBe(403);
 
-        const clienteA = await prisma.client.create({ data: { name: 'Cliente A' } });
-        const clienteB = await prisma.client.create({ data: { name: 'Cliente B' } });
+        const clienteA = await prisma.client.create({ data: { firstName: 'Cliente', lastName: 'A' } });
+        const clienteB = await prisma.client.create({ data: { firstName: 'Cliente', lastName: 'B' } });
         const proyectoA = await prisma.project.create({
           data: {
             title: 'Proyecto A',
@@ -491,7 +491,7 @@ if (!conBase) {
         // Endpoints públicos no exponen datos sensibles del cliente
         const cli = await prisma.client.create({
           data: {
-            name: 'Cliente Público',
+            firstName: 'Cliente', lastName: 'Público',
             email: 'secreto@cliente.test',
             phone: '11-9999-9999',
             notes: 'Nota interna confidencial',

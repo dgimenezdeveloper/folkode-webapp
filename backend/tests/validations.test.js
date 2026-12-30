@@ -69,23 +69,21 @@ describe('Validaciones de Clientes (client.validation.js)', () => {
     expect(valido.data.id).toBe('cl_123');
   });
 
-  it('falla si el nombre está ausente o solo contiene espacios', () => {
-    const res = clientCreateSchema.safeParse({});
-    expect(res.success).toBe(false);
-    expect(res.error.issues.find((i) => i.path.includes('name')).message).toBe(
-      'El nombre es requerido',
-    );
-
-    const resTrim = clientCreateSchema.safeParse({ name: '   ' });
-    expect(resTrim.success).toBe(false);
-    expect(
-      resTrim.error.issues.find((i) => i.path.includes('name')).message,
-    ).toBe('El nombre es requerido');
+  it.each([
+    ['firstName', 'El nombre es requerido'],
+    ['lastName', 'El apellido es requerido'],
+  ])('falla si %s está ausente o solo contiene espacios', (campo, mensajeEsperado) => {
+    for (const valor of [undefined, '   ']) {
+      const res = clientCreateSchema.safeParse({ [campo]: valor });
+      expect(res.success).toBe(false);
+      expect(res.error.issues.find((i) => i.path.includes(campo)).message).toBe(mensajeEsperado);
+    }
   });
 
   it('transforma strings vacíos o con solo espacios en null [RV284-M3]', () => {
     const res = clientCreateSchema.safeParse({
-      name: 'Cliente Test',
+      firstName: 'Cliente',
+      lastName: 'Test',
       email: 'contacto@test.com',
       website: 'https://test.com',
       phone: '   ',
@@ -102,10 +100,10 @@ describe('Validaciones de Clientes (client.validation.js)', () => {
 
   it('falla si email o website son cadenas inválidas', () => {
     expect(
-      clientCreateSchema.safeParse({ name: 'A', email: 'invalido' }).success,
+      clientCreateSchema.safeParse({ firstName: 'A', lastName: 'B', email: 'invalido' }).success,
     ).toBe(false);
     expect(
-      clientCreateSchema.safeParse({ name: 'A', website: 'no-url' }).success,
+      clientCreateSchema.safeParse({ firstName: 'A', lastName: 'B', website: 'no-url' }).success,
     ).toBe(false);
   });
 
@@ -313,7 +311,8 @@ describe('Mensajes en español de campos faltantes y de tipo [RV284-M4][RV284-M5
 
   it('los textos opcionales de clientes rechazan tipos no string en español [RV284-M5]', () => {
     const r = clientCreateSchema.safeParse({
-      name: 'A',
+      firstName: 'A',
+      lastName: 'B',
       email: 5,
       phone: {},
       company: 7,

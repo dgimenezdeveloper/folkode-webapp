@@ -64,7 +64,7 @@ describe('errores de los formularios del admin (#217)', () => {
   it('el alta de cliente muestra el error real y el error del campo, sin alert()', async () => {
     ;(clientService.createClient as jest.Mock).mockRejectedValue(errorDeValidacion('email', 'Email inválido'))
     render(<NewClientPage />)
-    fireEvent.change(screen.getByLabelText(/nombre completo/i), { target: { value: 'Ana' } })
+    fireEvent.change(screen.getByLabelText(/^nombre/i), { target: { value: 'Ana' } })
     fireEvent.submit(screen.getByRole('button', { name: /crear cliente/i }).closest('form')!)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Error de validación')

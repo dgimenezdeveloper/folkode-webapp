@@ -10,7 +10,7 @@ import {
   Calendar,
   BarChart3,
 } from 'lucide-react'
-import { TransactionType, Transaction, Project, Client } from '@/lib/db/types'
+import { TransactionType, Transaction, Project, ClientConNombre as Client } from '@/lib/db/types'
 import DeleteTransactionButton from './DeleteTransactionButton'
 import { transactionService } from '@/services/transactions.service'
 import { auth } from '@/lib/auth/auth'

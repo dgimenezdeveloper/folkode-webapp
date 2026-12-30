@@ -168,13 +168,13 @@ describe('POST /auth/login (#214 / #215)', () => {
 describe('clientes (#214 / #215)', () => {
   it('lista ordenada por nombre [RV278-B1]', async () => {
     await req('/clients');
-    expect(client.findMany.mock.calls[0][0].orderBy).toEqual({ name: 'asc' });
+    expect(client.findMany.mock.calls[0][0].orderBy).toEqual([{ firstName: 'asc' }, { lastName: 'asc' }]);
   });
 
   it('un PUT parcial no borra los campos omitidos [RV278-B2]', async () => {
-    await req('/clients/c1', { method: 'PUT', body: { name: 'Nuevo' } });
+    await req('/clients/c1', { method: 'PUT', body: { firstName: 'Nuevo', lastName: 'Apellido' } });
     const { data } = client.update.mock.calls[0][0];
-    expect(JSON.parse(JSON.stringify(data))).toEqual({ name: 'Nuevo' });
+    expect(JSON.parse(JSON.stringify(data))).toEqual({ firstName: 'Nuevo', lastName: 'Apellido' });
   });
 
   it('responde 400 VALIDATION_ERROR con details cuando falta el nombre requerido [RV278-M5]', async () => {
@@ -186,7 +186,7 @@ describe('clientes (#214 / #215)', () => {
       status: 400,
       details: expect.arrayContaining([
         expect.objectContaining({
-          field: 'name',
+          field: 'firstName',
           message: 'El nombre es requerido',
         }),
       ]),
@@ -203,12 +203,12 @@ describe('clientes (#214 / #215)', () => {
   it('actualiza un cliente usando req.validated.id sin pasar id en el cuerpo [RV284-I1]', async () => {
     await req('/clients/%20%20c1%20%20', {
       method: 'PUT',
-      body: { name: 'Cliente Actualizado' },
+      body: { firstName: 'Cliente', lastName: 'Actualizado' },
     });
     expect(client.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'c1' },
-        data: { name: 'Cliente Actualizado' },
+        data: { firstName: 'Cliente', lastName: 'Actualizado' },
       }),
     );
   });
@@ -217,7 +217,7 @@ describe('clientes (#214 / #215)', () => {
     client.findUnique.mockResolvedValue(null);
     const res = await req('/clients/c_inexistente', {
       method: 'PUT',
-      body: { name: 'Actualizado' },
+      body: { firstName: 'Cliente', lastName: 'Actualizado' },
     });
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
@@ -560,7 +560,7 @@ describe('errores uniformes y casos de borde de clientes y transacciones [RV284-
   it('POST de cliente con email, website o avatar inválidos responde 400 con un detalle por campo [RV284-M3]', async () => {
     const res = await req('/clients', {
       method: 'POST',
-      body: { name: 'A', email: 'x', website: 'y', avatar: 'z' },
+      body: { firstName: 'A', lastName: 'B', email: 'x', website: 'y', avatar: 'z' },
     });
     expect(res.status).toBe(400);
     const { details } = await res.json();
@@ -575,7 +575,7 @@ describe('errores uniformes y casos de borde de clientes y transacciones [RV284-
   it('los campos opcionales con solo espacios se guardan como null [RV284-M3]', async () => {
     await req('/clients', {
       method: 'POST',
-      body: { name: 'A', phone: '   ', company: '  ', notes: ' ' },
+      body: { firstName: 'A', lastName: 'B', phone: '   ', company: '  ', notes: ' ' },
     });
     const { data } = client.create.mock.calls[0][0];
     expect(data).toMatchObject({ phone: null, company: null, notes: null });

@@ -1,13 +1,14 @@
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { filtroPorNombre, ordenPorNombre } from '../utils/nombreDeCliente.js';
 
 const clienteParaRol = (restringido) =>
   restringido ? { select: { id: true, name: true, company: true } } : true;
 
 function ordenar(sort, order = 'asc') {
-  if (!sort) return { updatedAt: 'desc' };
-  if (sort === 'clientName') return { client: { name: order } };
-  return { [sort]: order };
+  if (!sort) return [{ updatedAt: 'desc' }];
+  if (sort === 'clientName') return ordenPorNombre(order).map((client) => ({ client }));
+  return [{ [sort]: order }];
 }
 
 export async function list({
@@ -40,9 +41,7 @@ export async function list({
   }
 
   if (search) {
-    const filtrosCliente = [
-      { name: { contains: search, mode: 'insensitive' } },
-    ];
+    const filtrosCliente = [filtroPorNombre(search)];
     if (!restringido) {
       filtrosCliente.push({ email: { contains: search, mode: 'insensitive' } });
     }
@@ -75,7 +74,7 @@ export async function list({
         images: { orderBy: { order: 'asc' } },
       },
       // El desempate por id evita que un proyecto se repita o falte entre páginas.
-      orderBy: [ordenar(sort, order), { id: 'asc' }],
+      orderBy: [...ordenar(sort, order), { id: 'asc' }],
     }),
   ]);
 

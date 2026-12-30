@@ -20,6 +20,7 @@
 - Frontend: se quita `tsx`, `.env.example` trae `NEXT_PUBLIC_API_URL` y `AUTH_SECRET`, y `next dev` ya no crea archivos para agentes (#220).
 
 ### Changed
+- Clientes: nombre y apellido por separado, los dos obligatorios. La búsqueda encuentra por cualquiera de los dos o por ambos. Una migración reparte los nombres existentes; con una sola palabra el apellido queda vacío y se completa al editar. `POST` y `PUT /api/clients` piden `firstName` y `lastName` en lugar de `name`, que se sigue devolviendo (#334).
 - Admin: el menú lateral queda fijo al alto de la pantalla, es plano (sin submenús «Crear…» ni «Configuración», que daba 404), en escritorio se pliega a íconos y recuerda la elección, y en celular y tablet también se abre deslizando hacia la derecha (#331).
 - App instalable: solo se instala el panel, como «Folkode Admin», y abre en `/admin`; el sitio público deja de ofrecerse como app. Ícono nuevo con el símbolo sin texto sobre fondo oscuro, con versiones `any` y `maskable`, favicon e ícono de iOS (#335).
 - Landing accesible: enlace «Saltar al contenido», áreas táctiles de 44 px como mínimo, foco de teclado unificado, que ya no queda detrás del menú fijo, y ningún texto de menos de 12 px; en celular apaisado el menú se puede desplazar (#236).

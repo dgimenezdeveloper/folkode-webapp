@@ -48,12 +48,12 @@ describe('GET /api/projects: fechas y orden en la base (#307)', () => {
   });
 
   it.each([
-    ['?sort=title', { title: 'asc' }],
-    ['?sort=status&order=desc', { status: 'desc' }],
-    ['?sort=clientName&order=desc', { client: { name: 'desc' } }],
+    ['?sort=title', [{ title: 'asc' }]],
+    ['?sort=status&order=desc', [{ status: 'desc' }]],
+    ['?sort=clientName&order=desc', [{ client: { firstName: 'desc' } }, { client: { lastName: 'desc' } }]],
   ])('%s ordena todo el listado', async (query, esperado) => {
     await listar(query);
-    expect(consulta().orderBy).toEqual([esperado, { id: 'asc' }]);
+    expect(consulta().orderBy).toEqual([...esperado, { id: 'asc' }]);
   });
 
   it.each(['?from=ayer', '?to=2026-02-31', '?sort=password', '?order=arriba'])(

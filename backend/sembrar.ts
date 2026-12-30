@@ -84,7 +84,8 @@ export async function sembrar(
   const clients = [
     {
       id: 'seed-cliente-juan',
-      name: 'Juan Pérez',
+      firstName: 'Juan',
+      lastName: 'Pérez',
       email: 'juan@empresa.com',
       phone: '+54 9 11 1234-5678',
       company: 'Empresa S.A.',
@@ -92,7 +93,8 @@ export async function sembrar(
     },
     {
       id: 'seed-cliente-maria',
-      name: 'María González',
+      firstName: 'María',
+      lastName: 'González',
       email: 'maria@tienda.com',
       phone: '+54 9 11 9876-5432',
       company: 'Mi Tienda Online',
@@ -100,7 +102,8 @@ export async function sembrar(
     },
     {
       id: 'seed-cliente-carlos',
-      name: 'Carlos Rodríguez',
+      firstName: 'Carlos',
+      lastName: 'Rodríguez',
       email: 'carlos@startup.io',
       phone: '+54 9 11 5555-4444',
       company: 'StartupTech',
@@ -108,11 +111,13 @@ export async function sembrar(
     // Sin proyectos: uno se puede borrar y al otro lo frena su testimonio.
     {
       id: 'seed-cliente-borrable',
-      name: 'Cliente sin relaciones',
+      firstName: 'Cliente',
+      lastName: 'sin relaciones',
     },
     {
       id: 'seed-cliente-testimonio',
-      name: 'Laura Fernández',
+      firstName: 'Laura',
+      lastName: 'Fernández',
       email: 'laura@example.com',
       company: 'Estudio Fernández',
     },
