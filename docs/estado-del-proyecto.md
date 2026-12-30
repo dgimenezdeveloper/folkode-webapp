@@ -3,44 +3,45 @@
 Lo actualiza el Tech Lead con `/actualizar-estado`.
 
 ## 1. Última verificación
-dom 27/12/2026, 13:45 (hora de Argentina), sobre `develop` 1a9a6af.
+mar 29/12/2026, 07:11 (hora de Argentina), sobre `develop` 36b9145. Actualizado el 30/12, 07:10, después de fusionar #351 (3e98c88), sin repetir las pruebas locales.
 
-- `verificar-cambios.sh --todo`: lint, typecheck y pruebas de frontend, backend y scripts OK (sin build). `npm audit` no se volvió a correr.
-- Sin PR abiertos. Desde la verificación anterior, el único mergeado sin entrada en `CHANGELOG.md` es #326 (solo este documento).
-- El despliegue de `develop` 1a9a6af terminó bien; en producción, el sitio y `/api/health` responden.
+- `verificar-cambios.sh --todo`: lint, typecheck y pruebas de frontend, backend y scripts OK (sin build). `npm ci` informó 0 vulnerabilidades en ambos paquetes.
+- Sin PR abiertos. Todos los PR mergeados desde la verificación anterior que cierran una issue figuran en `CHANGELOG.md`; #339 y #340 (documentación) no llevan entrada.
+- El despliegue de `develop` 3e98c88 a dev terminó bien. El Tech Lead probó dev y no informó problemas sin issue. Producción no se volvió a probar.
+- `develop` (3e98c88) está 112 commits delante de `main`. Hasta 36b9145 no había cambios de Prisma ni variables de entorno nuevas para producción.
 
 ## 2. Hito y sprint en curso
 
-- F1 · Seguridad y leads: **cerrado** el 26/12 y publicado en `main` el 27/12 (#336).
-- F2 · Backend sólido vence el 16/1/2027: quedan #222 y #223.
+- F1 · Seguridad y leads: cerrado y publicado en `main`.
+- F2 · Backend sólido (vence el 16/1/2027): sin issues abiertas. Falta publicarlo en `main`.
 - Producción: frontend y backend corren en la VPS (#327). Los backups de producción se copian cifrados a Cloudflare R2 (#337: copia y restauración probadas a mano).
+- Cerradas desde el 27/12: #123, #222, #223, #233, #236, #238, #245, #331, #335 y #341.
+- Publicación `develop` → `main`: pospuesta por el Tech Lead. Antes hay que probar dev (landing, inglés, usuario EDITOR, reportes y CSV en Excel: no verificado) y revisar el último backup de producción (no verificado).
 
 ### Cola de issues
 
-| Paso | Issues | Responsable | Motivo |
-|---|---|---|---|
-| 1 | #222 (P1) | agustin-ovejero | Destraba #228, #243 y #331 |
-| En paralelo | #330, #335 (P2) | FedericoPaal | No dependen de #222 |
-| En paralelo | #223 (P1), #236 (P2), #241 (P2) | agustin-ovejero, CelinaJP, SashaPorchia | #241 toca el formulario de proyecto, que #222 también modifica |
-| 2 | #334 (P1) | dgimenezdeveloper | Conviene después de #222 y antes de cargar clientes reales |
-| 3 | #331, después #332 y #333 (P1, P2, P2) | sin asignar | Rediseño del admin; #333 incluye #123 y #124 (FedericoPaal) |
-| 4 | #228 (P1), después #235 y #238 (P2) | dgimenezdeveloper, sin asignar | #228 destraba #235 y #242 |
-| A planificar | #233, #325, #329 (P2) | sin asignar | El copy de la landing espera los cambios que defina el Tech Lead |
-| P3 | #243, #245, #242, #246, #311, #321, #324 | sin asignar | #243 espera a #222 y #242 a #228 |
+Orden propuesto, sin confirmar: #228 → #334 → #332 → #333 → #329 → #235 → #325 → #324 → #243 → #242 → #311, #321, #272 → #246.
+
+| Issues | Responsable | Nota |
+|---|---|---|
+| #228 (P1) | dgimenezdeveloper | Destraba #235 y #242 |
+| #334 (P1) | dgimenezdeveloper | Antes de cargar clientes reales |
+| #332, #333 (P2) | sin asignar | En ese orden. #333 incluye #124 (FedericoPaal) |
+| #330, #124 (P2) | FedericoPaal | Sin rama |
+| #241 (P2) | SashaPorchia | Sin rama |
 
 #272 (P3) es el registro de hallazgos.
 
 ## 3. Alertas y bloqueos
 
-- #228 ← #222 · #243 ← #222 · #331 ← #222 · #332 ← #331 · #333 ← #332 · #235 ← #228 · #242 ← #228.
-- #222: 4 días en IN PROGRESS, sin PR; la rama está 115 commits detrás de `develop` y con conflictos.
-- #236: 4 días en IN PROGRESS sin commits ni comentarios de CelinaJP.
-- #327: en DONE en el tablero y abierta. Falta dar de baja Vercel.
+- #333 ← #332 · #235 ← #228 · #242 ← #228.
+- #335 (fusionada en #350): la app instalada funciona en el celular del Tech Lead; falta probar la otra plataforma (Android o iOS). En producción sigue instalándose la landing hasta publicar en `main`.
 - #186 está cerrada y figura en TO-DO en el tablero.
+- Falta dar de baja Vercel; #327 está cerrada y ninguna issue abierta lo sigue.
 
 ## 4. Decisiones pendientes
 
-- Fecha para dar de baja Vercel (#327).
+- Fecha para dar de baja Vercel.
 - #329: qué hacer con las transacciones al cambiar el cliente de un proyecto.
 - #324, a analizar después de la refactorización: cobros por proyecto (por sprint o en 3 pagos, más mantenimiento mensual) y aviso mensual de cada vencimiento por correo o WhatsApp, sin costo para Folkode. WhatsApp por la API de Meta cobra los avisos iniciados por la empresa (según fuentes de terceros, sin confirmar en la documentación de Meta).
 
