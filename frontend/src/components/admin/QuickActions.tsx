@@ -20,9 +20,9 @@ export function QuickActions({ role }: { role?: string }) {
 
   return (
     <div className="bg-surface rounded-md border border-border-subtle shadow-card p-4">
-      <h3 className="font-display font-bold text-base text-text-primary mb-3">
+      <h2 className="font-display font-bold text-base text-text-primary mb-3">
         Acciones Rápidas
-      </h3>
+      </h2>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {acciones.map(({ href, label, Icon }) => (
           <Link
@@ -31,7 +31,7 @@ export function QuickActions({ role }: { role?: string }) {
             className="flex items-center gap-2 p-3 min-w-0 rounded-sm border border-border-default bg-surface-elevated transition-colors hover:border-brand-moss hover:bg-brand-moss/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss active:bg-brand-moss/20"
           >
             <Icon aria-hidden="true" className="w-5 h-5 shrink-0 text-brand-moss" />
-            <span className="text-sm font-bold text-text-primary leading-snug min-w-0 break-words w-full">
+            <span className="text-sm font-bold text-text-primary leading-snug min-w-0 break-words flex-1">
               {label}
             </span>
           </Link>

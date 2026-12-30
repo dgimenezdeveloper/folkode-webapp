@@ -111,8 +111,8 @@ async function DashboardContent() {
   if (!stats) {
     return (
       <div className="space-y-12">
-        <QuickActions role={role} />
         <AvisoDeCarga que="las estadísticas" status={error} />
+        <QuickActions role={role} />
       </div>
     )
   }
@@ -162,7 +162,7 @@ async function DashboardContent() {
         {/* Recent Projects */}
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
           <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Proyectos Recientes</h3>
+            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Proyectos Recientes</h2>
             <Link
               href="/admin/proyectos"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -241,7 +241,7 @@ async function DashboardContent() {
         {/* Recent Transactions */}
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
           <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Transacciones Recientes</h3>
+            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Transacciones Recientes</h2>
             <Link
               href="/admin/finanzas"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -330,6 +330,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="mb-4">
+        <h1 className="sr-only">Panel de administración</h1>
         <p className="text-text-secondary mt-1 m-0">Bienvenido al panel de administración de Folkode</p>
       </div>
 

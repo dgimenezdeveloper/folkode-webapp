@@ -42,7 +42,11 @@ describe('acciones rápidas del panel [#125]', () => {
     }
   })
 
-  it('los íconos tienen contraste de al menos 3:1 sobre su fondo', () => {
+  it('los íconos usan el verde de marca, con contraste de al menos 3:1 sobre su fondo', () => {
+    render(<QuickActions role="ADMIN" />)
+    for (const enlace of screen.getAllByRole('link')) {
+      expect(enlace.querySelector('svg')).toHaveClass('text-brand-moss')
+    }
     // brand-moss (#a3b18a) sobre surface-elevated (#161f30) tiene ratio > 5:1 (WCAG AA)
     expect(contraste('#a3b18a', '#161f30')).toBeGreaterThanOrEqual(3)
   })
@@ -63,14 +67,14 @@ describe('permisos de las acciones rápidas [#222]', () => {
 describe('espaciado y jerarquía visual [#123]', () => {
   it('el título usa tipografía display y peso bold', () => {
     render(<QuickActions role="ADMIN" />)
-    const titulo = screen.getByRole('heading', { level: 3, name: 'Acciones Rápidas' })
-    expect(titulo).toHaveClass('font-display', 'font-bold')
+    const titulo = screen.getByRole('heading', { level: 2, name: 'Acciones Rápidas' })
+    expect(titulo).toHaveClass('font-display', 'font-bold', 'text-base', 'mb-3')
   })
 
   it('la cuadrícula organiza las acciones en 2 columnas en mobile y 4 en escritorio', () => {
     const { container } = render(<QuickActions role="ADMIN" />)
     const grilla = container.querySelector('.grid')
-    expect(grilla).toHaveClass('grid-cols-2', 'lg:grid-cols-4')
+    expect(grilla).toHaveClass('grid-cols-2', 'lg:grid-cols-4', 'gap-3')
   })
 
   it('las etiquetas de los botones tienen peso bold', () => {
@@ -95,7 +99,7 @@ describe('adaptación responsiva y prevención de desbordes [#124]', () => {
     for (const enlace of enlaces) {
       expect(enlace).toHaveClass('min-w-0')
       const etiqueta = enlace.querySelector('span')
-      expect(etiqueta).toHaveClass('break-words', 'w-full')
+      expect(etiqueta).toHaveClass('break-words', 'flex-1')
     }
   })
 
