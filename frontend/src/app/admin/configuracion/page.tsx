@@ -20,6 +20,16 @@ import { getAccessToken } from '@/lib/auth/getAccessToken';
 import { userService } from '@/services/user.service';
 import { Role, type UserConNombre } from '@/lib/db/types';
 
+function calcularBytes(texto: string): number {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(texto).length;
+  }
+  if (typeof Buffer !== 'undefined') {
+    return Buffer.byteLength(texto, 'utf8');
+  }
+  return new Blob([texto]).size;
+}
+
 export default function ConfiguracionPage() {
   const { data: session } = useSession();
   const token = getAccessToken(session);
@@ -49,7 +59,6 @@ export default function ConfiguracionPage() {
     role: Role.EDITOR,
   });
 
-  // Carga inicial en el efecto sin setState sincrónico
   useEffect(() => {
     if (!token || !esAdmin) return;
     let cancelado = false;
@@ -69,7 +78,6 @@ export default function ConfiguracionPage() {
     };
   }, [token, esAdmin]);
 
-  // Recarga tras acciones de usuario (crear, cambiar rol, desactivar)
   const recargarUsuarios = useCallback(async () => {
     if (!token || !esAdmin) return;
     try {
@@ -80,11 +88,14 @@ export default function ConfiguracionPage() {
     }
   }, [token, esAdmin]);
 
-  // Manejo de cambio de contraseña propia
   const handleCambiarPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     pwdErrors.reset();
     const nuevosErrores: string[] = [];
+
+    if (!currentPassword) {
+      nuevosErrores.push('La contraseña actual es requerida.');
+    }
 
     if (newPassword.length < 8) {
       nuevosErrores.push(
@@ -92,7 +103,7 @@ export default function ConfiguracionPage() {
       );
     }
 
-    if (Buffer.byteLength(newPassword, 'utf8') > 72) {
+    if (calcularBytes(newPassword) > 72) {
       nuevosErrores.push('La contraseña no puede superar los 72 bytes.');
     }
 
@@ -123,7 +134,6 @@ export default function ConfiguracionPage() {
     }
   };
 
-  // Manejo de alta de usuario nuevo (solo ADMIN)
   const handleCrearUsuario = async (e: React.FormEvent) => {
     e.preventDefault();
     nuevoErrors.reset();
@@ -148,7 +158,6 @@ export default function ConfiguracionPage() {
     }
   };
 
-  // Alternar estado activo / inactivo de un usuario
   const handleToggleActive = async (user: UserConNombre) => {
     if (!token || user.id === currentUserId) return;
     try {
@@ -162,7 +171,6 @@ export default function ConfiguracionPage() {
     }
   };
 
-  // Cambiar rol de un usuario
   const handleChangeRole = async (user: UserConNombre, nuevoRol: Role) => {
     if (!token || user.role === nuevoRol) return;
     try {
@@ -192,8 +200,7 @@ export default function ConfiguracionPage() {
               Cambiar mi contraseña
             </h2>
             <p className="text-xs text-text-secondary m-0 mt-0.5">
-              Actualizá tu clave de acceso. Se exige mínimo 8 caracteres (máx.
-              72 bytes).
+              Actualizá tu clave de acceso. Se exige mínimo 8 caracteres (máx. 72 bytes).
             </p>
           </div>
         </div>
@@ -221,6 +228,7 @@ export default function ConfiguracionPage() {
               ))}
             </div>
           )}
+
           <FormField
             id="currentPassword"
             label="Contraseña actual"
@@ -232,8 +240,17 @@ export default function ConfiguracionPage() {
               id="currentPassword"
               name="currentPassword"
               required
+              aria-invalid={Boolean(pwdErrors.fieldErrors.currentPassword)}
+              aria-describedby={
+                pwdErrors.fieldErrors.currentPassword
+                  ? 'currentPassword-error'
+                  : undefined
+              }
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              onChange={(e) => {
+                setCurrentPassword(e.target.value);
+                pwdErrors.clearFieldError('currentPassword');
+              }}
               className="campo"
               placeholder="Tu contraseña actual"
             />
@@ -250,8 +267,17 @@ export default function ConfiguracionPage() {
               id="newPassword"
               name="newPassword"
               required
+              aria-invalid={Boolean(pwdErrors.fieldErrors.newPassword)}
+              aria-describedby={
+                pwdErrors.fieldErrors.newPassword
+                  ? 'newPassword-error'
+                  : undefined
+              }
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                pwdErrors.clearFieldError('newPassword');
+              }}
               className="campo"
               placeholder="Mínimo 8 caracteres"
             />
@@ -349,13 +375,20 @@ export default function ConfiguracionPage() {
                       type="text"
                       id="userFirstName"
                       required
+                      aria-invalid={Boolean(nuevoErrors.fieldErrors.firstName)}
+                      aria-describedby={
+                        nuevoErrors.fieldErrors.firstName
+                          ? 'userFirstName-error'
+                          : undefined
+                      }
                       value={nuevoForm.firstName}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setNuevoForm({
                           ...nuevoForm,
                           firstName: e.target.value,
-                        })
-                      }
+                        });
+                        nuevoErrors.clearFieldError('firstName');
+                      }}
                       className="campo"
                       placeholder="Ej. Martín"
                     />
@@ -371,10 +404,20 @@ export default function ConfiguracionPage() {
                       type="text"
                       id="userLastName"
                       required
-                      value={nuevoForm.lastName}
-                      onChange={(e) =>
-                        setNuevoForm({ ...nuevoForm, lastName: e.target.value })
+                      aria-invalid={Boolean(nuevoErrors.fieldErrors.lastName)}
+                      aria-describedby={
+                        nuevoErrors.fieldErrors.lastName
+                          ? 'userLastName-error'
+                          : undefined
                       }
+                      value={nuevoForm.lastName}
+                      onChange={(e) => {
+                        setNuevoForm({
+                          ...nuevoForm,
+                          lastName: e.target.value,
+                        });
+                        nuevoErrors.clearFieldError('lastName');
+                      }}
                       className="campo"
                       placeholder="Ej. Gómez"
                     />
@@ -392,10 +435,20 @@ export default function ConfiguracionPage() {
                       type="email"
                       id="userEmail"
                       required
-                      value={nuevoForm.email}
-                      onChange={(e) =>
-                        setNuevoForm({ ...nuevoForm, email: e.target.value })
+                      aria-invalid={Boolean(nuevoErrors.fieldErrors.email)}
+                      aria-describedby={
+                        nuevoErrors.fieldErrors.email
+                          ? 'userEmail-error'
+                          : undefined
                       }
+                      value={nuevoForm.email}
+                      onChange={(e) => {
+                        setNuevoForm({
+                          ...nuevoForm,
+                          email: e.target.value,
+                        });
+                        nuevoErrors.clearFieldError('email');
+                      }}
                       className="campo"
                       placeholder="nombre@folkode.com.ar"
                     />
@@ -432,10 +485,20 @@ export default function ConfiguracionPage() {
                     type="password"
                     id="userPassword"
                     required
-                    value={nuevoForm.password}
-                    onChange={(e) =>
-                      setNuevoForm({ ...nuevoForm, password: e.target.value })
+                    aria-invalid={Boolean(nuevoErrors.fieldErrors.password)}
+                    aria-describedby={
+                      nuevoErrors.fieldErrors.password
+                        ? 'userPassword-error'
+                        : undefined
                     }
+                    value={nuevoForm.password}
+                    onChange={(e) => {
+                      setNuevoForm({
+                        ...nuevoForm,
+                        password: e.target.value,
+                      });
+                      nuevoErrors.clearFieldError('password');
+                    }}
                     className="campo"
                     placeholder="Mínimo 8 caracteres (máx. 72 bytes)"
                   />

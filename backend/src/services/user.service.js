@@ -114,8 +114,8 @@ export async function update(id, data, currentUserId) {
     updateData.password = await bcrypt.hash(data.password, 10);
   }
 
-  // Al desactivar un usuario, se incrementa tokenVersion para cortar todas sus sesiones activas
-  if (data.active === false) {
+  // Al desactivar un usuario o cambiarle la contraseña, se incrementa tokenVersion para cortar sesiones activas
+  if (data.active === false || data.password) {
     updateData.tokenVersion = { increment: 1 };
   }
 

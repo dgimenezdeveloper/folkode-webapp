@@ -3,6 +3,7 @@ import * as controller from '../controllers/user.controller.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/roleMiddleware.js';
 import { validate } from '../middlewares/validate.js';
+import { limiteDeCambioPassword } from '../middlewares/rateLimit.js';
 import {
   userIdParamSchema,
   userCreateSchema,
@@ -18,6 +19,7 @@ const validarId = validate(userIdParamSchema, (req) => req.params);
 router.post(
   '/cambiar-password',
   authMiddleware,
+  limiteDeCambioPassword,
   validate(cambiarPasswordSchema, (req) => req.body),
   controller.cambiarPassword,
 );

@@ -45,7 +45,7 @@ beforeEach(() => {
 })
 
 describe('menú lateral del admin (#331)', () => {
-  it('es plano y no enlaza a Configuración', () => {
+  it('es plano e incluye Configuración', () => {
     montar()
     const enlaces = within(menu().getByRole('navigation')).getAllByRole('link')
 

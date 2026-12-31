@@ -115,6 +115,10 @@ export async function ingresar(respuesta) {
   const llave = await prisma.passkey.findUnique({ where: { id: respuesta.id }, include: { user: true } });
   if (!llave) throw new AppError('Este dispositivo fue dado de baja', 401, 'UNKNOWN_PASSKEY');
 
+  if (llave.user.active === false) {
+    throw new AppError('Usuario desactivado', 403, 'USER_INACTIVE');
+  }
+
   let resultado;
   try {
     resultado = await verifyAuthenticationResponse({
