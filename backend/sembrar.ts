@@ -24,9 +24,11 @@ export async function sembrar(
     update: {},
     create: {
       email: 'admin@folkode.com.ar',
-      name: 'Administrador',
+      firstName: 'Administrador',
+      lastName: '',
       password: hashedPassword,
       role: Role.ADMIN,
+      active: true,
     },
   })
   log('✅ Admin user created:', adminUser.email)
@@ -36,9 +38,16 @@ export async function sembrar(
   const rolesPassword = env.SEED_ROLES_PASSWORD
   if (rolesPassword) {
     const password = await bcrypt.hash(rolesPassword, 10)
-    for (const [role, name] of [[Role.EDITOR, 'Editora de prueba'], [Role.VIEWER, 'Lector de prueba']] as const) {
+    for (const [role, firstName, lastName] of [
+      [Role.EDITOR, 'Editora', 'de prueba'],
+      [Role.VIEWER, 'Lector', 'de prueba'],
+    ] as const) {
       const email = `${role.toLowerCase()}@example.com`
-      await prisma.user.upsert({ where: { email }, update: {}, create: { email, name, password, role } })
+      await prisma.user.upsert({
+        where: { email },
+        update: {},
+        create: { email, firstName, lastName, password, role, active: true },
+      })
     }
     log('✅ EDITOR and VIEWER users created')
   } else {
@@ -84,6 +93,7 @@ export async function sembrar(
   const clients = [
     {
       id: 'seed-cliente-juan',
+      name: 'Juan Pérez',
       firstName: 'Juan',
       lastName: 'Pérez',
       email: 'juan@empresa.com',
@@ -93,6 +103,7 @@ export async function sembrar(
     },
     {
       id: 'seed-cliente-maria',
+      name: 'María González',
       firstName: 'María',
       lastName: 'González',
       email: 'maria@tienda.com',
@@ -102,6 +113,7 @@ export async function sembrar(
     },
     {
       id: 'seed-cliente-carlos',
+      name: 'Carlos Rodríguez',
       firstName: 'Carlos',
       lastName: 'Rodríguez',
       email: 'carlos@startup.io',
@@ -111,11 +123,13 @@ export async function sembrar(
     // Sin proyectos: uno se puede borrar y al otro lo frena su testimonio.
     {
       id: 'seed-cliente-borrable',
+      name: 'Cliente sin relaciones',
       firstName: 'Cliente',
       lastName: 'sin relaciones',
     },
     {
       id: 'seed-cliente-testimonio',
+      name: 'Laura Fernández',
       firstName: 'Laura',
       lastName: 'Fernández',
       email: 'laura@example.com',

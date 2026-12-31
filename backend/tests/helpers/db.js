@@ -42,11 +42,15 @@ export function prepararBaseDePruebas() {
   if (migrado) return;
 
   const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  execFileSync(npx, ['prisma', 'migrate', 'deploy', '--schema=prisma/schema.prisma'], {
-    cwd: raizBackend,
-    env: { ...process.env, DATABASE_URL: url },
-    stdio: 'pipe',
-  });
+  execFileSync(
+    npx,
+    ['prisma', 'migrate', 'deploy', '--schema=prisma/schema.prisma'],
+    {
+      cwd: raizBackend,
+      env: { ...process.env, DATABASE_URL: url },
+      stdio: 'pipe',
+    },
+  );
   migrado = true;
 }
 
@@ -74,14 +78,23 @@ export async function crearUsuarioDePrueba({
   email,
   password,
   role = 'ADMIN',
-  name = 'Usuario de prueba',
+  firstName,
+  lastName,
+  name,
+  active = true,
 }) {
+  const fName = firstName ?? (name ? name.trim().split(' ')[0] : 'Usuario');
+  const lName =
+    lastName ??
+    (name ? name.trim().split(' ').slice(1).join(' ') : 'de prueba');
   const passwordHash = await bcrypt.hash(password, 4);
   return prisma.user.create({
     data: {
       email,
-      name,
+      firstName: fName,
+      lastName: lName,
       role,
+      active,
       password: passwordHash,
     },
   });
