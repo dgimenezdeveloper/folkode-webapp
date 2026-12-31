@@ -127,7 +127,7 @@ async function DashboardContent() {
   const gastos = formatCurrency(mes.gastos)
   // En el celular, desde los millones largos las dos columnas no alcanzan.
   const montosLargos = Math.max(ingresos.length, gastos.length) > 11
-  const anchoDeMonto = `lg:col-span-2 ${montosLargos ? 'max-lg:col-span-2' : ''}`
+  const anchoDeMonto = `lg:col-span-2 ${montosLargos ? 'max-sm:col-span-2' : ''}`
 
   return (
     <div className="space-y-4 lg:space-y-6">

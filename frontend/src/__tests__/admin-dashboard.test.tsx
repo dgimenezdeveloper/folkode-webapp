@@ -100,11 +100,11 @@ describe('panel de administración', () => {
   it('en el celular los montos largos ocupan todo el ancho (#333)', async () => {
     const cortos = await conEstadisticas()
     const largos = await conEstadisticas({ ingresos: 125000000 })
-    const anchas = (caja: string) => caja.match(/max-lg:col-span-2/g)?.length ?? 0
+    const anchas = (caja: string) => caja.match(/max-sm:col-span-2/g)?.length ?? 0
 
-    // El balance siempre va a lo ancho; ingresos y gastos, solo si alguno es largo.
-    expect(anchas(cortos)).toBe(1)
-    expect(anchas(largos)).toBe(3)
+    // Ingresos y gastos se ensanchan solo si alguno es largo; en tablet entran de a dos.
+    expect(anchas(cortos)).toBe(0)
+    expect(anchas(largos)).toBe(2)
   })
 
   it('los mensajes sin responder se marcan con un aviso, no con una tendencia a la baja (#333)', async () => {
