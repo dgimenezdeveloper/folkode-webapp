@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { auth } from '@/lib/auth/auth'
 import { QuickActions } from '@/components/admin/QuickActions'
+import { ActividadReciente } from '@/components/admin/ActividadReciente'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL } from '@/services/api'
@@ -161,11 +162,11 @@ async function DashboardContent() {
       </div>
 
       {/* Recent Activity */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 lg:gap-10">
-        {/* Recent Projects */}
+      <ActividadReciente
+        proyectos={
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
           <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Proyectos Recientes</h2>
+            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0 max-md:sr-only">Proyectos Recientes</h2>
             <Link
               href="/admin/proyectos"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -173,7 +174,7 @@ async function DashboardContent() {
               Ver todos
             </Link>
           </div>
-          <div className="divide-y divide-border-subtle">
+          <div className="divide-y divide-border-subtle max-md:[&>*:nth-child(n+4)]:hidden">
             {stats.recentProjects.length > 0 ? (
               stats.recentProjects.map((project: {
                 id: string
@@ -241,10 +242,11 @@ async function DashboardContent() {
           </div>
         </div>
 
-        {/* Recent Transactions */}
+        }
+        transacciones={
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
           <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Transacciones Recientes</h2>
+            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0 max-md:sr-only">Transacciones Recientes</h2>
             <Link
               href="/admin/finanzas"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -252,7 +254,7 @@ async function DashboardContent() {
               Ver todas
             </Link>
           </div>
-          <div className="divide-y divide-border-subtle w-full">
+          <div className="divide-y divide-border-subtle max-md:[&>*:nth-child(n+4)]:hidden w-full">
             {stats.recentTransactions.length > 0 ? (
               stats.recentTransactions.map((transaction: {
                 id: string
@@ -302,7 +304,8 @@ async function DashboardContent() {
             )}
           </div>
         </div>
-      </div>
+        }
+      />
     </div>
   )
 }
