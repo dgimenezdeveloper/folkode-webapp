@@ -51,6 +51,7 @@ export const limiteDeLogin = rateLimit({
       ),
     ),
 });
+
 // Límite de peticiones a endpoints públicos de solo lectura (100 por minuto por IP) (#226).
 export const LIMITE_DE_PUBLICO = 100;
 export const VENTANA_DE_PUBLICO_MS = 60 * 1000;
@@ -101,3 +102,23 @@ export const limiteDeClaveAlActivar = limiteDeAcceso(
   (req) => req.user.id,
   403,
 );
+
+// Límite para cambio de contraseña propia (5 intentos por 15 min por usuario) (#243)
+export const LIMITE_DE_CAMBIO_PASSWORD = 5;
+export const almacenDeCambioPassword = new MemoryStore();
+export const limiteDeCambioPassword = rateLimit({
+  store: almacenDeCambioPassword,
+  windowMs: VENTANA_DE_LOGIN_MS,
+  limit: LIMITE_DE_CAMBIO_PASSWORD,
+  keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (req, res, next) =>
+    next(
+      new AppError(
+        'Demasiados intentos. Probá de nuevo en 15 minutos.',
+        429,
+        'RATE_LIMIT',
+      ),
+    ),
+});

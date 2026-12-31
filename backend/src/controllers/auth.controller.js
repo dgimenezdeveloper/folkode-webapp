@@ -13,6 +13,10 @@ export async function login(req, res, next) {
       throw new AppError('Credenciales inválidas', 401, 'INVALID_CREDENTIALS');
     }
 
+    if (result.error === 'USER_INACTIVE') {
+      throw new AppError('Usuario desactivado', 403, 'USER_INACTIVE');
+    }
+
     if (result.error === 'NO_SECRET') {
       throw new AppError(
         'AUTH_SECRET no configurado',

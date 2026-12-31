@@ -19,7 +19,8 @@ describe('crearAdmin (#327)', () => {
     const { data } = db.user.create.mock.calls[0][0];
     expect(data).toMatchObject({
       email: 'persona@example.com',
-      name: 'Administrador',
+      firstName: 'Administrador',
+      lastName: '',
       role: 'ADMIN',
     });
     expect(await bcrypt.compare(datos.password, data.password)).toBe(true);
@@ -38,7 +39,9 @@ describe('crearAdmin (#327)', () => {
     ['contraseña de más de 72 bytes', { password: 'ñ'.repeat(37) }, '72 bytes'],
   ])('rechaza %s', async (_caso, cambio, mensaje) => {
     const db = baseFalsa();
-    await expect(crearAdmin(db, { ...datos, ...cambio })).rejects.toThrow(mensaje);
+    await expect(crearAdmin(db, { ...datos, ...cambio })).rejects.toThrow(
+      mensaje,
+    );
     expect(db.user.create).not.toHaveBeenCalled();
   });
 });

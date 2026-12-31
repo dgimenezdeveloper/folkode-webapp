@@ -18,5 +18,8 @@ export const prisma = new PrismaClient({ adapter }).$extends({
     client: {
       name: { needs: { firstName: true, lastName: true }, compute: nombreCompleto },
     },
+    user: {
+      name: { needs: { firstName: true, lastName: true }, compute: nombreCompleto },
+    },
   },
 });

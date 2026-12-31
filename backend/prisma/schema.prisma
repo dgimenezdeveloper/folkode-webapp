@@ -9,12 +9,14 @@ datasource db {
 
 model User {
   id            String    @id @default(cuid())
-  name          String?
+  firstName     String
+  lastName      String
   email         String    @unique
   emailVerified DateTime?
   image         String?
   password      String?
   role          Role      @default(VIEWER)
+  active        Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   accounts      Account[]

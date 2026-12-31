@@ -39,16 +39,21 @@ export enum MessageStatus {
 // Model types
 export interface User {
   id: string
-  name: string | null
+  firstName: string
+  lastName: string
   email: string
   emailVerified: Date | null
   image: string | null
   password: string | null
   role: Role
+  active: boolean
   createdAt: Date
   updatedAt: Date
   tokenVersion: number
 }
+
+// Lo que devuelve la API: además trae el nombre completo ya armado (#243).
+export type UserConNombre = User & { name: string }
 
 export interface Passkey {
   id: string

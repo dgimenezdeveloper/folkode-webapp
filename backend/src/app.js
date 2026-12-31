@@ -8,6 +8,7 @@ import { prisma } from './lib/prisma.js';
 import { logger } from './lib/logger.js';
 import authRoutes from './routes/auth.route.js';
 import passkeyRoutes from './routes/passkey.route.js';
+import userRoutes from './routes/user.route.js';
 import statsRoutes from './routes/stats.route.js';
 import clientRoutes from './routes/client.route.js';
 import projectRoutes from './routes/project.route.js';
@@ -35,6 +36,7 @@ app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/auth/passkeys', passkeyRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/projects', projectRoutes);

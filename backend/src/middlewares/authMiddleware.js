@@ -25,11 +25,11 @@ export async function authMiddleware(req, res, next) {
   try {
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, email: true, role: true, tokenVersion: true },
+      select: { id: true, email: true, role: true, tokenVersion: true, active: true },
     });
 
-    if (!user) {
-      return next(new AppError('Usuario no encontrado', 401, 'UNAUTHORIZED'));
+    if (!user || user.active === false) {
+      return next(new AppError('Usuario no encontrado o inactivo', 401, 'UNAUTHORIZED'));
     }
 
     // Un token sin versión es anterior a ella y vale como 0.

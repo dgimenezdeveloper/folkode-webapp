@@ -16,6 +16,10 @@ export async function login(email, password) {
     return { error: 'INVALID_CREDENTIALS' };
   }
 
+  if (user.active === false) {
+    return { error: 'USER_INACTIVE' };
+  }
+
   return emitirSesion(user);
 }
 
