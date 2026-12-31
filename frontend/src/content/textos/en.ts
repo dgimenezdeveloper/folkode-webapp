@@ -69,6 +69,16 @@ export const en: Textos = {
       { titulo: 'Deployment & Support', detalle: 'We set up production, check that the system is stable and keep supporting the product as it evolves.' },
     ],
   },
+  testimonios: {
+    antetitulo: 'Testimonials',
+    titulo: 'Client reviews',
+    bajada: 'The trust of our clients drives our daily work.',
+    pregunta: 'Do you have an idea you want to bring to life?',
+    cta: 'Start a project',
+    anterior: 'Previous review',
+    siguiente: 'Next review',
+    irAlTestimonio: (n: number) => `Go to review ${n}`,
+  },
   contacto: {
     antetitulo: 'Let’s talk',
     titulo: 'Contact',

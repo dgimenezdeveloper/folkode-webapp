@@ -8,8 +8,12 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Team from '@/components/sections/Team'
 import { Calendar, Users, Coffee, ArrowLeft } from 'lucide-react'
+import { publicService } from '@/services/public.service'
 
 type Props = { params: Promise<{ locale: string }> }
+
+export const dynamicParams = false
+export const revalidate = 120
 
 async function idioma(params: Props['params']) {
   const { locale } = await params
@@ -26,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NosotrosPage({ params }: Props) {
   const locale = await idioma(params)
   const t = textos(locale).nosotros
+  const teamMembers = await publicService.getTeam()
 
   return (
     <>
@@ -133,7 +138,7 @@ export default async function NosotrosPage({ params }: Props) {
 
         </div>
 
-        <Team locale={locale} />
+        <Team locale={locale} miembros={teamMembers} />
 
         <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
           <div className="text-center pt-8">
@@ -141,7 +146,6 @@ export default async function NosotrosPage({ params }: Props) {
               {t.cta}
             </Link>
           </div>
-
         </div>
       </main>
       <Footer locale={locale} />

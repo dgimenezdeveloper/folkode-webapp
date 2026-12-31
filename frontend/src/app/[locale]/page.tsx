@@ -10,11 +10,13 @@ import Services from '@/components/sections/Services'
 import Projects from '@/components/sections/Projects'
 import AboutUs from '@/components/sections/AboutUs'
 import Contact from '@/components/sections/Contact'
+import Testimonials from '@/components/sections/Testimonials'
+import { publicService } from '@/services/public.service'
 
 type Props = { params: Promise<{ locale: string }> }
 
-// Solo /es y /en: cualquier otro primer tramo (por ejemplo /foo.txt) es un 404.
 export const dynamicParams = false
+export const revalidate = 120
 
 async function idioma(params: Props['params']) {
   const { locale } = await params
@@ -28,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Home({ params }: Props) {
   const locale = await idioma(params)
+  const testimonios = await publicService.getTestimonials()
 
   return (
     <>
@@ -43,7 +46,9 @@ export default async function Home({ params }: Props) {
         <Services locale={locale} />
         {/* 4. Cómo trabajamos */}
         <AboutUs locale={locale} />
-        {/* 5. Contacto */}
+        {/* 5. Testimonios administrados desde el panel */}
+        <Testimonials locale={locale} testimonios={testimonios} />
+        {/* 6. Contacto */}
         <Contact locale={locale} />
       </main>
       <Footer locale={locale} />
