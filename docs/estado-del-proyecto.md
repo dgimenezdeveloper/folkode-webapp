@@ -16,7 +16,7 @@ mié 30/12/2026, sobre `develop` be33368 y la rama de #359.
 - F1 · Seguridad y leads: cerrado y publicado en `main`.
 - F2 · Backend sólido (vence el 16/1/2027): sin issues abiertas. Falta publicarlo en `main`.
 - Producción: frontend y backend corren en la VPS (#327). Los backups de producción se copian cifrados a Cloudflare R2 (#337: copia y restauración probadas a mano).
-- Cerradas desde el 27/12: #123, #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335, #341 y #359.
+- Cerradas desde el 27/12: #123, #124 (PR #357), #222, #223, #228, #233, #236, #238, #245, #331, #332, #334, #335, #341 y #359.
 - Publicación `develop` → `main`: pospuesta por el Tech Lead. Antes hay que probar dev (clientes, testimonios, equipo, inglés, usuario EDITOR, reportes y CSV en Excel: no verificado). El despliegue a producción hace un backup antes de migrar.
 
 ### Cola de issues
@@ -25,9 +25,8 @@ Orden propuesto, sin confirmar: #333 → #329 → #235 → #325 → #324 → #24
 
 | Issues | Responsable | Nota |
 |---|---|---|
-| #333 (P2) | sin asignar | Incluye #124 (FedericoPaal) |
+| #333 (P2) | dgimenezdeveloper | En curso; #124 se resolvió aparte |
 | #330 (P2) | FedericoPaal | Sin rama |
-| #124 (P2) | FedericoPaal | PR #357 en revisión |
 | #241 (P2) | SashaPorchia | Sin rama |
 
 #272 (P3) es el registro de hallazgos.

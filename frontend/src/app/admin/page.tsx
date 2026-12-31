@@ -3,13 +3,14 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import {
   Folder,
-  Users,
   DollarSign,
   MessageSquare,
   TrendingUp,
   TrendingDown,
   Clock,
-  CheckCircle2
+  CheckCircle2,
+  TriangleAlert,
+  Scale
 } from 'lucide-react'
 import { auth } from '@/lib/auth/auth'
 import { QuickActions } from '@/components/admin/QuickActions'
@@ -40,50 +41,45 @@ function StatCard({
   icon: Icon,
   change,
   changeType,
-  href
+  href,
+  className = ''
 }: {
   title: string
   value: string | number
   icon: React.ComponentType<{ className?: string }>
   change?: string
-  changeType?: 'positive' | 'negative' | 'neutral'
-  href?: string
+  changeType?: 'positive' | 'negative' | 'warning' | 'neutral'
+  href: string
+  className?: string
 }) {
-  const content = (
-    <div className="bg-surface rounded-md p-3 sm:p-4 border border-border-subtle h-full shadow-card group-hover:border-brand-moss/40 group-active:bg-surface-elevated transition-colors">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs sm:text-sm font-medium text-text-secondary leading-snug m-0">{title}</p>
-        <Icon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-brand-moss" aria-hidden="true" />
-      </div>
-      <p className="text-lg sm:text-2xl font-display font-bold text-text-primary mt-2 mb-0 break-words">{value}</p>
-      {change && (
-        <div className={`flex items-start gap-1 mt-1 text-xs font-medium ${
-          changeType === 'positive'
-            ? 'text-status-success'
-            : changeType === 'negative'
-              ? 'text-status-error'
-              : 'text-text-muted'
-        }`}>
-          {changeType === 'positive' && <TrendingUp className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
-          {changeType === 'negative' && <TrendingDown className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
-          <span className="min-w-0 break-words">{change}</span>
+  const color = {
+    positive: 'text-status-success',
+    negative: 'text-status-error',
+    warning: 'text-status-warning',
+    neutral: 'text-text-muted',
+  }[changeType ?? 'neutral']
+  return (
+    <Link
+      href={href}
+      className={`group block min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss ${className}`}
+    >
+      <div className="bg-surface rounded-md p-3 sm:p-4 border border-border-subtle h-full shadow-card group-hover:border-brand-moss/40 group-active:bg-surface-elevated transition-colors">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-xs sm:text-sm font-medium text-text-secondary leading-snug m-0">{title}</p>
+          <Icon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-brand-moss" aria-hidden="true" />
         </div>
-      )}
-    </div>
+        <p className="text-lg sm:text-2xl font-display font-bold text-text-primary mt-2 mb-0 break-words">{value}</p>
+        {change && (
+          <div className={`flex items-start gap-1 mt-1 text-xs font-medium ${color}`}>
+            {changeType === 'positive' && <TrendingUp className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
+            {changeType === 'negative' && <TrendingDown className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
+            {changeType === 'warning' && <TriangleAlert className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
+            <span className="min-w-0 break-words">{change}</span>
+          </div>
+        )}
+      </div>
+    </Link>
   )
-
-  if (href) {
-    return (
-      <Link
-        href={href}
-        className="group block min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss"
-      >
-        {content}
-      </Link>
-    )
-  }
-
-  return content
 }
 
 function formatCurrency(amount: number) {
@@ -92,6 +88,11 @@ function formatCurrency(amount: number) {
     currency: 'ARS',
     minimumFractionDigits: 0
   }).format(amount)
+}
+
+// `desde` es un día sin hora: se lee en UTC para que no retroceda al mes anterior.
+function nombreDelMes(desde: string) {
+  return new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(desde))
 }
 
 function formatDate(date: Date) {
@@ -120,53 +121,72 @@ async function DashboardContent() {
       </div>
     )
   }
-  const balance = stats.totalIncome - stats.totalExpenses
+  const { mes } = stats
+  const nombreMes = nombreDelMes(mes.desde)
+  const ingresos = formatCurrency(mes.ingresos)
+  const gastos = formatCurrency(mes.gastos)
+  // En el celular, desde los millones largos las dos columnas no alcanzan.
+  const montosLargos = Math.max(ingresos.length, gastos.length) > 11
+  const anchoDeMonto = `lg:col-span-2 ${montosLargos ? 'max-sm:col-span-2' : ''}`
 
   return (
     <div className="space-y-4 lg:space-y-6">
       {/* Acciones Rápidas al inicio de la vista */}
       <QuickActions role={role} />
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
-        <StatCard
-          title="Proyectos Totales"
-          value={stats.totalProjects}
-          icon={Folder}
-          change={`${stats.activeProjects} en desarrollo`}
-          changeType="neutral"
-          href="/admin/proyectos"
-        />
-        <StatCard
-          title="Clientes"
-          value={stats.totalClients}
-          icon={Users}
-          href="/admin/clientes"
-        />
-        <StatCard
-          title="Ingresos Totales"
-          value={formatCurrency(stats.totalIncome)}
-          icon={DollarSign}
-          change={`Balance: ${formatCurrency(balance)}`}
-          changeType={balance >= 0 ? 'positive' : 'negative'}
-          href="/admin/finanzas"
-        />
-        <StatCard
-          title="Mensajes Pendientes"
-          value={stats.pendingMessages}
-          icon={MessageSquare}
-          change={stats.pendingMessages > 0 ? 'Requieren atención' : 'Todo al día'}
-          changeType={stats.pendingMessages > 0 ? 'negative' : 'positive'}
-          href="/admin/mensajes"
-        />
-      </div>
+      <section aria-labelledby="resumen-del-mes">
+        <h2 id="resumen-del-mes" className="font-display font-bold text-base text-text-primary mt-0 mb-3">
+          Resumen de {nombreMes}
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 lg:gap-5">
+          {mes.movimientos > 0 ? (
+            <>
+              <StatCard title="Ingresos" value={ingresos} icon={DollarSign} href="/admin/finanzas" className={anchoDeMonto} />
+              <StatCard title="Gastos" value={gastos} icon={TrendingDown} href="/admin/finanzas" className={anchoDeMonto} />
+              <StatCard
+                title="Balance"
+                value={formatCurrency(mes.balance)}
+                icon={Scale}
+                change={mes.balance >= 0 ? 'A favor' : 'En contra'}
+                changeType={mes.balance >= 0 ? 'positive' : 'negative'}
+                href="/admin/finanzas"
+                className="max-lg:col-span-2 lg:col-span-2"
+              />
+            </>
+          ) : (
+            <p className="col-span-full m-0 rounded-md border border-border-subtle bg-surface p-4 text-sm text-text-secondary">
+              Sin movimientos en {nombreMes}.{' '}
+              <Link href="/admin/finanzas/nueva" className="font-medium text-brand-moss hover:text-brand-moss-hover underline">
+                Cargar una transacción
+              </Link>
+            </p>
+          )}
+          <StatCard
+            title="Proyectos activos"
+            value={stats.activeProjects}
+            icon={Folder}
+            change="En desarrollo"
+            href="/admin/proyectos"
+            className="lg:col-span-3"
+          />
+          <StatCard
+            title="Mensajes pendientes"
+            value={stats.pendingMessages}
+            icon={MessageSquare}
+            change={stats.pendingMessages > 0 ? 'Requieren atención' : 'Todo al día'}
+            changeType={stats.pendingMessages > 0 ? 'warning' : 'positive'}
+            href="/admin/mensajes"
+            className="lg:col-span-3"
+          />
+        </div>
+      </section>
 
       {/* Recent Activity */}
       <ActividadReciente
         proyectos={
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
-          <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0 max-md:sr-only">Proyectos Recientes</h2>
+          <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-end md:justify-between gap-3">
+            <h2 className="font-bold text-base text-text-primary font-display m-0 max-md:sr-only">Proyectos Recientes</h2>
             <Link
               href="/admin/proyectos"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -186,7 +206,7 @@ async function DashboardContent() {
                 <Link
                   key={project.id}
                   href={`/admin/proyectos/${project.id}`}
-                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 gap-x-3 sm:gap-x-5 lg:gap-4 px-4 md:px-4 py-5 hover:bg-surface-hover/50 transition-colors"
+                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 gap-x-3 sm:gap-x-5 lg:gap-4 px-4 py-3 hover:bg-surface-hover/50 transition-colors"
                 >
                   <div className={`p-2 sm:p-2.5 rounded-full flex-shrink-0 ${
                     project.status === 'COMPLETED'
@@ -229,7 +249,7 @@ async function DashboardContent() {
                 </Link>
               ))
             ) : (
-              <div className="px-4 py-12 text-center">
+              <div className="px-4 py-8 text-center">
                 <div className="w-14 h-14 mx-auto mb-4 rounded-md bg-surface-elevated border border-border-subtle flex items-center justify-center">
                   <Folder className="w-7 h-7 text-text-muted" aria-hidden="true" />
                 </div>
@@ -245,8 +265,8 @@ async function DashboardContent() {
         }
         transacciones={
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
-          <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0 max-md:sr-only">Transacciones Recientes</h2>
+          <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-end md:justify-between gap-3">
+            <h2 className="font-bold text-base text-text-primary font-display m-0 max-md:sr-only">Transacciones Recientes</h2>
             <Link
               href="/admin/finanzas"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -267,7 +287,7 @@ async function DashboardContent() {
               }) => (
                 <div
                   key={transaction.id}
-                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 md:flex-row gap-x-3 sm:gap-x-5 lg:gap-4 px-4 md:px-4 py-5"
+                  className="w-full flex items-start flex-wrap md:items-center gap-y-2 md:flex-row gap-x-3 sm:gap-x-5 lg:gap-4 px-4 py-3"
                 >
                   <div className={`p-2 sm:p-2.5 rounded-sm flex-shrink-0 ${
                     transaction.type === 'INCOME' ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'
@@ -292,7 +312,7 @@ async function DashboardContent() {
                 </div>
               ))
             ) : (
-              <div className="px-4 py-12 text-center">
+              <div className="px-4 py-8 text-center">
                 <div className="w-14 h-14 mx-auto mb-4 rounded-md bg-surface-elevated border border-border-subtle flex items-center justify-center">
                   <DollarSign className="w-7 h-7 text-text-muted" aria-hidden="true" />
                 </div>
@@ -313,9 +333,9 @@ async function DashboardContent() {
 function LoadingState() {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-surface rounded-md p-3 sm:p-4 border border-border-subtle animate-pulse space-y-3">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 lg:gap-5">
+        {['lg:col-span-2', 'lg:col-span-2', 'max-lg:col-span-2 lg:col-span-2', 'lg:col-span-3', 'lg:col-span-3'].map((ancho, i) => (
+          <div key={i} className={`${ancho} bg-surface rounded-md p-3 sm:p-4 border border-border-subtle animate-pulse space-y-3`}>
             <div className="h-4 w-20 bg-surface-elevated rounded-sm" />
             <div className="h-7 w-14 bg-surface-elevated rounded-sm" />
           </div>

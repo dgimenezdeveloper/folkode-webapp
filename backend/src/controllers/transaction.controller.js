@@ -1,5 +1,6 @@
 import { logger } from '../lib/logger.js';
 import * as transactionService from '../services/transaction.service.js';
+import { fechaDeHoyEnArgentina } from '../utils/fechas.js';
 import { AppError } from '../utils/AppError.js';
 import { loResuelveErrorHandler } from '../utils/erroresConocidos.js';
 
@@ -101,9 +102,6 @@ export async function remove(req, res, next) {
     );
   }
 }
-
-const fechaDeHoyEnArgentina = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 
 export async function getReports(req, res, next) {
   try {

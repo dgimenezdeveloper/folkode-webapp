@@ -944,7 +944,8 @@ describe('GET /stats: errores y totales (#212)', () => {
     const egresosPedidosDespues = [];
     bases(
       async ({ where }) => {
-        if (where.type === 'EXPENSE') egresosPedidosDespues.push(primeraTandaTerminada);
+        // Los totales del mes (#333) también suman, con filtro de fecha.
+        if (where.type === 'EXPENSE' && !where.date) egresosPedidosDespues.push(primeraTandaTerminada);
         return { _sum: { amount: where.type === 'INCOME' ? 300 : 100 } };
       },
       () => new Promise((listo) => setImmediate(() => { primeraTandaTerminada = true; listo(0); })),

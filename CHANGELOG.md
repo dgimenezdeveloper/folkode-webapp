@@ -25,6 +25,7 @@
 - Admin: al entrar con contraseña por primera vez en un dispositivo con huella o rostro, la app ofrece activar en ese momento el desbloqueo del dispositivo (huella, rostro, PIN, patrón o contraseña de pantalla) (#359).
 
 ### Changed
+- Admin: el dashboard muestra ingresos, gastos y balance del mes en curso (hora argentina), con el mes a la vista, además de proyectos activos y mensajes pendientes; ya no muestra la cantidad de clientes ni los totales históricos. Un mes sin movimientos lo dice en vez de mostrar ceros, y las listas recientes quedan más compactas. `GET /api/stats` suma el campo `mes` (#333).
 - Admin: en el celular, las listas desplegables con nombres largos ya no se salen de la pantalla, un correo largo ya no ensancha las tarjetas de Clientes, y Proyectos usa el mismo título y margen que las demás secciones (#332).
 - Admin: las listas desplegables abiertas usan los colores de la marca, también en Android, en los navegadores que lo admiten (#332).
 - Admin: textos, botones, campos y tarjetas más compactos; los colores salen de los tokens de la landing, sin degradados; las listas nativas respetan el tema oscuro; en el celular, Clientes y Finanzas se ven como tarjetas y los filtros de Finanzas se pliegan en «Filtrar»; ingreso o gasto se elige en una fila (#332).
