@@ -20,7 +20,8 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
-  ExternalLink
+  ExternalLink,
+  Settings
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { ToastProvider } from '@/components/admin/Toast'
@@ -37,6 +38,7 @@ const navigation = [
   { name: 'Testimonios', href: '/admin/testimonios', icon: MessageSquareQuote },
   { name: 'Equipo', href: '/admin/equipo', icon: UsersRound },
   { name: 'Seguridad', href: '/admin/seguridad', icon: ShieldCheck },
+  { name: 'Configuración', href: '/admin/configuracion', icon: Settings },
 ]
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {

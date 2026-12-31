@@ -48,6 +48,7 @@ describe('El proxy y los roles (#220, #222)', () => {
     '/admin/testimonios/nuevo',
     '/admin/equipo',
     '/admin/equipo/m1/editar',
+    '/admin/configuracion',
   ])('deja pasar a EDITOR a %s', (ruta) => {
     expect(navegar('EDITOR', ruta)).toBe(true)
   })
@@ -59,7 +60,6 @@ describe('El proxy y los roles (#220, #222)', () => {
     '/admin/finanzas',
     '/admin/finanzas/nueva',
     '/admin/mensajes',
-    '/admin/configuracion',
     '/admin/usuarios',
     '/admin/equipo-extra',
     '/admin/proyectos-extra',

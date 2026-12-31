@@ -58,6 +58,7 @@ describe('menú lateral del admin (#331)', () => {
       '/admin/testimonios',
       '/admin/equipo',
       '/admin/seguridad',
+      '/admin/configuracion',
     ])
     expect(menu().getByRole('link', { name: 'Proyectos' }).getAttribute('aria-current')).toBe('page')
   })
@@ -67,7 +68,13 @@ describe('menú lateral del admin (#331)', () => {
     montar()
     const enlaces = within(menu().getByRole('navigation')).getAllByRole('link')
 
-    expect(enlaces.map((e) => e.textContent)).toEqual(['Proyectos', 'Testimonios', 'Equipo', 'Seguridad'])
+    expect(enlaces.map((e) => e.textContent)).toEqual([
+      'Proyectos',
+      'Testimonios',
+      'Equipo',
+      'Seguridad',
+      'Configuración',
+    ])
   })
 
   it('queda fijo al alto de la pantalla y se desplaza entero si no entra', () => {

@@ -6,6 +6,8 @@ const RUTAS_PERMITIDAS_EDITOR = [
   "/admin/equipo",
   // Cada persona gestiona sus propios dispositivos (#359).
   "/admin/seguridad",
+  // Configuración de cuenta y cambio de contraseña (#243).
+  "/admin/configuracion",
 ] as const;
 
 export function puedeAccederAlAdmin(role?: string | null): boolean {
