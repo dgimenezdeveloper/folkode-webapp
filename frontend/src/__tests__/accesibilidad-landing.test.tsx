@@ -14,6 +14,61 @@ import AvisoNoEncontrado from '@/components/AvisoNoEncontrado'
 
 jest.mock('next/navigation', () => ({ notFound: jest.fn(), usePathname: jest.fn(() => '/') }))
 
+jest.mock('@/services/public.service', () => ({
+  publicService: {
+    getProjects: jest.fn().mockResolvedValue([
+      {
+        id: 'p1',
+        title: 'Geomuseo',
+        slug: 'geomuseo',
+        description: 'Museo de geología',
+        shortDesc: 'Sitio institucional',
+        category: 'WEB',
+        status: 'COMPLETED',
+        featured: false,
+        demoUrl: null,
+        liveUrl: 'https://geo-museo.vercel.app/',
+        githubUrl: null,
+        technologies: ['Next.js'],
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        images: [],
+      },
+    ]),
+    getTestimonials: jest.fn().mockResolvedValue([
+      {
+        id: 't1',
+        content: 'Muy buen trabajo.',
+        rating: 5,
+        featured: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        client: { name: 'Ana', company: 'Acme', avatar: null },
+      },
+      {
+        id: 't2',
+        content: 'Muy buena atención.',
+        rating: 5,
+        featured: false,
+        createdAt: '2026-01-02T00:00:00.000Z',
+        client: { name: 'Juan', company: 'Sur', avatar: null },
+      },
+    ]),
+    getTeam: jest.fn().mockResolvedValue([
+      {
+        id: 'm1',
+        name: 'Darío Giménez',
+        role: 'Líder técnico',
+        bio: null,
+        image: '/Daro.webp',
+        order: 1,
+        github: 'https://github.com/dgimenezdeveloper',
+        linkedin: null,
+        twitter: null,
+      },
+    ]),
+  },
+}))
+
 const paginas = (locale: 'es' | 'en') =>
   [
     ['inicio', () => Home({ params: Promise.resolve({ locale }) })],

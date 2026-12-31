@@ -11,6 +11,21 @@ import { notFound } from 'next/navigation'
 
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
 
+jest.mock('@/services/public.service', () => ({
+  publicService: {
+    getProjects: jest.fn().mockResolvedValue([
+      { id: '1', title: 'Geomuseo', shortDesc: 'Página institucional para museo de geología', technologies: ['Next.js', 'Tailwind CSS', 'TypeScript'], liveUrl: 'https://geo-museo.vercel.app/' },
+      { id: '2', title: 'Luminova', shortDesc: 'Software ERP de ensamblado de luminarias y control de inventario', technologies: ['React', 'Python', 'Django', 'PostgreSQL'], liveUrl: 'https://luminovaerp.pythonanywhere.com/' },
+      { id: '3', title: 'RadioGo', shortDesc: 'Plataforma de streaming de radio y entretenimiento', technologies: ['React', 'Node.js', 'Socket.io'], liveUrl: 'https://radiogo.com.ar/' },
+      { id: '4', title: 'Andet', shortDesc: 'E-commerce de productos industriales de servicios eléctricos', technologies: ['React', 'Django', 'PostgreSQL'], liveUrl: 'https://demo-andet-ecommerce.onrender.com/' },
+      { id: '5', title: 'Mi Cocina Sin TACC', shortDesc: 'Landing page para recetas y productos sin gluten', technologies: ['React', 'Node.js'], liveUrl: 'https://micocinasintacc.vercel.app/' },
+      { id: '6', title: 'Moonlight Eventos', shortDesc: 'Landing page para organización de eventos sociales y corporativos', technologies: ['Next.js', 'Tailwind CSS'], liveUrl: 'https://moonlight-eventos.vercel.app/' },
+    ]),
+    getTestimonials: jest.fn().mockResolvedValue([]),
+    getTeam: jest.fn().mockResolvedValue([]),
+  },
+}))
+
 jest.mock('next/navigation', () => ({
   usePathname: () => '/',
   notFound: jest.fn(() => {
@@ -53,13 +68,11 @@ describe('contenido de los casos (#238)', () => {
 })
 
 describe('tarjetas de casos (#238)', () => {
-  // `.card-clean` está fuera de las capas de CSS y le gana a `p-0`: la portada no llegaba al borde.
   it('no usan card-clean, para que la portada llegue al borde', async () => {
     const { container } = render(await ProyectosPage(es))
     for (const tarjeta of container.querySelectorAll('article')) expect(tarjeta).not.toHaveClass('card-clean')
   })
 
-  // Dos tarjetas con la misma captura se leen como el mismo proyecto.
   it('cada caso usa una portada distinta', () => {
     const portadas = casos.flatMap((c) => (c.capturas[0] ? [c.capturas[0].src] : []))
     expect(new Set(portadas).size).toBe(portadas.length)
