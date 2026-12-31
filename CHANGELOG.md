@@ -25,6 +25,7 @@
 - Admin: al entrar con contraseña por primera vez en un dispositivo con huella o rostro, la app ofrece activar en ese momento el desbloqueo del dispositivo (huella, rostro, PIN, patrón o contraseña de pantalla) (#359).
 
 ### Changed
+- Frontend: consumo dinámico de endpoints públicos de la API en testimonios, equipo y proyectos secundarios (/proyectos) con ISR (revalidate: 120), eliminando arrays hardcodeados (#235).
 - Admin: en el celular, las listas desplegables con nombres largos ya no se salen de la pantalla, un correo largo ya no ensancha las tarjetas de Clientes, y Proyectos usa el mismo título y margen que las demás secciones (#332).
 - Admin: las listas desplegables abiertas usan los colores de la marca, también en Android, en los navegadores que lo admiten (#332).
 - Admin: textos, botones, campos y tarjetas más compactos; los colores salen de los tokens de la landing, sin degradados; las listas nativas respetan el tema oscuro; en el celular, Clientes y Finanzas se ven como tarjetas y los filtros de Finanzas se pliegan en «Filtrar»; ingreso o gasto se elige en una fila (#332).

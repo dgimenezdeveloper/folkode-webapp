@@ -21,9 +21,9 @@ El schema vive solo en [`backend/prisma/schema.prisma`](../backend/prisma/schema
 | `ProjectSection`, `ProjectSubsection` | Secciones del modal de detalle de un proyecto | Detalle del proyecto |
 | `Client` | Clientes | `/admin/clientes` |
 | `Transaction` | Ingresos (`INCOME`) y egresos (`EXPENSE`) en ARS | `/admin/finanzas` y el resumen del panel |
-| `Testimonial` | Testimonios de clientes | Lectura pública en `GET /api/public/testimonials` (consumo en la landing en #235); se administra en `/admin/testimonios` (#228) |
+| `Testimonial` | Testimonios de clientes | Lectura pública en `GET /api/public/testimonials` (consumido en la landing con ISR en #235); se administra en `/admin/testimonios` (#228) |
 | `ContactMessage` | Mensajes del formulario de contacto | Alta pública con `POST /api/contact` (estado `PENDING`); se listan y gestionan en `/admin/mensajes` con `GET /api/contact`, `GET /api/contact/:id` y `PATCH /api/contact/:id` (solo `ADMIN`) |
-| `TeamMember` | Integrantes del equipo | Lectura pública en `GET /api/public/team` (consumo en la landing en #235); se administra en `/admin/equipo` (#228) |
+| `TeamMember` | Integrantes del equipo | Lectura pública en `GET /api/public/team` (consumido en la landing con ISR en #235); se administra en `/admin/equipo` (#228) |
 
 ## Relaciones
 

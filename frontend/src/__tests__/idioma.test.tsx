@@ -11,6 +11,24 @@ import Navbar from '@/components/layout/Navbar'
 
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
 
+jest.mock('@/services/public.service', () => ({
+  publicService: {
+    getTeam: jest.fn().mockResolvedValue([
+      { id: '1', name: 'Darío Giménez', role: 'Líder técnico, Scrum Master, desarrollo full stack, n8n y automatización', image: '/Daro.webp', github: 'https://github.com/dgimenezdeveloper', linkedin: 'https://www.linkedin.com/in/daseg/' },
+      { id: '2', name: 'Federico Paál', role: 'Líder de frontend', image: '/fede.webp', github: 'https://github.com/FedericoPaal', linkedin: 'https://linkedin.com/in/federico-paal' },
+      { id: '3', name: 'Mauri Barreras', role: 'Líder de backend', image: '/mauri.webp', github: 'https://github.com/MauricioBarreras', linkedin: 'https://www.linkedin.com/in/mauricio-barreras-235b8128a/' },
+      { id: '4', name: 'Agus Ovejero', role: 'Testing, automatización de QA y calidad de código', image: '/Ovejero.webp', github: 'https://github.com/agustin-ovejero', linkedin: 'https://linkedin.com/in/agustin-ovejero' },
+      { id: '5', name: 'Celina Pereyra', role: 'Desarrollo frontend, community manager y redes sociales', image: '/celi.webp', github: 'https://github.com/CelinaJP', linkedin: 'https://www.linkedin.com/in/celina-pereyra-2b4b6219b/' },
+      { id: '6', name: 'Facundo Dallera', role: 'Desarrollo backend y frontend', image: '/dashi.webp', github: 'https://github.com/facudalle-dev' },
+      { id: '7', name: 'Sasha Porchia', role: 'Desarrollo frontend', image: '/sasha.webp', github: 'https://github.com/SashaPorchia' },
+      { id: '8', name: 'Laura Giménez', role: 'Desarrollo backend', image: '/laura-gimenez.webp', github: 'https://github.com/Laura-gim' },
+      { id: '9', name: 'Gabriel Sosa', role: 'Desarrollo backend', image: '/gabrielsosa.webp', github: 'https://github.com/OGabrielSosa' },
+    ]),
+    getProjects: jest.fn().mockResolvedValue([]),
+    getTestimonials: jest.fn().mockResolvedValue([]),
+  },
+}))
+
 const es = { params: Promise.resolve({ locale: 'es' }) }
 
 describe('textos en español (#238)', () => {
@@ -28,7 +46,6 @@ describe('textos en español (#238)', () => {
     expect(reset).toHaveBeenCalled()
   })
 
-  // Hay proyectos propios: no todo es «para clientes» ni un «caso de éxito».
   it('los textos hablan de casos de estudio, también los propios', async () => {
     render(<>{await Home(es)}{await ProyectosPage(es)}</>)
     expect(document.body).not.toHaveTextContent(/casos de éxito|para nuestros clientes/i)
@@ -62,7 +79,6 @@ describe('rótulos en español (#238)', () => {
   })
 })
 
-// Sin archivo propio, un 404 del panel usaría el público, con su menú fijo sobre el del admin.
 describe('404 del panel (#238)', () => {
   it('está en español, vuelve al panel y no trae el menú público', () => {
     render(<NoEncontradaEnElPanel />)
@@ -73,7 +89,6 @@ describe('404 del panel (#238)', () => {
 })
 
 describe('textos de /nosotros (#238)', () => {
-  // Nadie del equipo figura hoy como diseñador ni arquitecto.
   it('el subtítulo del equipo no promete roles que no hay', async () => {
     render(await NosotrosPage(es))
     expect(document.body).not.toHaveTextContent(/diseñadores|arquitectos/i)

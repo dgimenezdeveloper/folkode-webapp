@@ -73,6 +73,16 @@ export const es = {
       { titulo: 'Despliegue & Soporte', detalle: 'Configuramos el entorno productivo, verificamos la estabilidad del sistema y acompañamos la evolución técnica del producto.' },
     ],
   },
+  testimonios: {
+    antetitulo: 'Testimonios',
+    titulo: 'Comentarios de clientes',
+    bajada: 'La confianza de nuestros clientes impulsa nuestro trabajo diario.',
+    pregunta: '¿Tenés alguna idea que quieras hacer realidad?',
+    cta: 'Comenzar proyecto',
+    anterior: 'Anterior testimonio',
+    siguiente: 'Siguiente testimonio',
+    irAlTestimonio: (n: number) => `Ir al testimonio ${n}`,
+  },
   contacto: {
     antetitulo: 'Conversemos',
     titulo: 'Contacto',

@@ -7,9 +7,14 @@ import path from 'path'
 const PUBLIC = path.join(__dirname, '../../public')
 const SRC = path.join(__dirname, '..')
 
-// Se conservan sin referencia en el código: la galería de los casos de estudio (#238)
-// y el logo que usa el README.
-const EXCEPCIONES = [/^\/images\/proyectos\//, /^\/folkode-oscuro-no-bg\.webp$/]
+// Se conservan sin referencia en el código: la galería de los casos de estudio (#238),
+// las fotos de equipo y avatares cargados desde la base (#235) y el logo que usa el README.
+const EXCEPCIONES = [
+  /^\/images\/proyectos\//,
+  /^\/folkode-oscuro-no-bg\.webp$/,
+  /^\/images\/avatars\//,
+  /^\/(celi|Daro|dashi|fede|gabrielsosa|laura-gimenez|mauri|Ovejero|sasha)\.webp$/,
+]
 
 function archivos(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

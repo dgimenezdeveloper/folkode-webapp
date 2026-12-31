@@ -753,5 +753,5 @@ En el proyecto **Frontend**, hemos preparado tres archivos vitales para poder co
 - `GET /api/testimonials` · `GET /api/testimonials/:id` · `POST /api/testimonials` · `PUT /api/testimonials/:id` — Gestión de testimonios (`content`, `clientId`, y opcionales `projectId`, `rating` 1 a 5, `featured`, `order`, `active`)
 - `GET /api/testimonials/options` — Clientes y proyectos para el formulario
 - `GET /api/team` · `GET /api/team/:id` · `POST /api/team` · `PUT /api/team/:id` — Gestión del equipo (`name`, `role`, y opcionales `bio`, `image`, `github`, `linkedin`, `twitter`, `order`, `active`)
-- `GET /api/public/testimonials` — Lista testimonios públicos visibles, ordenados
-- `GET /api/public/team` — Lista miembros de equipo activos ordenados
+- `GET /api/public/testimonials` — Lista testimonios públicos visibles, ordenados (consumido con ISR en #235)
+- `GET /api/public/team` — Lista miembros de equipo activos ordenados (consumido con ISR en #235)

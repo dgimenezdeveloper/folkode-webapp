@@ -6,6 +6,26 @@ import Footer from '@/components/layout/Footer'
 
 jest.mock('@/services/contact.service', () => ({ contactService: { sendMessage: jest.fn() } }))
 
+jest.mock('@/services/public.service', () => ({
+  publicService: {
+    getTeam: jest.fn().mockResolvedValue([
+      {
+        id: '1',
+        name: 'Darío Giménez',
+        role: 'Líder técnico',
+        bio: null,
+        image: '/Daro.webp',
+        order: 1,
+        github: null,
+        linkedin: null,
+        twitter: null,
+      },
+    ]),
+    getTestimonials: jest.fn().mockResolvedValue([]),
+    getProjects: jest.fn().mockResolvedValue([]),
+  },
+}))
+
 const es = { params: Promise.resolve({ locale: 'es' }) }
 const titulo = (name: string) => screen.queryByRole('heading', { name })
 
