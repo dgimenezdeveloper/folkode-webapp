@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { auth } from '@/lib/auth/auth'
 import { QuickActions } from '@/components/admin/QuickActions'
+import { ActividadReciente } from '@/components/admin/ActividadReciente'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
 import { getAccessToken } from '@/lib/auth/getAccessToken'
 import { API_URL } from '@/services/api'
@@ -49,34 +50,37 @@ function StatCard({
   href?: string
 }) {
   const content = (
-    <div className="bg-surface rounded-md p-4 md:p-4 border border-border-subtle h-full shadow-card hover:border-brand-moss/40 transition-all duration-300 group">
-      <div className="flex flex-col sm:flex-row items-start sm:items-end sm:justify-between gap-3 sm:gap-0">
-        <div className="w-full sm:flex-1">
-          <p className="text-xs sm:text-sm font-medium text-text-secondary truncate m-0">{title}</p>
-          <p className="text-xl md:text-2xl font-display font-bold text-text-primary mt-1 sm:mt-2 break-words m-0">{value}</p>
-          {change && (
-            <div className={`flex items-center gap-1 sm:gap-1.5 mt-2 sm:mt-3 text-xs sm:text-sm font-medium ${
-              changeType === 'positive'
-                ? 'text-status-success'
-                : changeType === 'negative'
-                  ? 'text-status-error'
-                  : 'text-text-muted'
-            }`}>
-              {changeType === 'positive' && <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />}
-              {changeType === 'negative' && <TrendingDown className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />}
-              <span className="flex items-center line-clamp-2">{change}</span>
-            </div>
-          )}
-        </div>
-        <div className="p-2.5 sm:p-3 md:p-3.5 bg-surface-elevated border border-border-subtle rounded-sm text-brand-moss group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
-          <Icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
-        </div>
+    <div className="bg-surface rounded-md p-3 sm:p-4 border border-border-subtle h-full shadow-card group-hover:border-brand-moss/40 group-active:bg-surface-elevated transition-colors">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs sm:text-sm font-medium text-text-secondary leading-snug m-0">{title}</p>
+        <Icon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-brand-moss" aria-hidden="true" />
       </div>
+      <p className="text-lg sm:text-2xl font-display font-bold text-text-primary mt-2 mb-0 break-words">{value}</p>
+      {change && (
+        <div className={`flex items-start gap-1 mt-1 text-xs font-medium ${
+          changeType === 'positive'
+            ? 'text-status-success'
+            : changeType === 'negative'
+              ? 'text-status-error'
+              : 'text-text-muted'
+        }`}>
+          {changeType === 'positive' && <TrendingUp className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
+          {changeType === 'negative' && <TrendingDown className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />}
+          <span className="min-w-0 break-words">{change}</span>
+        </div>
+      )}
     </div>
   )
 
   if (href) {
-    return <Link href={href}>{content}</Link>
+    return (
+      <Link
+        href={href}
+        className="group block min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-moss"
+      >
+        {content}
+      </Link>
+    )
   }
 
   return content
@@ -110,7 +114,7 @@ async function DashboardContent() {
 
   if (!stats) {
     return (
-      <div className="space-y-12">
+      <div className="space-y-4">
         <AvisoDeCarga que="las estadísticas" status={error} />
         <QuickActions role={role} />
       </div>
@@ -119,9 +123,12 @@ async function DashboardContent() {
   const balance = stats.totalIncome - stats.totalExpenses
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-4 lg:space-y-6">
+      {/* Acciones Rápidas al inicio de la vista */}
+      <QuickActions role={role} />
+
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 py-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
         <StatCard
           title="Proyectos Totales"
           value={stats.totalProjects}
@@ -155,11 +162,11 @@ async function DashboardContent() {
       </div>
 
       {/* Recent Activity */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 lg:gap-10">
-        {/* Recent Projects */}
+      <ActividadReciente
+        proyectos={
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
           <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Proyectos Recientes</h3>
+            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0 max-md:sr-only">Proyectos Recientes</h2>
             <Link
               href="/admin/proyectos"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -167,7 +174,7 @@ async function DashboardContent() {
               Ver todos
             </Link>
           </div>
-          <div className="divide-y divide-border-subtle">
+          <div className="divide-y divide-border-subtle max-md:[&>*:nth-child(n+4)]:hidden">
             {stats.recentProjects.length > 0 ? (
               stats.recentProjects.map((project: {
                 id: string
@@ -235,10 +242,11 @@ async function DashboardContent() {
           </div>
         </div>
 
-        {/* Recent Transactions */}
+        }
+        transacciones={
         <div className="bg-surface rounded-md border border-border-subtle shadow-card overflow-hidden">
           <div className="px-4 md:px-4 py-3 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 className="font-bold text-base sm:text-xl text-text-primary font-display m-0">Transacciones Recientes</h3>
+            <h2 className="font-bold text-base sm:text-xl text-text-primary font-display m-0 max-md:sr-only">Transacciones Recientes</h2>
             <Link
               href="/admin/finanzas"
               className="min-w-fit text-xs sm:text-sm px-3 py-1.5 rounded-sm border border-border-subtle text-brand-moss hover:text-brand-moss-hover font-medium transition-colors"
@@ -246,7 +254,7 @@ async function DashboardContent() {
               Ver todas
             </Link>
           </div>
-          <div className="divide-y divide-border-subtle w-full">
+          <div className="divide-y divide-border-subtle max-md:[&>*:nth-child(n+4)]:hidden w-full">
             {stats.recentTransactions.length > 0 ? (
               stats.recentTransactions.map((transaction: {
                 id: string
@@ -296,9 +304,8 @@ async function DashboardContent() {
             )}
           </div>
         </div>
-      </div>
-
-      <QuickActions role={role} />
+        }
+      />
     </div>
   )
 }
@@ -306,18 +313,11 @@ async function DashboardContent() {
 function LoadingState() {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-surface rounded-md p-4 border border-border-subtle animate-pulse">
-            <div className="flex items-start justify-between">
-              <div className="space-y-3">
-                <div className="h-4 w-24 bg-surface-elevated rounded-sm" />
-                <div className="h-8 w-16 bg-surface-elevated rounded-sm" />
-              </div>
-              <div className="p-4 bg-surface-elevated rounded-sm">
-                <div className="w-6 h-6 bg-surface-hover rounded-sm" />
-              </div>
-            </div>
+          <div key={i} className="bg-surface rounded-md p-3 sm:p-4 border border-border-subtle animate-pulse space-y-3">
+            <div className="h-4 w-20 bg-surface-elevated rounded-sm" />
+            <div className="h-7 w-14 bg-surface-elevated rounded-sm" />
           </div>
         ))}
       </div>
@@ -329,6 +329,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="mb-4">
+        <h1 className="sr-only">Panel de administración</h1>
         <p className="text-text-secondary mt-1 m-0">Bienvenido al panel de administración de Folkode</p>
       </div>
 
