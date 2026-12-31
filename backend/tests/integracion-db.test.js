@@ -10,6 +10,7 @@ import {
 import request from 'supertest';
 import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
+import { rangoDelMes } from '../src/utils/fechas.js';
 import {
   almacenDeContacto,
   almacenDeLogin,
@@ -452,6 +453,33 @@ if (!conBase) {
           totalExpenses: 250.1,
           pendingMessages: 0,
         });
+
+        // El mes en curso (#333): entran el primer y el último día, no los meses vecinos.
+        await prisma.transaction.deleteMany();
+        const vacio = await request(app).get('/api/stats').set('Authorization', `Bearer ${adminToken}`);
+        expect(vacio.body.mes).toMatchObject({ ingresos: 0, gastos: 0, balance: 0, movimientos: 0 });
+
+        const { desde, hasta } = rangoDelMes();
+        const diaEnMs = 24 * 60 * 60 * 1000;
+        const fila = (type, amount, date) => ({ type, amount, date, description: 'Movimiento de prueba' });
+        await prisma.transaction.createMany({
+          data: [
+            fila('INCOME', '1000.50', desde),
+            fila('EXPENSE', '300.20', new Date(hasta.getTime() - diaEnMs)),
+            fila('INCOME', '999', new Date(desde.getTime() - diaEnMs)),
+            fila('EXPENSE', '999', hasta),
+          ],
+        });
+
+        const conMes = await request(app).get('/api/stats').set('Authorization', `Bearer ${adminToken}`);
+        expect(conMes.body.mes).toEqual({
+          desde: desde.toISOString().slice(0, 10),
+          ingresos: 1000.5,
+          gastos: 300.2,
+          balance: 700.3,
+          movimientos: 2,
+        });
+        expect(conMes.body.totalIncome).toBe(1999.5);
       });
     });
 
