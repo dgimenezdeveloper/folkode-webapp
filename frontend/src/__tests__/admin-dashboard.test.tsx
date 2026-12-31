@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import AdminDashboard from '@/app/admin/page'
 import { QuickActions } from '@/components/admin/QuickActions'
 import { AvisoDeCarga } from '@/components/admin/AvisoDeCarga'
@@ -47,5 +48,29 @@ describe('panel de administración', () => {
     const titulos = React.Children.toArray(encabezado.props.children) as React.ReactElement[]
 
     expect(titulos.some((t) => t.type === 'h1')).toBe(true)
+  })
+
+  it('en el celular muestra los indicadores de a dos y cada uno es un enlace con foco visible (#124)', async () => {
+    ;(auth as jest.Mock).mockResolvedValue({ user: { role: 'ADMIN' }, accessToken: 'token-de-prueba' })
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        totalProjects: 9,
+        activeProjects: 2,
+        totalClients: 5,
+        totalIncome: 945000,
+        totalExpenses: 52000,
+        pendingMessages: 1,
+        recentTransactions: [],
+        recentProjects: [],
+      }),
+    })
+    const hijos = await contenidoDelPanel()
+    const caja = renderToStaticMarkup(hijos[1])
+
+    expect(caja).toMatch(/^<div class="[^"]*grid-cols-2[^"]*lg:grid-cols-4/)
+    for (const ruta of ['proyectos', 'clientes', 'finanzas', 'mensajes']) {
+      expect(caja).toMatch(new RegExp(`<a[^>]*min-w-0[^>]*focus-visible:outline-2[^>]*href="/admin/${ruta}"`))
+    }
   })
 })
