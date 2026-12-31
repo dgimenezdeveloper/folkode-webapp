@@ -33,7 +33,7 @@ export default function ConfiguracionPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwdLoading, setPwdLoading] = useState(false);
   const pwdErrors = useFormErrors();
-  const [pwdMismatch, setPwdMismatch] = useState('');
+  const [pwdValidationErrors, setPwdValidationErrors] = useState<string[]>([]);
 
   // --- Estado de gestión de usuarios (solo ADMIN) ---
   const [users, setUsers] = useState<UserConNombre[] | null>(null);
@@ -84,20 +84,24 @@ export default function ConfiguracionPage() {
   const handleCambiarPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     pwdErrors.reset();
-    setPwdMismatch('');
+    const nuevosErrores: string[] = [];
 
     if (newPassword.length < 8) {
-      setPwdMismatch('La nueva contraseña debe tener al menos 8 caracteres.');
-      return;
+      nuevosErrores.push(
+        'La nueva contraseña debe tener al menos 8 caracteres.',
+      );
     }
 
     if (Buffer.byteLength(newPassword, 'utf8') > 72) {
-      setPwdMismatch('La contraseña no puede superar los 72 bytes.');
-      return;
+      nuevosErrores.push('La contraseña no puede superar los 72 bytes.');
     }
 
     if (newPassword !== confirmPassword) {
-      setPwdMismatch('Las contraseñas no coinciden.');
+      nuevosErrores.push('Las contraseñas no coinciden.');
+    }
+
+    setPwdValidationErrors(nuevosErrores);
+    if (nuevosErrores.length > 0) {
       return;
     }
 
@@ -111,6 +115,7 @@ export default function ConfiguracionPage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setPwdValidationErrors([]);
     } catch (err) {
       pwdErrors.showError(err, 'No se pudo actualizar la contraseña');
     } finally {
@@ -203,15 +208,19 @@ export default function ConfiguracionPage() {
             details={pwdErrors.details}
           />
 
-          {pwdMismatch && (
-            <p
-              role="alert"
-              className="text-xs text-status-error font-medium m-0"
-            >
-              {pwdMismatch}
-            </p>
+          {pwdValidationErrors.length > 0 && (
+            <div className="space-y-1">
+              {pwdValidationErrors.map((msg, idx) => (
+                <p
+                  key={idx}
+                  role="alert"
+                  className="text-xs text-status-error font-medium m-0"
+                >
+                  {msg}
+                </p>
+              ))}
+            </div>
           )}
-
           <FormField
             id="currentPassword"
             label="Contraseña actual"
