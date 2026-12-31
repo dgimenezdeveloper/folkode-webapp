@@ -163,7 +163,7 @@ The `/admin` portal provides the team with full operational control through a un
 | Messages & Settings (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                     | Hidden in UI · Redirected · 403                                           | Full access |
 | Testimonials & Team (`/admin/testimonios`, `/admin/equipo`, `/api/testimonials`, `/api/team`) | 403 | Allowed _(only client name and company)_ | Full access |
 
-> **Current scope:** testimonials and team members are created, edited, ordered and deactivated from the admin (#228); the landing page does not read them yet (#235). `/admin/configuracion` and `/admin/usuarios` are restricted by the proxy ahead of their implementation.
+> **Current scope:** testimonials and team members are managed from the admin (#228) and consumed dynamically on the public site with ISR (#235). `/admin/configuracion` and `/admin/usuarios` are restricted by the proxy ahead of their implementation.
 
 ---
 
@@ -302,7 +302,7 @@ El repositorio implementa una arquitectura desacoplada que separa la interfaz de
 | Mensajes y Configuración (`/admin/mensajes`, `/admin/configuracion`, `/admin/usuarios`) | 403                    | Oculto en UI · Redirigido · 403                                                | Acceso completo |
 | Testimonios y equipo (`/admin/testimonios`, `/admin/equipo`, `/api/testimonials`, `/api/team`) | 403 | Permitido _(del cliente solo ve nombre y empresa)_ | Acceso completo |
 
-> **Alcance actual:** los testimonios y el equipo se crean, editan, ordenan y desactivan desde el panel (#228); la landing todavía no los lee (#235). Las rutas `/admin/configuracion` y `/admin/usuarios` quedan protegidas por el proxy.
+> **Alcance actual:** los testimonios y el equipo se administran desde el panel (#228) y se consumen dinámicamente en el sitio público con ISR (#235). Las rutas `/admin/configuracion` y `/admin/usuarios` quedan protegidas por el proxy.
 
 ---
 
