@@ -108,7 +108,8 @@ export async function opcionesDeIngreso(credentialId, origen) {
   return opciones;
 }
 
-export async function ingresar(respuesta) {
+// Devuelve la llave si la firma es válida. No abre ninguna sesión.
+async function verificar(respuesta) {
   const challenge = await consumirDesafio(respuesta, INGRESO);
   if (!challenge) throw rechazado();
 
@@ -140,8 +141,15 @@ export async function ingresar(respuesta) {
     where: { id: llave.id },
     data: { counter: resultado.authenticationInfo.newCounter, lastUsedAt: new Date() },
   });
-  return emitirSesion(llave.user);
+  return llave;
 }
+
+export const ingresar = async (respuesta) => emitirSesion((await verificar(respuesta)).user);
+
+// Para desbloquear la pantalla: la sesión ya está abierta, no hace falta otra.
+export const comprobar = async (respuesta) => {
+  await verificar(respuesta);
+};
 
 // Dar de baja sube la versión de sesión: corta las sesiones abiertas, también la del celular perdido.
 export async function darDeBaja(userId, id) {

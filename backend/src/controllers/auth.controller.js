@@ -30,3 +30,12 @@ export async function login(req, res, next) {
     return next(new AppError('Error en el servidor', 500, 'AUTH_ERROR'));
   }
 }
+
+export async function cerrarSesiones(req, res, next) {
+  try {
+    await authService.cerrarSesiones(req.user.id);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}

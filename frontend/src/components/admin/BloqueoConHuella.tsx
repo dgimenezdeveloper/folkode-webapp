@@ -26,7 +26,10 @@ const salir = () => {
  * El contenido sigue montado, para no perder un formulario a medio cargar.
  */
 export function BloqueoConHuella({ children }: { children: React.ReactNode }) {
-  const userId = useSession().data?.user?.id
+  const idDeLaSesion = useSession().data?.user?.id
+  // Se recuerda la última cuenta: si la sesión deja de leerse (sin conexión), el bloqueo se mantiene.
+  const [userId, setUserId] = useState(() => idDeLaSesion ?? dispositivoActivado()?.userId)
+  if (idDeLaSesion && idDeLaSesion !== userId) setUserId(idDeLaSesion)
   const [estado, setEstado] = useState<'decidiendo' | 'libre' | 'bloqueado'>('decidiendo')
   const [aviso, setAviso] = useState('')
   const pidiendo = useRef(false)

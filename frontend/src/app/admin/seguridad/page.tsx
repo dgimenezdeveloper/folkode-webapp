@@ -35,6 +35,22 @@ export default function SeguridadPage() {
   const [aBorrar, setABorrar] = useState<Llave | null>(null)
   const [errorDeBaja, setErrorDeBaja] = useState<string | null>(null)
 
+  const [cerrandoTodo, setCerrandoTodo] = useState(false)
+  const [errorDeCierre, setErrorDeCierre] = useState<string | null>(null)
+
+  const cerrarTodas = async () => {
+    if (!token) return
+    setOcupado(true)
+    setErrorDeCierre(null)
+    try {
+      await passkeyService.closeSessions(token)
+      await signOut({ callbackUrl: '/admin/login' })
+    } catch (causa) {
+      setErrorDeCierre(causa instanceof ApiError ? causa.message : 'No se pudieron cerrar las sesiones.')
+      setOcupado(false)
+    }
+  }
+
   const activar = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!token || !userId) return
@@ -121,6 +137,25 @@ export default function SeguridadPage() {
           </li>
         ))}
       </ul>
+
+      <h2 className="text-base font-display font-bold text-text-primary mt-6 mb-2">Sesiones</h2>
+      <p className="text-sm text-text-secondary max-w-xl mt-0 mb-3">
+        Si perdiste un dispositivo o entraste desde uno que no es tuyo, cerrá la sesión en todos.
+      </p>
+      <button type="button" onClick={() => setCerrandoTodo(true)} className="btn btn-sm btn-outline">
+        Cerrar todas las sesiones
+      </button>
+
+      <ConfirmDialog
+        isOpen={cerrandoTodo}
+        onClose={() => setCerrandoTodo(false)}
+        onConfirm={cerrarTodas}
+        title="Cerrar todas las sesiones"
+        description="Vas a tener que volver a entrar en todos tus dispositivos, también en este."
+        confirmText="Cerrar sesiones"
+        isLoading={ocupado}
+        error={errorDeCierre}
+      />
 
       <ConfirmDialog
         isOpen={!!aBorrar}

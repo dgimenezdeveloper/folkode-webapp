@@ -35,3 +35,8 @@ export function emitirSesion(user) {
 
   return { user: publico, token };
 }
+
+// Los tokens llevan la versión con la que se emitieron: al subirla dejan de valer todos.
+export async function cerrarSesiones(userId) {
+  await prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
+}

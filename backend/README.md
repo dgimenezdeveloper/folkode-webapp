@@ -664,6 +664,7 @@ Obtiene únicamente los miembros activos (`active: true`) ordenados de forma asc
 | Recurso / Endpoint                                                                        | Público | `VIEWER` | `EDITOR`                                                         | `ADMIN` |
 | ----------------------------------------------------------------------------------------- | ------- | -------- | ---------------------------------------------------------------- | ------- |
 | `GET /api/health` · `POST /api/auth/login`                                                | ✓       | ✓        | ✓                                                                | ✓       |
+| `POST /api/auth/cerrar-sesiones`                                                          | ✗ (401) | ✗ (403)  | ✓                                                                | ✓       |
 | `POST /api/contact`                                                                       | ✓       | ✓        | ✓                                                                | ✓       |
 | `GET /api/projects`, `GET /api/projects/:id`                                              | ✗ (401) | ✗ (403)  | ✓ _(sin `transactions`; `client`: solo `id`, `name`, `company`)_ | ✓       |
 | `POST /api/projects`, `PUT /api/projects/:id`                                             | ✗ (401) | ✗ (403)  | ✓ _(ignora `clientId`; `PUT` conserva el existente)_             | ✓       |

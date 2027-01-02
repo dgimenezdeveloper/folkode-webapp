@@ -179,4 +179,51 @@ conBase('entrar con huella, rostro o PIN (#359)', () => {
     expect(ingreso.status).toBe(401);
     expect(ingreso.body.code).toBe('UNKNOWN_PASSKEY');
   });
+
+  it('cerrar todas las sesiones corta las propias y deja el celular activado (#366)', async () => {
+    const { celular } = await activar();
+    const otraSesion = (await ingresar(celular.firmar(await opcionesDeIngreso()))).body.token;
+    await crearUsuarioDePrueba({ email: 'otra@example.com', password: CLAVE });
+    const ajena = (await pedir('/auth/login', { body: { email: 'otra@example.com', password: CLAVE } })).body.token;
+
+    expect((await pedir('/auth/cerrar-sesiones', { sesion: token })).status).toBe(204);
+
+    expect((await listar(token)).status).toBe(401);
+    expect((await listar(otraSesion)).status).toBe(401);
+    expect((await listar(ajena)).status).toBe(200);
+    expect((await ingresar(celular.firmar(await opcionesDeIngreso()))).status).toBe(200);
+  });
+
+  const comprobar = (respuesta) => pedir('/auth/passkeys/comprobar', { body: { respuesta } });
+
+  it('desbloquear comprueba la huella sin entregar una sesión (#366)', async () => {
+    const { celular } = await activar();
+    const firma = celular.firmar(await opcionesDeIngreso());
+    expect(await comprobar(firma)).toEqual({ status: 204, body: null });
+    expect((await comprobar(firma)).status).toBe(401);
+    await pedir(`/auth/passkeys/${celular.id}`, { metodo: 'DELETE', sesion: token });
+    expect((await comprobar(celular.firmar(await opcionesDeIngreso()))).body.code).toBe('UNKNOWN_PASSKEY');
+  });
+
+  it('los fallos ajenos no bloquean una llave, tampoco al entrar (#366)', async () => {
+    const { celular } = await activar();
+    const mala = async () => celular.firmar(await opcionesDeIngreso(), { verificado: false });
+    for (let i = 0; i < 11; i += 1) expect((await ingresar(await mala())).status).toBe(401);
+    expect((await ingresar(celular.firmar(await opcionesDeIngreso()))).status).toBe(200);
+    expect((await comprobar(celular.firmar(await opcionesDeIngreso()))).status).toBe(204);
+  });
+
+  it('sin la clave del servidor el ingreso con huella responde error (#366)', async () => {
+    const { celular } = await activar();
+    const firma = celular.firmar(await opcionesDeIngreso());
+    const clave = process.env.AUTH_SECRET;
+    delete process.env.AUTH_SECRET;
+    try {
+      const res = await ingresar(firma);
+      expect(res.status).toBe(500);
+      expect(res.body.code).toBe('AUTH_CONFIG_ERROR');
+    } finally {
+      process.env.AUTH_SECRET = clave;
+    }
+  });
 });

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Security
+- Panel: «Cerrar todas las sesiones» en «Seguridad» y ajustes en el desbloqueo del dispositivo, su límite de intentos y la oferta de activarlo, que ahora vence a los 2 minutos (#366).
 - Permisos por rol (`ADMIN`, `EDITOR`, `VIEWER`) en la API y el panel (#222):
   - `EDITOR` lista, ve, crea y edita proyectos. Borrarlos, la lista de opciones, clientes, transacciones, estadísticas y mensajes quedan solo para `ADMIN`.
   - Para `EDITOR`, `/api/projects` no devuelve `transactions`, reduce `client` a `id`, `name` y `company`, no busca por email y no cambia el cliente del proyecto. Un `PUT` sin `clientId` conserva el cliente, también para `ADMIN`.

@@ -8,6 +8,7 @@ const RUTAS_PUBLICAS = new Set([
   // Ingreso con huella (#359): la firma del dispositivo es la credencial.
   'POST /api/auth/passkeys/opciones-de-ingreso',
   'POST /api/auth/passkeys/ingresar',
+  'POST /api/auth/passkeys/comprobar',
   'POST /api/contact',
   'GET /api/public/projects',
   'GET /api/public/projects/:slug',
