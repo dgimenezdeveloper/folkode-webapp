@@ -86,7 +86,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             body: JSON.stringify({ respuesta: JSON.parse(credentials.respuesta) }),
           })
 
-          if (response.status === 429) throw new DemasiadosIntentos()
           if (!response.ok) {
             const error = await response.json().catch(() => null)
             if (error?.code === 'UNKNOWN_PASSKEY') throw new HuellaDadaDeBaja()
