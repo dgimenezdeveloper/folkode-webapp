@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore, Suspense } from 'react'
+import { useEffect, useState, useSyncExternalStore, Suspense } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -11,6 +11,7 @@ import {
   activarDispositivo,
   convieneOfrecerHuella,
   entrarConHuella,
+  ESPERA_DE_LA_OFERTA_MS,
   marcarAbierto,
   mensajeDeActivacion,
   noOfrecerMas,
@@ -116,6 +117,17 @@ function LoginForm() {
     }
     irAlPanel(role)
   }
+
+  // La oferta vence: al salir de esta pantalla se descarta la contraseña.
+  useEffect(() => {
+    if (!oferta || isLoading) return
+    const espera = setTimeout(() => {
+      setPassword('')
+      router.replace(destinoSeguro(rawCallbackUrl, oferta.role))
+      router.refresh()
+    }, ESPERA_DE_LA_OFERTA_MS)
+    return () => clearTimeout(espera)
+  }, [oferta, isLoading, rawCallbackUrl, router])
 
   const activarHuella = async () => {
     if (!oferta) return

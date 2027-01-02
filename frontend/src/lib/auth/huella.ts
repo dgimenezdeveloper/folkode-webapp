@@ -10,6 +10,8 @@ export const CLAVE_ABIERTO = 'folkode:abierto'
 export const CLAVE_OCULTA = 'folkode:oculta'
 /** Quién contestó «Ahora no»: no se le vuelve a ofrecer en este dispositivo. */
 const CLAVE_NO_OFRECER = 'folkode:huella-no'
+/** Lo que dura en pantalla la oferta de activar, que retiene la contraseña recién escrita. */
+export const ESPERA_DE_LA_OFERTA_MS = 2 * 60_000
 
 export interface Dispositivo {
   id: string
@@ -53,7 +55,7 @@ async function pedirFirma(credentialId?: string) {
 export async function verificarHuella(credentialId: string): Promise<'ok' | 'dada-de-baja'> {
   const respuesta = await pedirFirma(credentialId)
   try {
-    await fetchApi('/api/auth/passkeys/ingresar', { method: 'POST', body: JSON.stringify({ respuesta }) })
+    await fetchApi('/api/auth/passkeys/comprobar', { method: 'POST', body: JSON.stringify({ respuesta }) })
     return 'ok'
   } catch (error) {
     if (error instanceof ApiError && error.code === 'UNKNOWN_PASSKEY') return 'dada-de-baja'

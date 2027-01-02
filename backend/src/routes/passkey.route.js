@@ -17,6 +17,7 @@ const delPanel = [authMiddleware, requireRole('ADMIN', 'EDITOR')];
 
 router.post('/opciones-de-ingreso', limiteDeOpciones, validate(opcionesDeIngresoSchema, cuerpo), controller.opcionesDeIngreso);
 router.post('/ingresar', validate(ingresoSchema, cuerpo), limiteDeHuella, controller.ingresar);
+router.post('/comprobar', validate(ingresoSchema, cuerpo), limiteDeHuella, controller.comprobar);
 router.get('/', delPanel, controller.listar);
 router.post('/opciones-de-registro', delPanel, limiteDeClaveAlActivar, validate(opcionesDeRegistroSchema, cuerpo), controller.opcionesDeRegistro);
 router.post('/', delPanel, validate(registroSchema, cuerpo), controller.registrar);

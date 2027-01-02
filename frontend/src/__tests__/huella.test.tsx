@@ -7,6 +7,7 @@ import {
   platformAuthenticatorIsAvailable,
 } from '@simplewebauthn/browser'
 import LoginPage from '@/app/admin/login/page'
+import { ESPERA_DE_LA_OFERTA_MS } from '@/lib/auth/huella'
 import SeguridadPage from '@/app/admin/seguridad/page'
 import { BloqueoConHuella } from '@/components/admin/BloqueoConHuella'
 import { CLAVE_DEL_DISPOSITIVO, CLAVE_ABIERTO } from '@/lib/auth/huella'
@@ -94,7 +95,7 @@ describe('bloqueo al abrir la app (#359)', () => {
     expect(tapado()).toBe(true)
     await waitFor(() => expect(tapado()).toBe(false))
     expect(JSON.parse(String(llamadas[0][1]?.body))).toEqual({ credentialId: 'llave-1' })
-    expect(llamadas[1][0]).toContain('/api/auth/passkeys/ingresar')
+    expect(llamadas[1][0]).toContain('/api/auth/passkeys/comprobar')
     // Renovar la sesión recargaba las pantallas de edición y pisaba lo que se estaba cambiando.
     expect(signIn).not.toHaveBeenCalled()
   })
@@ -147,13 +148,38 @@ describe('bloqueo al abrir la app (#359)', () => {
   it('si el dispositivo fue dado de baja, borra la marca y cierra la sesión', async () => {
     marca()
     global.fetch = jest.fn(async (url: string) =>
-      String(url).endsWith('/ingresar')
+      String(url).endsWith('/comprobar')
         ? { ok: false, status: 401, json: async () => ({ code: 'UNKNOWN_PASSKEY', error: 'Dado de baja' }) }
         : { ok: true, status: 200, json: async () => ({ challenge: 'x' }) },
     ) as never
     render(contenido())
     await waitFor(() => expect(signOut).toHaveBeenCalled())
     expect(localStorage.getItem(CLAVE_DEL_DISPOSITIVO)).toBeNull()
+  })
+})
+
+describe('bloqueo sin sesión en pantalla (#366)', () => {
+  const sinSesion = () => jest.mocked(useSession).mockReturnValue({ data: null, status: 'unauthenticated' } as never)
+
+  it('si la sesión deja de leerse, el panel bloqueado sigue tapado', async () => {
+    marca()
+    jest.mocked(startAuthentication).mockRejectedValue(new Error())
+    const vista = render(contenido())
+    await screen.findByRole('alert')
+
+    sinSesion()
+    vista.rerender(contenido())
+    expect(tapado()).toBe(true)
+    expect(screen.getByRole('button', { name: 'Desbloquear' })).toBeInTheDocument()
+  })
+
+  it('al montar sin sesión en un dispositivo activado queda tapado', async () => {
+    marca()
+    sinSesion()
+    jest.mocked(startAuthentication).mockRejectedValue(new Error())
+    render(contenido())
+    expect(tapado()).toBe(true)
+    await screen.findByRole('alert')
   })
 })
 
@@ -231,6 +257,23 @@ describe('ofrecer la huella al entrar con contraseña (#359)', () => {
   })
 })
 
+describe('vencimiento de la oferta (#366)', () => {
+  afterEach(() => jest.useRealTimers())
+
+  it('si no se contesta, vence y entra al panel sin descartarla para después', async () => {
+    jest.useFakeTimers()
+    render(<LoginPage />)
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta123' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    await screen.findByRole('button', { name: 'Ahora no' })
+
+    act(() => void jest.advanceTimersByTime(ESPERA_DE_LA_OFERTA_MS))
+    expect(mockReplace).toHaveBeenCalledWith('/admin')
+    expect(localStorage.getItem('folkode:huella-no')).toBeNull()
+  })
+})
+
 describe('pantalla de seguridad (#359)', () => {
   it('EDITOR también puede entrar', () => {
     expect(puedeVerRutaAdmin('/admin/seguridad', 'EDITOR')).toBe(true)
@@ -255,5 +298,18 @@ describe('pantalla de seguridad (#359)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dar de baja' }))
     await waitFor(() => expect(signOut).toHaveBeenCalled())
     expect(localStorage.getItem(CLAVE_DEL_DISPOSITIVO)).toBeNull()
+  })
+})
+
+describe('cerrar todas las sesiones (#366)', () => {
+  it('pide confirmación, cierra en el servidor y sale', async () => {
+    render(<SeguridadPage />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar todas las sesiones' }))
+    expect(llamadas.some(([url]) => url.endsWith('/api/auth/cerrar-sesiones'))).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesiones' }))
+    await waitFor(() => expect(signOut).toHaveBeenCalledWith({ callbackUrl: '/admin/login' }))
+    const [, opciones] = llamadas.find(([url]) => url.endsWith('/api/auth/cerrar-sesiones'))!
+    expect(opciones?.method).toBe('POST')
+    expect(new Headers(opciones?.headers).get('authorization')).toBe('Bearer token')
   })
 })
